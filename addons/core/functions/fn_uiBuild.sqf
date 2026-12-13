@@ -1,0 +1,195 @@
+/*
+ * axr_fnc_uiBuild - creates the controls of an option panel (Arsenal Extended: generateOptionsUI).
+ * Control IDCs of the left panel follow Arsenal Extended's scheme, other mods address them:
+ *   title k * 40000 + 9980000 + i; value k * 40000 + 9900000 + i * 1000 + v * 4 (picture), +1 (checkbox),
+ *   +2 (button); text box of a text texture option at k * 40000 + 9900000 + i * 1000
+ *   (k: 0 options, 1 textureoptions; i: option index; v: index in the values listed).
+ * A value index of 250 or more does not fit that scheme (Arsenal Extended overwrote the next option's
+ * controls); those get IDCs from a separate range.
+ * Arguments: 0: side <STRING>
+ */
+params ["_side"];
+private _ars = axr_ars;
+private _st = _ars get _side;
+private _display = _ars get "display";
+private _group = _st get "group";
+private _isLeft = _side == "left";
+
+{ctrlDelete _x} forEach (_st get "ctrls");
+private _ctrls = [];
+private _blocks = [];
+private _cells = [];
+private _cfgOf = createHashMap;
+_st set ["ctrls", _ctrls];
+_st set ["blocks", _blocks];
+_st set ["cells", _cells];
+_st set ["cfgOf", _cfgOf];
+if (_isLeft) then {
+    aceax_arsenal_valuesIdc = [];
+    aceax_arsenal_idcToConfig = _cfgOf;
+};
+
+private _rec = _st get "rec";
+if (isNil "_rec") exitWith {[_side] call axr_fnc_uiLayout};
+
+// values listed: present among the allowed classes (see axr_fnc_options)
+private _allowed = _st get "allowed";
+private _mode = _allowed param [0, 0];
+private _present = [];
+if (_mode == 1 && {_allowed param [4, true]}) then {
+    _present = _rec get "present";
+} else {
+    if (_mode != 0) then {
+        private _list = _allowed param [[3, 2] select (_mode == 2), []];
+        private _hiddenKeys = if (_mode == 1) then {keys (_rec get "hidden")} else {[]};
+        // the Arsenal holds every class of the model: same result as the index, no scan
+        if (_mode == 1 && {count _list >= (_rec getOrDefault ["n", 1e12])} && {(_rec getOrDefault ["u", 0]) == 0}) exitWith {_present = _rec get "present"};
+        if (count _list + count _hiddenKeys == 0) exitWith {};
+        private _cacheKey = format ["%1|%2|%3", _side, _rec get "key", _st get "stamp"];
+        private _known = (_ars get "presentCache") get _cacheKey;
+        if (!isNil "_known") exitWith {_present = _known};
+        _present = (_rec get "options") apply {[]};
+        private _need = _rec getOrDefaultCall ["presentCount", {
+            private _n = 0;
+            {{if (!isNil "_x") then {_n = _n + 1}} forEach _x} forEach (_rec get "present");
+            _n
+        }, true];
+        private _got = 0;
+        {
+            private _ids = (_x splitString ",") apply {parseNumber _x};
+            {
+                private _p = _present select _forEachIndex;
+                if (_x >= 0 && {_x >= count _p || {isNil {_p select _x}}}) then {_p set [_x, true]; _got = _got + 1};
+            } forEach _ids;
+        } forEach _hiddenKeys;
+        {
+            if (_got >= _need) exitWith {};
+            {
+                private _p = _present select _forEachIndex;
+                if (_x >= 0 && {_x >= count _p || {isNil {_p select _x}}}) then {_p set [_x, true]; _got = _got + 1};
+            } forEach (([_rec, _x] call axr_fnc_tupleOf) select 1);
+        } forEach _list;
+        (_ars get "presentCache") set [_cacheKey, _present];
+    };
+};
+private _options = [_rec, _present] call axr_fnc_options;
+_st set ["options", _options];
+private _textures = if (_isLeft && {!(_rec get "auto")}) then {[_rec, "textureoptions"] call axr_fnc_modelDef} else {[]};
+_st set ["textures", _textures];
+
+// header
+private _cfg = configFile >> "XtdGearModels" >> (_rec get "root") >> (_rec get "name");
+private _idcGroup = _st get "idcGroup";
+(_group controlsGroupCtrl (_idcGroup + 1)) ctrlSetText (_rec getOrDefaultCall ["label", {getText (_cfg >> "label")}, true]);
+(_group controlsGroupCtrl (_idcGroup + 2)) ctrlSetText (if (_rec get "auto") then {localize "STR_axr_autoFamily"} else {getText (_cfg >> "author")});
+if (_isLeft) then {
+    private _applyAll = _display ctrlCreate ["axr_ui_smallButton", -1, _group];
+    _applyAll ctrlSetText localize "STR_axr_applyAll";
+    _applyAll ctrlSetTooltip localize "STR_axr_applyAll_tip";
+    _applyAll ctrlAddEventHandler ["ButtonClick", {call axr_fnc_applyAll}];
+    _applyAll ctrlCommit 0;
+    _ctrls pushBack _applyAll;
+};
+
+// blocks in the order the model asks for (axr_uiOrder[], else bwsk_uiOrder[]), the rest in config order
+private _all = [];
+{_all pushBack [0, _forEachIndex, _x]} forEach _options;
+{_all pushBack [1, _forEachIndex, _x]} forEach _textures;
+private _order = getArray (_cfg >> "axr_uiOrder");
+if (_order isEqualTo []) then {_order = getArray (_cfg >> "bwsk_uiOrder")};
+private _picks = [];
+private _names = _all apply {(_x select 2) select 0};
+{
+    private _i = _names find _x;
+    if (_i >= 0 && {!(_i in _picks)}) then {_picks pushBack _i};
+} forEach _order;
+{if !(_forEachIndex in _picks) then {_picks pushBack _forEachIndex}} forEach _all;
+
+private _faction = if (isNull player) then {""} else {faction player};
+private _titleBase = _st get "titleBase";
+private _valueBase = _st get "valueBase";
+private _overflow = _st get "overflowBase";
+private _focusVar = ["ace_arsenal_rightSearchbarFocus", "ace_arsenal_leftSearchbarFocus"] select _isLeft;
+private _threshold = missionNamespace getVariable ["axr_filterThreshold", 16];
+private _autoPicture = _rec get "auto";
+{
+    (_all select _x) params ["_kind", "_oi", "_option"];
+    _option params ["_optionName", "_optionLabel", "", "", "_values", "_center", "", "", "_isText"];
+    private _kindName = ["options", "textureoptions"] select _kind;
+    private _title = _display ctrlCreate ["axr_ui_title", _titleBase + _kind * 40000 + _oi, _group];
+    _title ctrlSetText _optionLabel;
+    _ctrls pushBack _title;
+    if (_isLeft) then {aceax_arsenal_valuesIdc pushBack (ctrlIDC _title)};
+    // [title, filter box, cells, text box, filter text]
+    private _block = [_title, controlNull, [], controlNull, ""];
+    _blocks pushBack _block;
+
+    if (_isText) then {
+        private _idc = _valueBase + _kind * 40000 + _oi * 1000;
+        private _edit = _display ctrlCreate ["axr_ui_edit", _idc, _group];
+        _edit setVariable ["axr_focusVar", _focusVar];
+        _edit setVariable ["axr_option", _optionName];
+        _edit ctrlAddEventHandler ["SetFocus", {missionNamespace setVariable [(_this select 0) getVariable "axr_focusVar", true]}];
+        _edit ctrlAddEventHandler ["KillFocus", {missionNamespace setVariable [(_this select 0) getVariable "axr_focusVar", false]}];
+        _edit ctrlAddEventHandler ["KeyUp", {
+            params ["_ctrl"];
+            [ace_arsenal_center, aceax_arsenal_currentModel, _ctrl getVariable "axr_option", ctrlText _ctrl] call aceax_gearinfo_fnc_setTextureOption;
+        }];
+        _edit setVariable ["aceax_arsenal_config", [_oi, _optionName]];
+        _ctrls pushBack _edit;
+        _block set [3, _edit];
+        _cells pushBack [_idc, _kind, _oi, -1, "", controlNull, controlNull, _edit];
+        if (_isLeft) then {aceax_arsenal_valuesIdc pushBack _idc};
+    } else {
+        if (count _values > _threshold) then {
+            private _filter = _display ctrlCreate ["axr_ui_filter", -1, _group];
+            _filter ctrlSetTooltip localize "STR_axr_filter_tip";
+            _filter setVariable ["axr_focusVar", _focusVar];
+            _filter setVariable ["axr_block", _block];
+            _filter setVariable ["axr_side", _side];
+            _filter ctrlAddEventHandler ["SetFocus", {missionNamespace setVariable [(_this select 0) getVariable "axr_focusVar", true]}];
+            _filter ctrlAddEventHandler ["KillFocus", {missionNamespace setVariable [(_this select 0) getVariable "axr_focusVar", false]}];
+            _filter ctrlAddEventHandler ["KeyUp", {
+                params ["_ctrl"];
+                (_ctrl getVariable "axr_block") set [4, toLower ctrlText _ctrl];
+                [_ctrl getVariable "axr_side"] call axr_fnc_uiLayout;
+            }];
+            _ctrls pushBack _filter;
+            _block set [1, _filter];
+        };
+        {
+            _x params ["_valueName", "_valueLabel", "_image", "", "_desc", "_factions"];
+            // a value with a faction list is hidden for other factions, civilians see everything
+            if (_factions isNotEqualTo [] && {!(_faction in ["", "CIV_F"])} && {!(_faction in _factions)}) then {continue};
+            private _base = _valueBase + _kind * 40000 + _oi * 1000 + _forEachIndex * 4;
+            if (_forEachIndex >= 250) then {
+                _base = _overflow;
+                _overflow = _overflow + 4;
+            };
+            if (_image == "" && {_autoPicture}) then {
+                _image = getText (configFile >> (_rec get "root") >> ((_rec get "classOf") getOrDefault [_valueName, ""]) >> "picture");
+            };
+            private _picture = _display ctrlCreate [["axr_ui_image", "axr_ui_imageSquare"] select (_center > 0 || {_autoPicture}), _base, _group];
+            _picture ctrlSetText _image;
+            private _check = _display ctrlCreate ["axr_ui_check", _base + 1, _group];
+            private _button = _display ctrlCreate ["axr_ui_button", _base + 2, _group];
+            _button ctrlSetText _valueLabel;
+            _button setVariable ["axr_focusVar", ["ace_arsenal_rightTabFocus", "ace_arsenal_leftTabFocus"] select _isLeft];
+            _button ctrlAddEventHandler ["SetFocus", {missionNamespace setVariable [(_this select 0) getVariable "axr_focusVar", true]}];
+            _button ctrlAddEventHandler ["KillFocus", {missionNamespace setVariable [(_this select 0) getVariable "axr_focusVar", false]}];
+            _button ctrlAddEventHandler ["ButtonClick", {[_this select 0] call axr_fnc_uiClick}];
+            _ctrls append [_picture, _check, _button];
+            _cfgOf set [_base, [_oi, _optionName, _forEachIndex, _valueName, _kindName]];
+            (_block select 2) pushBack [_picture, _check, _button, toLower (_valueLabel + " " + _valueName)];
+            _cells pushBack [_base, _kind, _oi, _forEachIndex, _valueName, _check, _button, controlNull, _desc];
+            if (_isLeft) then {aceax_arsenal_valuesIdc append [_base, _base + 1, _base + 2]};
+        } forEach _values;
+    };
+} forEach _picks;
+
+// BWSK's own layout function (bwsk_gear_patches, fn_uiOrder) leaves the panel alone when it sees this mark
+if (_isLeft && {_blocks isNotEqualTo []}) then {
+    private _first = _display displayCtrl (_titleBase + ((_all select 0) select 0) * 40000 + ((_all select 0) select 1));
+    _first setVariable ["bwsk_patches_ordered", true];
+};
+[_side] call axr_fnc_uiLayout;

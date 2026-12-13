@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="axr">
+    <Package name="checklist">
+        <Key ID="STR_axr_checklist_ascending">
+            <Original>Sort ascending</Original>
+            <English>Sort ascending</English>
+            <German>Aufsteigend sortieren</German>
+        </Key>
+        <Key ID="STR_axr_checklist_ascendingTooltip">
+            <Original>Replaces ACE's ascending / descending field for this panel. Off (default, like ACE): A to Z, Vanilla first. On: the reverse order.</Original>
+            <English>Replaces ACE's ascending / descending field for this panel. Off (default, like ACE): A to Z, Vanilla first. On: the reverse order.</English>
+            <German>Ersetzt das ACE-Feld aufsteigend / absteigend für diese Liste. Aus (Standard, wie bei ACE): A bis Z, Vanilla zuerst. An: umgekehrte Reihenfolge.</German>
+        </Key>
+        <Key ID="STR_axr_checklist_button">
+            <Original>Mods (%1/%2)</Original>
+            <English>Mods (%1/%2)</English>
+            <German>Mods (%1/%2)</German>
+        </Key>
+        <Key ID="STR_axr_checklist_buttonTooltip">
+            <Original>Choose which mods are shown</Original>
+            <English>Choose which mods are shown</English>
+            <German>Auswählen, welche Mods angezeigt werden</German>
+        </Key>
+        <Key ID="STR_axr_checklist_checkAll">
+            <Original>Check all</Original>
+            <English>Check all</English>
+            <German>Alle anwählen</German>
+        </Key>
+        <Key ID="STR_axr_checklist_favorites">
+            <Original>Include favorites</Original>
+            <English>Include favorites</English>
+            <German>Favoriten einbeziehen</German>
+        </Key>
+        <Key ID="STR_axr_checklist_favoritesTooltip">
+            <Original>On: your ACE Arsenal favorites are always shown, even when their mod is unchecked. Mark or unmark a favorite: hold Shift and double-click the item in the list.</Original>
+            <English>On: your ACE Arsenal favorites are always shown, even when their mod is unchecked. Mark or unmark a favorite: hold Shift and double-click the item in the list.</English>
+            <German>An: deine ACE-Arsenal-Favoriten werden immer angezeigt, auch wenn ihre Mod abgewählt ist. Favorit setzen oder entfernen: Shift halten und den Gegenstand in der Liste doppelklicken.</German>
+        </Key>
+        <Key ID="STR_axr_checklist_grouped">
+            <Original>Sort mods together</Original>
+            <English>Sort mods together</English>
+            <German>Mods zusammen sortieren</German>
+        </Key>
+        <Key ID="STR_axr_checklist_groupedTooltip">
+            <Original>On: the items are grouped by mod (Vanilla first), like "Sort by mod". Off: by name only.</Original>
+            <English>On: the items are grouped by mod (Vanilla first), like "Sort by mod". Off: by name only.</English>
+            <German>An: die Gegenstände sind nach Mod gruppiert (Vanilla zuerst), wie bei "Nach Mod sortieren". Aus: nur nach Name.</German>
+        </Key>
+        <Key ID="STR_axr_checklist_sortChecklist">
+            <Original>Sort by checklist</Original>
+            <English>Sort by checklist</English>
+            <German>Nach Checkliste sortieren</German>
+        </Key>
+        <Key ID="STR_axr_checklist_sync">
+            <Original>Sync left and right panel</Original>
+            <English>Sync left and right panel</English>
+            <German>Linke und rechte Liste synchronisieren</German>
+        </Key>
+        <Key ID="STR_axr_checklist_syncTooltip">
+            <Original>On: the left and right panel share one checklist; switching it on copies this panel's checklist to the other one. Off: each panel has its own.</Original>
+            <English>On: the left and right panel share one checklist; switching it on copies this panel's checklist to the other one. Off: each panel has its own.</English>
+            <German>An: linke und rechte Liste teilen sich eine Checkliste; beim Einschalten wird die Checkliste dieser Liste auf die andere übertragen. Aus: jede Liste hat ihre eigene.</German>
+        </Key>
+        <Key ID="STR_axr_checklist_uncheckAll">
+            <Original>Uncheck all</Original>
+            <English>Uncheck all</English>
+            <German>Alle abwählen</German>
+        </Key>
+        <Key ID="STR_axr_checklist_vanilla">
+            <Original>Vanilla</Original>
+            <English>Vanilla</English>
+            <German>Vanilla</German>
+        </Key>
+        <Key ID="STR_axr_checklist_vanillaTooltip">
+            <Original>Arma 3 and the official DLC</Original>
+            <English>Arma 3 and the official DLC</English>
+            <German>Arma 3 und die offiziellen DLC</German>
+        </Key>
+    </Package>
+</Project>

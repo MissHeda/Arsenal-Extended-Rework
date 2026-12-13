@@ -1,0 +1,117 @@
+# Arsenal Extended Rework
+
+Stand-alone replacement for **ACE3 Arsenal Extended - Core** (ACEX 0.10.0). It reads the same
+`XtdGearModels` / `XtdGearInfos` / `XtdGearInfo` config, keeps every public `aceax_*` name, and adds a right
+panel for weapon attachments, automatic grouping of colour variants, a mod checklist and settings for all of it.
+
+**Do not load it together with the original ACEX Core.** Both provide the `aceax_*` addons. If both are
+loaded this mod writes three `[AXR] ERROR` lines to the RPT, shows a message at mission start and switches
+itself off. ACEX *data* mods (compat mods, BWSK, anything with `requiredAddons[] = {"aceax_gearinfo"}`) work
+unchanged.
+
+Needs CBA_A3. Without ACE3 it loads and does nothing.
+
+Status: built and checked offline only (lint, `hemtt check`, offline comparison against a port of ACEX). **Nothing
+has been seen in the game yet.** See the test list below.
+
+## What is different from ACEX
+
+- One index built at game start (`uiNamespace`), so opening the Arsenal, selecting an item and clicking a value
+  cost a few hash lookups, whatever the size of a model. ACEX re-reads every class of a model on each of these.
+- Broken data (undefined model, missing class, duplicate values, value without class) is tolerated and listed
+  once: `[] call axr_fnc_validate`.
+- Right panel: optics, rail, muzzle and bipod variants are one row with buttons.
+- Variants in uniform / vest / backpack lists are grouped.
+- Auto-detection: classes without XtdGear data that differ only in a colour / camouflage word
+  (`ACE_Flag_Green` / `ACE_Flag_Red`) become one row. Conservative: same model file, type, mass, capacity, and the
+  differing word must be in the dictionary `CfgAxrTokens`.
+- Mod checklist and "sort by mod" (moved here from BWSK Gear).
+- Extras: filter box for options with many values, "apply to all gear", last variant remembered per family,
+  buttons that say why a value is not available, deterministic weak match (closest variant).
+- Intended differences in behaviour, with names: [docs/compat.md](docs/compat.md). Design: [docs/design.md](docs/design.md).
+
+## Settings (CBA, "Arsenal Extended Rework")
+
+Every feature has a switch: option panel, right panel, container groups, mod checklist, remember variant,
+filter threshold, auto-detection, in-game menu, debug timings. Two blacklists take class names with wildcards
+(`*` any text, `?` one character, comma separated):
+
+- **exclude from auto-detection**: `ACE_Flag_*, *_tna_F`
+- **never group**: matching classes always keep their own row, also when a mod ships XtdGear data for them.
+
+## For mod authors
+
+Existing ACEX data needs no change. Optional additions:
+
+| where | key | effect |
+|---|---|---|
+| item class | `axr_noGroup = 1;` | never grouped, by nothing |
+| item class, or the mod's `CfgPatches` class | `axr_autoDetect = 0;` | not touched by auto-detection (one class / every class of that addon) |
+| `XtdGearModels >> root >> model` | `axr_uiOrder[] = {"optionB", "optionA"};` | order of the option blocks (`bwsk_uiOrder[]` is read as well) |
+| `CfgAxrTokens` | `class mycamo { label = "My Camo"; };` | another word auto-detection accepts as a variant |
+
+Explicit XtdGear data always wins over auto-detection.
+
+Debug console (local exec):
+
+```sqf
+[] call axr_fnc_validate;        // data defects of all loaded XtdGear data -> RPT, returns the list
+["bwsk"] call axr_fnc_validate;  // only models / classes containing "bwsk"
+[] call axr_fnc_dumpAuto;        // every auto-detected family -> RPT and clipboard
+[] call axr_fnc_selfTest;        // PASS / FAIL lines -> RPT (run again with the Arsenal open)
+```
+
+## Build and launch
+
+Only while Arma is closed:
+
+```powershell
+hemtt check
+```
+
+```powershell
+hemtt launch
+```
+
+```powershell
+hemtt launch compat
+```
+
+`hemtt launch` starts Arma with CBA and ACE and this mod; `compat` adds the ACEX data mod for vanilla / ACE gear.
+
+## Test list (in this order)
+
+1. **Starts clean.** `hemtt launch`, open the editor, play. RPT has `[AXR] index built: ...` and no script
+   error. `[] call axr_fnc_selfTest` in the debug console: all lines PASS.
+2. **Left panel.** ACE Arsenal, select a uniform / helmet / vest with variants (BWSK or `hemtt launch compat`):
+   one row per family, panel with buttons under the list, a click swaps the item, the row and the check marks.
+3. **Whitelisted Arsenal.** A box with a few variants only: values that are not in the box are not offered,
+   weak matches stay inside the box.
+4. **Right panel.** Select a weapon, open optics / rail / muzzle / bipod: variants grouped, the mounted one
+   keeps its row, clicking a value mounts it. Then open loadouts, close them, hide the UI (backspace), switch
+   to a container tab and to magazines: the panel disappears and comes back correctly.
+5. **Containers.** Uniform / vest / backpack tab: grouped rows, amounts and + / - still work.
+6. **Loadouts.** Save and load a loadout with texture options (name tape etc.); 3DEN: edit a unit's loadout,
+   leave, re-open, texture options still there.
+7. **In-game menu.** ACE self interaction > Gear: roll sleeves / visor on an item that allows it.
+8. **Auto-detection.** `[] call axr_fnc_dumpAuto`, check the families make sense; blacklist one with a wildcard
+   in the settings, re-open the Arsenal.
+9. **Mod checklist.** Sort "by mod (checklist)": tick mods off, both sides, sync.
+10. **Conflict.** Load the original ACEX Core as well: RPT errors, message, vanilla ACE Arsenal behaviour.
+11. **BWSK scale.** With the call sign helmets loaded: time to open the Arsenal and to click a value; the
+    self-test prints the time per lookup in the largest model.
+
+## Offline verification
+
+[tools/verify/README.md](tools/verify/README.md). It compares a Python port of ACEX with a Python mirror of this
+mod's lookup logic over every reachable XtdGear config. It checks the algorithm, not the shipped SQF.
+
+## Renaming
+
+`python tools/rename.py <newprefix> "<New Name>"` (dry run; add `--apply`). The `aceax_*` names never change.
+
+## Licence
+
+GPL-2.0 ([LICENSE](LICENSE)). Based on ACE3 Arsenal Extended by GrueArbre (Julien Etelain): `aceax_arsenal` is
+GPL-2.0, `aceax_gearinfo` and `aceax_ingame` are MIT ([docs/LICENSE-MIT-ACEX.txt](docs/LICENSE-MIT-ACEX.txt)).
+The pictures under `addons/aceax_*/data` are copied unchanged from ACEX so that existing data keeps its paths.

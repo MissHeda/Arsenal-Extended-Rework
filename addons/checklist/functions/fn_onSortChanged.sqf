@@ -1,0 +1,13 @@
+// LBSelChanged (script EH) of IDC_sortLeftTab / IDC_sortRightTab. Fires for user picks and for ACE's
+// lbSetCurSel in fillSort. Refill only when the mode differs from the last fill, so fill -> fillSort ->
+// here cannot loop; refill one frame later so ACE's sortPanel for this pick finishes first.
+params ["_combo", "_index"];
+if (_index < 0) exitWith {};
+
+private _side = parseNumber (ctrlIDC _combo == 17);
+private _active = [_combo] call axr_cl_fnc_isOwnSort;
+if (_active isEqualTo (axr_cl_applied select _side)) exitWith {};
+
+axr_cl_applied set [_side, _active];
+if (_active) then {call axr_cl_fnc_applyDirection};
+axr_cl_queue pushBack [{call axr_cl_fnc_refreshSide}, [ctrlParent _combo, _side]];

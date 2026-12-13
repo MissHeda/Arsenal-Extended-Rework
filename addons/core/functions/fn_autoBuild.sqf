@@ -1,0 +1,163 @@
+/*
+ * axr_fnc_autoBuild - finds families of classes that have no XtdGear data and differ only in one
+ * colour / camouflage token of their class name (ACE_Flag_Green / ACE_Flag_Red, H_HelmetB / H_HelmetB_black).
+ * Runs once at XEH preStart and stores plain data in uiNamespace (variable axr_auto); the settings
+ * (on / off, blacklists) are applied later by axr_fnc_autoApply.
+ *
+ * Conservative on purpose. Two classes are only put together when
+ *  - both are visible in the Arsenal (scope 2), have no XtdGear data and did not opt out (axr_autoDetect = 0),
+ *  - their names, split at "_", are equal except at one position (or one of them lacks that token),
+ *  - every token at that position is a known variant word (CfgAxrTokens, mods can add words),
+ *  - they are the same item otherwise: same model file, item type, mass, capacity, magazines,
+ *    and for uniforms the same uniform model.
+ * A class belongs to one family at most; larger families and tokens further right win.
+ *
+ * Stored: Array of [root, key, label, [[class, token, token label, display name], ...]] in config order.
+ */
+private _t0 = diag_tickTime;
+private _index = uiNamespace getVariable "axr_index";
+private _log = uiNamespace getVariable "axr_fnc_log";
+private _validWeapon = uiNamespace getVariable "axr_fnc_validWeapon";
+if (isNil "_index") exitWith {uiNamespace setVariable ["axr_auto", []]};
+private _classSeq = _index get "classSeq";
+
+private _tokens = createHashMap;
+{
+    private _label = getText (_x >> "label");
+    _tokens set [toLowerANSI configName _x, [_label, configName _x] select (_label == "")];
+} forEach ("true" configClasses (configFile >> "CfgAxrTokens"));
+private _baseLabel = localize "STR_axr_tok_base";
+if (_baseLabel == "") then {_baseLabel = "Standard"};
+
+private _fnc_identity = {
+    params ["_root", "_cfg"];
+    private _info = _cfg >> "ItemInfo";
+    private _parts = [getText (_cfg >> "model"), getNumber (_cfg >> "type"), getNumber (_cfg >> "mass")];
+    if (_root == "CfgWeapons") then {
+        _parts append [
+            getNumber (_info >> "type"), getNumber (_info >> "mass"), getText (_info >> "uniformModel"),
+            getText (_info >> "containerClass"), getNumber (_cfg >> "WeaponSlotsInfo" >> "mass"),
+            getArray (_cfg >> "magazines"), getArray (_cfg >> "muzzles"), configName (inheritsFrom _info)
+        ];
+        private _uniform = getText (_info >> "uniformClass");
+        if (_uniform != "") then {_parts pushBack getText (configFile >> "CfgVehicles" >> _uniform >> "model")};
+    };
+    if (_root == "CfgVehicles") then {_parts append [getNumber (_cfg >> "maximumLoad"), getText (_cfg >> "vehicleClass")]};
+    toLowerANSI str _parts
+};
+
+private _families = [];
+{
+    private _root = _x;
+    private _seqMap = _classSeq getOrDefault [_root, createHashMap];
+    private _condition = "getNumber (_x >> 'scope') == 2 && {!isClass (_x >> 'XtdGearInfo')}";
+    if (_root == "CfgVehicles") then {_condition = _condition + " && {getNumber (_x >> 'isBackpack') == 1}"};
+    private _addonOut = createHashMap;   // addon -> opted out
+
+    // candidates: [class, lower-case parts, config, order]
+    private _candidates = [];
+    private _byName = createHashMap;     // lower-case class name -> candidate index
+    {
+        private _cls = configName _x;
+        private _lc = toLowerANSI _cls;
+        if (_lc in _seqMap) then {continue};
+        if (isNumber (_x >> "scopeArsenal") && {getNumber (_x >> "scopeArsenal") != 2}) then {continue};
+        if (isNumber (_x >> "axr_autoDetect") && {getNumber (_x >> "axr_autoDetect") == 0}) then {continue};
+        if (getNumber (_x >> "axr_noGroup") == 1) then {continue};
+        _byName set [_lc, count _candidates];
+        _candidates pushBack [_cls, _lc splitString "_", _x, count _candidates];
+    } forEach (_condition configClasses (configFile >> _root));
+
+    // buckets: name with one token position replaced by "*" -> [[candidate index, token], ...]
+    private _buckets = createHashMap;
+    {
+        _x params ["", "_parts", "", "_ci"];
+        for "_p" from 1 to (count _parts) - 1 do {
+            if ((_parts select _p) in _tokens) then {
+                private _pattern = +_parts;
+                private _token = _pattern select _p;
+                _pattern set [_p, "*"];
+                private _key = _pattern joinString "_";
+                private _bucket = _buckets getOrDefault [_key, [_p, []], true];
+                (_bucket select 1) pushBack [_ci, _token];
+                // the variant without the token: same name with that position removed
+                if (count (_bucket select 1) == 1) then {
+                    _pattern deleteAt _p;
+                    private _base = _byName get (_pattern joinString "_");
+                    if (!isNil "_base") then {(_bucket select 1) pushBack [_base, ""]};
+                };
+            };
+        };
+    } forEach _candidates;
+
+    // split every bucket by identity, keep groups of two or more with distinct tokens
+    private _found = [];   // [-size, -position, key, members]
+    {
+        _y params ["_position", "_members"];
+        if (count _members < 2) then {continue};
+        private _byIdentity = createHashMap;
+        {
+            _x params ["_ci", "_token"];
+            private _candidate = _candidates select _ci;
+            private _cfg = _candidate select 2;
+            if (_root == "CfgWeapons" && {!([_cfg] call _validWeapon)}) then {continue};
+            private _identity = [_root, _cfg] call _fnc_identity;
+            private _group = _byIdentity getOrDefault [_identity, [createHashMap, []], true];
+            if !((_group select 0) set [_token, true]) then {(_group select 1) pushBack [_ci, _token]};
+        } forEach _members;
+        private _pattern = _x;
+        {
+            private _list = _y select 1;
+            if (count _list >= 2) then {_found pushBack [-(count _list), -_position, _pattern + "~" + (hashValue _x), _list]};
+        } forEach _byIdentity;
+    } forEach _buckets;
+    _found sort true;
+
+    private _taken = createHashMap;
+    {
+        _x params ["", "", "_key", "_list"];
+        private _free = _list select {!((_x select 0) in _taken)};
+        if (count _free < 2) then {continue};
+        _free sort true;   // config order
+        private _members = [];
+        private _names = [];
+        private _out = false;
+        {
+            _x params ["_ci", "_token"];
+            (_candidates select _ci) params ["_cls", "", "_cfg"];
+            // an addon can opt all its classes out in its CfgPatches entry
+            {
+                private _addon = _x;
+                private _isOut = _addonOut getOrDefaultCall [_addon, {
+                    private _patch = configFile >> "CfgPatches" >> _addon;
+                    isNumber (_patch >> "axr_autoDetect") && {getNumber (_patch >> "axr_autoDetect") == 0}
+                }, true];
+                if (_isOut) exitWith {_out = true};
+            } forEach (configSourceAddonList _cfg);
+            private _name = getText (_cfg >> "displayName");
+            _names pushBack _name;
+            _members pushBack [_cls, _token, [_tokens getOrDefault [_token, _token], _baseLabel] select (_token == ""), _name];
+        } forEach _free;
+        if (_out) then {continue};
+        {_taken set [_x select 0, true]} forEach _free;
+
+        // family name: what the display names have in common at the start
+        private _label = _names select 0;
+        {
+            private _n = (count _label) min (count _x);
+            private _i = 0;
+            while {_i < _n && {(_label select [_i, 1]) == (_x select [_i, 1])}} do {_i = _i + 1};
+            _label = _label select [0, _i];
+        } forEach _names;
+        _label = _label regexReplace ["[\s\(\[\-,:/]+$", ""];
+        if (count _label < 3) then {_label = _names select 0};
+        _families pushBack [_root, _root + "/~" + _key, _label, _members];
+    } forEach _found;
+} forEach ["CfgWeapons", "CfgVehicles", "CfgGlasses"];
+
+uiNamespace setVariable ["axr_auto", _families];
+private _classes = 0;
+{_classes = _classes + count (_x select 3)} forEach _families;
+[0, format ["auto-detection: %1 families with %2 classes, %3 ms (list: [] call axr_fnc_dumpAuto)",
+    count _families, _classes, round ((diag_tickTime - _t0) * 1000)]] call _log;
+_families

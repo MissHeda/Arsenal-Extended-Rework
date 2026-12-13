@@ -1,0 +1,18 @@
+# `hemtt launch` -> builds the mod and starts Arma 3 with CBA and ACE (no ACE3 Arsenal Extended:
+# this mod replaces it and must not be loaded together with it)
+[default]
+workshop = [
+    "450814997", # CBA_A3
+    "463939057", # ACE3
+]
+parameters = [
+    "-world=empty",
+    "-showScriptErrors",
+]
+
+# `hemtt launch compat` -> plus an ACEX data mod (vanilla / ACE gear), to see third-party data light up
+[compat]
+extends = "default"
+workshop = [
+    "2939048233", # ACE3 Arsenal Extended - Vanilla (and ACE): data only, requires aceax_gearinfo
+]

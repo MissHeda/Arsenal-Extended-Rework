@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="aceax">
+    <Package name="ingame">
+        <Key ID="STR_ACEAX_Ingame_Gear">
+            <English>Gear change</English>
+            <German>Ausrüstung anpassen</German>
+            <French>Modifier équipement</French>
+        </Key>
+    </Package>
+</Project>
