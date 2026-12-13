@@ -240,7 +240,8 @@ root info for a missing class, picture file missing (checked lazily, when a butt
   classes in BWSK Gear). They are known by name, make no button appear and no click leads to them, as in ACEX.
 - `seqKey` (sequence number -> tuple key) lets `axr_fnc_tupleOf` answer from the index without config reads.
 - Restricted Arsenal, weak match: one pass over the allowed classes of the model finds the first reachable
-  class per value (`fn_find.sqf`), cached while the Arsenal is open with that content. Worst case one pass over
+  class per value (`fn_find.sqf`), cached per kind of list (left tabs until the lists are collapsed again, right panel until it is filled again)
+  and every hit is checked against the whitelist before use. Worst case one pass over
   the whitelist per model and opening (measured only in game).
 - ACE marks the worn class as "unique" in the tab when the Arsenal does not hold it. Such entries keep their
   value in the collapsed lists, do not count for the "full Arsenal" test, and always keep a row.
