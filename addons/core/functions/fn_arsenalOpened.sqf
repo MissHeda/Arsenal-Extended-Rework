@@ -38,6 +38,10 @@ if (axr_enableArsenal) then {[false] call axr_fnc_filterVirtual};
     ["left", 9990000, 13, 9980000, 9900000, 9700000],
     ["right", 9600000, 14, 9610000, 9620000, 9660000]
 ];
+// ACE's sorting rewrites the right-hand text of every row: write the model labels again afterwards
+{
+    (_display displayCtrl _x) ctrlAddEventHandler ["LBSelChanged", {axr_ars set ["decorate", true]}];
+} forEach [16, 161];
 private _right = axr_ars get "right";
 _right set ["list14", _display displayCtrl 14];
 _right set ["list15", _display displayCtrl 15];

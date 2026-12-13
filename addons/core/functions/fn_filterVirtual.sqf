@@ -42,7 +42,16 @@ private _empty = createHashMap;
         _source = _source getOrDefault [_sub, _empty];
         _cfgTab = _cfgTab getOrDefault [_sub, _empty];
     };
-    private _full = count _source > 0 && {count _source == count _cfgTab};
+    // ACE adds the worn class to the tab as "unique" (value true) when the Arsenal does not hold it
+    private _wornUnique = "";
+    if (!_warm) then {
+        private _w = (missionNamespace getVariable ["ace_arsenal_currentItems", []]) param [_cur, ""];
+        if (_w isEqualType "" && {_w != ""}) then {
+            if (_cur in [0, 1, 2, 9]) then {_w = _w call ace_arsenal_fnc_baseWeapon};
+            if (!isNil {_source get _w}) then {_wornUnique = _w};
+        };
+    };
+    private _full = count _source > 0 && {(count _source) - ([0, 1] select (_wornUnique != "")) == count _cfgTab};
     private _cacheKey = format ["%1/%2|%3", _virt, _sub, axr_cacheStamp];
     private _collapsed = createHashMap;
     private _rep = createHashMap;       // model key -> class shown
@@ -60,7 +69,7 @@ private _empty = createHashMap;
                 [_root, _x, false] call axr_fnc_modelOf
             };
             if (isNil "_m") then {
-                _collapsed set [_x, nil];
+                if (isNil "_y") then {_collapsed set [_x, nil]} else {_collapsed set [_x, _y]};
             } else {
                 private _key = (_m select 0) get "key";
                 if (!_full) then {(_allowed getOrDefault [_key, [], true]) pushBack _x};
@@ -70,8 +79,11 @@ private _empty = createHashMap;
                 };
             };
         } forEach _source;
-        {_collapsed set [_y, nil]} forEach _rep;
-        if (_full) then {_cache set [_cacheKey, [+_collapsed, +_rep]]};
+        {
+            private _value = _source get _y;
+            if (isNil "_value") then {_collapsed set [_y, nil]} else {_collapsed set [_y, _value]};
+        } forEach _rep;
+        if (_full && {_wornUnique == ""}) then {_cache set [_cacheKey, [+_collapsed, +_rep]]};
     } else {
         _collapsed = +(_cached select 0);
         _rep = +(_cached select 1);
@@ -83,7 +95,8 @@ private _empty = createHashMap;
         private _old = _rep getOrDefault [_key, ""];
         if (_old != "" && {_old isNotEqualTo _class} && {_class in _source}) then {
             _collapsed deleteAt _old;
-            _collapsed set [_class, nil];
+            private _value = _source get _class;
+            if (isNil "_value") then {_collapsed set [_class, nil]} else {_collapsed set [_class, _value]};
             _rep set [_key, _class];
         };
     };
@@ -99,6 +112,9 @@ private _empty = createHashMap;
         if (!isNil "_m") then {[(_m select 0) get "key", _worn] call _fnc_show};
     };
 
+    // the worn class must keep a row, or ACE takes the item off
+    if (_wornUnique != "" && {!(_wornUnique in _collapsed)}) then {_collapsed set [_wornUnique, true]};
+
     if (_sub == -1) then {_filtered set [_virt, _collapsed]} else {_weapons set [_sub, _collapsed]};
     axr_ars set ["tab" + str _idc, [_root, _cur, _source, _cfgTab, _collapsed, _rep, _allowed, _full]];
 } forEach axr_meta;
@@ -106,6 +122,8 @@ private _empty = createHashMap;
 if (_warm) exitWith {
     if (axr_debug) then {[0, format ["full Arsenal lists prepared in %1 ms", round ((diag_tickTime - _t0) * 1000)]] call axr_fnc_log};
 };
+axr_ars set ["fgen", (axr_ars getOrDefault ["fgen", 0]) + 1];   // panels built for the old content are rebuilt
+axr_ars deleteAt "firstA";
 axr_ars set ["initial", _initial];
 axr_ars set ["filtered", _filtered];
 ace_arsenal_virtualItems = _filtered;

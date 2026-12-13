@@ -16,4 +16,5 @@ uiNamespace setVariable ["axr_conflict", _conflict];
 if (_conflict isNotEqualTo []) exitWith {};   // the original is loaded as well: stand down, see fn_conflict
 
 call (uiNamespace getVariable "axr_fnc_buildIndex");
-call (uiNamespace getVariable "axr_fnc_autoBuild");
+// families are only used by the Arsenal UI
+if (hasInterface) then {call (uiNamespace getVariable "axr_fnc_autoBuild")};

@@ -15,6 +15,7 @@ if (isNil "_index") then {
 axr_models = _index get "models";
 axr_classSeq = _index get "classSeq";
 axr_seqRec = _index get "seqRec";
+axr_seqKey = _index getOrDefault ["seqKey", []];
 axr_emptyMap = createHashMap;
 axr_autoActive = createHashMap;   // filled by axr_fnc_autoApply once the settings are known
 axr_groupRx = "";
@@ -55,8 +56,9 @@ if (axr_hasAce) then {
     }] call CBA_fnc_addEventHandler;
     ["ace_arsenal_loadoutsDisplayClosed", {
         if (axr_ars getOrDefault ["loadouts", false]) then {
-            ace_arsenal_virtualItems = axr_ars get "filtered";
             axr_ars set ["loadouts", false];
+            // ACE updated the worn (unique) items of the full list meanwhile: collapse again from it
+            [false] call axr_fnc_filterVirtual;
         };
     }] call CBA_fnc_addEventHandler;
 };

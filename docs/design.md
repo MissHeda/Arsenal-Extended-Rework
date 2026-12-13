@@ -236,6 +236,17 @@ root info for a missing class, picture file missing (checked lazily, when a butt
   then reads its model from the config, like ACEX (found by the offline comparison).
 - Duplicate tuples: the earlier class is unreachable in ACEX; the weak match (`first`) is repointed to the
   later class so it never leads to a class ACEX cannot reach (found by the offline comparison).
+- Every class with XtdGear data is in the index, also classes no Arsenal lists (scope below 2: 13,824 base
+  classes in BWSK Gear). They are known by name, make no button appear and no click leads to them, as in ACEX.
+- `seqKey` (sequence number -> tuple key) lets `axr_fnc_tupleOf` answer from the index without config reads.
+- Restricted Arsenal, weak match: one pass over the allowed classes of the model finds the first reachable
+  class per value (`fn_find.sqf`), cached while the Arsenal is open with that content. Worst case one pass over
+  the whitelist per model and opening (measured only in game).
+- ACE marks the worn class as "unique" in the tab when the Arsenal does not hold it. Such entries keep their
+  value in the collapsed lists, do not count for the "full Arsenal" test, and always keep a row.
+- Closing the loadout screen collapses the lists again from ACE's full list (ACE updates the unique items there).
+- Sort combos (IDC 16, 161) have `LBSelChanged` handlers that restore the model labels ACE's sorting wipes.
+- Found by a review without the builder's context (2026-12-13): the last five points and two `exitWith` slips.
 - Auto-detection splits class names at `_` only (no camelCase), and every differing token must be a word of
   `CfgAxrTokens`. Display-name-only evidence was dropped as unsafe.
 - Value buttons stay enabled (difference `grey-reason`); a value index of 250 or more gets IDCs from a separate

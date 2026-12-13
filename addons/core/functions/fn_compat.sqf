@@ -70,7 +70,8 @@ aceax_gearinfo_fnc_getModelOptions = {
     params ["_classRoot", "_model", ["_modelDefinition", configNull], ["_kind", "options"], ["_allowedItems", [], [[]]]];
     private _rec = [_classRoot, _model] call axr_fnc_recordByName;
     private _def = [_rec, _kind] call axr_fnc_modelDef;
-    if (count _allowedItems == 0 || {_kind != "options"}) exitWith {_def};
+    // a copy: callers of the original got fresh arrays and may change them
+    if (count _allowedItems == 0 || {_kind != "options"}) exitWith {+_def};
     private _names = _rec get "options";
     private _values = _allowedItems apply {[_classRoot, _x, _model, _names] call aceax_gearinfo_fnc_getConfigOptions};
     private _result = [];

@@ -6,6 +6,7 @@
  *   "models"   HashMap "<root>/<lower-case model>" -> record
  *   "classSeq" HashMap root -> HashMap lower-case class -> sequence number (order of indexing)
  *   "seqRec"   Array   sequence number -> record
+ *   "seqKey"   Array   sequence number -> tuple key of the class ("?" when it must be read from the config)
  *   "defects"  Array of [kind, root, model, detail] (capped), "stats" [models, classes, ms, defect count]
  * Record (HashMap):
  *   "key", "root", "name", "defined", "options" (names), "auto" false
@@ -26,6 +27,7 @@ private _validWeapon = uiNamespace getVariable "axr_fnc_validWeapon";
 private _models = createHashMap;
 private _classSeq = createHashMap;
 private _seqRec = [];
+private _seqKey = [];
 private _defects = [];
 private _defectCount = 0;
 private _fnc_defect = {
@@ -68,7 +70,7 @@ private _fnc_record = {
 // _info: the class that holds the option values. _listed: reachable by exact / weak match.
 // _counted: its values make buttons appear (visible in the Arsenal, or a hidden option).
 private _fnc_add = {
-    params ["_rec", "_cls", "_info", "_listed", "_hidden", "_counted", "_seqMap"];
+    params ["_rec", "_cls", "_info", "_listed", "_hidden", "_counted", "_seqMap", ["_keyIsExact", true]];
     private _ids = [];
     private _intern = _rec get "intern";
     private _strings = _rec get "strings";
@@ -113,6 +115,7 @@ private _fnc_add = {
     if (!_counted) then {_rec set ["u", (_rec get "u") + 1]};
     _seqMap set [toLowerANSI _cls, count _seqRec];
     _seqRec pushBack _rec;
+    _seqKey pushBack (["?", _key] select _keyIsExact);
 };
 
 {
@@ -137,12 +140,14 @@ private _fnc_add = {
             && {!isNumber (_x >> "scopeArsenal") || {getNumber (_x >> "scopeArsenal") == 2}}
             && {!_isWeapons || {[_x] call _validWeapon}};
         private _hidden = getNumber (_x >> "scopeHiddenArsenal") >= 1;
-        if (!_visible && {!_hidden}) then {continue};
         if (_model isNotEqualTo _lastModel) then {
             _lastModel = _model;
             _lastRec = [_root, _model] call _fnc_record;
         };
-        [_lastRec, _cls, _info, _visible, _hidden, true, _seqMap] call _fnc_add;
+        // a class no Arsenal lists (base classes, scope below 2) still belongs to its model, as in Arsenal
+        // Extended: known by name, but no click leads to it and it makes no button appear
+        // a root entry without a model: Arsenal Extended reads the values of such a class from the root entry
+        [_lastRec, _cls, _info, _visible, _hidden, _visible || _hidden, _seqMap, !isClass (_rootInfos >> _cls)] call _fnc_add;
     } forEach ("isText (_x >> 'XtdGearInfo' >> 'model')" configClasses _rootCfg);
 
     // 2. root XtdGearInfos entries (not filtered by scope, like Arsenal Extended)
@@ -169,7 +174,7 @@ private _fnc_add = {
 
 private _ms = round ((diag_tickTime - _t0) * 1000);
 private _index = createHashMapFromArray [
-    ["models", _models], ["classSeq", _classSeq], ["seqRec", _seqRec], ["defects", _defects],
+    ["models", _models], ["classSeq", _classSeq], ["seqRec", _seqRec], ["seqKey", _seqKey], ["defects", _defects],
     ["stats", [count _models, count _seqRec, _ms, _defectCount]]
 ];
 uiNamespace setVariable ["axr_index", _index];

@@ -66,11 +66,48 @@ if (_found == "") then {
         if (_found != "") exitWith {};
     } forEach (_strings select _opt);
 };
-// a restricted Arsenal: the first class may be missing while another one with the value is there
+// a restricted Arsenal: the first class may be missing while another one with the value is there.
+// One pass over the allowed classes of the model finds the first reachable class per value; the result is
+// kept for as long as the Arsenal is open with this content.
 if (_found == "" && {_mode != 0}) then {
+    private _list = _allowed param [[3, 2] select (_mode == 2), []];
+    private _cache = axr_ars getOrDefault ["firstA", createHashMap, true];
+    private _cacheKey = format ["%1|%2|%3|%4", _rec get "key", _mode, count _list, _list param [0, ""]];
+    private _firstA = _cache get _cacheKey;
+    if (isNil "_firstA") then {
+        _firstA = (_rec get "options") apply {[]};
+        private _need = 0;
+        {{if (!isNil "_x") then {_need = _need + 1}} forEach _x} forEach (_rec get "first");
+        private _got = 0;
+        private _auto = _rec get "auto";
+        private _seqMap = axr_classSeq getOrDefault [_rec get "root", axr_emptyMap];
+        {
+            if (_got >= _need) exitWith {};
+            private _c = _x;
+            private _ids = [];
+            if (_auto) then {
+                _ids = ([_rec, _c] call axr_fnc_tupleOf) select 1;
+            } else {
+                // only a class a click can reach counts (not one that lost its values to a later class)
+                private _seq = _seqMap get (toLowerANSI _c);
+                if (!isNil "_seq") then {
+                    private _k = axr_seqKey param [_seq, "?"];
+                    if ((_by getOrDefault [_k, ""]) isEqualTo _c) then {_ids = (_k splitString ",") apply {parseNumber _x}};
+                };
+            };
+            {
+                private _f = _firstA select _forEachIndex;
+                if (_x >= 0 && {(_f param [_x, ""]) == ""} && {((_rec get "first") select _forEachIndex) param [_x, ""] != ""}) then {
+                    _f set [_x, _c];
+                    _got = _got + 1;
+                };
+            } forEach _ids;
+        } forEach _list;
+        _cache set [_cacheKey, _firstA];
+    };
     {
-        private _values = ([_rec, _x] call axr_fnc_tupleOf) select 0;
-        if ((_values param [_opt, ""]) == _value) exitWith {_found = _x};
-    } forEach (_allowed param [[3, 2] select (_mode == 2), []]);
+        if (_x == _value) then {_found = (_firstA select _opt) param [_forEachIndex, ""]};
+        if (_found != "") exitWith {};
+    } forEach (_strings select _opt);
 };
 [_found, false]

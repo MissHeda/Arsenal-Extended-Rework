@@ -36,14 +36,24 @@ if (!isNil "_tab") then {
             private _shown = _rep getOrDefault [_key, ""];
             if (_shown != "" && {_shown != _worn} && {_worn in _source}) then {
                 private _list = _display displayCtrl 13;
+                private _rowShown = -1;
+                private _rowWorn = -1;
                 for "_i" from 0 to (lbSize _list) - 1 do {
-                    if ((_list lbData _i) == _shown) exitWith {
+                    private _data = _list lbData _i;
+                    if (_data == _shown) then {_rowShown = _i};
+                    if (_data == _worn) then {_rowWorn = _i};
+                };
+                if (_rowShown >= 0) then {
+                    if (_rowWorn >= 0) then {
+                        // ACE listed the worn class itself (unique item after a refresh): one row is enough
+                        _list lbDelete _rowShown;
+                    } else {
                         private _cfg = configFile >> _root >> _worn;
                         private _name = getText (_cfg >> "displayName");
-                        _list lbSetData [_i, _worn];
-                        _list lbSetText [_i, _name];
-                        _list lbSetTooltip [_i, format ["%1\n%2", _name, _worn]];
-                        _list lbSetPicture [_i, getText (_cfg >> "picture")];
+                        _list lbSetData [_rowShown, _worn];
+                        _list lbSetText [_rowShown, _name];
+                        _list lbSetTooltip [_rowShown, format ["%1\n%2", _name, _worn]];
+                        _list lbSetPicture [_rowShown, getText (_cfg >> "picture")];
                     };
                 };
                 _collapsed deleteAt _shown;

@@ -31,6 +31,7 @@ class AxrEngine:
         self._models = {}                          # "<root>/<lower model>" -> _Rec
         self._class_seq = {r: {} for r in _ROOTS}  # root -> {lower class: seq}
         self._seq_rec = []
+        self._seq_key = []
         self._moddef = {}                          # root -> {lower model: (name, def)}
         self._infol = {}
         self.defects = []
@@ -96,7 +97,7 @@ class AxrEngine:
                 self.defects.append(("model-undefined", root, model, ""))
         return rec
 
-    def _add(self, rec, cls, info, listed, hidden, counted, seq_map):
+    def _add(self, rec, cls, info, listed, hidden, counted, seq_map, key_exact=True):
         ids = []
         for oi, o in enumerate(rec.options):
             value = self._text(info, o)
@@ -126,6 +127,7 @@ class AxrEngine:
             rec.u += 1
         seq_map[_lc(cls)] = len(self._seq_rec)
         self._seq_rec.append(rec)
+        self._seq_key.append(key if key_exact else None)
 
     def _build_index(self):
         for root in _ROOTS:
@@ -146,9 +148,8 @@ class AxrEngine:
                     continue
                 visible = self._visible(r, is_weapons)
                 hidden = r["scopeHiddenArsenal"] >= 1
-                if not visible and not hidden:
-                    continue
-                self._add(self._record(root, model), r["name"], r["classInfo"], visible, hidden, True, seq_map)
+                self._add(self._record(root, model), r["name"], r["classInfo"], visible, hidden, visible or hidden, seq_map,
+                          ri is None)
             # 2. root XtdGearInfos entries, in their own order
             with_ri = [r for r in recs if r["rootInfo"] is not None]
             with_ri.sort(key=lambda r: (r.get("rootInfoIndex") is None, r.get("rootInfoIndex") or 0))
@@ -197,6 +198,10 @@ class AxrEngine:
         return r["classInfo"] if r["exists"] else None
 
     def _tuple_of(self, rec, cls):
+        seq = self._class_seq.get(rec.root, {}).get(_lc(cls))
+        if seq is not None and self._seq_rec[seq] is rec and self._seq_key[seq] is not None:
+            ids = list(self._seq_key[seq])
+            return [rec.strings[oi][i] for oi, i in enumerate(ids)], ids
         info = self._info(rec.root, cls)
         values = [self._text(info, o) for o in rec.options]
         ids = [rec.intern[i].get(v, -1) for i, v in enumerate(values)]
@@ -281,11 +286,24 @@ class AxrEngine:
                         found = c
                         break
         if found == "" and mode != 0:
+            lst = allowed[3 if mode == 1 else 2]
+            ck = ("firstA", rec.key, mode, len(lst), lst[0] if lst else "", id(lst))
+            first_a = self._present_cache.get(ck)
+            if first_a is None:
+                first_a = [dict() for _ in rec.options]
+                seq_map = self._class_seq[rec.root]
+                for c in lst:
+                    seq = seq_map.get(_lc(c))
+                    if seq is None or self._seq_key[seq] is None or rec.by_tuple.get(self._seq_key[seq]) != c:
+                        continue
+                    for oi, k in enumerate(self._seq_key[seq]):
+                        if k >= 0 and k not in first_a[oi] and k in rec.first[oi]:
+                            first_a[oi][k] = c
+                self._present_cache[ck] = first_a
             vl = _lc(value)
-            for c in allowed[3 if mode == 1 else 2]:
-                values = self._tuple_of(rec, c)[0]
-                if opt < len(values) and _lc(values[opt]) == vl:
-                    found = c
+            for k, s in enumerate(rec.strings[opt]):
+                if _lc(s) == vl and first_a[opt].get(k, "") != "":
+                    found = first_a[opt][k]
                     break
         return found, False
 
@@ -325,7 +343,7 @@ class AxrEngine:
         if mode == 1 and len(lst) >= rec.n and rec.u == 0:
             return rec.present
         if len(lst) + len(hidden_keys) == 0:
-            return None
+            return rec.present
         present = [set() for _ in rec.options]
         for key in hidden_keys:
             for oi, i in enumerate(key):

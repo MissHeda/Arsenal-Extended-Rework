@@ -13,7 +13,7 @@ private _m = [_root, _cls] call axr_fnc_modelOf;
 if (isNil "_m") exitWith {["left"] call axr_fnc_uiShow};
 private _rec = _m select 0;
 private _key = _rec get "key";
-["left", _rec, _cls, [1, _cfgTab, _source, _allowed getOrDefault [_key, []], _full], str _cur] call axr_fnc_uiShow;
+["left", _rec, _cls, [1, _cfgTab, _source, _allowed getOrDefault [_key, []], _full], format ["%1|%2", _cur, _ars getOrDefault ["fgen", 0]]] call axr_fnc_uiShow;
 
 if (axr_rememberVariant && {_cls in _source}) then {
     private _last = profileNamespace getVariable ["axr_lastVariant", createHashMap];

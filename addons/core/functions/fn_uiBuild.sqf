@@ -44,7 +44,8 @@ if (_mode == 1 && {_allowed param [4, true]}) then {
         private _hiddenKeys = if (_mode == 1) then {keys (_rec get "hidden")} else {[]};
         // the Arsenal holds every class of the model: same result as the index, no scan
         if (_mode == 1 && {count _list >= (_rec getOrDefault ["n", 1e12])} && {(_rec getOrDefault ["u", 0]) == 0}) exitWith {_present = _rec get "present"};
-        if (count _list + count _hiddenKeys == 0) exitWith {};
+        // no class of the model in this Arsenal: list what the index knows, never a value without a class
+        if (count _list + count _hiddenKeys == 0) exitWith {_present = _rec get "present"};
         private _cacheKey = format ["%1|%2|%3", _side, _rec get "key", _st get "stamp"];
         private _known = (_ars get "presentCache") get _cacheKey;
         if (!isNil "_known") exitWith {_present = _known};
