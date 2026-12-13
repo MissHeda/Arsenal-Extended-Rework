@@ -22,6 +22,7 @@ private _previousClass = _st getOrDefault ["cls", ""];
 if (_mode isNotEqualTo (_st get "mode")) then {["right"] call axr_fnc_uiShow};
 _st set ["mode", _mode];
 _st set ["gen", (_st get "gen") + 1];
+axr_ars deleteAt "firstA2";   // the weak-match cache of the old list (fn_find)
 _st set ["attAllowed", createHashMap];
 if (_mode == "" || {isNull _unit}) exitWith {};
 

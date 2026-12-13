@@ -302,7 +302,7 @@ class AxrEngine:
                 self._present_cache[ck] = first_a
             vl = _lc(value)
             for k, s in enumerate(rec.strings[opt]):
-                if _lc(s) == vl and first_a[opt].get(k, "") != "":
+                if _lc(s) == vl and first_a[opt].get(k, "") != "" and ok(first_a[opt][k]):
                     found = first_a[opt][k]
                     break
         return found, False
@@ -547,7 +547,9 @@ def known_differences(root, cls, optname, value, a, b, context):
         ta, tf, tb = a.get("targets") or [], free.get("targets") or [], b.get("targets") or []
         same_free = bool(a.get("exact")) == bool(free["exact"]) and bool(a.get("enabled")) == bool(free["enabled"]) \
             and ((not ta and not tf) or (len(tf) == 1 and tf[0] in ta))
-        if same_free and all(inside(c) for c in tb) and (not ta or not tb or tb[0] not in ta or not b.get("exact")):
+        # the defining condition: the class this mod would pick without the whitelist is not in the Arsenal
+        outside = bool(tf) and not inside(tf[0])
+        if same_free and outside and all(inside(c) for c in tb):
             return "whitelist"
         return None
     return None

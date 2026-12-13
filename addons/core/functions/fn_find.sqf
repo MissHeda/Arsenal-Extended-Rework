@@ -71,7 +71,8 @@ if (_found == "") then {
 // kept for as long as the Arsenal is open with this content.
 if (_found == "" && {_mode != 0}) then {
     private _list = _allowed param [[3, 2] select (_mode == 2), []];
-    private _cache = axr_ars getOrDefault ["firstA", createHashMap, true];
+    // one cache per kind of list: the right panel empties its own whenever its list is filled again
+    private _cache = axr_ars getOrDefault ["firstA" + str _mode, createHashMap, true];
     private _cacheKey = format ["%1|%2|%3|%4", _rec get "key", _mode, count _list, _list param [0, ""]];
     private _firstA = _cache get _cacheKey;
     if (isNil "_firstA") then {
@@ -106,7 +107,10 @@ if (_found == "" && {_mode != 0}) then {
         _cache set [_cacheKey, _firstA];
     };
     {
-        if (_x == _value) then {_found = (_firstA select _opt) param [_forEachIndex, ""]};
+        if (_x == _value) then {
+            private _c = (_firstA select _opt) param [_forEachIndex, ""];
+            if (_c != "" && {_c call _fnc_ok}) then {_found = _c};
+        };
         if (_found != "") exitWith {};
     } forEach (_strings select _opt);
 };

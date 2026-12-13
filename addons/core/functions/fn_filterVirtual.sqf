@@ -123,7 +123,8 @@ if (_warm) exitWith {
     if (axr_debug) then {[0, format ["full Arsenal lists prepared in %1 ms", round ((diag_tickTime - _t0) * 1000)]] call axr_fnc_log};
 };
 axr_ars set ["fgen", (axr_ars getOrDefault ["fgen", 0]) + 1];   // panels built for the old content are rebuilt
-axr_ars deleteAt "firstA";
+axr_ars deleteAt "firstA1";
+axr_ars deleteAt "firstA2";
 axr_ars set ["initial", _initial];
 axr_ars set ["filtered", _filtered];
 ace_arsenal_virtualItems = _filtered;

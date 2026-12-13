@@ -57,7 +57,8 @@ if (!isNil "_tab") then {
                     };
                 };
                 _collapsed deleteAt _shown;
-                _collapsed set [_worn, nil];
+                private _value = _source get _worn;
+                if (isNil "_value") then {_collapsed set [_worn, nil]} else {_collapsed set [_worn, _value]};
                 _rep set [_key, _worn];
             };
         };
