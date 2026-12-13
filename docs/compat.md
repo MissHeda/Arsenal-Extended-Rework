@@ -166,8 +166,21 @@ Named as the offline comparison (`tools/verify/compare.py`) reports them.
 Arsenal does not hold it; this mod keeps the row of a class the Arsenal holds (ACE itself does not list the worn
 class either). The option panel still appears for the worn item.
 
-Result of the offline comparison on 2026-12-13 (sampled mode, see `tools/verify/README.md`): no unexplained
-difference in `acex_core`, `compat_acebi`, `compat_rhs`, `compat_usp`, `bwsk_weapons`, `bwsk_vehicles`.
+Result of the offline comparison on 2026-12-13 at commit 3a8f452 (sampled mode, see `tools/verify/README.md`):
+no unexplained difference in all seven datasets, 3,962,351 comparisons.
+
+| dataset | models | classes | comparisons | intentional |
+|---|---|---|---|---|
+| `acex_core` | 1 | 7 | 197 | 1 `whitelist` |
+| `compat_acebi` | 191 | 818 | 45,498 | 355 `whitelist` |
+| `compat_rhs` | 158 | 1,115 | 68,685 | 4,271 `whitelist`, 2 `checked-never-grey` |
+| `compat_usp` | 86 | 26,459 | 1,669,869 | 217,819 `whitelist` |
+| `bwsk_weapons` | 70 | 311 | 10,874 | 62 `whitelist`, 37 `unused-values` |
+| `bwsk_gear` (with the call sign helmets, gear commit 464d6977) | 61 | 545,465 | 2,167,225 | 179,234 `whitelist`, 72 `model-case` |
+| `bwsk_vehicles` | 0 | 0 | 3 | - |
+
+`whitelist` is only counted when ACEX gives the answer this mod gives without a whitelist, the class behind that
+answer is not in the Arsenal, and this mod's own answer is.
 
 ## BWSK on day one (before the BWSK session removes its copies)
 
