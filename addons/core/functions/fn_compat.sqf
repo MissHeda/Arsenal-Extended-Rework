@@ -374,7 +374,10 @@ aceax_arsenal_fnc_onSelChangedLeft = {
     private _left = axr_ars get "left";
     if (!isNil "_left") then {_left set ["sig", ""]};
 };
-aceax_arsenal_fnc_sortPanel = {_this call ace_arsenal_fnc_sortPanel};
+aceax_arsenal_fnc_sortPanel = {
+    _this call ace_arsenal_fnc_sortPanel;
+    if (!isNil "axr_ars") then {axr_ars set ["decorate", true]};
+};
 aceax_arsenal_fnc_onLeftPanelFilled = {_this call axr_fnc_leftFilled};
 aceax_arsenal_fnc_filterVirtualItems = {[false] call axr_fnc_filterVirtual};
 aceax_arsenal_fnc_onArsenalClose = {_this call ace_arsenal_fnc_onArsenalClose};

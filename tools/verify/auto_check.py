@@ -110,9 +110,23 @@ def identity(root, c, vehicles, strict_model):
     return str(parts)
 
 
-def detect(L, tokens, strings, strict_model=True, split=None):
+_CAMEL = re.compile(r"^(.+[a-z0-9])([A-Z][A-Z0-9]*[a-z0-9]*)$")
+
+
+def name_parts(name, tokens, camel=True):
+    """class name -> lower-case tokens; "ChalkRed" gives chalk, red when red is a variant word"""
+    out = []
+    for part in name.split("_"):
+        m = _CAMEL.match(part) if camel and part != part.lower() else None
+        if m and len(m.group(1)) >= 3 and m.group(2).lower() in tokens:
+            out += [m.group(1).lower(), m.group(2).lower()]
+        else:
+            out.append(part.lower())
+    return out
+
+
+def detect(L, tokens, strings, strict_model=True, camel=True):
     """-> families: list of dict(root, key, label, members=[(class, token, addon group)]), candidates per root"""
-    split = split or (lambda lc: lc.split("_"))
     families = []
     cand_all = {}
     vehicles = L.root.sub("CfgVehicles")
@@ -140,7 +154,7 @@ def detect(L, tokens, strings, strict_model=True, split=None):
             if num(c, "axr_noGroup") == 1:
                 continue
             by_name[lc] = len(cands)
-            cands.append((c.name, split(lc), c, len(cands)))
+            cands.append((c.name, name_parts(c.name, tokens, camel and not strict_model), c, len(cands)))
         cand_all[root] = cands
 
         buckets = {}
@@ -301,16 +315,16 @@ def main(argv):
                 for m in f["members"]:
                     w("      %-44s %-8s %s" % (m[0], m[1] or "(base)", m[2]))
     if "--compare" in argv:
-        strict_f, _ = detect(L, tokens, strings, strict_model=True)
+        strict_f, _ = detect(L, tokens, strings, strict_model=strict, camel=False)
         known = {tuple(sorted(m[0] for m in f["members"])) for f in strict_f}
         w("")
-        w("== families of the base game / CBA / ACE that only the relaxed rule finds")
+        w("== families that only splitting at a capitalised variant word finds (ACE_ChalkRed)")
         for f in families:
-            if all(m[3] == "base" for m in f["members"]) and tuple(sorted(m[0] for m in f["members"])) not in known:
+            if tuple(sorted(m[0] for m in f["members"])) not in known:
                 w("  %-11s %-34s %s" % (f["root"], f["key"], f["label"]))
                 for m in f["members"]:
                     w("      %-44s %-8s %s" % (m[0], m[1] or "(base)", m[2]))
-    own = [g for g in groups if g != "base"] or groups
+    own = groups if "--near-base" in argv else ([g for g in groups if g != "base"] or groups)
     misses, unknown = near_misses(L, families, cand_all, tokens, strings, own)
     w("")
     w("== near misses (same display name up to a trailing bracket, not grouped): %d" % len(misses))

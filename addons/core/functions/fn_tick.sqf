@@ -24,6 +24,25 @@ if (axr_enableArsenal) then {
         _left set ["sig", _sig];
         [_worn] call axr_fnc_leftSync;
     };
+    // the label of the model to the right of every row that has one, grey, as Arsenal Extended shows it
+    // (ACE draws the right-hand text of a row invisibly and empties it when it sorts)
+    if (_ars getOrDefault ["decorate", false]) then {
+        _ars set ["decorate", false];
+        if (axr_rowLabel && {!isNil "_tab"}) then {
+            private _root = _tab select 0;
+            for "_i" from 0 to (lbSize _list) - 1 do {
+                private _m = [_root, _list lbData _i, false] call axr_fnc_modelOf;
+                if (!isNil "_m" && {!((_m select 0) getOrDefault ["auto", false])}) then {
+                    private _label = (_m select 0) getOrDefaultCall ["label", {
+                        getText (configFile >> "XtdGearModels" >> ((_m select 0) get "root") >> ((_m select 0) get "name") >> "label")
+                    }, true];
+                    _list lbSetTextRight [_i, _label];
+                    _list lbSetColorRight [_i, [0.5, 0.5, 0.5, 1]];
+                    _list lbSetSelectColorRight [_i, [0, 0, 0, 1]];
+                };
+            };
+        };
+    };
 };
 
 private _mode = _right get "mode";

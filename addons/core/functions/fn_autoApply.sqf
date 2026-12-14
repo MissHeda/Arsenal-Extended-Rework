@@ -32,7 +32,7 @@ private _variantLabel = localize "STR_axr_variant";
         _present pushBack true;
         _valueOf set [toLowerANSI _cls, _token];
         _classOf set [_token, _cls];
-        _values pushBack [_token, _tokenLabel, "", "", _name, [], "", 0, "", 2];
+        _values pushBack [_token, _tokenLabel, "", "", "", [], "", 0, "", 2];
     } forEach _members;
     private _rec = createHashMapFromArray [
         ["key", _key], ["root", _root], ["name", _key], ["defined", false], ["auto", true], ["n", count _members], ["label", _label],

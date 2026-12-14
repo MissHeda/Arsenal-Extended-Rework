@@ -27,8 +27,9 @@ has been seen in the game yet.** See the test list below.
   `CfgAxrTokens`, and item type, armour, capacity, magazines and muzzles must be equal (model file and mass may
   differ: most mods ship one p3d per colour).
 - Mod checklist and "sort by mod" (moved here from BWSK Gear).
-- The option panel looks and behaves like Arsenal Extended's (nothing added to it). Under the hood: last
-  variant remembered per family, deterministic weak match (closest variant).
+- The option panel looks and behaves like Arsenal Extended's (nothing added to it), the grey model label in
+  the list rows included (setting "Model label in the item list"). Under the hood: last variant remembered
+  per family, deterministic weak match (closest variant).
 - Intended differences in behaviour, with names: [docs/compat.md](docs/compat.md). Design: [docs/design.md](docs/design.md).
 
 ## Settings (CBA, "Arsenal Extended Rework")

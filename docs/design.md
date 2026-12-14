@@ -177,13 +177,17 @@ classes without explicit data.
 
 1. Class names are split at `_`. Classes whose token lists are equal except for one position (or where one
    class lacks that token) form a candidate group when every differing token is in the token dictionary
-   (colours, camouflage patterns; `CfgAxrTokens` in config, extendable by mods).
+   (colours, camouflage patterns; `CfgAxrTokens` in config, extendable by mods). A dictionary word glued to
+   the end of a token counts when it starts with a capital after a small letter or digit and at least three
+   characters stay in front (`ACE_ChalkRed` -> chalk + red; `Titan` is not ti + tan).
 2. Inside such a group the classes must be the same item otherwise: item kind (`type`, `ItemInfo >> type`),
    `ItemInfo >> armor`, `containerClass`, `magazines[]`, `muzzles[]`, for backpacks `maximumLoad` and
    `vehicleClass`. Model file and mass are not compared: the first version did (2026-12-13) and found not
    one of the 118 colour families of BWSK Weapons, where every colour has its own p3d, and one family lost a
    member to a mass typed differently. Measured with `tools/verify/auto_check.py`: base game + CBA + ACE 115
-   -> 131 families, BWSK Weapons 0 -> 119, all read through by hand, no wrong group.
+   -> 133 families, BWSK Weapons 0 -> 119. The 18 new base families were read one by one and are colour or
+   camouflage variants; the BWSK list was read through. The price: a variant with other mass joins its family
+   (`H_HelmetB_camo`, mass 40, with `H_HelmetB`, mass 30). Not seen in the game yet.
 3. A family needs at least 2 members and no two members with the same token. A class belongs to one family;
    larger families and tokens further right win.
 4. Display name of the family = the common part of the display names, cut back to whole words and closed
@@ -200,7 +204,7 @@ Dump: `[] call axr_fnc_dumpAuto` writes every family to the RPT and the clipboar
 
 `axr_enableArsenal` (left option panel), `axr_enableRightPanel`, `axr_enableContainerGroups`,
 `axr_enableAuto`, `axr_enableChecklist`, `axr_enableIngame`, `axr_blacklistAuto` (wildcards, excluded from
-detection), `axr_blacklistGroup` (wildcards, never grouped at all), `axr_rememberVariant`,
+detection), `axr_blacklistGroup` (wildcards, never grouped at all), `axr_rememberVariant`, `axr_rowLabel` (grey model label in the list rows, as ACEX),
 `axr_debug`. Wildcards: `*` and `?`, comma or space separated, case-insensitive.
 
 ACEX has no CBA settings (checked in its source), so there are none to keep.
@@ -259,8 +263,9 @@ root info for a missing class, picture file missing (checked lazily, when a butt
 - Auto-detection splits class names at `_` only (no camelCase), and every differing token must be a word of
   `CfgAxrTokens`. Display-name-only evidence was dropped as unsafe.
 - 2026-12-14, after the first test in the game: the panel was taken back to ACEX's look and behaviour (no
-  "apply to all" button, no filter box, no model label in the list rows, tooltip = description only, no
-  messages, unavailable values disabled), and auto-detection no longer wants the same model file and mass
+  "apply to all" button, no filter box, tooltip = description only, no messages, unavailable values
+  disabled; the model label is written grey into every row of a model as ACEX does, not only shown on the
+  selected one), and auto-detection no longer wants the same model file and mass
   (section 8).
 - A value index of 250 or more gets IDCs from a separate
   range (9700000 left, 9660000 right) instead of colliding with the next option.

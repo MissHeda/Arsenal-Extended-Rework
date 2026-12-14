@@ -41,8 +41,7 @@ private _name = _rec get "name";
         } forEach (_option select 7);
         if (isNull _edit) then {
             _check cbSetChecked (_value == _current);
-            _check ctrlEnable _enabled;
-            _button ctrlEnable _enabled;
+            _check ctrlEnable _enabled;   // Arsenal Extended leaves the button of a texture value alone
         } else {
             if (ctrlText _edit isNotEqualTo _current) then {_edit ctrlSetText _current};
             _edit ctrlEnable _enabled;

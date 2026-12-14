@@ -111,6 +111,16 @@
             <English>The list shows the variant you picked last time instead of the first one.</English>
             <German>Die Liste zeigt die zuletzt gewählte Variante statt der ersten.</German>
         </Key>
+        <Key ID="STR_axr_set_axr_rowLabel">
+            <Original>Model label in the item list</Original>
+            <English>Model label in the item list</English>
+            <German>Modell-Label in der Gegenstandsliste</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_rowLabel_tip">
+            <Original>Shows the label of the model in grey to the right of every row that has variants, as Arsenal Extended does. Takes effect when the list is filled again.</Original>
+            <English>Shows the label of the model in grey to the right of every row that has variants, as Arsenal Extended does. Takes effect when the list is filled again.</English>
+            <German>Zeigt rechts in jeder Zeile mit Varianten grau das Label des Modells, wie Arsenal Extended. Wirkt, sobald die Liste neu gefüllt wird.</German>
+        </Key>
         <Key ID="STR_axr_sub_arsenal">
             <Original>Arsenal</Original>
             <English>Arsenal</English>

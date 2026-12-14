@@ -6,7 +6,9 @@
  *
  * Two classes are only put together when
  *  - both are visible in the Arsenal (scope 2), have no XtdGear data and did not opt out (axr_autoDetect = 0),
- *  - their names, split at "_", are equal except at one position (or one of them lacks that token),
+ *  - their names, split at "_", are equal except at one position (or one of them lacks that token);
+ *    a variant word at the end of a token counts as a token of its own when it starts with a capital after a
+ *    small letter or digit (ACE_ChalkRed -> ace, chalk, red; Titan is not "ti" + "tan"),
  *  - every token at that position is a known variant word (CfgAxrTokens, mods can add words),
  *  - they are the same item otherwise: same item type, armour, capacity, magazines and muzzles.
  *    Model file and mass may differ: most mods ship one p3d per colour, and the mass of a colour is now and
@@ -48,6 +50,8 @@ private _fnc_identity = {
 // (the slash is written as \x2F: a "/" in a pattern starts its flags)
 private _separator = "[\s\(\)\[\]\-,:\x2F+|]";
 private _word = "[^\s\(\)\[\]\-,:\x2F+|]";
+// stem and last capitalised word of a name token; the "/" at the end: no flags, so case matters
+private _camel = "^(.+[a-z0-9])([A-Z][A-Z0-9]*[a-z0-9]*)$/";
 private _families = [];
 {
     private _root = _x;
@@ -67,7 +71,24 @@ private _families = [];
         if (isNumber (_x >> "axr_autoDetect") && {getNumber (_x >> "axr_autoDetect") == 0}) then {continue};
         if (getNumber (_x >> "axr_noGroup") == 1) then {continue};
         _byName set [_lc, count _candidates];
-        _candidates pushBack [_cls, _lc splitString "_", _x, count _candidates];
+        private _parts = [];
+        {
+            private _part = toLowerANSI _x;
+            // "ChalkRed": the last capitalised word, when it is a variant word and at least 3 characters stay
+            private _split = if (_part isEqualTo _x) then {[]} else {_x regexFind [_camel]};
+            if (_split isNotEqualTo []) then {
+                private _stem = ((_split select 0) select 1) select 0;
+                private _tail = toLowerANSI (((_split select 0) select 2) select 0);
+                if (count _stem >= 3 && {_tail in _tokens}) then {
+                    _parts append [toLowerANSI _stem, _tail];
+                } else {
+                    _parts pushBack _part;
+                };
+            } else {
+                _parts pushBack _part;
+            };
+        } forEach (_cls splitString "_");
+        _candidates pushBack [_cls, _parts, _x, count _candidates];
     } forEach (_condition configClasses (configFile >> _root));
 
     // buckets: name with one token position replaced by "*" -> [[candidate index, token], ...]
