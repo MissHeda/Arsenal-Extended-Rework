@@ -16,3 +16,13 @@ extends = "default"
 workshop = [
     "2939048233", # ACE3 Arsenal Extended - Vanilla (and ACE): data only, requires aceax_gearinfo
 ]
+
+# `hemtt launch bwsk` -> plus the three BWSK mods (weapons, gear, vehicles) from their local release builds
+# (`hemtt release` in each checkout). Arsenal Extended Core is left out on purpose: this mod stands in for it.
+[bwsk]
+extends = "default"
+parameters = [
+    "-mod=C:\\Users\\Heda\\GitHub Repos\\Bundeswehr-Spezialkraefte\\.hemttout\\release",
+    "-mod=C:\\Users\\Heda\\GitHub Repos\\Bundeswehr-Spezialkraefte-gear\\.hemttout\\release",
+    "-mod=C:\\Users\\Heda\\GitHub Repos\\Bundeswehr-Spezialkraefte-vehicles\\.hemttout\\release",
+]

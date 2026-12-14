@@ -77,7 +77,13 @@ hemtt launch
 hemtt launch compat
 ```
 
-`hemtt launch` starts Arma with CBA and ACE and this mod; `compat` adds the ACEX data mod for vanilla / ACE gear.
+```powershell
+hemtt launch bwsk
+```
+
+`hemtt launch` starts Arma with CBA and ACE and this mod; `compat` adds the ACEX data mod for vanilla / ACE gear;
+`bwsk` adds the BWSK weapons, gear and vehicles mods from their local release builds (paths in
+`.hemtt/launch.toml`). Arsenal Extended Core is never loaded: this mod stands in for it.
 
 ## Test list (in this order)
 
