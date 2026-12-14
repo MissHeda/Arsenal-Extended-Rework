@@ -32,7 +32,10 @@ Unexplained differences are written to `local/verify_diff_<dataset>.jsonl`.
 - It compares two Python programs. The mirror was written from the SQF by the builder; a slip in the SQF that
   the mirror does not repeat stays invisible. `axr_fnc_selfTest` in the game compares the shipped index with a
   brute-force search over the live config.
-- Not modelled: auto-detected families, the blacklist settings, texture options, the right panel, container
+- Auto-detected families have their own tool: `auto_check.py` ports the rules of `fn_autoBuild.sqf` and lists
+  the families found and the near misses per group of addons (`--groups base bwsk_weapons`, `--strict` = the
+  rule before 2026-12-14, `--compare`). Keep its rules in step with the SQF by hand.
+- Not modelled here: auto-detected families, the blacklist settings, texture options, the right panel, container
   rows, everything visual, event order, timing.
 - `aceListed` (which classes ACE lists in which tab) is derived from config by `dataset.py`, not taken from a
   running ACE.

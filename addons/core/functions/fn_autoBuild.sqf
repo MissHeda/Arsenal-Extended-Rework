@@ -4,12 +4,14 @@
  * Runs once at XEH preStart and stores plain data in uiNamespace (variable axr_auto); the settings
  * (on / off, blacklists) are applied later by axr_fnc_autoApply.
  *
- * Conservative on purpose. Two classes are only put together when
+ * Two classes are only put together when
  *  - both are visible in the Arsenal (scope 2), have no XtdGear data and did not opt out (axr_autoDetect = 0),
  *  - their names, split at "_", are equal except at one position (or one of them lacks that token),
  *  - every token at that position is a known variant word (CfgAxrTokens, mods can add words),
- *  - they are the same item otherwise: same model file, item type, mass, capacity, magazines,
- *    and for uniforms the same uniform model.
+ *  - they are the same item otherwise: same item type, armour, capacity, magazines and muzzles.
+ *    Model file and mass may differ: most mods ship one p3d per colour, and the mass of a colour is now and
+ *    then typed differently (measured on BWSK Weapons: with "same model file" not one of its 118 colour
+ *    families was found, see tools/verify/auto_check.py).
  * A class belongs to one family at most; larger families and tokens further right win.
  *
  * Stored: Array of [root, key, label, [[class, token, token label, display name], ...]] in config order.
@@ -32,20 +34,20 @@ if (_baseLabel == "") then {_baseLabel = "Standard"};
 private _fnc_identity = {
     params ["_root", "_cfg"];
     private _info = _cfg >> "ItemInfo";
-    private _parts = [getText (_cfg >> "model"), getNumber (_cfg >> "type"), getNumber (_cfg >> "mass")];
+    private _parts = [getNumber (_cfg >> "type")];
     if (_root == "CfgWeapons") then {
         _parts append [
-            getNumber (_info >> "type"), getNumber (_info >> "mass"), getText (_info >> "uniformModel"),
-            getText (_info >> "containerClass"), getNumber (_cfg >> "WeaponSlotsInfo" >> "mass"),
-            getArray (_cfg >> "magazines"), getArray (_cfg >> "muzzles"), configName (inheritsFrom _info)
+            getNumber (_info >> "type"), getText (_info >> "containerClass"), getArray (_cfg >> "magazines"),
+            getArray (_cfg >> "muzzles"), getNumber (_info >> "armor")
         ];
-        private _uniform = getText (_info >> "uniformClass");
-        if (_uniform != "") then {_parts pushBack getText (configFile >> "CfgVehicles" >> _uniform >> "model")};
     };
     if (_root == "CfgVehicles") then {_parts append [getNumber (_cfg >> "maximumLoad"), getText (_cfg >> "vehicleClass")]};
     toLowerANSI str _parts
 };
 
+// (the slash is written as \x2F: a "/" in a pattern starts its flags)
+private _separator = "[\s\(\)\[\]\-,:\x2F+|]";
+private _word = "[^\s\(\)\[\]\-,:\x2F+|]";
 private _families = [];
 {
     private _root = _x;
@@ -141,16 +143,27 @@ private _families = [];
         if (_out) then {continue};
         {_taken set [_x select 0, true]} forEach _free;
 
-        // family name: what the display names have in common at the start
+        // family name: what the display names have in common at the start, cut back to whole words and
+        // closed brackets ("EOTech XPS3 (Schwarz)" / "EOTech XPS3 (Sand)" -> "EOTech XPS3", not "EOTech XPS3 (S")
+        forceUnicode 0;
         private _label = _names select 0;
         {
             private _n = (count _label) min (count _x);
             private _i = 0;
-            while {_i < _n && {(_label select [_i, 1]) == (_x select [_i, 1])}} do {_i = _i + 1};
+            while {_i < _n && {(_label select [_i, 1]) isEqualTo (_x select [_i, 1])}} do {_i = _i + 1};
             _label = _label select [0, _i];
         } forEach _names;
-        _label = _label regexReplace ["[\s\(\[\-,:/]+$", ""];
+        private _n = count _label;
+        private _inWord = false;
+        if (_n > 0 && {!((_label select [_n - 1, 1]) regexMatch _separator)}) then {
+            {if (count _x > _n && {!((_x select [_n, 1]) regexMatch _separator)}) exitWith {_inWord = true}} forEach _names;
+        };
+        if (_inWord) then {_label = _label regexReplace [_word + "+$", ""]};
+        _label = _label regexReplace [_separator + "+$", ""];
+        _label = _label regexReplace ["[\(\[][^\)\]]*$", ""];
+        _label = _label regexReplace [_separator + "+$", ""];
         if (count _label < 3) then {_label = _names select 0};
+        forceUnicode -1;
         _families pushBack [_root, _root + "/~" + _key, _label, _members];
     } forEach _found;
 } forEach ["CfgWeapons", "CfgVehicles", "CfgGlasses"];

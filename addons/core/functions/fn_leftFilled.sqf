@@ -64,5 +64,4 @@ if (!isNil "_tab") then {
         };
     };
 };
-_ars set ["decorate", true];
 (_ars get "left") set ["sig", ""];

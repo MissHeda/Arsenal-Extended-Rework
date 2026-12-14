@@ -24,21 +24,6 @@ if (axr_enableArsenal) then {
         _left set ["sig", _sig];
         [_worn] call axr_fnc_leftSync;
     };
-    if (_ars get "decorate") then {
-        _ars set ["decorate", false];
-        if (!isNil "_tab") then {
-            private _root = _tab select 0;
-            for "_i" from 0 to (lbSize _list) - 1 do {
-                private _m = [_root, _list lbData _i, false] call axr_fnc_modelOf;
-                if (!isNil "_m") then {
-                    private _label = (_m select 0) getOrDefaultCall ["label", {
-                        getText (configFile >> "XtdGearModels" >> ((_m select 0) get "root") >> ((_m select 0) get "name") >> "label")
-                    }, true];
-                    _list lbSetTextRight [_i, _label];
-                };
-            };
-        };
-    };
 };
 
 private _mode = _right get "mode";

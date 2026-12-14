@@ -82,15 +82,12 @@ _st set ["textures", _textures];
 private _cfg = configFile >> "XtdGearModels" >> (_rec get "root") >> (_rec get "name");
 private _idcGroup = _st get "idcGroup";
 (_group controlsGroupCtrl (_idcGroup + 1)) ctrlSetText (_rec getOrDefaultCall ["label", {getText (_cfg >> "label")}, true]);
-(_group controlsGroupCtrl (_idcGroup + 2)) ctrlSetText (if (_rec get "auto") then {localize "STR_axr_autoFamily"} else {getText (_cfg >> "author")});
-if (_isLeft) then {
-    private _applyAll = _display ctrlCreate ["axr_ui_smallButton", -1, _group];
-    _applyAll ctrlSetText localize "STR_axr_applyAll";
-    _applyAll ctrlSetTooltip localize "STR_axr_applyAll_tip";
-    _applyAll ctrlAddEventHandler ["ButtonClick", {call axr_fnc_applyAll}];
-    _applyAll ctrlCommit 0;
-    _ctrls pushBack _applyAll;
-};
+// second line: the author, as in Arsenal Extended (a detected family has no model entry: the item's author)
+(_group controlsGroupCtrl (_idcGroup + 2)) ctrlSetText (if (_rec get "auto") then {
+    getText (configFile >> (_rec get "root") >> ((_rec get "members") param [0, ""]) >> "author")
+} else {
+    getText (_cfg >> "author")
+});
 
 // blocks in the order the model asks for (axr_uiOrder[], else bwsk_uiOrder[]), the rest in config order
 private _all = [];
@@ -111,7 +108,10 @@ private _titleBase = _st get "titleBase";
 private _valueBase = _st get "valueBase";
 private _overflow = _st get "overflowBase";
 private _focusVar = ["ace_arsenal_rightSearchbarFocus", "ace_arsenal_leftSearchbarFocus"] select _isLeft;
-private _threshold = missionNamespace getVariable ["axr_filterThreshold", 16];
+// a label wider than its button is set in a smaller font instead of running into the next button
+private _font = getText (configFile >> "axr_ui_button" >> "font");
+private _fontSize = 5 * pixelH * pixelGridNoUIScale * 0.25;
+private _fitWidth = 19.5 * pixelW * pixelGridNoUIScale * 0.25 - 0.016;
 private _autoPicture = _rec get "auto";
 {
     (_all select _x) params ["_kind", "_oi", "_option"];
@@ -121,8 +121,8 @@ private _autoPicture = _rec get "auto";
     _title ctrlSetText _optionLabel;
     _ctrls pushBack _title;
     if (_isLeft) then {aceax_arsenal_valuesIdc pushBack (ctrlIDC _title)};
-    // [title, filter box, cells, text box, filter text]
-    private _block = [_title, controlNull, [], controlNull, ""];
+    // [title, cells, text box]
+    private _block = [_title, [], controlNull];
     _blocks pushBack _block;
 
     if (_isText) then {
@@ -138,26 +138,10 @@ private _autoPicture = _rec get "auto";
         }];
         _edit setVariable ["aceax_arsenal_config", [_oi, _optionName]];
         _ctrls pushBack _edit;
-        _block set [3, _edit];
+        _block set [2, _edit];
         _cells pushBack [_idc, _kind, _oi, -1, "", controlNull, controlNull, _edit];
         if (_isLeft) then {aceax_arsenal_valuesIdc pushBack _idc};
     } else {
-        if (count _values > _threshold) then {
-            private _filter = _display ctrlCreate ["axr_ui_filter", -1, _group];
-            _filter ctrlSetTooltip localize "STR_axr_filter_tip";
-            _filter setVariable ["axr_focusVar", _focusVar];
-            _filter setVariable ["axr_block", _block];
-            _filter setVariable ["axr_side", _side];
-            _filter ctrlAddEventHandler ["SetFocus", {missionNamespace setVariable [(_this select 0) getVariable "axr_focusVar", true]}];
-            _filter ctrlAddEventHandler ["KillFocus", {missionNamespace setVariable [(_this select 0) getVariable "axr_focusVar", false]}];
-            _filter ctrlAddEventHandler ["KeyUp", {
-                params ["_ctrl"];
-                (_ctrl getVariable "axr_block") set [4, toLower ctrlText _ctrl];
-                [_ctrl getVariable "axr_side"] call axr_fnc_uiLayout;
-            }];
-            _ctrls pushBack _filter;
-            _block set [1, _filter];
-        };
         {
             _x params ["_valueName", "_valueLabel", "_image", "", "_desc", "_factions"];
             // a value with a faction list is hidden for other factions, civilians see everything
@@ -175,14 +159,19 @@ private _autoPicture = _rec get "auto";
             private _check = _display ctrlCreate ["axr_ui_check", _base + 1, _group];
             private _button = _display ctrlCreate ["axr_ui_button", _base + 2, _group];
             _button ctrlSetText _valueLabel;
+            _button ctrlSetTooltip _desc;   // the description of the value and nothing else, as in Arsenal Extended
+            if (_valueLabel != "" && {_font != ""}) then {
+                private _width = _valueLabel getTextWidth [_font, _fontSize];
+                if (_width > _fitWidth) then {_button ctrlSetFontHeight (_fontSize * ((_fitWidth / _width) max 0.55))};
+            };
             _button setVariable ["axr_focusVar", ["ace_arsenal_rightTabFocus", "ace_arsenal_leftTabFocus"] select _isLeft];
             _button ctrlAddEventHandler ["SetFocus", {missionNamespace setVariable [(_this select 0) getVariable "axr_focusVar", true]}];
             _button ctrlAddEventHandler ["KillFocus", {missionNamespace setVariable [(_this select 0) getVariable "axr_focusVar", false]}];
             _button ctrlAddEventHandler ["ButtonClick", {[_this select 0] call axr_fnc_uiClick}];
             _ctrls append [_picture, _check, _button];
             _cfgOf set [_base, [_oi, _optionName, _forEachIndex, _valueName, _kindName]];
-            (_block select 2) pushBack [_picture, _check, _button, toLower (_valueLabel + " " + _valueName)];
-            _cells pushBack [_base, _kind, _oi, _forEachIndex, _valueName, _check, _button, controlNull, _desc];
+            (_block select 1) pushBack [_picture, _check, _button];
+            _cells pushBack [_base, _kind, _oi, _forEachIndex, _valueName, _check, _button, controlNull];
             if (_isLeft) then {aceax_arsenal_valuesIdc append [_base, _base + 1, _base + 2]};
         } forEach _values;
     };

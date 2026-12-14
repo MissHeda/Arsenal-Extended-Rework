@@ -108,7 +108,7 @@ start and registers no Arsenal handlers (see docs/design.md section 10).
 | `refreshCheckboxes [display]`, `generateOptionsUI [display, root, model]`, `toggleUI [show]`, `leftPanelConfig` | shim |
 | `changeCurrentConfig [display, [optionIndex, optionName, valueIndex, valueName, kind]]`, `onValueButton [display, control]`, `onTextChange [control]` | shim |
 | `onSelChangedLeft [control, index]` | shim: calls ACE's handler, then this mod's |
-| `sortPanel [control]` | shim: calls ACE's, then sets the model labels |
+| `sortPanel [control]` | shim: calls ACE's. The grey model label ACEX wrote to the right of every row after a change of sorting is not shown |
 | `onLeftPanelFilled`, `filterVirtualItems`, `onArsenalClose` | shim |
 
 `aceax_ingame_fnc_*`
@@ -160,7 +160,6 @@ Named as the offline comparison (`tools/verify/compare.py`) reports them.
 | `representative` | row shown for a model = hashmap order | worn, else last picked, else first in index order |
 | `unused-values` | when the Arsenal holds no class of a model (attachments, items outside the ten tabs), the panel lists all of `values[]`, also values no class has | a value without a class is never listed |
 | `checked-never-grey` | the value of the item itself is greyed when the item cannot find itself (a later class has the same values, or a restricted Arsenal does not hold the item) | the item's own value is always shown as available |
-| `grey-reason` | an unavailable value has a disabled button | the button stays clickable and says why (tooltip, ACE message); the check box carries the grey state, so `ctrlEnabled` on the button (IDC +2) is always true, on the check box (IDC +1) as in ACEX |
 
 `whitelist` also covers the list row: ACEX shows the worn class as the row of its model even when a restricted
 Arsenal does not hold it; this mod keeps the row of a class the Arsenal holds (ACE itself does not list the worn

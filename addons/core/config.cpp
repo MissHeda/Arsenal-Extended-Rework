@@ -60,7 +60,6 @@ class CfgFunctions {
             class uiRefresh {};
             class uiClick {};
             class uiPick {};
-            class applyAll {};
             // in-game menu
             class ingameActions {};
             class ingameChildren {};
@@ -110,7 +109,6 @@ class axr_ui_author: axr_ui_label {
     y = GHS(7);
     h = GHS(4);
     sizeEx = GHS(4);
-    colorText[] = {1, 1, 1, 0.7};
 };
 class axr_ui_title: RscText {
     shadow = 0;
@@ -148,15 +146,6 @@ class axr_ui_edit: RscEdit {
     h = GHS(8);
     sizeEx = GHS(5);
 };
-class axr_ui_filter: RscEdit {
-    text = "";
-    x = GWS(45);
-    y = 0;
-    w = GWS(33);
-    h = GHS(5);
-    sizeEx = GHS(4);
-    colorBackground[] = {0, 0, 0, 0.4};
-};
 class axr_ui_check: RscCheckBox {
     x = 0;
     y = 0;
@@ -191,17 +180,6 @@ class axr_ui_button: RscButton {
     colorDisabled[] = {0.8, 0.8, 0.8, 0.8};
     colorBackgroundDisabled[] = {0, 0, 0, 0};
 };
-class axr_ui_smallButton: RscButton {
-    text = "";
-    sizeEx = GHS(4);
-    x = GWS(52);
-    y = GHS(7);
-    w = GWS(26);
-    h = GHS(4);
-    colorBackground[] = {0, 0, 0, 0.5};
-    colorBackgroundActive[] = {1, 1, 1, 0.3};
-    colorFocused[] = {0, 0, 0, 0.5};
-};
 
 // ---------------------------------------------------------------------------------------------
 // Auto-detection: tokens that mark a colour / camouflage variant of the same item.
@@ -235,6 +213,11 @@ class CfgAxrTokens {
     TOKENL(marpat,"MARPAT"); TOKENL(aor1,"AOR1"); TOKENL(aor2,"AOR2"); TOKENL(cadpat,"CADPAT"); TOKENL(atacs,"A-TACS");
     TOKENL(flecktarn,"Flecktarn"); TOKENL(fleck,"Flecktarn"); TOKENL(tropentarn,"Tropentarn"); TOKENL(tropen,"Tropentarn");
     TOKENL(tna,"Tanoa"); TOKENL(eaf,"LDF"); TOKENL(taiga,"Taiga"); TOKENL(geometric,"Geometric");
+    TOKENL(schwarz,"$STR_axr_tok_black"); TOKENL(weiss,"$STR_axr_tok_white"); TOKENL(grau,"$STR_axr_tok_grey");
+    TOKENL(gruen,"$STR_axr_tok_green"); TOKENL(oliv,"$STR_axr_tok_olive"); TOKENL(braun,"$STR_axr_tok_brown");
+    TOKENL(schnee,"$STR_axr_tok_snow"); TOKENL(steingrau,"Steingrau"); TOKENL(ral7013,"RAL 7013");
+    TOKENL(ral8000,"RAL 8000"); TOKENL(beige,"Beige"); TOKENL(navy,"Navy"); TOKENL(silver,"Silver");
+    TOKENL(gold,"Gold"); TOKENL(bronze,"Bronze"); TOKENL(cyan,"Cyan");
 #undef TOKEN
 #undef TOKENL
 };

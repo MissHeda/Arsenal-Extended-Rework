@@ -6,90 +6,10 @@
             <English>Arsenal Extended Rework</English>
             <German>Arsenal Extended Rework</German>
         </Key>
-        <Key ID="STR_axr_sub_arsenal">
-            <Original>Arsenal</Original>
-            <English>Arsenal</English>
-            <German>Arsenal</German>
-        </Key>
-        <Key ID="STR_axr_sub_auto">
-            <Original>Auto-detection and blacklists</Original>
-            <English>Auto-detection and blacklists</English>
-            <German>Auto-Erkennung und Blacklists</German>
-        </Key>
-        <Key ID="STR_axr_sub_other">
-            <Original>Other</Original>
-            <English>Other</English>
-            <German>Sonstiges</German>
-        </Key>
-        <Key ID="STR_axr_set_axr_enableArsenal">
-            <Original>Option panel (left side)</Original>
-            <English>Option panel (left side)</English>
-            <German>Options-Panel (linke Seite)</German>
-        </Key>
-        <Key ID="STR_axr_set_axr_enableArsenal_tip">
-            <Original>One list row per item family with buttons for its variants. Off: the Arsenal lists every class, as without the mod.</Original>
-            <English>One list row per item family with buttons for its variants. Off: the Arsenal lists every class, as without the mod.</English>
-            <German>Eine Listenzeile pro Familie mit Knöpfen für die Varianten. Aus: das Arsenal listet jede Klasse einzeln, wie ohne den Mod.</German>
-        </Key>
-        <Key ID="STR_axr_set_axr_enableRightPanel">
-            <Original>Option panel for weapon attachments (right side)</Original>
-            <English>Option panel for weapon attachments (right side)</English>
-            <German>Options-Panel für Waffenaufsätze (rechte Seite)</German>
-        </Key>
-        <Key ID="STR_axr_set_axr_enableRightPanel_tip">
-            <Original>Optics, rail, muzzle and bipod variants become one row with buttons below the list.</Original>
-            <English>Optics, rail, muzzle and bipod variants become one row with buttons below the list.</English>
-            <German>Varianten von Optik, Schiene, Mündung und Zweibein werden eine Zeile mit Knöpfen unter der Liste.</German>
-        </Key>
-        <Key ID="STR_axr_set_axr_enableContainerGroups">
-            <Original>Group item variants in uniform, vest and backpack</Original>
-            <English>Group item variants in uniform, vest and backpack</English>
-            <German>Varianten im Inhalt von Uniform, Weste und Rucksack gruppieren</German>
-        </Key>
-        <Key ID="STR_axr_set_axr_enableContainerGroups_tip">
-            <Original>Items of one family share a row in the container lists; every variant you carry keeps its own row.</Original>
-            <English>Items of one family share a row in the container lists; every variant you carry keeps its own row.</English>
-            <German>Gegenstände einer Familie teilen sich eine Zeile; jede Variante, die du dabei hast, behält ihre eigene.</German>
-        </Key>
-        <Key ID="STR_axr_set_axr_enableChecklist">
-            <Original>Mod checklist and mod sorting</Original>
-            <English>Mod checklist and mod sorting</English>
-            <German>Mod-Checkliste und Sortierung nach Mod</German>
-        </Key>
-        <Key ID="STR_axr_set_axr_enableChecklist_tip">
-            <Original>Adds the list sorting 'by mod (checklist)' with a panel to tick mods on and off.</Original>
-            <English>Adds the list sorting 'by mod (checklist)' with a panel to tick mods on and off.</English>
-            <German>Fügt die Sortierung 'nach Mod (Checkliste)' mit einem Panel zum An- und Abhaken von Mods hinzu.</German>
-        </Key>
-        <Key ID="STR_axr_set_axr_rememberVariant">
-            <Original>Remember the last variant per family</Original>
-            <English>Remember the last variant per family</English>
-            <German>Letzte Variante pro Familie merken</German>
-        </Key>
-        <Key ID="STR_axr_set_axr_rememberVariant_tip">
-            <Original>The list shows the variant you picked last time instead of the first one.</Original>
-            <English>The list shows the variant you picked last time instead of the first one.</English>
-            <German>Die Liste zeigt die zuletzt gewählte Variante statt der ersten.</German>
-        </Key>
-        <Key ID="STR_axr_set_axr_filterThreshold">
-            <Original>Filter box from this many values</Original>
-            <English>Filter box from this many values</English>
-            <German>Filterfeld ab so vielen Werten</German>
-        </Key>
-        <Key ID="STR_axr_set_axr_filterThreshold_tip">
-            <Original>Options with more values than this get a text box that narrows the buttons down.</Original>
-            <English>Options with more values than this get a text box that narrows the buttons down.</English>
-            <German>Optionen mit mehr Werten bekommen ein Textfeld, das die Knöpfe eingrenzt.</German>
-        </Key>
-        <Key ID="STR_axr_set_axr_enableAuto">
-            <Original>Auto-detect variants</Original>
-            <English>Auto-detect variants</English>
-            <German>Varianten automatisch erkennen</German>
-        </Key>
-        <Key ID="STR_axr_set_axr_enableAuto_tip">
-            <Original>Items without Arsenal Extended data are grouped when their class names differ only in a colour or camouflage word (ACE_Flag_Green / ACE_Flag_Red). Explicit data always wins.</Original>
-            <English>Items without Arsenal Extended data are grouped when their class names differ only in a colour or camouflage word (ACE_Flag_Green / ACE_Flag_Red). Explicit data always wins.</English>
-            <German>Gegenstände ohne Arsenal-Extended-Daten werden gruppiert, wenn sich ihre Klassennamen nur in einem Farb- oder Tarnmuster-Wort unterscheiden (ACE_Flag_Green / ACE_Flag_Red). Explizite Daten haben immer Vorrang.</German>
+        <Key ID="STR_axr_conflict">
+            <Original>Arsenal Extended Rework: the original 'ACE3 Arsenal Extended - Core' is loaded as well. Unload it - this mod replaces it. Arsenal Extended Rework is switched off for now.</Original>
+            <English>Arsenal Extended Rework: the original 'ACE3 Arsenal Extended - Core' is loaded as well. Unload it - this mod replaces it. Arsenal Extended Rework is switched off for now.</English>
+            <German>Arsenal Extended Rework: das originale 'ACE3 Arsenal Extended - Core' ist ebenfalls geladen. Bitte entladen - dieser Mod ersetzt es. Arsenal Extended Rework ist solange abgeschaltet.</German>
         </Key>
         <Key ID="STR_axr_set_axr_blacklistAuto">
             <Original>Blacklist: exclude from auto-detection</Original>
@@ -111,16 +31,6 @@
             <English>Matching classes always keep their own list row and get no option panel, even when a mod ships Arsenal Extended data for them. Same wildcards.</English>
             <German>Passende Klassen behalten immer ihre eigene Zeile und bekommen kein Options-Panel, auch wenn ein Mod Arsenal-Extended-Daten dafür mitbringt. Gleiche Platzhalter.</German>
         </Key>
-        <Key ID="STR_axr_set_axr_enableIngame">
-            <Original>In-game menu 'Gear change'</Original>
-            <English>In-game menu 'Gear change'</English>
-            <German>Ingame-Menü 'Ausrüstung anpassen'</German>
-        </Key>
-        <Key ID="STR_axr_set_axr_enableIngame_tip">
-            <Original>ACE self interaction to change gear in the field (sleeves, visor...) where the item's data allows it.</Original>
-            <English>ACE self interaction to change gear in the field (sleeves, visor...) where the item's data allows it.</English>
-            <German>ACE-Selbstinteraktion, um Ausrüstung im Feld umzustellen (Ärmel, Visier...), wo die Daten des Gegenstands es erlauben.</German>
-        </Key>
         <Key ID="STR_axr_set_axr_debug">
             <Original>Write timings to the RPT</Original>
             <English>Write timings to the RPT</English>
@@ -131,55 +41,90 @@
             <English>For troubleshooting.</English>
             <German>Zur Fehlersuche.</German>
         </Key>
-        <Key ID="STR_axr_conflict">
-            <Original>Arsenal Extended Rework: the original 'ACE3 Arsenal Extended - Core' is loaded as well. Unload it - this mod replaces it. Arsenal Extended Rework is switched off for now.</Original>
-            <English>Arsenal Extended Rework: the original 'ACE3 Arsenal Extended - Core' is loaded as well. Unload it - this mod replaces it. Arsenal Extended Rework is switched off for now.</English>
-            <German>Arsenal Extended Rework: das originale 'ACE3 Arsenal Extended - Core' ist ebenfalls geladen. Bitte entladen - dieser Mod ersetzt es. Arsenal Extended Rework ist solange abgeschaltet.</German>
+        <Key ID="STR_axr_set_axr_enableArsenal">
+            <Original>Option panel (left side)</Original>
+            <English>Option panel (left side)</English>
+            <German>Options-Panel (linke Seite)</German>
         </Key>
-        <Key ID="STR_axr_autoFamily">
-            <Original>Variants found automatically</Original>
-            <English>Variants found automatically</English>
-            <German>Automatisch erkannte Varianten</German>
+        <Key ID="STR_axr_set_axr_enableArsenal_tip">
+            <Original>One list row per item family with buttons for its variants. Off: the Arsenal lists every class, as without the mod.</Original>
+            <English>One list row per item family with buttons for its variants. Off: the Arsenal lists every class, as without the mod.</English>
+            <German>Eine Listenzeile pro Familie mit Knöpfen für die Varianten. Aus: das Arsenal listet jede Klasse einzeln, wie ohne den Mod.</German>
         </Key>
-        <Key ID="STR_axr_variant">
-            <Original>Variant</Original>
-            <English>Variant</English>
-            <German>Variante</German>
+        <Key ID="STR_axr_set_axr_enableAuto">
+            <Original>Auto-detect variants</Original>
+            <English>Auto-detect variants</English>
+            <German>Varianten automatisch erkennen</German>
         </Key>
-        <Key ID="STR_axr_applyAll">
-            <Original>Apply to all gear</Original>
-            <English>Apply to all gear</English>
-            <German>Auf alles anwenden</German>
+        <Key ID="STR_axr_set_axr_enableAuto_tip">
+            <Original>Items without Arsenal Extended data are grouped when their class names differ only in a colour or camouflage word (ACE_Flag_Green / ACE_Flag_Red). Explicit data always wins.</Original>
+            <English>Items without Arsenal Extended data are grouped when their class names differ only in a colour or camouflage word (ACE_Flag_Green / ACE_Flag_Red). Explicit data always wins.</English>
+            <German>Gegenstände ohne Arsenal-Extended-Daten werden gruppiert, wenn sich ihre Klassennamen nur in einem Farb- oder Tarnmuster-Wort unterscheiden (ACE_Flag_Green / ACE_Flag_Red). Explizite Daten haben immer Vorrang.</German>
         </Key>
-        <Key ID="STR_axr_applyAll_tip">
-            <Original>Switches every other item you wear to the same option values (e.g. the same camouflage), where it has them.</Original>
-            <English>Switches every other item you wear to the same option values (e.g. the same camouflage), where it has them.</English>
-            <German>Stellt jeden anderen getragenen Gegenstand auf dieselben Optionswerte (z. B. dasselbe Tarnmuster), sofern es sie dort gibt.</German>
+        <Key ID="STR_axr_set_axr_enableChecklist">
+            <Original>Mod checklist and mod sorting</Original>
+            <English>Mod checklist and mod sorting</English>
+            <German>Mod-Checkliste und Sortierung nach Mod</German>
         </Key>
-        <Key ID="STR_axr_applyAll_done">
-            <Original>%1 item(s) changed</Original>
-            <English>%1 item(s) changed</English>
-            <German>%1 Gegenstand/Gegenstände umgestellt</German>
+        <Key ID="STR_axr_set_axr_enableChecklist_tip">
+            <Original>Adds the list sorting 'by mod (checklist)' with a panel to tick mods on and off.</Original>
+            <English>Adds the list sorting 'by mod (checklist)' with a panel to tick mods on and off.</English>
+            <German>Fügt die Sortierung 'nach Mod (Checkliste)' mit einem Panel zum An- und Abhaken von Mods hinzu.</German>
         </Key>
-        <Key ID="STR_axr_filter_tip">
-            <Original>Type to narrow the values down</Original>
-            <English>Type to narrow the values down</English>
-            <German>Tippen, um die Werte einzugrenzen</German>
+        <Key ID="STR_axr_set_axr_enableContainerGroups">
+            <Original>Group item variants in uniform, vest and backpack</Original>
+            <English>Group item variants in uniform, vest and backpack</English>
+            <German>Varianten im Inhalt von Uniform, Weste und Rucksack gruppieren</German>
         </Key>
-        <Key ID="STR_axr_tip_none">
-            <Original>Not available in this combination</Original>
-            <English>Not available in this combination</English>
-            <German>In dieser Kombination nicht verfügbar</German>
+        <Key ID="STR_axr_set_axr_enableContainerGroups_tip">
+            <Original>Items of one family share a row in the container lists; every variant you carry keeps its own row.</Original>
+            <English>Items of one family share a row in the container lists; every variant you carry keeps its own row.</English>
+            <German>Gegenstände einer Familie teilen sich eine Zeile; jede Variante, die du dabei hast, behält ihre eigene.</German>
         </Key>
-        <Key ID="STR_axr_tip_weak">
-            <Original>No exact match: switches to the closest variant with this value</Original>
-            <English>No exact match: switches to the closest variant with this value</English>
-            <German>Kein exakter Treffer: wechselt zur nächstliegenden Variante mit diesem Wert</German>
+        <Key ID="STR_axr_set_axr_enableIngame">
+            <Original>In-game menu 'Gear change'</Original>
+            <English>In-game menu 'Gear change'</English>
+            <German>Ingame-Menü 'Ausrüstung anpassen'</German>
         </Key>
-        <Key ID="STR_axr_tip_requires">
-            <Original>Needs another option value first</Original>
-            <English>Needs another option value first</English>
-            <German>Benötigt zuerst einen anderen Optionswert</German>
+        <Key ID="STR_axr_set_axr_enableIngame_tip">
+            <Original>ACE self interaction to change gear in the field (sleeves, visor...) where the item's data allows it.</Original>
+            <English>ACE self interaction to change gear in the field (sleeves, visor...) where the item's data allows it.</English>
+            <German>ACE-Selbstinteraktion, um Ausrüstung im Feld umzustellen (Ärmel, Visier...), wo die Daten des Gegenstands es erlauben.</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_enableRightPanel">
+            <Original>Option panel for weapon attachments (right side)</Original>
+            <English>Option panel for weapon attachments (right side)</English>
+            <German>Options-Panel für Waffenaufsätze (rechte Seite)</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_enableRightPanel_tip">
+            <Original>Optics, rail, muzzle and bipod variants become one row with buttons below the list.</Original>
+            <English>Optics, rail, muzzle and bipod variants become one row with buttons below the list.</English>
+            <German>Varianten von Optik, Schiene, Mündung und Zweibein werden eine Zeile mit Knöpfen unter der Liste.</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_rememberVariant">
+            <Original>Remember the last variant per family</Original>
+            <English>Remember the last variant per family</English>
+            <German>Letzte Variante pro Familie merken</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_rememberVariant_tip">
+            <Original>The list shows the variant you picked last time instead of the first one.</Original>
+            <English>The list shows the variant you picked last time instead of the first one.</English>
+            <German>Die Liste zeigt die zuletzt gewählte Variante statt der ersten.</German>
+        </Key>
+        <Key ID="STR_axr_sub_arsenal">
+            <Original>Arsenal</Original>
+            <English>Arsenal</English>
+            <German>Arsenal</German>
+        </Key>
+        <Key ID="STR_axr_sub_auto">
+            <Original>Auto-detection and blacklists</Original>
+            <English>Auto-detection and blacklists</English>
+            <German>Auto-Erkennung und Blacklists</German>
+        </Key>
+        <Key ID="STR_axr_sub_other">
+            <Original>Other</Original>
+            <English>Other</English>
+            <German>Sonstiges</German>
         </Key>
         <Key ID="STR_axr_tok_base">
             <Original>Standard</Original>
@@ -191,50 +136,10 @@
             <English>Black</English>
             <German>Schwarz</German>
         </Key>
-        <Key ID="STR_axr_tok_white">
-            <Original>White</Original>
-            <English>White</English>
-            <German>Weiß</German>
-        </Key>
-        <Key ID="STR_axr_tok_green">
-            <Original>Green</Original>
-            <English>Green</English>
-            <German>Grün</German>
-        </Key>
-        <Key ID="STR_axr_tok_red">
-            <Original>Red</Original>
-            <English>Red</English>
-            <German>Rot</German>
-        </Key>
         <Key ID="STR_axr_tok_blue">
             <Original>Blue</Original>
             <English>Blue</English>
             <German>Blau</German>
-        </Key>
-        <Key ID="STR_axr_tok_yellow">
-            <Original>Yellow</Original>
-            <English>Yellow</English>
-            <German>Gelb</German>
-        </Key>
-        <Key ID="STR_axr_tok_orange">
-            <Original>Orange</Original>
-            <English>Orange</English>
-            <German>Orange</German>
-        </Key>
-        <Key ID="STR_axr_tok_purple">
-            <Original>Purple</Original>
-            <English>Purple</English>
-            <German>Lila</German>
-        </Key>
-        <Key ID="STR_axr_tok_pink">
-            <Original>Pink</Original>
-            <English>Pink</English>
-            <German>Pink</German>
-        </Key>
-        <Key ID="STR_axr_tok_grey">
-            <Original>Grey</Original>
-            <English>Grey</English>
-            <German>Grau</German>
         </Key>
         <Key ID="STR_axr_tok_brown">
             <Original>Brown</Original>
@@ -246,45 +151,90 @@
             <English>Coyote</English>
             <German>Coyote</German>
         </Key>
-        <Key ID="STR_axr_tok_tan">
-            <Original>Tan</Original>
-            <English>Tan</English>
-            <German>Tan</German>
-        </Key>
-        <Key ID="STR_axr_tok_khaki">
-            <Original>Khaki</Original>
-            <English>Khaki</English>
-            <German>Khaki</German>
-        </Key>
-        <Key ID="STR_axr_tok_sand">
-            <Original>Sand</Original>
-            <English>Sand</English>
-            <German>Sand</German>
-        </Key>
         <Key ID="STR_axr_tok_desert">
             <Original>Desert</Original>
             <English>Desert</English>
             <German>Wüste</German>
         </Key>
-        <Key ID="STR_axr_tok_olive">
-            <Original>Olive</Original>
-            <English>Olive</English>
-            <German>Oliv</German>
+        <Key ID="STR_axr_tok_green">
+            <Original>Green</Original>
+            <English>Green</English>
+            <German>Grün</German>
         </Key>
-        <Key ID="STR_axr_tok_snow">
-            <Original>Snow</Original>
-            <English>Snow</English>
-            <German>Schnee</German>
+        <Key ID="STR_axr_tok_grey">
+            <Original>Grey</Original>
+            <English>Grey</English>
+            <German>Grau</German>
         </Key>
         <Key ID="STR_axr_tok_jungle">
             <Original>Jungle</Original>
             <English>Jungle</English>
             <German>Dschungel</German>
         </Key>
+        <Key ID="STR_axr_tok_khaki">
+            <Original>Khaki</Original>
+            <English>Khaki</English>
+            <German>Khaki</German>
+        </Key>
+        <Key ID="STR_axr_tok_olive">
+            <Original>Olive</Original>
+            <English>Olive</English>
+            <German>Oliv</German>
+        </Key>
+        <Key ID="STR_axr_tok_orange">
+            <Original>Orange</Original>
+            <English>Orange</English>
+            <German>Orange</German>
+        </Key>
+        <Key ID="STR_axr_tok_pink">
+            <Original>Pink</Original>
+            <English>Pink</English>
+            <German>Pink</German>
+        </Key>
+        <Key ID="STR_axr_tok_purple">
+            <Original>Purple</Original>
+            <English>Purple</English>
+            <German>Lila</German>
+        </Key>
+        <Key ID="STR_axr_tok_red">
+            <Original>Red</Original>
+            <English>Red</English>
+            <German>Rot</German>
+        </Key>
+        <Key ID="STR_axr_tok_sand">
+            <Original>Sand</Original>
+            <English>Sand</English>
+            <German>Sand</German>
+        </Key>
+        <Key ID="STR_axr_tok_snow">
+            <Original>Snow</Original>
+            <English>Snow</English>
+            <German>Schnee</German>
+        </Key>
+        <Key ID="STR_axr_tok_tan">
+            <Original>Tan</Original>
+            <English>Tan</English>
+            <German>Tan</German>
+        </Key>
+        <Key ID="STR_axr_tok_white">
+            <Original>White</Original>
+            <English>White</English>
+            <German>Weiß</German>
+        </Key>
         <Key ID="STR_axr_tok_woodland">
             <Original>Woodland</Original>
             <English>Woodland</English>
             <German>Wald</German>
+        </Key>
+        <Key ID="STR_axr_tok_yellow">
+            <Original>Yellow</Original>
+            <English>Yellow</English>
+            <German>Gelb</German>
+        </Key>
+        <Key ID="STR_axr_variant">
+            <Original>Variant</Original>
+            <English>Variant</English>
+            <German>Variante</German>
         </Key>
     </Package>
 </Project>

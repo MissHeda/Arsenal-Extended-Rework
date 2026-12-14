@@ -135,8 +135,11 @@ sort combos, and one `Draw3D` handler while the Arsenal is open (CBA frame funct
   (group 9990000, titles 9980000 + k * 40000 + i, values 9900000 + k * 40000 + i * 1000 + v * 4, +1, +2),
   because BWSK's self-test and other tweaks address them.
 - Order of blocks: model key `axr_uiOrder[]`, else `bwsk_uiOrder[]`, else options then textureoptions.
-- Layout: four values per row; long option lists scroll inside the group; a filter box appears on
-  options with more values than the setting says (default 16).
+- Layout: four values per row; long option lists scroll inside the group.
+- Look and behaviour of the panel are ACEX's: title, author line, option titles, 19.5 x 10 grid buttons, the
+  tooltip of a button is the `description` of the value and nothing else, button and check box of a value that
+  is not available are disabled. No extra buttons, hints or messages. One silent addition: a button label that is
+  wider than its button is set in a smaller font (down to 55 %) instead of running into the next button.
 - A click: exact / weak match, then `lbSetData` / text / picture on the row and ACE's own
   `onSelChangedLeft`, as ACEX does.
 - Texture options (`textureoptions[]`, `hiddenselection(s)`, `texttexture`, `requires[]`,
@@ -172,16 +175,22 @@ the index. Setting to switch it off.
 Runs in preStart after the explicit data, cached with the index. Only scope-2, Arsenal-visible
 classes without explicit data.
 
-1. Candidates are grouped by root and by an "identity" that must be equal: item kind (weapon type,
-   `ItemInfo >> type`, slot), `model` p3d or, for uniforms, the uniform class's p3d, `mass`, parent
-   chain depth-1 parent. Different p3d = different item, except when only texture differs is not provable,
-   so different p3d never merges.
-2. Inside such a group class names are split into tokens (`_`, camel case, digits). Classes whose
-   token lists are equal except for one position form a family when the differing tokens are all in the
-   token dictionary (colours, camo patterns, sizes; `CfgAxrTokens` in config, extendable by mods) or when
-   their display names differ in exactly the same way.
-3. A family needs at least 2 members and no two members with the same token.
-4. Display name of the family = the common part of the display names.
+1. Class names are split at `_`. Classes whose token lists are equal except for one position (or where one
+   class lacks that token) form a candidate group when every differing token is in the token dictionary
+   (colours, camouflage patterns; `CfgAxrTokens` in config, extendable by mods).
+2. Inside such a group the classes must be the same item otherwise: item kind (`type`, `ItemInfo >> type`),
+   `ItemInfo >> armor`, `containerClass`, `magazines[]`, `muzzles[]`, for backpacks `maximumLoad` and
+   `vehicleClass`. Model file and mass are not compared: the first version did (2026-12-13) and found not
+   one of the 118 colour families of BWSK Weapons, where every colour has its own p3d, and one family lost a
+   member to a mass typed differently. Measured with `tools/verify/auto_check.py`: base game + CBA + ACE 115
+   -> 131 families, BWSK Weapons 0 -> 119, all read through by hand, no wrong group.
+3. A family needs at least 2 members and no two members with the same token. A class belongs to one family;
+   larger families and tokens further right win.
+4. Display name of the family = the common part of the display names, cut back to whole words and closed
+   brackets ("EOTech XPS3 (Schwarz)" / "EOTech XPS3 (Sand)" -> "EOTech XPS3").
+
+Not found on purpose: variants that differ in a word outside the dictionary (a one-letter suffix like `_t`,
+mount or laser-mode words). A mod adds its words in `CfgAxrTokens` or ships XtdGear data.
 
 Excluded: explicit data (always wins), classes matching the blacklist settings, classes or addons
 that opt out in config (`axr_autoDetect = 0` on the class, or in its CfgPatches entry).
@@ -192,7 +201,7 @@ Dump: `[] call axr_fnc_dumpAuto` writes every family to the RPT and the clipboar
 `axr_enableArsenal` (left option panel), `axr_enableRightPanel`, `axr_enableContainerGroups`,
 `axr_enableAuto`, `axr_enableChecklist`, `axr_enableIngame`, `axr_blacklistAuto` (wildcards, excluded from
 detection), `axr_blacklistGroup` (wildcards, never grouped at all), `axr_rememberVariant`,
-`axr_filterThreshold`, `axr_debug`. Wildcards: `*` and `?`, comma or space separated, case-insensitive.
+`axr_debug`. Wildcards: `*` and `?`, comma or space separated, case-insensitive.
 
 ACEX has no CBA settings (checked in its source), so there are none to keep.
 
@@ -246,11 +255,14 @@ root info for a missing class, picture file missing (checked lazily, when a butt
 - ACE marks the worn class as "unique" in the tab when the Arsenal does not hold it. Such entries keep their
   value in the collapsed lists, do not count for the "full Arsenal" test, and always keep a row.
 - Closing the loadout screen collapses the lists again from ACE's full list (ACE updates the unique items there).
-- Sort combos (IDC 16, 161) have `LBSelChanged` handlers that restore the model labels ACE's sorting wipes.
 - Found by a review without the builder's context (2026-12-13): the last five points and two `exitWith` slips.
 - Auto-detection splits class names at `_` only (no camelCase), and every differing token must be a word of
   `CfgAxrTokens`. Display-name-only evidence was dropped as unsafe.
-- Value buttons stay enabled (difference `grey-reason`); a value index of 250 or more gets IDCs from a separate
+- 2026-12-14, after the first test in the game: the panel was taken back to ACEX's look and behaviour (no
+  "apply to all" button, no filter box, no model label in the list rows, tooltip = description only, no
+  messages, unavailable values disabled), and auto-detection no longer wants the same model file and mass
+  (section 8).
+- A value index of 250 or more gets IDCs from a separate
   range (9700000 left, 9660000 right) instead of colliding with the next option.
 - Panel height: `min(content, 120, half the list)`; changes commit at once (ACEX animated over 0.2 s).
 - Whitelist rule: a target is refused only if ACE could list it in the tab and the open Arsenal does not hold it.

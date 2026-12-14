@@ -23,17 +23,18 @@ has been seen in the game yet.** See the test list below.
 - Right panel: optics, rail, muzzle and bipod variants are one row with buttons.
 - Variants in uniform / vest / backpack lists are grouped.
 - Auto-detection: classes without XtdGear data that differ only in a colour / camouflage word
-  (`ACE_Flag_Green` / `ACE_Flag_Red`) become one row. Conservative: same model file, type, mass, capacity, and the
-  differing word must be in the dictionary `CfgAxrTokens`.
+  (`ACE_Flag_Green` / `ACE_Flag_Red`) become one row. The differing word must be in the dictionary
+  `CfgAxrTokens`, and item type, armour, capacity, magazines and muzzles must be equal (model file and mass may
+  differ: most mods ship one p3d per colour).
 - Mod checklist and "sort by mod" (moved here from BWSK Gear).
-- Extras: filter box for options with many values, "apply to all gear", last variant remembered per family,
-  buttons that say why a value is not available, deterministic weak match (closest variant).
+- The option panel looks and behaves like Arsenal Extended's (nothing added to it). Under the hood: last
+  variant remembered per family, deterministic weak match (closest variant).
 - Intended differences in behaviour, with names: [docs/compat.md](docs/compat.md). Design: [docs/design.md](docs/design.md).
 
 ## Settings (CBA, "Arsenal Extended Rework")
 
 Every feature has a switch: option panel, right panel, container groups, mod checklist, remember variant,
-filter threshold, auto-detection, in-game menu, debug timings. Two blacklists take class names with wildcards
+auto-detection, in-game menu, debug timings. Two blacklists take class names with wildcards
 (`*` any text, `?` one character, comma separated):
 
 - **exclude from auto-detection**: `ACE_Flag_*, *_tna_F`
