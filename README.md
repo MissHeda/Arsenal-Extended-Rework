@@ -11,8 +11,9 @@ unchanged.
 
 Needs CBA_A3. Without ACE3 it loads and does nothing.
 
-Status: built and checked offline only (lint, `hemtt check`, offline comparison against a port of ACEX). **Nothing
-has been seen in the game yet.** See the test list below.
+Status: checked offline (lint, `hemtt check`, offline comparison against a port of ACEX). The RPT of a start with
+`hemtt launch bwsk` on 2026-12-16 shows the index built, Arsenal clicks and no script error from this mod; **what it
+looks like in the game is not confirmed yet.** See the test list below.
 
 ## What is different from ACEX
 
@@ -85,7 +86,8 @@ hemtt launch bwsk
 
 `hemtt launch` starts Arma with CBA and ACE and this mod; `compat` adds the ACEX data mod for vanilla / ACE gear;
 `bwsk` adds the BWSK weapons, gear and vehicles mods from their local release builds (paths in
-`.hemtt/launch.toml`). Arsenal Extended Core is never loaded: this mod stands in for it.
+`.hemtt/launch.toml`), so it shows BWSK as of its last `hemtt release`, not its current source. Arsenal Extended
+Core is never loaded: this mod stands in for it.
 
 ## Test list (in this order)
 

@@ -3,7 +3,7 @@
 Working name "Arsenal Extended Rework", prefix `axr`. Standalone replacement for
 ACE3 Arsenal Extended (ACEX 0.10.0, "ACE3 Arsenal Extended - Core").
 Status of every statement below: derived from source reading and offline checks.
-Nothing here was run in Arma; see "Verification" for what that means.
+Written before the mod first ran in Arma; see "Verification" for what that means.
 
 ## 1. Goals (in order)
 
@@ -195,6 +195,9 @@ classes without explicit data.
 
 Not found on purpose: variants that differ in a word outside the dictionary (a one-letter suffix like `_t`,
 mount or laser-mode words). A mod adds its words in `CfgAxrTokens` or ships XtdGear data.
+`t` (tan) was tried on 2026-12-16 for `bwsk_ptv_dbalpl` / `bwsk_ptv_dbalpl_t` and left out: the dictionary also
+drives the split at a glued capital, so `bwsk_mpp_X300T` (T = Turbo) became x300 + t and lost its FDE variant.
+BWSK Weapons has XtdGear data for both DBAL-PL classes since its commit 179a7d64 (2026-12-15).
 
 Excluded: explicit data (always wins), classes matching the blacklist settings, classes or addons
 that opt out in config (`axr_autoDetect = 0` on the class, or in its CfgPatches entry).
