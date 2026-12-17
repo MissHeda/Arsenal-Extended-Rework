@@ -54,6 +54,7 @@ def blocker(e, rec, ids, cells, always, opt, value, allowed):
     jump_cost = max(30, sum(len(s) for s in rec.strings))
     left = LIMIT
     seen, level, ways = {start}, [(start, [])], []
+    exhausted = False
     for depth in range(1, 6):
         nxt = []
         for jump in (False, True):
@@ -85,6 +86,8 @@ def blocker(e, rec, ids, cells, always, opt, value, allowed):
                         nxt.append((to, way))
             if ways:
                 break
+        if not ways and not nxt and left > 0:
+            exhausted = True
         if ways or not nxt or left <= 0:
             break
         level = nxt
@@ -106,7 +109,7 @@ def blocker(e, rec, ids, cells, always, opt, value, allowed):
                 else:
                     near[oi] = old
     differ = [(oi, rec.strings[oi][v]) for oi, v in enumerate(near) if oi != opt and v != start[oi] and v >= 0]
-    return "apart", (left > 0, differ, tuple(near)), missing, LIMIT - left
+    return "apart", (exhausted, differ, tuple(near)), missing, LIMIT - left
 
 
 def visible(v):
@@ -254,7 +257,7 @@ def run(name, n_classes, n_samples):
                                 wrong.append(("no such item",) + where)
                         if len(listed) <= EXHAUSTIVE and count["checked"] < 4000:
                             count["checked"] += 1
-                            best = shortest(e, root, cls, oi, v["name"], allowed, 5)
+                            best = shortest(e, root, cls, oi, v["name"], allowed, 12)
                             mine = len(data[0]) if kind == "path" else None
                             if kind == "path" and best != mine:
                                 wrong.append(("not the shortest (%s)" % best,) + where)

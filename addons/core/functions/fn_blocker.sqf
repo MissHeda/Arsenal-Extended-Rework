@@ -11,7 +11,7 @@
  *   "path"  data: ways of the same length, each [[option index, value], ...] in click order (one click: all of them;
  *           more clicks: the first found)
  *   "apart" items with the value exist, but no way over single clicks was found.
- *           data: [finished <BOOL> false = search limit reached, [[option index, value], ...] the options of the
+ *           data: [proven <BOOL> false = search limit or depth reached, [[option index, value], ...] the options of the
  *           closest such item that differ]
  *   "none"  no item of this model has the value   "absent"  this (restricted) Arsenal has none
  *   missing: the item wanted exists, but not in this Arsenal
@@ -67,6 +67,7 @@ private _left = 6000;
 private _seen = createHashMapFromArray [[_start joinString ",", true]];
 private _level = [[_start, []]];
 private _ways = [];
+private _exhausted = false;   // every state reachable by clicks was looked at: "no way" is proven
 for "_depth" from 1 to 5 do {
     private _next = [];
     {
@@ -104,6 +105,7 @@ for "_depth" from 1 to 5 do {
         } forEach _level;
         if (_ways isNotEqualTo []) exitWith {};
     } forEach [false, true];
+    if (_ways isEqualTo [] && {_next isEqualTo []} && {_left > 0}) then {_exhausted = true};
     if (_ways isNotEqualTo [] || {_next isEqualTo []} || {_left <= 0}) exitWith {};
     _level = _next;
 };
@@ -135,4 +137,4 @@ private _differ = [];
         _differ pushBack [_forEachIndex, (_strings select _forEachIndex) select _x];
     };
 } forEach _near;
-["apart", [_left > 0, _differ], _missing]
+["apart", [_exhausted, _differ], _missing]
