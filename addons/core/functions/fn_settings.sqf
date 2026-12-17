@@ -1,6 +1,8 @@
 /*
  * axr_fnc_settings - CBA settings (preInit). Every feature has its own switch.
  * Defaults are set first so that code running before CBA has initialised the settings finds values.
+ * The window in the Arsenal (fn_setOpen) shows the same settings in the same order. A change takes effect in the
+ * open Arsenal through axr_fnc_tick / axr_fnc_liveApply, which compare the values.
  */
 {
     _x params ["_name", "_default"];
@@ -30,9 +32,7 @@ private _subOther = localize "STR_axr_sub_other";
 ["axr_enableContainerGroups", "CHECKBOX", true, _subArsenal] call _fnc_add;
 ["axr_enableChecklist", "CHECKBOX", true, _subArsenal] call _fnc_add;
 ["axr_rememberVariant", "CHECKBOX", true, _subArsenal] call _fnc_add;
-["axr_rowLabel", "CHECKBOX", true, _subArsenal, {
-    if (!isNil "axr_ars") then {axr_ars set ["decorate", true]};
-}] call _fnc_add;
+["axr_rowLabel", "CHECKBOX", true, _subArsenal] call _fnc_add;
 ["axr_enableAuto", "CHECKBOX", true, _subAuto, {call axr_fnc_autoApply}] call _fnc_add;
 ["axr_blacklistAuto", "EDITBOX", "", _subAuto, {call axr_fnc_autoApply}] call _fnc_add;
 ["axr_blacklistGroup", "EDITBOX", "", _subAuto, {call axr_fnc_autoApply}] call _fnc_add;

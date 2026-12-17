@@ -11,6 +11,81 @@
             <English>Arsenal Extended Rework: the original 'ACE3 Arsenal Extended - Core' is loaded as well. Unload it - this mod replaces it. Arsenal Extended Rework is switched off for now.</English>
             <German>Arsenal Extended Rework: das originale 'ACE3 Arsenal Extended - Core' ist ebenfalls geladen. Bitte entladen - dieser Mod ersetzt es. Arsenal Extended Rework ist solange abgeschaltet.</German>
         </Key>
+        <Key ID="STR_axr_hint_absent">
+            <Original>This Arsenal has no item with this option</Original>
+            <English>This Arsenal has no item with this option</English>
+            <German>In diesem Arsenal gibt es keinen Gegenstand mit dieser Option</German>
+        </Key>
+        <Key ID="STR_axr_hint_changes">
+            <Original>Can be picked, also changes: %1</Original>
+            <English>Can be picked, also changes: %1</English>
+            <German>Anwählbar, ändert dabei auch: %1</German>
+        </Key>
+        <Key ID="STR_axr_hint_first">
+            <Original>First set %1 to %2</Original>
+            <English>First set %1 to %2</English>
+            <German>Erst %1 auf %2 stellen</German>
+        </Key>
+        <Key ID="STR_axr_hint_missing">
+            <Original>This Arsenal does not have this combination</Original>
+            <English>This Arsenal does not have this combination</English>
+            <German>Diese Kombination gibt es in diesem Arsenal nicht</German>
+        </Key>
+        <Key ID="STR_axr_hint_none">
+            <Original>No item has this option</Original>
+            <English>No item has this option</English>
+            <German>Diese Option gibt es bei keinem Gegenstand</German>
+        </Key>
+        <Key ID="STR_axr_hint_not">
+            <Original>Not with %1</Original>
+            <English>Not with %1</English>
+            <German>Nicht mit %1</German>
+        </Key>
+        <Key ID="STR_axr_hint_noway">
+            <Original>Cannot be reached by changing one option after the other</Original>
+            <English>Cannot be reached by changing one option after the other</English>
+            <German>Nicht erreichbar, indem man eine Option nach der anderen umstellt</German>
+        </Key>
+        <Key ID="STR_axr_hint_only">
+            <Original>Exists for example with %1</Original>
+            <English>Exists for example with %1</English>
+            <German>Gibt es zum Beispiel mit %1</German>
+        </Key>
+        <Key ID="STR_axr_hint_or">
+            <Original>or</Original>
+            <English>or</English>
+            <German>oder</German>
+        </Key>
+        <Key ID="STR_axr_hint_orfirst">
+            <Original>Or set %1 to %2</Original>
+            <English>Or set %1 to %2</English>
+            <German>Oder %1 auf %2 stellen</German>
+        </Key>
+        <Key ID="STR_axr_hint_set">
+            <Original>Set %1 to %2</Original>
+            <English>Set %1 to %2</English>
+            <German>%1 auf %2 stellen</German>
+        </Key>
+        <Key ID="STR_axr_lock_checklist">
+            <Original>no effect here: another mod brings its own checklist</Original>
+            <English>no effect here: another mod brings its own checklist</English>
+            <German>hier ohne Wirkung: ein anderer Mod bringt seine eigene Checkliste mit</German>
+        </Key>
+        <Key ID="STR_axr_lock_file">
+            <Original>fixed in userconfig\cba_settings.sqf</Original>
+            <English>fixed in userconfig\cba_settings.sqf</English>
+            <German>festgelegt in userconfig\cba_settings.sqf</German>
+        </Key>
+        <Key ID="STR_axr_lock_mission">
+            <Original>set by the mission</Original>
+            <English>set by the mission</English>
+            <German>von der Mission vorgegeben</German>
+        </Key>
+        <Key ID="STR_axr_lock_server">
+            <Original>set by the server</Original>
+            <English>set by the server</English>
+            <German>vom Server vorgegeben</German>
+        </Key>
         <Key ID="STR_axr_set_axr_blacklistAuto">
             <Original>Blacklist: exclude from auto-detection</Original>
             <English>Blacklist: exclude from auto-detection</English>
@@ -42,19 +117,19 @@
             <German>Zur Fehlersuche.</German>
         </Key>
         <Key ID="STR_axr_set_axr_enableArsenal">
-            <Original>Option panel (left side)</Original>
-            <English>Option panel (left side)</English>
-            <German>Options-Panel (linke Seite)</German>
+            <Original>Left list: group variants</Original>
+            <English>Left list: group variants</English>
+            <German>Linke Liste: Varianten gruppieren</German>
         </Key>
         <Key ID="STR_axr_set_axr_enableArsenal_tip">
-            <Original>One list row per item family with buttons for its variants. Off: the Arsenal lists every class, as without the mod.</Original>
-            <English>One list row per item family with buttons for its variants. Off: the Arsenal lists every class, as without the mod.</English>
-            <German>Eine Listenzeile pro Familie mit Knöpfen für die Varianten. Aus: das Arsenal listet jede Klasse einzeln, wie ohne den Mod.</German>
+            <Original>One list row per item family with buttons for its variants. Off: the left list shows every class, as without the mod.</Original>
+            <English>One list row per item family with buttons for its variants. Off: the left list shows every class, as without the mod.</English>
+            <German>Eine Listenzeile pro Familie mit Knöpfen für die Varianten. Aus: Die linke Liste zeigt jede Klasse einzeln, wie ohne den Mod.</German>
         </Key>
         <Key ID="STR_axr_set_axr_enableAuto">
-            <Original>Auto-detect variants</Original>
-            <English>Auto-detect variants</English>
-            <German>Varianten automatisch erkennen</German>
+            <Original>Auto-group by class name</Original>
+            <English>Auto-group by class name</English>
+            <German>Auto-Gruppierung nach Klassennamen</German>
         </Key>
         <Key ID="STR_axr_set_axr_enableAuto_tip">
             <Original>Items without Arsenal Extended data are grouped when their class names differ only in a colour or camouflage word (ACE_Flag_Green / ACE_Flag_Red). Explicit data always wins.</Original>
@@ -72,9 +147,9 @@
             <German>Fügt die Sortierung 'nach Mod (Checkliste)' mit einem Panel zum An- und Abhaken von Mods hinzu.</German>
         </Key>
         <Key ID="STR_axr_set_axr_enableContainerGroups">
-            <Original>Group item variants in uniform, vest and backpack</Original>
-            <English>Group item variants in uniform, vest and backpack</English>
-            <German>Varianten im Inhalt von Uniform, Weste und Rucksack gruppieren</German>
+            <Original>Right list: group the contents of uniform, vest and backpack</Original>
+            <English>Right list: group the contents of uniform, vest and backpack</English>
+            <German>Rechte Liste: Inhalt von Uniform, Weste und Rucksack gruppieren</German>
         </Key>
         <Key ID="STR_axr_set_axr_enableContainerGroups_tip">
             <Original>Items of one family share a row in the container lists; every variant you carry keeps its own row.</Original>
@@ -92,9 +167,9 @@
             <German>ACE-Selbstinteraktion, um Ausrüstung im Feld umzustellen (Ärmel, Visier...), wo die Daten des Gegenstands es erlauben.</German>
         </Key>
         <Key ID="STR_axr_set_axr_enableRightPanel">
-            <Original>Option panel for weapon attachments (right side)</Original>
-            <English>Option panel for weapon attachments (right side)</English>
-            <German>Options-Panel für Waffenaufsätze (rechte Seite)</German>
+            <Original>Right list: group weapon attachments</Original>
+            <English>Right list: group weapon attachments</English>
+            <German>Rechte Liste: Waffenaufsätze gruppieren</German>
         </Key>
         <Key ID="STR_axr_set_axr_enableRightPanel_tip">
             <Original>Optics, rail, muzzle and bipod variants become one row with buttons below the list.</Original>
@@ -117,9 +192,24 @@
             <German>Modell-Label in der Gegenstandsliste</German>
         </Key>
         <Key ID="STR_axr_set_axr_rowLabel_tip">
-            <Original>Shows the label of the model in grey to the right of every row that has variants, as Arsenal Extended does. Takes effect when the list is filled again.</Original>
-            <English>Shows the label of the model in grey to the right of every row that has variants, as Arsenal Extended does. Takes effect when the list is filled again.</English>
-            <German>Zeigt rechts in jeder Zeile mit Varianten grau das Label des Modells, wie Arsenal Extended. Wirkt, sobald die Liste neu gefüllt wird.</German>
+            <Original>Shows the label of the model in grey to the right of every row that has variants, as Arsenal Extended does.</Original>
+            <English>Shows the label of the model in grey to the right of every row that has variants, as Arsenal Extended does.</English>
+            <German>Zeigt rechts in jeder Zeile mit Varianten grau das Label des Modells, wie Arsenal Extended.</German>
+        </Key>
+        <Key ID="STR_axr_set_close">
+            <Original>Close</Original>
+            <English>Close</English>
+            <German>Schließen</German>
+        </Key>
+        <Key ID="STR_axr_set_open">
+            <Original>Arsenal Extended Rework: settings</Original>
+            <English>Arsenal Extended Rework: settings</English>
+            <German>Arsenal Extended Rework: Einstellungen</German>
+        </Key>
+        <Key ID="STR_axr_set_sure">
+            <Original>Without grouping one tab lists %1 single rows. The game can freeze for a long time. Click again to switch it off anyway.</Original>
+            <English>Without grouping one tab lists %1 single rows. The game can freeze for a long time. Click again to switch it off anyway.</English>
+            <German>Ohne Gruppierung listet ein Reiter %1 einzelne Zeilen. Das Spiel kann lange einfrieren. Nochmal klicken, um trotzdem auszuschalten.</German>
         </Key>
         <Key ID="STR_axr_sub_arsenal">
             <Original>Arsenal</Original>

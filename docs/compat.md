@@ -154,7 +154,8 @@ Named as the offline comparison (`tools/verify/compare.py`) reports them.
 | `root-wins` | a class with a root info and a per-class info is listed under both models | the root info decides |
 | `missing-class` | a root info for a class that does not exist is stored as a null config and can shadow a real class with the same values | skipped and reported |
 | `weak-deterministic` | weak match = first hit of a hashmap iteration | closest variant, else first in index order |
-| `whitelist` | in a restricted Arsenal a click can equip a class the Arsenal does not contain | the button is disabled |
+| `whitelist` | in a restricted Arsenal a click can equip a class the Arsenal does not contain | the value is grey and a click does nothing |
+| `blocked-hint` (not part of the comparison) | the button of a greyed value is disabled, no tooltip | the button stays enabled but does nothing, its tooltip names the blocker |
 | `hidden-per-root` | hidden options are keyed by model name across the three roots | per root and model |
 | `model-case` | models spelled with different case are one model for matching but separate for the list of allowed items | one model |
 | `representative` | row shown for a model = hashmap order | worn, else last picked, else first in index order |

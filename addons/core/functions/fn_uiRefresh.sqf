@@ -3,7 +3,9 @@
  * One index lookup per button, whatever the size of the model.
  *   checked: the value of the current class (compared without case, like Arsenal Extended)
  *   enabled: an exact match exists, or - for alwaysSelectable options - any class with the value
- * Button and check box of a value that is not available are disabled, as in Arsenal Extended.
+ * A value that is not available is grey and a click on it does nothing (axr_fnc_uiClick finds no class), as in
+ * Arsenal Extended. Only its check box is disabled, though: the engine tells a disabled button nothing about the
+ * mouse, and the button has to show the tooltip that names the blocker (axr_fnc_uiHint).
  * Arguments: 0: side <STRING>
  */
 params ["_side"];
@@ -17,6 +19,15 @@ private _options = _st get "options";
 private _textures = _st get "textures";
 private _unit = missionNamespace getVariable ["ace_arsenal_center", objNull];
 private _name = _rec get "name";
+// axr_state: see axr_fnc_uiHint. The hint belonged to the previous state of the panel
+private _fnc_state = {
+    params ["_ctrl", "_state"];
+    _ctrl setVariable ["axr_state", _state];
+    if (_ctrl getVariable ["axr_hinted", false]) then {
+        _ctrl setVariable ["axr_hinted", false];
+        _ctrl ctrlSetTooltip (_ctrl getVariable ["axr_desc", ""]);
+    };
+};
 {
     _x params ["_base", "_kind", "_oi", "_vi", "_value", "_check", "_button", "_edit"];
     if (_kind == 0) then {
@@ -29,8 +40,8 @@ private _name = _rec get "name";
         _check cbSetChecked _checked;
         _check ctrlEnable _enabled;
         if (_always) then {_button ctrlSetBackgroundColor ([[0.4, 0.4, 0.4, 0.4], [0, 0, 0, 0]] select _exact)};
-        _button ctrlSetTextColor ([[0.9, 0.9, 0.9, 0.9], [1, 1, 1, 1]] select _exact);
-        _button ctrlEnable _enabled;
+        _button ctrlSetTextColor (if (_exact) then {[1, 1, 1, 1]} else {[[0.8, 0.8, 0.8, 0.8], [0.9, 0.9, 0.9, 0.9]] select _enabled});
+        [_button, if (_exact) then {0} else {[1, 2] select _enabled}] call _fnc_state;
     } else {
         private _option = _textures select _oi;
         private _current = if (isNull _unit) then {""} else {_unit getVariable [_name + "_" + (_option select 0), ""]};
@@ -42,9 +53,13 @@ private _name = _rec get "name";
         if (isNull _edit) then {
             _check cbSetChecked (_value == _current);
             _check ctrlEnable _enabled;   // Arsenal Extended leaves the button of a texture value alone
+            [_button, [1, 0] select _enabled] call _fnc_state;
         } else {
             if (ctrlText _edit isNotEqualTo _current) then {_edit ctrlSetText _current};
             _edit ctrlEnable _enabled;
+            private _cover = _edit getVariable ["axr_cover", controlNull];
+            _cover ctrlShow !_enabled;
+            [_cover, [1, 0] select _enabled] call _fnc_state;
         };
     };
 } forEach (_st get "cells");

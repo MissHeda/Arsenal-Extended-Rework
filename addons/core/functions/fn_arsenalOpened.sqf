@@ -1,5 +1,6 @@
 /*
- * ace_arsenal_displayOpened: collapse the item lists, create the two option panels, start the frame handler.
+ * ace_arsenal_displayOpened: collapse the item lists, create the two option panels and the gear button, start the
+ * frame handler.
  * ACE fills the left panel after this event, so the collapsed lists are in place before any row is created.
  * Arguments: 0: Arsenal display <DISPLAY>
  */
@@ -47,6 +48,13 @@ _right set ["list14", _display displayCtrl 14];
 _right set ["list15", _display displayCtrl 15];
 _right set ["orig14", ctrlPosition (_display displayCtrl 14)];
 _right set ["orig15", ctrlPosition (_display displayCtrl 15)];
+
+// gear button in the free corner above the right tab column: opens our settings. Also there when the grouping is
+// off, or it could not be switched on again from here
+private _gear = _display ctrlCreate ["axr_ui_gear", 9990100];
+_gear ctrlSetTooltip localize "STR_axr_set_open";
+_gear ctrlAddEventHandler ["ButtonClick", {call axr_fnc_setOpen}];
+axr_ars set ["gear", _gear];
 
 // CBA's per-frame handlers do not run in 3DEN; Draw3D does (ACE uses it for the Arsenal camera)
 axr_ars set ["tick", addMissionEventHandler ["Draw3D", {call axr_fnc_tick}]];

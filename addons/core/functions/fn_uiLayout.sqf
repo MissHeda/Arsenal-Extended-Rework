@@ -30,6 +30,9 @@ private _y = 12;
     _title ctrlCommit 0;
     _y = _y + 6;
     if (!isNull _edit) then {
+        private _cover = _edit getVariable ["axr_cover", controlNull];
+        _cover ctrlSetPosition [0, _y * _gh, 80 * _gw, 8 * _gh];
+        _cover ctrlCommit 0;
         _edit ctrlSetPosition [0, _y * _gh];
         _edit ctrlCommit 0;
         _y = _y + 8;

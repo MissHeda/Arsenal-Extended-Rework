@@ -1,0 +1,133 @@
+/*
+ * axr_fnc_blocker - why a value cannot be picked right now, and the shortest way to it.
+ *
+ * Breadth-first search over clicks: from the current item, which other buttons of the panel have to be pressed, and
+ * in which order, until the wanted value is free? Only buttons that are there and can be pressed at that moment
+ * count, so every step it names works. One step costs one index lookup per button, whatever the size of the model;
+ * the search stops after 6000 lookups. Runs when the mouse enters a greyed value (axr_fnc_uiHint), never in advance.
+ *
+ * Arguments: 0: side <STRING>  1: option index <NUMBER>  2: value <STRING>
+ * Return: [kind <STRING>, data <ARRAY>, missing <BOOL>]
+ *   "path"  data: ways of the same length, each [[option index, value], ...] in click order (one click: all of them;
+ *           more clicks: the first found)
+ *   "apart" items with the value exist, but no way over single clicks was found.
+ *           data: [finished <BOOL> false = search limit reached, [[option index, value], ...] the options of the
+ *           closest such item that differ]
+ *   "none"  no item of this model has the value   "absent"  this (restricted) Arsenal has none
+ *   missing: the item wanted exists, but not in this Arsenal
+ */
+params ["_side", "_opt", "_value"];
+private _st = axr_ars get _side;
+private _rec = _st get "rec";
+if (isNil "_rec") exitWith {["none", [], false]};
+private _allowed = _st get "allowed";
+private _mode = _allowed param [0, 0];
+private _options = _st get "options";
+private _intern = _rec get "intern";
+private _by = _rec get "byTuple";
+private _hidden = _rec get "hidden";
+private _start = +(_st get "ids");
+private _want = (_intern select _opt) getOrDefault [_value, -1];
+if (_want < 0) exitWith {["none", [], false]};
+
+private _fnc_ok = {   // as in axr_fnc_find
+    if (_mode == 0) exitWith {true};
+    if (_mode == 1) exitWith {!(_this in (_allowed select 1)) || {_this in (_allowed select 2)}};
+    _this in (_allowed select 1)
+};
+private _fnc_exists = {   // _this: ids. Is there an item with exactly these values that the Arsenal hands out?
+    private _key = _this joinString ",";
+    private _c = _hidden getOrDefault [_key, ""];
+    if (_c != "" && {_c call _fnc_ok}) exitWith {true};
+    _c = _by getOrDefault [_key, ""];
+    _c != "" && {_c call _fnc_ok}
+};
+
+private _probe = +_start;
+_probe set [_opt, _want];
+private _key = _probe joinString ",";
+private _missing = _key in _by || {_key in _hidden};   // greyed all the same: refused by the Arsenal's content
+
+// the buttons of the panel, options in panel order
+private _clicks = [];
+{
+    _x params ["", "_kind", "_oi", "", "_v"];
+    if (_kind == 0 && {_oi != _opt}) then {
+        private _id = (_intern select _oi) getOrDefault [_v, -1];
+        if (_id >= 0) then {_clicks pushBack [_oi, _id, _v, (_options select _oi) select 6]};
+    };
+} forEach (_st get "cells");
+
+private _left = 6000;
+private _seen = createHashMapFromArray [[_start joinString ",", true]];
+private _level = [[_start, []]];
+private _ways = [];
+for "_depth" from 1 to 5 do {
+    private _next = [];
+    {
+        // first the clicks that change one option only, then those of an alwaysSelectable option that jump to
+        // another variant (Arsenal Extended's weak match) because the exact one does not exist
+        private _jump = _x;
+        {
+            _x params ["_ids", "_path"];
+            {
+                if (_left <= 0 || {_depth > 1 && {_ways isNotEqualTo []}}) exitWith {};
+                _x params ["_oi", "_id", "_v", "_always"];
+                if ((_ids select _oi) == _id || {_jump && {!_always}}) then {continue};
+                private _to = +_ids;
+                _to set [_oi, _id];
+                _left = _left - 1;
+                private _exact = _to call _fnc_exists;
+                if (_jump) then {
+                    if (_exact) exitWith {_to = []};
+                    _left = _left - 30;
+                    private _cls = ([_rec, _ids, _oi, _v, 2, _allowed] call axr_fnc_find) select 0;
+                    _to = if (_cls == "") then {[]} else {([_rec, _cls] call axr_fnc_tupleOf) select 1};
+                } else {
+                    if (!_exact) then {_to = []};
+                };
+                if (_to isEqualTo []) then {continue};
+                private _toKey = _to joinString ",";
+                if (_toKey in _seen) then {continue};
+                _seen set [_toKey, true];
+                private _way = _path + [[_oi, _v]];
+                private _goal = +_to;
+                _goal set [_opt, _want];
+                _left = _left - 1;
+                if (_goal call _fnc_exists) then {_ways pushBack _way} else {_next pushBack [_to, _way]};
+            } forEach _clicks;
+        } forEach _level;
+        if (_ways isNotEqualTo []) exitWith {};
+    } forEach [false, true];
+    if (_ways isNotEqualTo [] || {_next isEqualTo []} || {_left <= 0}) exitWith {};
+    _level = _next;
+};
+if (_ways isNotEqualTo []) exitWith {["path", _ways, _missing]};
+
+// no way over single clicks: an item with the value, brought as close to the current one as possible
+private _cls = ([_rec, _start, _opt, _value, 2, _allowed] call axr_fnc_find) select 0;
+if (_cls == "") exitWith {
+    private _known = ((_rec get "first") select _opt) param [_want, ""];
+    [["none", "absent"] select (_mode != 0 && {_known != ""}), [], _missing]
+};
+private _near = ([_rec, _cls] call axr_fnc_tupleOf) select 1;
+private _again = true;
+while {_again} do {
+    _again = false;
+    {
+        private _oi = _forEachIndex;
+        if (_oi != _opt && {_x >= 0} && {(_near select _oi) != _x}) then {
+            private _old = _near select _oi;
+            _near set [_oi, _x];
+            if (_near call _fnc_exists) then {_again = true} else {_near set [_oi, _old]};
+        };
+    } forEach _start;
+};
+private _strings = _rec get "strings";
+private _differ = [];
+{
+    if (_forEachIndex != _opt && {_x != (_start select _forEachIndex)} && {_x >= 0}) then {
+        _differ pushBack [_forEachIndex, (_strings select _forEachIndex) select _x];
+    };
+} forEach _near;
+["apart", [_left > 0, _differ], _missing]

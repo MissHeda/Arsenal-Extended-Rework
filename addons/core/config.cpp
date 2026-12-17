@@ -60,6 +60,15 @@ class CfgFunctions {
             class uiRefresh {};
             class uiClick {};
             class uiPick {};
+            class uiHint {};
+            class blocker {};
+            // settings window in the Arsenal
+            class setOpen {};
+            class setRefresh {};
+            class setToggle {};
+            class setWrite {};
+            class setSource {};
+            class liveApply {};
             // in-game menu
             class ingameActions {};
             class ingameChildren {};
@@ -179,6 +188,83 @@ class axr_ui_button: RscButton {
     colorBackgroundActive[] = {0.5, 0.5, 0.5, 0.2};
     colorDisabled[] = {0.8, 0.8, 0.8, 0.8};
     colorBackgroundDisabled[] = {0, 0, 0, 0};
+};
+
+// gear button: the free corner above the right tab column, as high as ACE's search bar
+class axr_ui_gear: RscButton {
+    style = 2098;   // ST_CENTER + ST_PICTURE + ST_KEEP_ASPECT_RATIO
+    text = "\axr_core\ui\gear_ca.paa";
+    sizeEx = GHS(5);
+    x = QQ(safeZoneX + safeZoneW - 10 * (pixelW * pixelGridNoUIScale * 0.25));
+    y = QQ(safeZoneY + 1.8 * (pixelH * pixelGridNoUIScale * 0.25));
+    w = GWS(9);
+    h = GHS(6);
+    colorText[] = {1, 1, 1, 1};
+    colorBackground[] = {0, 0, 0, 0.5};
+    colorFocused[] = {0, 0, 0, 0.5};
+    colorShadow[] = {0, 0, 0, 0};
+    colorBorder[] = {0, 0, 0, 0};
+    colorBackgroundActive[] = {0.5, 0.5, 0.5, 0.5};
+    offsetX = 0;
+    offsetY = 0;
+    offsetPressedX = 0;
+    offsetPressedY = 0;
+};
+
+// settings window (axr_fnc_setOpen creates the controls)
+class axr_settingsDisplay {
+    idd = 9990101;
+    movingEnable = 0;
+    enableSimulation = 1;
+    class controlsBackground {};
+    class controls {};
+};
+class axr_ui_setArea: RscText {
+    text = "";
+    colorBackground[] = {0, 0, 0, 0};
+};
+class axr_ui_setBack: axr_ui_setArea {
+    colorBackground[] = {0.05, 0.05, 0.05, 0.92};
+};
+class axr_ui_setHead: axr_ui_setArea {
+    shadow = 0;
+    sizeEx = GHS(6);
+    colorBackground[] = {0, 0, 0, 1};
+};
+class axr_ui_setTitle: axr_ui_setArea {
+    shadow = 0;
+    sizeEx = GHS(5);
+    colorText[] = {0.65, 0.65, 0.65, 1};
+};
+class axr_ui_setNote: axr_ui_setArea {
+    style = 16;   // ST_MULTI
+    lineSpacing = 1;
+    shadow = 0;
+    sizeEx = GHS(4.5);
+    colorText[] = {1, 0.7, 0.2, 1};
+};
+class axr_ui_setCheck: RscCheckBox {
+    x = 0;
+    y = 0;
+    w = GWS(6);
+    h = GHS(6);
+};
+class axr_ui_setEdit: axr_ui_edit {
+    h = GHS(6);
+    sizeEx = GHS(4.5);
+};
+class axr_ui_setLabel: axr_ui_button {
+    style = 0;   // ST_LEFT
+    shadow = 0;
+    h = GHS(6.5);
+    colorBackgroundActive[] = {0.5, 0.5, 0.5, 0.15};
+};
+class axr_ui_setClose: axr_ui_button {
+    shadow = 0;
+    h = GHS(7);
+    colorBackground[] = {0, 0, 0, 0.8};
+    colorFocused[] = {0, 0, 0, 0.8};
+    colorBackgroundActive[] = {0.5, 0.5, 0.5, 0.5};
 };
 
 // ---------------------------------------------------------------------------------------------

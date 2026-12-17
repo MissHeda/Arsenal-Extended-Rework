@@ -137,7 +137,13 @@ private _autoPicture = _rec get "auto";
             [ace_arsenal_center, aceax_arsenal_currentModel, _ctrl getVariable "axr_option", ctrlText _ctrl] call aceax_gearinfo_fnc_setTextureOption;
         }];
         _edit setVariable ["aceax_arsenal_config", [_oi, _optionName]];
-        _ctrls pushBack _edit;
+        // a disabled text box gives no tooltip: an empty button on top says what it needs (fn_uiRefresh shows it)
+        private _cover = _display ctrlCreate ["axr_ui_button", _idc + 2, _group];
+        _cover ctrlShow false;
+        _cover setVariable ["axr_cell", [_side, _kind, _oi, ""]];
+        _cover ctrlAddEventHandler ["MouseEnter", {[_this select 0] call axr_fnc_uiHint}];
+        _edit setVariable ["axr_cover", _cover];
+        _ctrls append [_edit, _cover];
         _block set [2, _edit];
         _cells pushBack [_idc, _kind, _oi, -1, "", controlNull, controlNull, _edit];
         if (_isLeft) then {aceax_arsenal_valuesIdc pushBack _idc};
@@ -159,7 +165,11 @@ private _autoPicture = _rec get "auto";
             private _check = _display ctrlCreate ["axr_ui_check", _base + 1, _group];
             private _button = _display ctrlCreate ["axr_ui_button", _base + 2, _group];
             _button ctrlSetText _valueLabel;
-            _button ctrlSetTooltip _desc;   // the description of the value and nothing else, as in Arsenal Extended
+            // the description of the value, as in Arsenal Extended; a greyed value adds what blocks it (fn_uiHint)
+            _button ctrlSetTooltip _desc;
+            _button setVariable ["axr_desc", _desc];
+            _button setVariable ["axr_cell", [_side, _kind, _oi, _valueName]];
+            _button ctrlAddEventHandler ["MouseEnter", {[_this select 0] call axr_fnc_uiHint}];
             if (_valueLabel != "" && {_font != ""}) then {
                 private _width = _valueLabel getTextWidth [_font, _fontSize];
                 if (_width > _fitWidth) then {_button ctrlSetFontHeight (_fontSize * ((_fitWidth / _width) max 0.55))};

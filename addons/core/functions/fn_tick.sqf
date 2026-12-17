@@ -1,6 +1,6 @@
 /*
- * Frame handler while the Arsenal is open (Draw3D). Compares three small signatures and only does
- * work when one changed: left tab / worn class / selection, right list / selected row, visibility.
+ * Frame handler while the Arsenal is open (Draw3D). Compares small signatures and only does work when one
+ * changed: our settings, left tab / worn class / selection, right list / selected row, visibility.
  */
 private _ars = axr_ars;
 private _display = _ars getOrDefault ["display", displayNull];
@@ -9,6 +9,23 @@ if (_ars getOrDefault ["loadouts", false]) exitWith {};
 private _left = _ars get "left";
 private _right = _ars get "right";
 if (isNil "_left" || {isNil "_right"}) exitWith {};
+
+// settings: the CBA values are the only copy; whoever changed one, lists and panels follow in the same frame
+private _set = [
+    axr_enableArsenal, axr_rememberVariant, axr_enableChecklist, axr_enableAuto, axr_blacklistAuto, axr_blacklistGroup,
+    axr_enableRightPanel, axr_enableContainerGroups, axr_rowLabel
+];
+if (isNil {_ars get "setSig"}) then {_ars set ["setSig", _set]};
+if (_set isNotEqualTo (_ars get "setSig")) then {[_set] call axr_fnc_liveApply};
+private _window = _ars getOrDefault ["settings", displayNull];
+if (!isNull _window && {diag_tickTime > (_ars getOrDefault ["settingsNext", 0])}) then {
+    _ars set ["settingsNext", diag_tickTime + 0.25];
+    [_window] call axr_fnc_setRefresh;
+};
+// the gear button comes and goes with ACE's menu bar (hidden interface, loadout screen)
+private _gear = _ars getOrDefault ["gear", controlNull];
+private _bar = ctrlShown (_display displayCtrl 10);
+if (ctrlShown _gear isNotEqualTo _bar) then {_gear ctrlShow _bar};
 
 if (axr_enableArsenal) then {
     private _tabIdc = missionNamespace getVariable ["ace_arsenal_currentLeftPanel", -1];

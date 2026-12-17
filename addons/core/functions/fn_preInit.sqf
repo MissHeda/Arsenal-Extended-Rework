@@ -58,6 +58,7 @@ if (axr_hasAce) then {
                 private _side = axr_ars get _x;
                 if (!isNil "_side") then {(_side get "group") ctrlShow false};
             } forEach ["left", "right"];
+            (axr_ars getOrDefault ["gear", controlNull]) ctrlShow false;
         };
     }] call CBA_fnc_addEventHandler;
     ["ace_arsenal_loadoutsDisplayClosed", {

@@ -1,0 +1,43 @@
+/*
+ * axr_fnc_setRefresh - shows the values CBA holds in the open settings window, and what is locked by whom.
+ * Called when the window opens, after a click and four times a second (axr_fnc_tick): a change that comes from
+ * CBA's side, e.g. from the server, appears by itself.
+ * Arguments: 0: settings display <DISPLAY>
+ */
+params [["_display", displayNull, [displayNull]]];
+if (isNull _display) exitWith {};
+{
+    _x params ["_name", "_check", "_edit", "_label"];
+    private _value = missionNamespace getVariable [_name, [false, ""] select (isNull _check)];
+    ([_name] call axr_fnc_setSource) params ["", "_lock"];
+    private _free = _lock == "";
+    if (isNull _check) then {
+        if (!(_edit getVariable ["axr_focus", false]) && {ctrlText _edit isNotEqualTo _value}) then {_edit ctrlSetText _value};
+        if (ctrlEnabled _edit isNotEqualTo _free) then {_edit ctrlEnable _free};
+    } else {
+        if (cbChecked _check isNotEqualTo _value) then {_check cbSetChecked _value};
+        if (ctrlEnabled _check isNotEqualTo _free) then {_check ctrlEnable _free};
+    };
+    private _why = _lock;
+    if (_free && {_name == "axr_enableChecklist"} && {!(missionNamespace getVariable ["axr_cl_on", false])}) then {
+        _why = "STR_axr_lock_checklist";   // not locked, but without effect here
+    };
+    if ((_label getVariable ["axr_why", "?"]) isNotEqualTo _why) then {
+        _label setVariable ["axr_why", _why];
+        // the reason stands in the row itself: a disabled box shows no tooltip
+        private _text = localize ("STR_axr_set_" + _name);
+        private _tip = localize ("STR_axr_set_" + _name + "_tip");
+        if (_why != "") then {
+            _text = format ["%1 (%2)", _text, localize _why];
+            _tip = format ["%1\n\n%2", _tip, localize _why];
+        };
+        _label ctrlSetText _text;
+        _label ctrlSetTooltip _tip;
+        _label ctrlSetTextColor ([[0.6, 0.6, 0.6, 1], [1, 1, 1, 1]] select _free);
+        private _font = getText (configFile >> "axr_ui_setLabel" >> "font");
+        private _size = 5 * pixelH * pixelGridNoUIScale * 0.25;
+        private _room = ((ctrlPosition _label) select 2) - 4 * pixelW * pixelGridNoUIScale * 0.25;
+        private _width = if (_font == "") then {0} else {_text getTextWidth [_font, _size]};
+        _label ctrlSetFontHeight (if (_width > _room) then {_size * ((_room / _width) max 0.55)} else {_size});
+    };
+} forEach (_display getVariable ["axr_rows", []]);

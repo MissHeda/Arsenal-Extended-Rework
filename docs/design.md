@@ -139,8 +139,10 @@ sort combos, and one `Draw3D` handler while the Arsenal is open (CBA frame funct
 - Order of blocks: model key `axr_uiOrder[]`, else `bwsk_uiOrder[]`, else options then textureoptions.
 - Layout: four values per row; long option lists scroll inside the group.
 - Look and behaviour of the panel are ACEX's: title, author line, option titles, 19.5 x 10 grid buttons, the
-  tooltip of a button is the `description` of the value and nothing else, button and check box of a value that
-  is not available are disabled. No extra buttons, hints or messages. One silent addition: a button label that is
+  tooltip of a button is the `description` of the value. A value that is not available is grey, its check box is
+  disabled and a click does nothing; the button itself stays enabled, because a disabled one gets no mouse events,
+  and its tooltip adds what blocks the value and the shortest way to it (`fn_uiHint`, `fn_blocker`: breadth-first
+  search over the buttons shown, on hover only, at most 6000 lookups). One silent addition: a button label that is
   wider than its button is set in a smaller font (down to 55 %) instead of running into the next button.
 - A click: exact / weak match, then `lbSetData` / text / picture on the row and ACE's own
   `onSelChangedLeft`, as ACEX does.
@@ -215,6 +217,12 @@ detection), `axr_blacklistGroup` (wildcards, never grouped at all), `axr_remembe
 `axr_debug`. Wildcards: `*` and `?`, comma or space separated, case-insensitive.
 
 ACEX has no CBA settings (checked in its source), so there are none to keep.
+
+Gear button (`fn_arsenalOpened`) and window (`fn_setOpen`, a display of its own over the Arsenal): reads and writes
+CBA's values, no copy. Source as in CBA's menu: "server" in single player / as host, else "client" (`fn_setSource`).
+Locked with the reason in the row: set by the mission, by the server, or in `userconfig\cba_settings.sqf`.
+`fn_tick` compares the values every frame and calls `fn_liveApply`, so every source of a change counts, also in 3DEN,
+where CBA raises no event. Switching the left grouping off asks for a second click above 10,000 classes in a tab.
 
 ## 10. Loaded together with the original ACEX
 

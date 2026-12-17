@@ -1,0 +1,84 @@
+/*
+ * axr_fnc_liveApply - a setting changed while the Arsenal is open: brings lists and panels in line at once.
+ * Called by axr_fnc_tick, which compares the values every frame. That catches every source (our window, the server,
+ * a mission script) and also works in 3DEN, where CBA raises no CBA_SettingChanged.
+ * Arguments: 0: new values <ARRAY> (order: axr_fnc_tick)
+ */
+params ["_new"];
+private _ars = axr_ars;
+private _display = _ars get "display";
+private _old = _ars getOrDefault ["setSig", _new];
+private _tabIdc = missionNamespace getVariable ["ace_arsenal_currentLeftPanel", -1];
+if (_tabIdc < 0) exitWith {};   // ACE has not filled the lists yet: next frame
+_ars set ["setSig", _new];
+_old params ["_left0", "_remember0", "_checklist0", "_auto0", "_blackA0", "_blackG0", "_attachments0", "_container0", "_label0"];
+_new params ["_left1", "_remember1", "_checklist1", "_auto1", "_blackA1", "_blackG1", "_attachments1", "_container1", "_label1"];
+
+// in 3DEN CBA does not run the settings' own scripts (fn_settings)
+if (axr_cacheStamp isNotEqualTo format ["%1|%2|%3", _auto1, _blackA1, _blackG1]) then {call axr_fnc_autoApply};
+
+private _list = _display displayCtrl 13;
+if (_label0 isNotEqualTo _label1) then {
+    if (_label1) then {
+        _ars set ["decorate", true];
+    } else {
+        for "_i" from 0 to (lbSize _list) - 1 do {
+            if (_list lbData _i != "") then {_list lbSetTextRight [_i, ""]};
+        };
+    };
+};
+
+private _items = missionNamespace getVariable ["ace_arsenal_currentItems", []];
+private _fnc_search = {
+    // the text in ACE's search bar keeps filtering the list
+    params ["_idc", "_last"];
+    private _text = ctrlText (_display displayCtrl _idc);
+    if (_text != "" && {_text isEqualTo (missionNamespace getVariable [_last, ""])}) then {
+        [_display, _display displayCtrl _idc, false] call ace_arsenal_fnc_handleSearchbar;
+    };
+};
+
+if ([_left0, _remember0, _checklist0, _auto0, _blackA0, _blackG0] isNotEqualTo [_left1, _remember1, _checklist1, _auto1, _blackA1, _blackG1]) exitWith {
+    // both lists: ACE fills the right one again when the row of the left one is selected
+    ["left"] call axr_fnc_uiShow;
+    ["right"] call axr_fnc_uiShow;
+    private _full = _ars get "initial";
+    if (!isNil "_full") then {ace_arsenal_virtualItems = _full};
+    // the full list does not know what was put on since the Arsenal opened (items it does not hold itself)
+    call ace_arsenal_fnc_updateUniqueItemsList;
+    {
+        _x params ["", "_virt", "_sub", "_cur", "_root"];
+        private _worn = _items param [_cur, ""];
+        private _map = ace_arsenal_virtualItems getOrDefault [_virt, createHashMap];
+        if (_sub != -1) then {_map = _map getOrDefault [_sub, createHashMap]};
+        // without a row for the worn item ACE selects <Empty> and takes the item off
+        if (_worn isEqualType "" && {_worn != ""} && {!(_worn in _map)} && {!((configName (configFile >> _root >> _worn)) in _map)}) then {
+            _map set [_worn, true];
+        };
+    } forEach axr_meta;
+    if (_left1) then {
+        [false] call axr_fnc_filterVirtual;
+    } else {
+        {_ars deleteAt _x} forEach ["initial", "filtered"];
+        {_ars deleteAt ("tab" + str (_x select 0))} forEach axr_meta;
+        aceax_arsenal_filteredVirtualItems = ace_arsenal_virtualItems;
+    };
+    _ars set ["refilling", true];
+    [_display, _display displayCtrl _tabIdc, false] call ace_arsenal_fnc_fillLeftPanel;
+    _ars set ["refilling", false];
+    [18, "ace_arsenal_lastSearchTextLeft"] call _fnc_search;
+    [19, "ace_arsenal_lastSearchTextRight"] call _fnc_search;
+    {(_ars get _x) set ["sig", ""]} forEach ["left", "right"];
+    _ars set ["decorate", true];
+};
+
+if ([_attachments0, _container0] isNotEqualTo [_attachments1, _container1]) then {
+    // ACE shows a right list only for weapons, binoculars and containers, and only when one is worn
+    private _tab = axr_meta findIf {(_x select 0) == _tabIdc && {(_x select 0) in [2002, 2004, 2006, 2010, 2012, 2014, 2020]}};
+    private _rightIdc = missionNamespace getVariable ["ace_arsenal_currentRightPanel", -1];
+    if (_tab < 0 || {_rightIdc < 0} || {(_items param [(axr_meta select _tab) select 3, ""]) isEqualTo ""}) exitWith {};
+    ["right"] call axr_fnc_uiShow;
+    [_display, _display displayCtrl _rightIdc, false] call ace_arsenal_fnc_fillRightPanel;
+    [19, "ace_arsenal_lastSearchTextRight"] call _fnc_search;
+    (_ars get "right") set ["sig", ""];
+};
