@@ -87,8 +87,10 @@ valid class with the same tuple).
 Budget, from the BWSK measurement (47,231 classes x 12 options read in about 845 ms = 18 us per
 class by ACEX's code): one read of 460,000 classes is about 6 to 9 s, once per game start, inside the
 loading screen, instead of on every click. Memory about 250 bytes per class (two hashmap entries, class
-name and key string), about 115 MB at 460,000 classes. The build logs its time and counts in the RPT;
-the numbers above are estimates until Mia's RPT shows them.
+name and key string), about 115 MB at 460,000 classes. The build logs its time and counts in the RPT.
+Measured on 2026-12-16 (RPT, BWSK release builds of 2026-12-13): 104,567 classes in 5,225 ms = 50 us per class,
+almost three times the estimate; auto-detection 152 ms. At that rate the BWSK Gear source of 2026-12-17 (708,326
+classes with the AMP call sign helmets) would add about 35 s to every game start. Extrapolated, not measured.
 
 ### 4.3 Lookups at run time (all O(options x values) or better)
 
@@ -179,7 +181,8 @@ classes without explicit data.
    class lacks that token) form a candidate group when every differing token is in the token dictionary
    (colours, camouflage patterns; `CfgAxrTokens` in config, extendable by mods). A dictionary word glued to
    the end of a token counts when it starts with a capital after a small letter or digit and at least three
-   characters stay in front (`ACE_ChalkRed` -> chalk + red; `Titan` is not ti + tan).
+   characters stay in front (`ACE_ChalkRed` -> chalk + red; `Titan` is not ti + tan). The variant without the token
+   is looked up by the same parts, so `x_HelmetBlack` is found as the base of `x_HelmetBlack_snow` (fixed 2026-12-17).
 2. Inside such a group the classes must be the same item otherwise: item kind (`type`, `ItemInfo >> type`),
    `ItemInfo >> armor`, `containerClass`, `magazines[]`, `muzzles[]`, for backpacks `maximumLoad` and
    `vehicleClass`. Model file and mass are not compared: the first version did (2026-12-13) and found not
@@ -195,9 +198,10 @@ classes without explicit data.
 
 Not found on purpose: variants that differ in a word outside the dictionary (a one-letter suffix like `_t`,
 mount or laser-mode words). A mod adds its words in `CfgAxrTokens` or ships XtdGear data.
-`t` (tan) was tried on 2026-12-16 for `bwsk_ptv_dbalpl` / `bwsk_ptv_dbalpl_t` and left out: the dictionary also
-drives the split at a glued capital, so `bwsk_mpp_X300T` (T = Turbo) became x300 + t and lost its FDE variant.
-BWSK Weapons has XtdGear data for both DBAL-PL classes since its commit 179a7d64 (2026-12-15).
+`t` (tan) was measured for `bwsk_ptv_dbalpl` / `bwsk_ptv_dbalpl_t`: in the base game, CBA, ACE and BWSK Weapons it
+adds exactly this family and no wrong one. Still left out: one letter means other things elsewhere (X300T = Turbo,
+`_T_` = Tanoa), other mods were not measured, and BWSK Weapons has XtdGear data for both DBAL-PL classes since its
+commit 179a7d64 (2026-12-15), so the word would only help builds older than that.
 
 Excluded: explicit data (always wins), classes matching the blacklist settings, classes or addons
 that opt out in config (`axr_autoDetect = 0` on the class, or in its CfgPatches entry).
@@ -270,6 +274,8 @@ root info for a missing class, picture file missing (checked lazily, when a butt
   disabled; the model label is written grey into every row of a model as ACEX does, not only shown on the
   selected one), and auto-detection no longer wants the same model file and mass
   (section 8).
+- 2026-12-17, from a second review without the builder's context: the panels are hidden while the loadout screen is
+  open (they stayed on screen: ACE hides only its own controls and the frame handler rests there).
 - A value index of 250 or more gets IDCs from a separate
   range (9700000 left, 9660000 right) instead of colliding with the next option.
 - Panel height: `min(content, 120, half the list)`; changes commit at once (ACEX animated over 0.2 s).
@@ -278,5 +284,5 @@ root info for a missing class, picture file missing (checked lazily, when a butt
 - Right panel IDCs: group 9600000 (+1 label, +2 author), titles 9610000 + i, values 9620000 + i * 1000 + v * 4.
 - The offline oracle was written by a separate agent; it stopped before writing its own report, so
   `tools/verify/README.md` was written afterwards by the builder from the code.
-- Numbers for the 460,000-class scale are estimates from the algorithm (hash lookups per button); they are
-  measured only by `axr_fnc_selfTest` in the game.
+- Cost per button at the 460,000-class scale is an estimate from the algorithm (hash lookups); it is measured
+  only by `axr_fnc_selfTest` in the game. The cost of building the index is measured, see section 4.2.

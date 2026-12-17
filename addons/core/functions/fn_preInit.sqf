@@ -52,6 +52,12 @@ if (axr_hasAce) then {
         if (!isNil {axr_ars get "initial"}) then {
             ace_arsenal_virtualItems = axr_ars get "initial";
             axr_ars set ["loadouts", true];
+            // ACE hid its own controls just before this event, and axr_fnc_tick rests until the screen closes
+            // (then it shows the panels again)
+            {
+                private _side = axr_ars get _x;
+                if (!isNil "_side") then {(_side get "group") ctrlShow false};
+            } forEach ["left", "right"];
         };
     }] call CBA_fnc_addEventHandler;
     ["ace_arsenal_loadoutsDisplayClosed", {

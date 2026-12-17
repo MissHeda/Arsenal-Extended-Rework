@@ -62,7 +62,7 @@ private _families = [];
 
     // candidates: [class, lower-case parts, config, order]
     private _candidates = [];
-    private _byName = createHashMap;     // lower-case class name -> candidate index
+    private _byName = createHashMap;     // name parts joined with "_" (as the lookup below builds them) -> candidate index
     {
         private _cls = configName _x;
         private _lc = toLowerANSI _cls;
@@ -70,7 +70,6 @@ private _families = [];
         if (isNumber (_x >> "scopeArsenal") && {getNumber (_x >> "scopeArsenal") != 2}) then {continue};
         if (isNumber (_x >> "axr_autoDetect") && {getNumber (_x >> "axr_autoDetect") == 0}) then {continue};
         if (getNumber (_x >> "axr_noGroup") == 1) then {continue};
-        _byName set [_lc, count _candidates];
         private _parts = [];
         {
             private _part = toLowerANSI _x;
@@ -88,6 +87,7 @@ private _families = [];
                 _parts pushBack _part;
             };
         } forEach (_cls splitString "_");
+        _byName set [_parts joinString "_", count _candidates, true];
         _candidates pushBack [_cls, _parts, _x, count _candidates];
     } forEach (_condition configClasses (configFile >> _root));
 

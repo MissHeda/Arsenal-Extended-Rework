@@ -153,8 +153,9 @@ def detect(L, tokens, strings, strict_model=True, camel=True):
                 continue
             if num(c, "axr_noGroup") == 1:
                 continue
-            by_name[lc] = len(cands)
-            cands.append((c.name, name_parts(c.name, tokens, camel and not strict_model), c, len(cands)))
+            parts = name_parts(c.name, tokens, camel and not strict_model)
+            by_name.setdefault("_".join(parts), len(cands))
+            cands.append((c.name, parts, c, len(cands)))
         cand_all[root] = cands
 
         buckets = {}
