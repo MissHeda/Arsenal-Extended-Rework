@@ -82,9 +82,12 @@ if (_state == 2) then {
 } else {
     if (_kind == 1) then {
         // a texture option that needs certain values of the item (requires[])
-        private _need = ((((_st get "textures") select _oi) select 7) select {
+        private _requires = ((_st get "textures") select _oi) select 7;
+        // the data names an option the item does not have: never available
+        if (_requires findIf {(_x select 0) < 0} >= 0) then {_lines pushBack localize "STR_axr_hint_never"};
+        private _need = _requires select {
             (_x select 0) >= 0 && {(_values param [_x select 0, ""]) != (_x select 1)}
-        });
+        };
         private _now = _need call _fnc_now;
         if (_now != "") then {_lines pushBack format [localize "STR_axr_hint_not", _now]};
         {_lines pushBack (["STR_axr_hint_first", _x select 0, [_x select 1]] call _fnc_set)} forEach _need;
@@ -109,7 +112,7 @@ if (_state == 2) then {
                     } forEach _groups;
                 } else {
                     private _way = _data select 0;
-                    private _now = _way call _fnc_now;
+                    private _now = (_way select {(_x select 0) != _oi}) call _fnc_now;
                     if (!_missing && {_now != ""}) then {_lines pushBack format [localize "STR_axr_hint_not", _now]};
                     {
                         _lines pushBack format ["%1. %2", _forEachIndex + 1, ["STR_axr_hint_set", _x select 0, [_x select 1]] call _fnc_set];

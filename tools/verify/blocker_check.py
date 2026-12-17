@@ -49,8 +49,9 @@ def blocker(e, rec, ids, cells, always, opt, value, allowed):
     put = lambda t, o, v: t[:o] + (v,) + t[o + 1:]             # noqa: E731
     direct = put(start, opt, want)
     missing = direct in rec.by_tuple or direct in rec.hidden
-    clicks = [(oi, rec.intern[oi].get(v, -1), v, always[oi]) for oi, v in cells if oi != opt]
-    clicks = [c for c in clicks if c[1] >= 0]
+    clicks = [(oi, rec.intern[oi].get(v, -1), v, always[oi]) for oi, v in cells]
+    clicks = [c for c in clicks if c[1] >= 0 and (c[0] != opt or c[1] != want)]
+    jump_cost = max(30, sum(len(s) for s in rec.strings))
     left = LIMIT
     seen, level, ways = {start}, [(start, [])], []
     for depth in range(1, 6):
@@ -68,7 +69,7 @@ def blocker(e, rec, ids, cells, always, opt, value, allowed):
                     if jump:
                         if exact:
                             to = None
-                        left -= 30
+                        left -= jump_cost
                         c = e._find(rec, list(t), oi, v, 2, allowed)[0]
                         to = tuple(e._tuple_of(rec, c)[1]) if c != "" else None
                     elif not exact:
@@ -137,7 +138,7 @@ def names(defs):
     return option, value
 
 
-def hint(defs, values, kind, data, missing):
+def hint(defs, values, kind, data, missing, opt):
     """the German text of fn_uiHint.sqf"""
     option, value = names(defs)
     pairs = lambda l: ", ".join("%s: %s" % (option(i), value(i, n)) for i, n in l if n != "")     # noqa: E731
@@ -155,7 +156,9 @@ def hint(defs, values, kind, data, missing):
                                                       " oder ".join(value(i, n) for n in ns[:4]) + (" ..." if len(ns) > 4 else "")))
         else:
             if not missing:
-                out.append("Nicht mit %s" % pairs([(i, values[i]) for i in dict.fromkeys(i for i, _ in data[0])]))
+                now = pairs([(i, values[i]) for i in dict.fromkeys(i for i, _ in data[0] if i != opt)])
+                if now:
+                    out.append("Nicht mit %s" % now)
             out += ["%d. %s auf %s stellen" % (k + 1, option(i), value(i, n)) for k, (i, n) in enumerate(data[0])]
     elif kind == "apart":
         out.append("Gibt es zum Beispiel mit %s" % (pairs(data[1][:4]) + (", ..." if len(data[1]) > 4 else "")))
@@ -177,10 +180,8 @@ def shortest(e, root, cls, oi, value, allowed, depth):
         nxt = []
         for c in level:
             for o, opt in enumerate(e.panel(root, c, allowed)):
-                if o == oi:
-                    continue
                 for v in opt["values"]:
-                    if not v["shown"] or not v["targets"] or v["targets"][0] in seen:
+                    if (o == oi and v["name"] == value) or not v["shown"] or not v["targets"] or v["targets"][0] in seen:
                         continue
                     to = v["targets"][0]
                     seen.add(to)
@@ -260,7 +261,7 @@ def run(name, n_classes, n_samples):
                             if kind != "path" and best is not None and not (kind == "apart" and not data[0]):
                                 wrong.append(("there is a way (%s)" % best,) + where)
                         samples.append((tag, cls, o["label"] if "label" in o else defs[oi][0]["label"], visible(
-                            next(x for x in defs[oi][1] if x["name"] == v["name"])), hint(defs, values, kind, data, missing)))
+                            next(x for x in defs[oi][1] if x["name"] == v["name"])), hint(defs, values, kind, data, missing, oi)))
     print("== %s: %s, most lookups %d, WRONG %d (%.0f s)" % (name, dict(sorted(count.items())), most, len(wrong), time.time() - t0))
     rng = random.Random(1)
     for tag in sorted({s[0] for s in samples}):

@@ -19,7 +19,7 @@ if (isNull _display) exitWith {};
         if (ctrlEnabled _check isNotEqualTo _free) then {_check ctrlEnable _free};
     };
     private _why = _lock;
-    if (_free && {_name == "axr_enableChecklist"} && {!(missionNamespace getVariable ["axr_cl_on", false])}) then {
+    if (_free && {_name == "axr_enableChecklist"} && {!(missionNamespace getVariable ["axr_cl_on", true])}) then {
         _why = "STR_axr_lock_checklist";   // not locked, but without effect here
     };
     if ((_label getVariable ["axr_why", "?"]) isNotEqualTo _why) then {
@@ -28,7 +28,14 @@ if (isNull _display) exitWith {};
         private _text = localize ("STR_axr_set_" + _name);
         private _tip = localize ("STR_axr_set_" + _name + "_tip");
         if (_why != "") then {
-            _text = format ["%1 (%2)", _text, localize _why];
+            // short in the row (narrow screens), in full in the tooltip
+            private _short = switch (_why) do {
+                case "STR_axr_lock_mission": {format [localize "STR_axr_lock_short", "Mission"]};
+                case "STR_axr_lock_server": {format [localize "STR_axr_lock_short", "Server"]};
+                case "STR_axr_lock_file": {format [localize "STR_axr_lock_short", "userconfig"]};
+                default {localize "STR_axr_lock_noeffect"};
+            };
+            _text = format ["%1 (%2)", _text, _short];
             _tip = format ["%1\n\n%2", _tip, localize _why];
         };
         _label ctrlSetText _text;

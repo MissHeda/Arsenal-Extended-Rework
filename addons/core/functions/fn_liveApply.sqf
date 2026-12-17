@@ -38,7 +38,10 @@ private _fnc_search = {
     };
 };
 
-if ([_left0, _remember0, _checklist0, _auto0, _blackA0, _blackG0] isNotEqualTo [_left1, _remember1, _checklist1, _auto1, _blackA1, _blackG1]) exitWith {
+private _grouping = [_left0, _remember0, _auto0, _blackA0, _blackG0] isNotEqualTo [_left1, _remember1, _auto1, _blackA1, _blackG1];
+// the left list is filled again only when its grouping is or was on: without it every class has a row, and with a
+// large mod filling the list again would block the game for a long time
+if (_grouping && {_left0 || _left1}) exitWith {
     // both lists: ACE fills the right one again when the row of the left one is selected
     ["left"] call axr_fnc_uiShow;
     ["right"] call axr_fnc_uiShow;
@@ -63,7 +66,17 @@ if ([_left0, _remember0, _checklist0, _auto0, _blackA0, _blackG0] isNotEqualTo [
     _ars set ["decorate", true];
 };
 
-if ([_attachments0, _container0] isNotEqualTo [_attachments1, _container1]) then {
+if (_checklist0 isNotEqualTo _checklist1) then {
+    // only the sort menus: ACE checks the conditions of its sorts again (the checklist sort comes or goes)
+    [_display, _display displayCtrl _tabIdc, _display displayCtrl 16, _display displayCtrl 161] call ace_arsenal_fnc_fillSort;
+    private _rightIdc = missionNamespace getVariable ["ace_arsenal_currentRightPanel", -1];
+    if (_rightIdc >= 0 && {ctrlShown (_display displayCtrl 17)}) then {
+        [_display, _display displayCtrl _rightIdc, _display displayCtrl 17, _display displayCtrl 171] call ace_arsenal_fnc_fillSort;
+    };
+};
+
+// auto-grouping and the blacklists group the right lists as well
+if (_grouping || {[_attachments0, _container0] isNotEqualTo [_attachments1, _container1]}) then {
     // ACE shows a right list only for weapons, binoculars and containers, and only when one is worn
     private _tab = axr_meta findIf {(_x select 0) == _tabIdc && {(_x select 0) in [2002, 2004, 2006, 2010, 2012, 2014, 2020]}};
     private _rightIdc = missionNamespace getVariable ["ace_arsenal_currentRightPanel", -1];

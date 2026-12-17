@@ -31,6 +31,11 @@
             <English>This Arsenal does not have this combination</English>
             <German>Diese Kombination gibt es in diesem Arsenal nicht</German>
         </Key>
+        <Key ID="STR_axr_hint_never">
+            <Original>Never available: the data of this item asks for an option the item does not have</Original>
+            <English>Never available: the data of this item asks for an option the item does not have</English>
+            <German>Nie wählbar: Die Daten dieses Gegenstands verlangen eine Option, die er nicht hat</German>
+        </Key>
         <Key ID="STR_axr_hint_none">
             <Original>No item has this option</Original>
             <English>No item has this option</English>
@@ -81,10 +86,20 @@
             <English>set by the mission</English>
             <German>von der Mission vorgegeben</German>
         </Key>
+        <Key ID="STR_axr_lock_noeffect">
+            <Original>no effect here</Original>
+            <English>no effect here</English>
+            <German>hier ohne Wirkung</German>
+        </Key>
         <Key ID="STR_axr_lock_server">
             <Original>set by the server</Original>
             <English>set by the server</English>
             <German>vom Server vorgegeben</German>
+        </Key>
+        <Key ID="STR_axr_lock_short">
+            <Original>locked: %1</Original>
+            <English>locked: %1</English>
+            <German>gesperrt: %1</German>
         </Key>
         <Key ID="STR_axr_set_axr_blacklistAuto">
             <Original>Blacklist: exclude from auto-detection</Original>

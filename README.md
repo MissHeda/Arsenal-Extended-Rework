@@ -44,6 +44,7 @@ auto-detection, in-game menu, debug timings. Two blacklists take class names wit
 
 - **exclude from auto-detection**: `ACE_Flag_*, *_tna_F`
 - **never group**: matching classes always keep their own row, also when a mod ships XtdGear data for them.
+  A lone `*` here lists every class singly, which can block the game for a while with a very large mod.
 
 ## For mod authors
 

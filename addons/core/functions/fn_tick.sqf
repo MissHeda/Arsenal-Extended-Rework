@@ -16,7 +16,8 @@ private _set = [
     axr_enableRightPanel, axr_enableContainerGroups, axr_rowLabel
 ];
 if (isNil {_ars get "setSig"}) then {_ars set ["setSig", _set]};
-if (_set isNotEqualTo (_ars get "setSig")) then {[_set] call axr_fnc_liveApply};
+// (not while the interface is hidden: ACE's fills would show the right list again)
+if (_set isNotEqualTo (_ars get "setSig") && {ctrlShown (_display displayCtrl 10)}) then {[_set] call axr_fnc_liveApply};
 private _window = _ars getOrDefault ["settings", displayNull];
 if (!isNull _window && {diag_tickTime > (_ars getOrDefault ["settingsNext", 0])}) then {
     _ars set ["settingsNext", diag_tickTime + 0.25];

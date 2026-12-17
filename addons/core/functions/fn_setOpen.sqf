@@ -88,7 +88,10 @@ private _y = 1;
             _check setVariable ["axr_name", _name];
             _check ctrlAddEventHandler ["CheckedChanged", {
                 params ["_check", "_state"];
-                [ctrlParent _check, _check getVariable "axr_name", _state == 1] call axr_fnc_setToggle;
+                private _name = _check getVariable "axr_name";
+                // the box now shows the value in force (axr_fnc_setRefresh set it): nothing to do
+                if ((_state == 1) isEqualTo (missionNamespace getVariable [_name, false])) exitWith {};
+                [ctrlParent _check, _name, _state == 1] call axr_fnc_setToggle;
             }];
             // a click on the text does the same as one on the box
             _label ctrlAddEventHandler ["ButtonClick", {

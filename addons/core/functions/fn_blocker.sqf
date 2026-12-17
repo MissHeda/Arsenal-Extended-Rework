@@ -4,7 +4,7 @@
  * Breadth-first search over clicks: from the current item, which other buttons of the panel have to be pressed, and
  * in which order, until the wanted value is free? Only buttons that are there and can be pressed at that moment
  * count, so every step it names works. One step costs one index lookup per button, whatever the size of the model;
- * the search stops after 6000 lookups. Runs when the mouse enters a greyed value (axr_fnc_uiHint), never in advance.
+ * the search stops after 6000 lookups (a jump to a near variant counts as many as it tries). Runs when the mouse enters a greyed value (axr_fnc_uiHint), never in advance.
  *
  * Arguments: 0: side <STRING>  1: option index <NUMBER>  2: value <STRING>
  * Return: [kind <STRING>, data <ARRAY>, missing <BOOL>]
@@ -48,15 +48,20 @@ _probe set [_opt, _want];
 private _key = _probe joinString ",";
 private _missing = _key in _by || {_key in _hidden};   // greyed all the same: refused by the Arsenal's content
 
-// the buttons of the panel, options in panel order
+// the buttons of the panel, options in panel order. Another value of the wanted option can be a step on the way
+// (size S -> camo Y -> size M -> camo X); the wanted value itself is the goal
 private _clicks = [];
 {
     _x params ["", "_kind", "_oi", "", "_v"];
-    if (_kind == 0 && {_oi != _opt}) then {
+    if (_kind == 0) then {
         private _id = (_intern select _oi) getOrDefault [_v, -1];
-        if (_id >= 0) then {_clicks pushBack [_oi, _id, _v, (_options select _oi) select 6]};
+        if (_id >= 0 && {_oi != _opt || {_id != _want}}) then {_clicks pushBack [_oi, _id, _v, (_options select _oi) select 6]};
     };
 } forEach (_st get "cells");
+// a jump (weak match of axr_fnc_find) tries every value of every other option
+private _jumpCost = 0;
+{_jumpCost = _jumpCost + count _x} forEach (_rec get "strings");
+_jumpCost = _jumpCost max 30;
 
 private _left = 6000;
 private _seen = createHashMapFromArray [[_start joinString ",", true]];
@@ -80,7 +85,7 @@ for "_depth" from 1 to 5 do {
                 private _exact = _to call _fnc_exists;
                 if (_jump) then {
                     if (_exact) exitWith {_to = []};
-                    _left = _left - 30;
+                    _left = _left - _jumpCost;
                     private _cls = ([_rec, _ids, _oi, _v, 2, _allowed] call axr_fnc_find) select 0;
                     _to = if (_cls == "") then {[]} else {([_rec, _cls] call axr_fnc_tupleOf) select 1};
                 } else {

@@ -5,7 +5,13 @@
  */
 axr_groupRx = [missionNamespace getVariable ["axr_blacklistGroup", ""]] call axr_fnc_wild;
 private _autoRx = [missionNamespace getVariable ["axr_blacklistAuto", ""]] call axr_fnc_wild;
-axr_cacheStamp = format ["%1|%2|%3", axr_enableAuto, axr_blacklistAuto, axr_blacklistGroup];
+private _stamp = format ["%1|%2|%3", axr_enableAuto, axr_blacklistAuto, axr_blacklistGroup];
+if (axr_cacheStamp != "" && {axr_cacheStamp != _stamp}) then {
+    // the collapsed lists of the old settings are not needed again (each one can hold a whole tab)
+    private _cache = uiNamespace getVariable ["axr_collapseCache", createHashMap];
+    {_cache deleteAt _x} forEach (keys _cache select {(_x select [(_x find "|") + 1]) != _stamp});
+};
+axr_cacheStamp = _stamp;
 axr_autoActive = createHashMap;
 axr_autoRecords = [];
 if (!axr_enableAuto) exitWith {};

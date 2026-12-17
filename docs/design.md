@@ -222,7 +222,12 @@ Gear button (`fn_arsenalOpened`) and window (`fn_setOpen`, a display of its own 
 CBA's values, no copy. Source as in CBA's menu: "server" in single player / as host, else "client" (`fn_setSource`).
 Locked with the reason in the row: set by the mission, by the server, or in `userconfig\cba_settings.sqf`.
 `fn_tick` compares the values every frame and calls `fn_liveApply`, so every source of a change counts, also in 3DEN,
-where CBA raises no event. Switching the left grouping off asks for a second click above 10,000 classes in a tab.
+where CBA raises no event; not while the interface is hidden (ACE's fills would show the right list again).
+What is filled again: the left list (and with it the right one) only when its grouping is or was on and grouping,
+remembered variant, auto-detection or a blacklist changed; the checklist switch fills only ACE's sort menus; the
+right-list switches only the right list. Switching the left grouping off asks for a second click above 10,000
+classes in a tab. The hint search also takes other values of the hovered option as steps on the way, and a jump
+to a near variant counts as many lookups as `axr_fnc_find` tries (every value of every other option).
 
 ## 10. Loaded together with the original ACEX
 
