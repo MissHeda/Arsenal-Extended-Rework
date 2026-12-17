@@ -54,13 +54,19 @@ private _options = [];
             private _v2 = _def2 >> _x;
             private _valueLabel = [_v1, _v2, "label", _x] call _fnc_text;
             private _faction = if (isArray (_v1 >> "faction")) then {getArray (_v1 >> "faction")} else {getArray (_v2 >> "faction")};
+            private _description = [_v1, _v2, "description", ""] call _fnc_text;
+            // picture-only value (label = ""): the in-game menu has no picture, so name it by its description
+            // (Arsenal Extended shows the option label alone, the same text for every value)
+            private _actionText = _valueLabel;
+            if (_actionText == "") then {_actionText = _description};
+            if (_actionText == "") then {_actionText = _x};
             _values pushBack [
                 _x, _valueLabel,
                 [_v1, _v2, "image", ""] call _fnc_text,
                 [_v1, _v2, "icon", ""] call _fnc_text,
-                [_v1, _v2, "description", ""] call _fnc_text,
+                _description,
                 _faction,
-                [_v1, _v2, "actionLabel", format ["%1 %2", _label, _valueLabel]] call _fnc_text,
+                [_v1, _v2, "actionLabel", format ["%1 %2", _label, _actionText]] call _fnc_text,
                 [_v1, _v2, "changeingame", _inGame] call _fnc_number,
                 [_v1, _v2, "itemingame", ""] call _fnc_text,
                 [_v1, _v2, "changedelay", _delay] call _fnc_number

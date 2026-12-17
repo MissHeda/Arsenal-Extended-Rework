@@ -159,6 +159,7 @@ Named as the offline comparison (`tools/verify/compare.py`) reports them.
 | `model-case` | models spelled with different case are one model for matching but separate for the list of allowed items | one model |
 | `representative` | row shown for a model = hashmap order | worn, else last picked, else first in index order |
 | `unused-values` | when the Arsenal holds no class of a model (attachments, items outside the ten tabs), the panel lists all of `values[]`, also values no class has | a value without a class is never listed |
+| `picture-only-action` (in-game menu, not part of the comparison) | a value with `label = ""` and no `actionLabel` gives an action named after the option alone ("Hood "), the same for every value | the `description` of the value is added, else its class name ("Hood Up") |
 | `checked-never-grey` | the value of the item itself is greyed when the item cannot find itself (a later class has the same values, or a restricted Arsenal does not hold the item) | the item's own value is always shown as available |
 
 `whitelist` also covers the list row: ACEX shows the worn class as the row of its model even when a restricted
