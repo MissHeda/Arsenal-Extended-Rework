@@ -118,7 +118,8 @@ if (_state == 2) then {
             };
             case "apart": {
                 _data params ["_finished", "_differ"];
-                private _text = _differ call _fnc_pairs;
+                private _text = (_differ select [0, 4]) call _fnc_pairs;
+                if (count _differ > 4) then {_text = _text + ", ..."};
                 if (_text != "") then {_lines pushBack format [localize "STR_axr_hint_only", _text]};
                 if (_finished) then {_lines pushBack localize "STR_axr_hint_noway"};
             };

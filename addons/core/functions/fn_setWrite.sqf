@@ -8,6 +8,7 @@
 params ["_name", "_value"];
 ([_name] call axr_fnc_setSource) params ["_source", "_lock"];
 if (_lock != "" || {isNil "cba_settings_fnc_set"}) exitWith {false};
+if ((missionNamespace getVariable _name) isEqualTo _value) exitWith {false};   // e.g. a text box left unchanged
 // keep the "overwrite clients / mission" ticks the setting already has
 private _priority = [_name, _source] call cba_settings_fnc_priority;
 [_name, _value, _priority, _source, true] call cba_settings_fnc_set

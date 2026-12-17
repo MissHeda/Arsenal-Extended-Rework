@@ -44,18 +44,9 @@ if ([_left0, _remember0, _checklist0, _auto0, _blackA0, _blackG0] isNotEqualTo [
     ["right"] call axr_fnc_uiShow;
     private _full = _ars get "initial";
     if (!isNil "_full") then {ace_arsenal_virtualItems = _full};
-    // the full list does not know what was put on since the Arsenal opened (items it does not hold itself)
-    call ace_arsenal_fnc_updateUniqueItemsList;
-    {
-        _x params ["", "_virt", "_sub", "_cur", "_root"];
-        private _worn = _items param [_cur, ""];
-        private _map = ace_arsenal_virtualItems getOrDefault [_virt, createHashMap];
-        if (_sub != -1) then {_map = _map getOrDefault [_sub, createHashMap]};
-        // without a row for the worn item ACE selects <Empty> and takes the item off
-        if (_worn isEqualType "" && {_worn != ""} && {!(_worn in _map)} && {!((configName (configFile >> _root >> _worn)) in _map)}) then {
-            _map set [_worn, true];
-        };
-    } forEach axr_meta;
+    // the full list does not know what was put on since the Arsenal opened: ACE adds every worn item it does not
+    // hold as "unique" (without a row ACE would select <Empty> and take the item off)
+    [] call ace_arsenal_fnc_updateUniqueItemsList;
     if (_left1) then {
         [false] call axr_fnc_filterVirtual;
     } else {

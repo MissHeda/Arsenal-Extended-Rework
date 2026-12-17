@@ -158,7 +158,7 @@ def hint(defs, values, kind, data, missing):
                 out.append("Nicht mit %s" % pairs([(i, values[i]) for i in dict.fromkeys(i for i, _ in data[0])]))
             out += ["%d. %s auf %s stellen" % (k + 1, option(i), value(i, n)) for k, (i, n) in enumerate(data[0])]
     elif kind == "apart":
-        out.append("Gibt es zum Beispiel mit %s" % pairs(data[1]))
+        out.append("Gibt es zum Beispiel mit %s" % (pairs(data[1][:4]) + (", ..." if len(data[1]) > 4 else "")))
         if data[0]:
             out.append("Nicht erreichbar, indem man eine Option nach der anderen umstellt")
     else:
@@ -232,6 +232,7 @@ def run(name, n_classes, n_samples):
                         most = max(most, used)
                         tag = kind if kind != "path" else "path %d" % len(data[0])
                         count[tag] += 1
+                        count[("full " if allowed is None else "restricted ") + tag.split()[0]] += 1
                         where = (sname, cls, o["name"], v["name"], kind, data)
                         if kind == "path":
                             for way in data:
