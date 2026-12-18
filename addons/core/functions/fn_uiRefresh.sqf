@@ -48,7 +48,7 @@ private _fnc_state = {
         private _enabled = true;
         {
             _x params ["_reqIndex", "_reqValue"];
-            _enabled = _enabled && {(_values param [_reqIndex, ""]) == _reqValue};
+            _enabled = _enabled && {_reqIndex >= 0} && {(_values param [_reqIndex, ""]) == _reqValue};
         } forEach (_option select 7);
         if (isNull _edit) then {
             _check cbSetChecked (_value == _current);

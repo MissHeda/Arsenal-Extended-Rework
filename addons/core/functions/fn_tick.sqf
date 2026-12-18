@@ -10,7 +10,9 @@ private _left = _ars get "left";
 private _right = _ars get "right";
 if (isNil "_left" || {isNil "_right"}) exitWith {};
 
-// settings: the CBA values are the only copy; whoever changed one, lists and panels follow in the same frame
+// settings: the CBA values are the only copy; whoever changed one, lists and panels follow in the same frame.
+// A change of the settings window that CBA reset meanwhile is put back first (no double refill).
+if (!isNil "axr_setPending") then {call axr_fnc_setKeep};
 private _set = [
     axr_enableArsenal, axr_rememberVariant, axr_enableChecklist, axr_enableAuto, axr_blacklistAuto, axr_blacklistGroup,
     axr_enableRightPanel, axr_enableContainerGroups, axr_rowLabel

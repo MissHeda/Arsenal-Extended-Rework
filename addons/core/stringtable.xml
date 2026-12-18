@@ -36,11 +36,6 @@
             <English>This Arsenal does not have this combination</English>
             <German>Diese Kombination gibt es in diesem Arsenal nicht</German>
         </Key>
-        <Key ID="STR_axr_hint_needs">
-            <Original>Needs %1, which cannot be picked here</Original>
-            <English>Needs %1, which cannot be picked here</English>
-            <German>Braucht %1, das hier nicht wählbar ist</German>
-        </Key>
         <Key ID="STR_axr_hint_never">
             <Original>Never available: the data of this item asks for an option the item does not have</Original>
             <English>Never available: the data of this item asks for an option the item does not have</English>
@@ -90,6 +85,11 @@
             <Original>Set %1 to %2, one after the other</Original>
             <English>Set %1 to %2, one after the other</English>
             <German>%1 nacheinander auf %2 stellen</German>
+        </Key>
+        <Key ID="STR_axr_hint_together">
+            <Original>No item that can be reached here has %1 together</Original>
+            <English>No item that can be reached here has %1 together</English>
+            <German>Kein hier erreichbarer Gegenstand hat %1 zusammen</German>
         </Key>
         <Key ID="STR_axr_lock_checklist">
             <Original>no effect here: another mod brings its own checklist</Original>
@@ -247,9 +247,9 @@
             <German>Arsenal Extended Rework: Einstellungen</German>
         </Key>
         <Key ID="STR_axr_set_sure">
-            <Original>Without grouping one tab lists %1 single rows. The game can freeze for a long time. Click again to switch it off anyway.</Original>
-            <English>Without grouping one tab lists %1 single rows. The game can freeze for a long time. Click again to switch it off anyway.</English>
-            <German>Ohne Gruppierung listet ein Reiter %1 einzelne Zeilen. Das Spiel kann lange einfrieren. Nochmal klicken, um trotzdem auszuschalten.</German>
+            <Original>This puts about %1 classes in single rows, the game can freeze for a long time. Click again to apply it anyway.</Original>
+            <English>This puts about %1 classes in single rows, the game can freeze for a long time. Click again to apply it anyway.</English>
+            <German>Damit stehen etwa %1 Klassen in einzelnen Zeilen, das Spiel kann lange einfrieren. Nochmal klicken, um es trotzdem zu übernehmen.</German>
         </Key>
         <Key ID="STR_axr_sub_arsenal">
             <Original>Arsenal</Original>

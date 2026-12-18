@@ -6,20 +6,7 @@
  */
 params [["_display", displayNull, [displayNull]]];
 if (isNull _display) exitWith {};
-// changes of the window that CBA has not got yet (fn_setWrite): when CBA set the old value again (refreshSetting
-// from elsewhere) the change stays in force, unless CBA's own value for that source changed meanwhile
-if (!isNil "axr_setPending") then {
-    {
-        _y params ["_value", "_base", "_source"];
-        if ((missionNamespace getVariable _x) isNotEqualTo _value) then {
-            if (([_x, _source] call cba_settings_fnc_get) isEqualTo _base) then {
-                missionNamespace setVariable [_x, _value];
-            } else {
-                axr_setPending deleteAt _x;
-            };
-        };
-    } forEach +axr_setPending;
-};
+call axr_fnc_setKeep;   // changes of the window that CBA has not got yet stay in force
 {
     _x params ["_name", "_check", "_edit", "_label"];
     private _value = missionNamespace getVariable [_name, [false, ""] select (isNull _check)];
@@ -29,7 +16,7 @@ if (!isNil "axr_setPending") then {
         // not while it is typed in, nor while a broad pattern waits for its second Enter (fn_setText)
         if (
             !(_edit getVariable ["axr_focus", false]) && {ctrlText _edit isNotEqualTo _value}
-            && {ctrlText _edit isNotEqualTo (_display getVariable ["axr_sureText", 0])}
+            && {[_name, ctrlText _edit] isNotEqualTo (_display getVariable ["axr_sureText", []])}
         ) then {_edit ctrlSetText _value};
         if (ctrlEnabled _edit isNotEqualTo _free) then {_edit ctrlEnable _free};
     } else {

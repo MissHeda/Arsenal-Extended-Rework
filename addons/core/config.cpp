@@ -68,6 +68,7 @@ class CfgFunctions {
             class setToggle {};
             class setWrite {};
             class setFlush {};
+            class setKeep {};
             class setText {};
             class setBroad {};
             class setSource {};

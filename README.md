@@ -36,8 +36,8 @@ looks like in the game is not confirmed yet.** See the test list below.
 ## Settings (CBA, "Arsenal Extended Rework")
 
 The same settings are behind the gear button at the top right of the Arsenal. A change there acts in the open Arsenal
-at once and is handed to CBA (and stored in the profile) when the window closes; what the server, the mission or
-`userconfig` dictates is shown locked with the reason.
+at once and is handed to CBA (and stored in the profile) when the window or the Arsenal closes; what the server, the
+mission or `userconfig` dictates is shown locked with the reason.
 
 Every feature has a switch: option panel, right panel, container groups, mod checklist, remember variant,
 auto-detection, in-game menu, debug timings. Two blacklists take class names with wildcards
@@ -124,7 +124,10 @@ Core is never loaded: this mod stands in for it.
 13. **Greyed values.** Mouse over a grey value: the tooltip names the option that blocks it and what to press.
     Pressing exactly that makes the value available.
 14. **Broad pattern.** With BWSK Gear, type `*` into "never group" and press Enter: an orange note, nothing changes;
-    Enter again applies it (and lists every class singly).
+    Enter again applies it (and lists every class singly). The same for `*` in "exclude from auto-detection" and for
+    switching "group variants" or auto-grouping off (second click). With the grouping off no note appears.
+15. **Stored changes.** Change two switches, then confirm a broad pattern and end Arma in the Task Manager while it
+    freezes: after a restart the two switches are stored, the broad pattern is not.
 
 ## Offline verification
 

@@ -3,7 +3,7 @@
  * Defaults are set first so that code running before CBA has initialised the settings finds values.
  * The window in the Arsenal (fn_setOpen) shows the same settings in the same order. A change takes effect in the
  * open Arsenal through axr_fnc_tick / axr_fnc_liveApply, which compare the values. The window hands its changes
- * to CBA when it closes (axr_fnc_setFlush).
+ * to CBA when it or the Arsenal closes (axr_fnc_setFlush).
  */
 {
     _x params ["_name", "_default"];

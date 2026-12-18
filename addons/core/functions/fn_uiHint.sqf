@@ -145,7 +145,7 @@ if (_state == 2) then {
     if (_kind == 1) then {
         // a texture option that needs certain values of the item (requires[])
         private _requires = ((_st get "textures") select _oi) select 7;
-        private _need = _requires select {(_values param [_x select 0, ""]) != (_x select 1)};
+        private _need = _requires select {(_x select 0) < 0 || {(_values param [_x select 0, ""]) != (_x select 1)}};
         private _now = (_need select {(_x select 0) >= 0}) call _fnc_now;
         if (_now != "") then {_lines pushBack format [localize "STR_axr_hint_not", _now]};
         if (_requires findIf {(_x select 0) < 0} >= 0) exitWith {
@@ -156,7 +156,7 @@ if (_state == 2) then {
         switch (_found) do {
             case "path": {[_data, false, -1] call _fnc_path};
             case "limit": {_lines pushBack format [localize "STR_axr_hint_req", _need call _fnc_pairs]};
-            default {_lines pushBack format [localize "STR_axr_hint_needs", _requires call _fnc_pairs]};
+            default {_lines pushBack format [localize "STR_axr_hint_together", _requires call _fnc_pairs]};
         };
     } else {
         ([_side, _oi, _value] call axr_fnc_blocker) params ["_found", "_data", "_missing"];
