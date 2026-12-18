@@ -56,12 +56,14 @@ private _y = 12;
     private _showTitle = !_panelFolded;
     private _folded = (_fold getVariable ["axr_fold", []]) param [1, ""] in _foldedKeys;
     private _showValues = _showTitle && {!_folded};
+    // hidden controls stand at the top, inside the header: they must not stretch the scroll range
+    private _ty = [0, _y * _gh] select _showTitle;
     _title ctrlShow _showTitle;
-    _title ctrlSetPosition [0, _y * _gh, _w, 5 * _gh];
+    _title ctrlSetPosition [0, _ty, _w, 5 * _gh];
     _title ctrlCommit 0;
     _fold ctrlShow (_showTitle && {axr_enableLayout});
     _fold ctrlSetText (["", "+"] select _folded);
-    _fold ctrlSetPosition [0, _y * _gh, _w, 5 * _gh];
+    _fold ctrlSetPosition [0, _ty, _w, 5 * _gh];
     _fold ctrlCommit 0;
     if (_showTitle) then {_y = _y + 6};
     if (!isNull _edit) then {
@@ -70,9 +72,10 @@ private _y = 12;
         _edit ctrlShow _showValues;
         // the cover only stands over a text box that is shown and greyed (axr_fnc_uiRefresh)
         _cover ctrlShow (_showValues && {_cover getVariable ["axr_blocked", false]});
-        _cover ctrlSetPosition [0, _y * _gh, _w min (80 * _gw), 8 * _gh];
+        private _ey = [0, _y * _gh] select _showValues;
+        _cover ctrlSetPosition [0, _ey, _w min (80 * _gw), 8 * _gh];
         _cover ctrlCommit 0;
-        _edit ctrlSetPosition [0, _y * _gh, _w min (80 * _gw), 8 * _gh];
+        _edit ctrlSetPosition [0, _ey, _w min (80 * _gw), 8 * _gh];
         _edit ctrlCommit 0;
         if (_showValues) then {_y = _y + 8};
     } else {
@@ -80,7 +83,7 @@ private _y = 12;
         {
             {
                 _x ctrlShow _showValues;
-                _x ctrlSetPosition [_col * 20 * _gw, _y * _gh];
+                _x ctrlSetPosition ([[0, 0], [_col * 20 * _gw, _y * _gh]] select _showValues);
                 _x ctrlCommit 0;
             } forEach _x;
             if (_showValues) then {

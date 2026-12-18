@@ -134,13 +134,13 @@ Core is never loaded: this mod stands in for it.
 15. **Stored changes.** Change two switches, then confirm a broad pattern and end Arma in the Task Manager while it
     freezes: after a restart the two switches are stored, the broad pattern is not.
 
-14. **Fold.** Click an option title: its values go, the title stays with a "+"; click again. Click the model
+16. **Fold.** Click an option title: its values go, the title stays with a "+"; click again. Click the model
     label at the top of the panel: only the header stays. Pick another item with the same option: still folded.
-15. **Resize.** Mouse over the right edge of the left list: a light strip; drag it right, then the left edge of the
+17. **Resize.** Mouse over the right edge of the left list: a light strip; drag it right, then the left edge of the
     right list to the left. Lists, sort / search bars, weight and load bars move along, the stats box stays beside
     the left list (also after selecting other items). Drag the gap above an option panel up and down. Double-click
     each grip: default size. Container tab with the checklist sort ("by mod") chosen: the "Mods" field moves along.
-16. **Stored.** Close the Arsenal, open it again (also after a game restart): widths, heights and folds are back.
+18. **Stored.** Close the Arsenal, open it again (also after a game restart): widths, heights and folds are back.
     Gear button > "Reset layout": everything back to ACE's / Arsenal Extended's look. Switch "Resize and fold" off:
     default look at once, grips gone; on again: the stored layout returns. Change the interface size in the game
     options: the lists fit the screen.

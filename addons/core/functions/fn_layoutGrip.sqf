@@ -1,10 +1,11 @@
 /*
- * axr_fnc_layoutGrip - a grip was pressed: starts dragging it; a second press within 0.4 s puts that size back to
- * ACE's / Arsenal Extended's (the grips are plain buttons, which report no double click of their own).
- * Arguments: 0: grip <CONTROL>
+ * axr_fnc_layoutGrip - a grip was pressed with the left mouse button (MouseButtonDown: a key on a focused grip does
+ * not count): starts dragging it from where it is now. A second press within 0.4 s puts that size back to ACE's /
+ * Arsenal Extended's (the grips are plain buttons, which report no double click of their own).
+ * Arguments: 0: grip <CONTROL>  1: mouse button <NUMBER>  2: mouse x <NUMBER>  3: mouse y <NUMBER>
  */
-params [["_grip", controlNull, [controlNull]]];
-if (isNull _grip || {!axr_enableLayout}) exitWith {};
+params [["_grip", controlNull, [controlNull]], ["_button", -1], ["_mx", 0], ["_my", 0]];
+if (isNull _grip || {_button != 0} || {!axr_enableLayout}) exitWith {};
 private _ars = axr_ars;
 _grip getVariable ["axr_grip", []] params [["_kind", ""], ["_side", ""]];
 private _i = ["left", "right"] find _side;
@@ -18,4 +19,7 @@ if (diag_tickTime - _last < 0.4) exitWith {
     _ars set ["layoutDirty", true];
     if (_kind == "w") then {call axr_fnc_layoutWidth} else {[_side] call axr_fnc_uiLayout};
 };
-_ars set ["drag", [_kind, _side, false]];
+// start value: the size shown now (a default size has no stored number); the drag adds the mouse's way to it
+private _start = if (_kind == "w") then {([] call axr_fnc_layoutLimits) select _i} else {(_ars get _side) getOrDefault ["height", 12]};
+// [kind, side, inputMouse saw the button, mouse x / y at the press, start size, moved at least one grid step]
+_ars set ["drag", [_kind, _side, false, [_my, _mx] select (_kind == "w"), _start, false]];

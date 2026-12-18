@@ -227,16 +227,21 @@ broken values through it. Saved once when the Arsenal closes. Widths: only wider
 search and weight controls have fixed inner layouts); `fn_layoutLimits` fits both lists so that 86 grid stay in the
 middle, a stored width that does not fit this screen is kept for another. `fn_layoutWidth` moves from the positions ACE
 had at opening: frames / backgrounds 3-6, lists 13-15, sort / direction 16 / 161 / 17 / 171, search 18 / 41 / 19 / 42,
-weight 8, load bar 7 / 701, the panels' list snapshots and the checklist's `axr_cl_dirPos` / "Mods" fields. ACE puts
+weight 8 and load bar 7 with what is inside them (spanning parts wider, the weight value along), the item info box 11,
+the stats page buttons 52-54, the panels' list snapshots and the checklist's `axr_cl_dirPos` / "Mods" fields. ACE puts
 its stats (51) and actions box (90) back at a fixed x on every selection, `fn_tick` moves them along (only a box at
 ACE's x or at ours). Heights: a dragged height replaces the 120 / half-list cap, the list keeps 30 grid. Folding:
 an invisible button over each title / the header (`axr_ui_fold`), title controls and IDCs unchanged; a toggle only
 hides and lays out, nothing is rebuilt. Folded options are keyed by option name ("o:" / "t:"), for every model.
-Grips (`axr_ui_gripW` / `gripH`) are buttons on the display: hover shows them, ButtonDown starts the drag, `fn_tick`
+Grips (`axr_ui_gripW` / `gripH`) are buttons on the display: hover shows them, a left MouseButtonDown starts the
+drag (a key on a focused grip does not), size = size at the press + the mouse's way, nothing changes before the
+mouse has moved one grid step (a plain click stores nothing); pulling a folded panel's grip unfolds it. `fn_tick`
 follows `getMousePosition` and ends at the display's MouseButtonUp, the grip's click or `inputMouse 0` going to 0 after
 it was seen down; ACE's camera press is cleared while dragging. Two presses within 0.4 s: default size. Wider lists
-give the option panel more value columns (20 grid each). Not resizable: the tab icon columns, info box, stats and
-actions boxes, ACE's loadout screen.
+give the option panel more value columns (20 grid each). Hidden (folded) controls stand at
+the top of the panel so they do not stretch its scroll range. Not resizable: the tab icon columns, the stats and
+actions boxes (they only move), ACE's loadout screen. The fold button lies over each title: a tooltip or mouse
+handler another mod puts on a title control no longer gets the mouse.
 
 Gear button (`fn_arsenalOpened`) and window (`fn_setOpen`, a display of its own over the Arsenal): reads and writes
 CBA's values, no copy. Source as in CBA's menu: "server" in single player / as host, else "client" (`fn_setSource`).
