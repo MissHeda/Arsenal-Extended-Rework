@@ -20,12 +20,13 @@ from axr_mirror import AxrEngine, _lc                          # noqa: E402
 from compare import whitelists                                 # noqa: E402
 
 LIMIT = 6000
+WAYS = 16
 EXHAUSTIVE = 400
 ROOTS = ["CfgWeapons", "CfgVehicles", "CfgGlasses"]
 
 
-def blocker(e, rec, ids, cells, always, opt, value, allowed):
-    """fn_blocker.sqf -> (kind, data, missing, lookups)"""
+def blocker(e, rec, ids, cells, always, opt, value, allowed, goals=None):
+    """fn_blocker.sqf -> (kind, data, missing, lookups); goals: texture mode [(option index, value), ...]"""
     mode = allowed[0] if allowed else 0
 
     def ok(c):
@@ -43,12 +44,24 @@ def blocker(e, rec, ids, cells, always, opt, value, allowed):
         return c != "" and ok(c)
 
     start = tuple(ids)
-    want = rec.intern[opt].get(value, -1)
-    if want < 0:
-        return "none", [], False, 0
     put = lambda t, o, v: t[:o] + (v,) + t[o + 1:]             # noqa: E731
-    direct = put(start, opt, want)
-    missing = direct in rec.by_tuple or direct in rec.hidden
+    gids = None
+    if goals is not None:
+        gids = [(ri, next((k for k, s in enumerate(rec.strings[ri]) if _lc(s) == _lc(rv)), -1)) for ri, rv in goals]
+        if any(g < 0 for _, g in gids):
+            return "none", [], False, 0
+        opt, want, missing = -1, -1, False
+    else:
+        want = rec.intern[opt].get(value, -1)
+        if want < 0:
+            return "none", [], False, 0
+        direct = put(start, opt, want)
+        missing = direct in rec.by_tuple or direct in rec.hidden
+
+    def goal(to):
+        if gids is not None:
+            return all(to[ri] == g for ri, g in gids)
+        return exists(put(to, opt, want))
     clicks = [(oi, rec.intern[oi].get(v, -1), v, always[oi]) for oi, v in cells]
     clicks = [c for c in clicks if c[1] >= 0 and (c[0] != opt or c[1] != want)]
     jump_cost = max(30, sum(len(s) for s in rec.strings))
@@ -60,7 +73,7 @@ def blocker(e, rec, ids, cells, always, opt, value, allowed):
         for jump in (False, True):
             for t, path in level:
                 for oi, i, v, alw in clicks:
-                    if left <= 0 or (depth > 1 and len(ways) >= 16):
+                    if left <= 0 or (depth > 1 and len(ways) >= WAYS):
                         break
                     if t[oi] == i or (jump and not alw):
                         continue
@@ -81,7 +94,7 @@ def blocker(e, rec, ids, cells, always, opt, value, allowed):
                     changes = [(k, rec.strings[k][x]) for k, x in enumerate(to) if jump and k != oi and x >= 0 and x != t[k]]
                     way = path + [(oi, v, changes)]
                     left -= 1
-                    if exists(put(to, opt, want)):
+                    if goal(to):
                         ways.append(way)
                     else:
                         nxt.append((to, way))
@@ -97,12 +110,14 @@ def blocker(e, rec, ids, cells, always, opt, value, allowed):
             def score(w):
                 s, seen_o = 0, []
                 for oi, _, ch in w:
-                    s += 100 if oi in seen_o else 0
+                    s += (30 if seen_o[-1] == oi else 100) if oi in seen_o else 0
                     seen_o.append(oi)
                     s += (10 + len(ch)) if ch else 0
                 return s
             ways = [min(ways, key=score)]      # first of the lowest score, as the SQF
         return "path", ways, missing, LIMIT - left
+    if gids is not None:
+        return ("none" if exhausted else "limit"), [], False, LIMIT - left
     c = e._find(rec, list(start), opt, value, 2, allowed)[0]
     if c == "":
         known = want in rec.first[opt]
@@ -172,10 +187,25 @@ def hint(defs, values, kind, data, missing, opt):
                 now = pairs([(i, values[i]) for i in dict.fromkeys(i for i, _, _ in data[0] if i != opt)])
                 if now:
                     out.append("Nicht mit %s" % now)
-            for k, (i, n, ch) in enumerate(data[0]):
-                line = "%d. %s auf %s stellen" % (k + 1, option(i), value(i, n))
-                if ch:
-                    line += " (ändert dabei %s%s)" % (pairs(ch[:2]), ", ..." if len(ch) > 2 else "")
+            runs = []
+            for i, n, ch in data[0]:
+                if runs and runs[-1][0] == i:
+                    runs[-1][1].append(n)
+                    runs[-1][2].extend(ch)
+                else:
+                    runs.append([i, [n], list(ch)])
+            for k, (i, ns, ch) in enumerate(runs):
+                if len(ns) == 1:
+                    line = "%d. %s auf %s stellen" % (k + 1, option(i), value(i, ns[0]))
+                else:
+                    line = "%d. %s nacheinander auf %s stellen" % (k + 1, option(i), ", ".join(value(i, n) for n in ns))
+                also = {}
+                for o, v in ch:
+                    if o != i:
+                        also[o] = v
+                also = list(also.items())
+                if also:
+                    line += " (ändert dabei %s%s)" % (pairs(also[:2]), ", ..." if len(also) > 2 else "")
                 out.append(line)
     elif kind == "apart":
         out.append("Gibt es zum Beispiel mit %s" % (pairs(data[1][:4]) + (", ..." if len(data[1]) > 4 else "")))
@@ -242,6 +272,51 @@ def run(name, n_classes, n_samples):
                 defs = e._options(rec, e._present(rec, 1, lst, full))
                 always = [bool(d["alwaysSelectable"]) for d, _ in defs]
                 cells = [(oi, v["name"]) for oi, o in enumerate(panel) for v in o["values"] if v["shown"]]
+                # texture mode: two values of two options as requires[] (no real data in the datasets)
+                if len(panel) >= 2:
+                    for _ in range(3):
+                        o1, o2 = rng.sample(range(len(panel)), 2)
+                        c1 = [v["name"] for v in panel[o1]["values"] if v["shown"]]
+                        c2 = [v["name"] for v in panel[o2]["values"] if v["shown"]]
+                        if not c1 or not c2:
+                            continue
+                        req = [(o1, rng.choice(c1)), (o2, rng.choice(c2))]
+                        gids = [(ri, rec.intern[ri].get(rv, -1)) for ri, rv in req]
+                        if all(ids[ri] == g for ri, g in gids):
+                            continue
+                        kind, data, _, _ = blocker(e, rec, ids, cells, always, -1, "", alw, req)
+                        count["tex " + kind] += 1
+                        if kind == "path":
+                            cur = cls
+                            for so, sv, _ in data[0]:
+                                f = field(e.panel(root, cur, allowed), so, sv)
+                                if not f or not f["targets"]:
+                                    wrong.append(("tex step not clickable", sname, cls, req, data[0]))
+                                    break
+                                cur = f["targets"][0]
+                            else:
+                                got = e._tuple_of(rec, cur)[1]
+                                if not all(got[ri] == g for ri, g in gids):
+                                    wrong.append(("tex goal not reached", sname, cls, req, data[0]))
+                        elif kind == "none" and len(listed) <= EXHAUSTIVE:
+                            seen_c, level_c, found = {cls}, [cls], False
+                            for _d in range(12):
+                                nxt_c = []
+                                for c in level_c:
+                                    for o, op in enumerate(e.panel(root, c, allowed)):
+                                        for v in op["values"]:
+                                            if v["shown"] and v["targets"] and v["targets"][0] not in seen_c:
+                                                tc = v["targets"][0]
+                                                seen_c.add(tc)
+                                                got = e._tuple_of(rec, tc)[1]
+                                                if all(got[ri] == g for ri, g in gids):
+                                                    found = True
+                                                nxt_c.append(tc)
+                                level_c = nxt_c
+                                if found or not level_c:
+                                    break
+                            if found:
+                                wrong.append(("tex there is a way", sname, cls, req))
                 for oi, o in enumerate(panel):
                     for v in o["values"]:
                         if not v["shown"] or v["enabled"]:
@@ -251,6 +326,9 @@ def run(name, n_classes, n_samples):
                         tag = kind if kind != "path" else "path %d" % len(data[0])
                         if kind == "path" and len({s[0] for s in data[0]}) < len(data[0]):
                             count["option twice"] += 1
+                            merged = [s[0] for k, s in enumerate(data[0]) if k == 0 or s[0] != data[0][k - 1][0]]
+                            if len(set(merged)) < len(merged):
+                                count["option twice, not in a row"] += 1
                         count[tag] += 1
                         count[("full " if allowed is None else "restricted ") + tag.split()[0]] += 1
                         where = (sname, cls, o["name"], v["name"], kind, data)
@@ -297,5 +375,7 @@ if __name__ == "__main__":
     ap.add_argument("--dataset", nargs="*", default=["bwsk_weapons", "compat_rhs", "compat_acebi", "compat_usp", "bwsk_gear"])
     ap.add_argument("--classes", type=int, default=40)
     ap.add_argument("--samples", type=int, default=3)
+    ap.add_argument("--ways", type=int, default=16)
     a = ap.parse_args()
+    WAYS = a.ways
     sys.exit(1 if sum(run(n, a.classes, a.samples) for n in a.dataset) else 0)

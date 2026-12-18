@@ -76,10 +76,20 @@
             <English>Or set %1 to %2</English>
             <German>Oder %1 auf %2 stellen</German>
         </Key>
+        <Key ID="STR_axr_hint_req">
+            <Original>Needs %1</Original>
+            <English>Needs %1</English>
+            <German>Braucht %1</German>
+        </Key>
         <Key ID="STR_axr_hint_set">
             <Original>Set %1 to %2</Original>
             <English>Set %1 to %2</English>
             <German>%1 auf %2 stellen</German>
+        </Key>
+        <Key ID="STR_axr_hint_steps">
+            <Original>Set %1 to %2, one after the other</Original>
+            <English>Set %1 to %2, one after the other</English>
+            <German>%1 nacheinander auf %2 stellen</German>
         </Key>
         <Key ID="STR_axr_lock_checklist">
             <Original>no effect here: another mod brings its own checklist</Original>

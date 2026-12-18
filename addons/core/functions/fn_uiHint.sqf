@@ -67,16 +67,65 @@ private _fnc_set = {   // "Set Belt to On or Half"
 };
 private _fnc_way = {   // numbered steps; a step that jumps to a near variant names what else it changes
     params ["_way"];
+    // clicks on the same option one after the other are one line ("Gloves one after the other to A, B, C")
+    private _runs = [];
     {
         _x params ["_i", "_name", ["_changes", []]];
-        private _line = format ["%1. %2", _forEachIndex + 1, ["STR_axr_hint_set", _i, [_name]] call _fnc_set];
-        if (_changes isNotEqualTo []) then {
-            private _also = (_changes select [0, 2]) call _fnc_pairs;
-            if (count _changes > 2) then {_also = _also + ", ..."};
-            _line = _line + " " + format [localize "STR_axr_hint_jump", _also];
+        if (_runs isNotEqualTo [] && {((_runs select (count _runs - 1)) select 0) == _i}) then {
+            private _run = _runs select (count _runs - 1);
+            (_run select 1) pushBack _name;
+            (_run select 2) append _changes;
+        } else {
+            _runs pushBack [_i, [_name], +_changes];
+        };
+    } forEach _way;
+    {
+        _x params ["_i", "_names", "_changes"];
+        private _text = if (count _names == 1) then {
+            ["STR_axr_hint_set", _i, _names] call _fnc_set
+        } else {
+            format [localize "STR_axr_hint_steps", [_i] call _fnc_option, (_names apply {[_i, _x] call _fnc_value}) joinString ", "]
+        };
+        private _line = format ["%1. %2", _forEachIndex + 1, _text];
+        // what the jumps change as well: the last value per option
+        private _also = [];
+        {
+            _x params ["_k", "_v"];
+            if (_k != _i) then {
+                private _at = _also findIf {(_x select 0) == _k};
+                if (_at < 0) then {_also pushBack [_k, _v]} else {_also set [_at, [_k, _v]]};
+            };
+        } forEach _changes;
+        if (_also isNotEqualTo []) then {
+            private _text = (_also select [0, 2]) call _fnc_pairs;
+            if (count _also > 2) then {_text = _text + ", ..."};
+            _line = _line + " " + format [localize "STR_axr_hint_jump", _text];
         };
         _lines pushBack _line;
-    } forEach _way;
+    } forEach _runs;
+};
+private _fnc_path = {   // the ways of axr_fnc_blocker: one click lists every choice, more clicks the steps
+    params ["_data", "_withNow", "_skip"];
+    if (count (_data select 0) == 1) then {
+        // one click: all options that free the value, the values of one option in one line
+        private _groups = [];
+        {
+            (_x select 0) params ["_i", "_name"];
+            private _at = _groups findIf {(_x select 0) == _i};
+            if (_at < 0) then {_groups pushBack [_i, [_name]]} else {((_groups select _at) select 1) pushBack _name};
+        } forEach _data;
+        _groups = _groups select [0, 3];
+        private _now = _groups call _fnc_now;
+        if (_withNow && {_now != ""}) then {_lines pushBack format [localize "STR_axr_hint_not", _now]};
+        {
+            _lines pushBack ([["STR_axr_hint_orfirst", "STR_axr_hint_first"] select (_forEachIndex == 0), _x select 0, _x select 1] call _fnc_set);
+        } forEach _groups;
+    } else {
+        private _way = _data select 0;
+        private _now = (_way select {(_x select 0) != _skip}) call _fnc_now;
+        if (_withNow && {_now != ""}) then {_lines pushBack format [localize "STR_axr_hint_not", _now]};
+        [_way] call _fnc_way;
+    };
 };
 
 private _lines = [];
@@ -96,61 +145,24 @@ if (_state == 2) then {
     if (_kind == 1) then {
         // a texture option that needs certain values of the item (requires[])
         private _requires = ((_st get "textures") select _oi) select 7;
-        // the data names an option the item does not have: never available
-        if (_requires findIf {(_x select 0) < 0} >= 0) then {_lines pushBack localize "STR_axr_hint_never"};
-        private _need = _requires select {
-            (_x select 0) >= 0 && {(_values param [_x select 0, ""]) != (_x select 1)}
-        };
-        private _now = _need call _fnc_now;
+        private _need = _requires select {(_values param [_x select 0, ""]) != (_x select 1)};
+        private _now = (_need select {(_x select 0) >= 0}) call _fnc_now;
         if (_now != "") then {_lines pushBack format [localize "STR_axr_hint_not", _now]};
-        private _cells = _st get "cells";
-        {
-            _x params ["_ri", "_rv"];
-            // is the value it needs a button of the panel, and can it be picked right now?
-            private _shown = (_cells findIf {(_x select 1) == 0 && {(_x select 2) == _ri} && {(_x select 4) == _rv}}) >= 0;
-            private _always = (_options select _ri) select 6;
-            private _target = "";
-            if (_shown) then {
-                _target = ([_rec, _st get "ids", _ri, _rv, [0, 2] select _always, _st get "allowed"] call axr_fnc_find) select 0;
-            };
-            if (_target != "") then {
-                _lines pushBack (["STR_axr_hint_first", _ri, [_rv]] call _fnc_set);
-            } else {
-                // blocked itself: the way to it, then the value
-                private _found = if (_shown) then {[_side, _ri, _rv] call axr_fnc_blocker} else {["none", []]};
-                if ((_found select 0) == "path") then {
-                    [((_found select 1) select 0) + [[_ri, _rv]]] call _fnc_way;
-                } else {
-                    _lines pushBack format [localize "STR_axr_hint_needs", [[_ri, _rv]] call _fnc_pairs];
-                };
-            };
-        } forEach _need;
+        if (_requires findIf {(_x select 0) < 0} >= 0) exitWith {
+            _lines pushBack localize "STR_axr_hint_never";   // the data names an option the item does not have
+        };
+        // a way to an item that has every value the texture needs (several requires[] at once)
+        ([_side, _requires] call axr_fnc_blocker) params ["_found", "_data"];
+        switch (_found) do {
+            case "path": {[_data, false, -1] call _fnc_path};
+            case "limit": {_lines pushBack format [localize "STR_axr_hint_req", _need call _fnc_pairs]};
+            default {_lines pushBack format [localize "STR_axr_hint_needs", _requires call _fnc_pairs]};
+        };
     } else {
         ([_side, _oi, _value] call axr_fnc_blocker) params ["_found", "_data", "_missing"];
         if (_missing) then {_lines pushBack localize "STR_axr_hint_missing"};
         switch (_found) do {
-            case "path": {
-                if (count (_data select 0) == 1) then {
-                    // one click: all options that free the value, the values of one option in one line
-                    private _groups = [];
-                    {
-                        (_x select 0) params ["_i", "_name"];
-                        private _at = _groups findIf {(_x select 0) == _i};
-                        if (_at < 0) then {_groups pushBack [_i, [_name]]} else {((_groups select _at) select 1) pushBack _name};
-                    } forEach _data;
-                    _groups = _groups select [0, 3];
-                    private _now = _groups call _fnc_now;
-                    if (!_missing && {_now != ""}) then {_lines pushBack format [localize "STR_axr_hint_not", _now]};
-                    {
-                        _lines pushBack ([["STR_axr_hint_orfirst", "STR_axr_hint_first"] select (_forEachIndex == 0), _x select 0, _x select 1] call _fnc_set);
-                    } forEach _groups;
-                } else {
-                    private _way = _data select 0;
-                    private _now = (_way select {(_x select 0) != _oi}) call _fnc_now;
-                    if (!_missing && {_now != ""}) then {_lines pushBack format [localize "STR_axr_hint_not", _now]};
-                    [_way] call _fnc_way;
-                };
-            };
+            case "path": {[_data, !_missing, _oi] call _fnc_path};
             case "apart": {
                 _data params ["_finished", "_differ"];
                 private _text = (_differ select [0, 4]) call _fnc_pairs;

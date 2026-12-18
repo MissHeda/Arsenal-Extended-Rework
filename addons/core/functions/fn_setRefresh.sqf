@@ -6,6 +6,20 @@
  */
 params [["_display", displayNull, [displayNull]]];
 if (isNull _display) exitWith {};
+// changes of the window that CBA has not got yet (fn_setWrite): when CBA set the old value again (refreshSetting
+// from elsewhere) the change stays in force, unless CBA's own value for that source changed meanwhile
+if (!isNil "axr_setPending") then {
+    {
+        _y params ["_value", "_base", "_source"];
+        if ((missionNamespace getVariable _x) isNotEqualTo _value) then {
+            if (([_x, _source] call cba_settings_fnc_get) isEqualTo _base) then {
+                missionNamespace setVariable [_x, _value];
+            } else {
+                axr_setPending deleteAt _x;
+            };
+        };
+    } forEach +axr_setPending;
+};
 {
     _x params ["_name", "_check", "_edit", "_label"];
     private _value = missionNamespace getVariable [_name, [false, ""] select (isNull _check)];

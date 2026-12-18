@@ -4,9 +4,11 @@
  * Breadth-first search over clicks: from the current item, which other buttons of the panel have to be pressed, and
  * in which order, until the wanted value is free? Only buttons that are there and can be pressed at that moment
  * count, so every step it names works. One step costs one index lookup per button, whatever the size of the model;
- * the search stops after 6000 lookups (a jump to a near variant counts as many as it tries). Runs when the mouse enters a greyed value (axr_fnc_uiHint), never in advance.
+ * the search stops after 6000 lookups (a jump to a near variant counts as many as it tries). Runs when the mouse
+ * enters a greyed value (axr_fnc_uiHint), never in advance.
  *
- * Arguments: 0: side <STRING>  1: option index <NUMBER>  2: value <STRING>
+ * Arguments: 0: side <STRING>  1: option index <NUMBER>, or for a texture option the values it requires:
+ *            [[option index, value], ...] (the way then leads to an item that has all of them)  2: value <STRING>
  * Return: [kind <STRING>, data <ARRAY>, missing <BOOL>]
  *   "path"  data: ways of the same length, each [[option index, value, changes], ...] in click order (one click:
  *           all of them; more clicks: the clearest of up to 16 found). changes: [[option index, value], ...] the
@@ -15,9 +17,10 @@
  *           data: [proven <BOOL> false = search limit or depth reached, [[option index, value], ...] the options of the
  *           closest such item that differ]
  *   "none"  no item of this model has the value   "absent"  this (restricted) Arsenal has none
+ *   texture option: "path", or "none" (no item reachable by clicks has all the values), or "limit" (search limit)
  *   missing: the item wanted exists, but not in this Arsenal
  */
-params ["_side", "_opt", "_value"];
+params ["_side", "_opt", ["_value", ""]];
 private _st = axr_ars get _side;
 private _rec = _st get "rec";
 if (isNil "_rec") exitWith {["none", [], false]};
@@ -28,8 +31,19 @@ private _intern = _rec get "intern";
 private _by = _rec get "byTuple";
 private _hidden = _rec get "hidden";
 private _start = +(_st get "ids");
-private _want = (_intern select _opt) getOrDefault [_value, -1];
-if (_want < 0) exitWith {["none", [], false]};
+private _goals = [];   // texture option: [[option index, id], ...] the item must have all of
+if (_opt isEqualType []) then {
+    {
+        _x params ["_ri", "_rv"];
+        // requires[] compares without case, as Arsenal Extended does
+        private _id = if (_ri < 0 || {_ri >= count _intern}) then {-1} else {((_rec get "strings") select _ri) findIf {_x == _rv}};
+        _goals pushBack [_ri, _id];
+    } forEach _opt;
+    _opt = -1;
+};
+if (_goals findIf {(_x select 1) < 0} >= 0) exitWith {["none", [], false]};
+private _want = if (_opt < 0) then {-1} else {(_intern select _opt) getOrDefault [_value, -1]};
+if (_opt >= 0 && {_want < 0}) exitWith {["none", [], false]};
 
 private _fnc_ok = {   // as in axr_fnc_find
     if (_mode == 0) exitWith {true};
@@ -44,10 +58,26 @@ private _fnc_exists = {   // _this: ids. Is there an item with exactly these val
     _c != "" && {_c call _fnc_ok}
 };
 
-private _probe = +_start;
-_probe set [_opt, _want];
-private _key = _probe joinString ",";
-private _missing = _key in _by || {_key in _hidden};   // greyed all the same: refused by the Arsenal's content
+private _missing = false;   // greyed all the same: refused by the Arsenal's content
+if (_opt >= 0) then {
+    private _probe = +_start;
+    _probe set [_opt, _want];
+    private _key = _probe joinString ",";
+    _missing = _key in _by || {_key in _hidden};
+};
+// is a state (it exists, every state of the search does) the one wanted?
+private _fnc_goal = if (_goals isEqualTo []) then {
+    {
+        private _goal = +_this;
+        _goal set [_opt, _want];
+        _goal call _fnc_exists
+    }
+} else {
+    {
+        private _state = _this;
+        (_goals findIf {(_state select (_x select 0)) != (_x select 1)}) < 0
+    }
+};
 
 // the buttons of the panel, options in panel order. Another value of the wanted option can be a step on the way
 // (size S -> camo Y -> size M -> camo X); the wanted value itself is the goal
@@ -110,10 +140,8 @@ for "_depth" from 1 to 5 do {
                     } forEach _to;
                 };
                 private _way = _path + [[_oi, _v, _changes]];
-                private _goal = +_to;
-                _goal set [_opt, _want];
                 _left = _left - 1;
-                if (_goal call _fnc_exists) then {_ways pushBack _way} else {_next pushBack [_to, _way]};
+                if (_to call _fnc_goal) then {_ways pushBack _way} else {_next pushBack [_to, _way]};
             } forEach _clicks;
         } forEach _level;
         if (_ways isNotEqualTo []) exitWith {};
@@ -124,7 +152,8 @@ for "_depth" from 1 to 5 do {
 };
 if (_ways isNotEqualTo []) exitWith {
     if (count (_ways select 0) > 1) then {
-        // clearest of the ways found: no option set twice, as few jumps as possible
+        // clearest of the ways found: no option set twice (in a row is one line of the hint, axr_fnc_uiHint), as few
+        // jumps as possible
         private _best = [];
         private _bestScore = 1e9;
         {
@@ -132,7 +161,7 @@ if (_ways isNotEqualTo []) exitWith {
             private _score = 0;
             {
                 _x params ["_oi", "", "_changes"];
-                if (_oi in _set) then {_score = _score + 100};
+                if (_oi in _set) then {_score = _score + ([100, 30] select ((_set select (count _set - 1)) == _oi))};
                 _set pushBack _oi;
                 if (_changes isNotEqualTo []) then {_score = _score + 10 + count _changes};
             } forEach _x;
@@ -142,6 +171,7 @@ if (_ways isNotEqualTo []) exitWith {
     };
     ["path", _ways, _missing]
 };
+if (_goals isNotEqualTo []) exitWith {[["limit", "none"] select _exhausted, [], false]};
 
 // no way over single clicks: an item with the value, brought as close to the current one as possible
 private _cls = ([_rec, _start, _opt, _value, 2, _allowed] call axr_fnc_find) select 0;
