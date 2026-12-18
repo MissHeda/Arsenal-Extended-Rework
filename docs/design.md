@@ -223,9 +223,12 @@ CBA's values, no copy. Source as in CBA's menu: "server" in single player / as h
 Locked with the reason in the row: set by the mission, by the server, or in `userconfig\cba_settings.sqf`.
 `fn_tick` compares the values every frame and calls `fn_liveApply`, so every source of a change counts, also in 3DEN,
 where CBA raises no event; not while the interface is hidden (ACE's fills would show the right list again).
-The window sets the values at once and hands them to CBA when it closes (`fn_setFlush`; CBA's store saves the whole
-profile each time). A "never group" pattern that would single out more than 10,000 grouped classes of a tab (estimate
-from an even sample of about 2,000) waits for a second Enter (`fn_setText`, `fn_setBroad`).
+The window sets the values at once and hands them to CBA when it closes, when the Arsenal closes, and right after a
+confirmed risky change (`fn_setFlush`; CBA's store saves the whole profile once per changed setting). A change is
+dropped only if CBA's own value for that source changed meanwhile. A blacklist pattern that would single out more
+than 10,000 grouped classes of a tab of `ace_arsenal_configItems` (estimate from an even sample of about 2,000) waits
+for a second Enter (`fn_setText`, `fn_setBroad`); switching the left grouping or auto-grouping off asks for a second
+click on the same measure. Texture options: one search for an item that has every value `requires[]` names.
 What is filled again: the left list (and with it the right one) only when its grouping is or was on and grouping,
 remembered variant, auto-detection or a blacklist changed; the checklist switch fills only ACE's sort menus; the
 right-list switches only the right list. Switching the left grouping off asks for a second click above 10,000

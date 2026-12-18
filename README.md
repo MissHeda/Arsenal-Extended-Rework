@@ -46,8 +46,9 @@ auto-detection, in-game menu, debug timings. Two blacklists take class names wit
 - **exclude from auto-detection**: `ACE_Flag_*, *_tna_F`
 - **never group**: matching classes always keep their own row, also when a mod ships XtdGear data for them.
   A lone `*` or a whole mod's prefix here lists every class singly, which can block the game for a long time with a
-  very large mod: the window asks for a second Enter when a tab would get more than 10,000 such rows (the CBA menu
-  does not ask).
+  very large mod: the window asks for a second Enter when a tab of everything ACE can list would get more than
+  10,000 such rows (the same for "exclude from auto-detection", and a second click for switching the left grouping or
+  auto-grouping off). The CBA menu does not ask.
 
 ## For mod authors
 
