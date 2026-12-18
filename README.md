@@ -35,8 +35,9 @@ looks like in the game is not confirmed yet.** See the test list below.
 
 ## Settings (CBA, "Arsenal Extended Rework")
 
-The same settings are behind the gear button at the top right of the Arsenal. CBA holds the only copy, a change acts
-in the open Arsenal at once, and what the server or the mission dictates is shown locked with the reason.
+The same settings are behind the gear button at the top right of the Arsenal. A change there acts in the open Arsenal
+at once and is handed to CBA (and stored in the profile) when the window closes; what the server, the mission or
+`userconfig` dictates is shown locked with the reason.
 
 Every feature has a switch: option panel, right panel, container groups, mod checklist, remember variant,
 auto-detection, in-game menu, debug timings. Two blacklists take class names with wildcards
@@ -44,7 +45,9 @@ auto-detection, in-game menu, debug timings. Two blacklists take class names wit
 
 - **exclude from auto-detection**: `ACE_Flag_*, *_tna_F`
 - **never group**: matching classes always keep their own row, also when a mod ships XtdGear data for them.
-  A lone `*` here lists every class singly, which can block the game for a while with a very large mod.
+  A lone `*` or a whole mod's prefix here lists every class singly, which can block the game for a long time with a
+  very large mod: the window asks for a second Enter when a tab would get more than 10,000 such rows (the CBA menu
+  does not ask).
 
 ## For mod authors
 
@@ -115,10 +118,12 @@ Core is never loaded: this mod stands in for it.
 11. **BWSK scale.** With the call sign helmets loaded: time to open the Arsenal and to click a value; the
     self-test prints the time per lookup in the largest model.
 
-12. **Gear button.** Top right in the Arsenal: the window opens between the lists, every switch acts at once, and
-    the same value stands in CBA's settings afterwards. Esc closes only the window.
+12. **Gear button.** Top right in the Arsenal: the window opens between the lists, every switch acts at once; after
+    closing the window the same value stands in CBA's settings and survives a restart. Esc closes only the window.
 13. **Greyed values.** Mouse over a grey value: the tooltip names the option that blocks it and what to press.
     Pressing exactly that makes the value available.
+14. **Broad pattern.** With BWSK Gear, type `*` into "never group" and press Enter: an orange note, nothing changes;
+    Enter again applies it (and lists every class singly).
 
 ## Offline verification
 
