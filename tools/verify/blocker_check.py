@@ -60,7 +60,7 @@ def blocker(e, rec, ids, cells, always, opt, value, allowed):
         for jump in (False, True):
             for t, path in level:
                 for oi, i, v, alw in clicks:
-                    if left <= 0 or (depth > 1 and ways):
+                    if left <= 0 or (depth > 1 and len(ways) >= 16):
                         break
                     if t[oi] == i or (jump and not alw):
                         continue
@@ -78,7 +78,8 @@ def blocker(e, rec, ids, cells, always, opt, value, allowed):
                     if to is None or to in seen:
                         continue
                     seen.add(to)
-                    way = path + [(oi, v)]
+                    changes = [(k, rec.strings[k][x]) for k, x in enumerate(to) if jump and k != oi and x >= 0 and x != t[k]]
+                    way = path + [(oi, v, changes)]
                     left -= 1
                     if exists(put(to, opt, want)):
                         ways.append(way)
@@ -92,6 +93,15 @@ def blocker(e, rec, ids, cells, always, opt, value, allowed):
             break
         level = nxt
     if ways:
+        if len(ways[0]) > 1:
+            def score(w):
+                s, seen_o = 0, []
+                for oi, _, ch in w:
+                    s += 100 if oi in seen_o else 0
+                    seen_o.append(oi)
+                    s += (10 + len(ch)) if ch else 0
+                return s
+            ways = [min(ways, key=score)]      # first of the lowest score, as the SQF
         return "path", ways, missing, LIMIT - left
     c = e._find(rec, list(start), opt, value, 2, allowed)[0]
     if c == "":
@@ -149,7 +159,7 @@ def hint(defs, values, kind, data, missing, opt):
     if kind == "path":
         if len(data[0]) == 1:
             groups = {}
-            for ((i, n),) in data:
+            for ((i, n, _),) in data:
                 groups.setdefault(i, []).append(n)
             groups = list(groups.items())[:3]
             if not missing:
@@ -159,10 +169,14 @@ def hint(defs, values, kind, data, missing, opt):
                                                       " oder ".join(value(i, n) for n in ns[:4]) + (" ..." if len(ns) > 4 else "")))
         else:
             if not missing:
-                now = pairs([(i, values[i]) for i in dict.fromkeys(i for i, _ in data[0] if i != opt)])
+                now = pairs([(i, values[i]) for i in dict.fromkeys(i for i, _, _ in data[0] if i != opt)])
                 if now:
                     out.append("Nicht mit %s" % now)
-            out += ["%d. %s auf %s stellen" % (k + 1, option(i), value(i, n)) for k, (i, n) in enumerate(data[0])]
+            for k, (i, n, ch) in enumerate(data[0]):
+                line = "%d. %s auf %s stellen" % (k + 1, option(i), value(i, n))
+                if ch:
+                    line += " (ändert dabei %s%s)" % (pairs(ch[:2]), ", ..." if len(ch) > 2 else "")
+                out.append(line)
     elif kind == "apart":
         out.append("Gibt es zum Beispiel mit %s" % (pairs(data[1][:4]) + (", ..." if len(data[1]) > 4 else "")))
         if data[0]:
@@ -235,13 +249,15 @@ def run(name, n_classes, n_samples):
                         kind, data, missing, used = blocker(e, rec, ids, cells, always, oi, v["name"], alw)
                         most = max(most, used)
                         tag = kind if kind != "path" else "path %d" % len(data[0])
+                        if kind == "path" and len({s[0] for s in data[0]}) < len(data[0]):
+                            count["option twice"] += 1
                         count[tag] += 1
                         count[("full " if allowed is None else "restricted ") + tag.split()[0]] += 1
                         where = (sname, cls, o["name"], v["name"], kind, data)
                         if kind == "path":
                             for way in data:
                                 cur = cls
-                                for so, sv in way:
+                                for so, sv, _ in way:
                                     f = field(e.panel(root, cur, allowed), so, sv)
                                     if not f or not f["targets"]:
                                         wrong.append(("step not clickable",) + where)

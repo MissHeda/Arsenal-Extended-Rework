@@ -1,14 +1,16 @@
 /*
- * axr_fnc_setWrite - changes one of our settings in CBA and stores it, exactly like CBA's settings menu.
- * There is no second copy of the value: the window, the mod and CBA's menu all read what CBA holds.
- * Nothing is applied to the open Arsenal here, axr_fnc_tick sees the new value (wherever it came from).
+ * axr_fnc_setWrite - changes one of our settings from the settings window.
+ * The value takes effect at once (axr_fnc_tick sees it); CBA gets it, and stores it in the profile, when the window
+ * closes (axr_fnc_setFlush): CBA saves the whole profile with every stored change, which can stall the game for a
+ * moment with a large profile.
  * Arguments: 0: setting <STRING>  1: value <BOOL or STRING>
  * Return: changed <BOOL>
  */
 params ["_name", "_value"];
-([_name] call axr_fnc_setSource) params ["_source", "_lock"];
+([_name] call axr_fnc_setSource) params ["", "_lock"];
 if (_lock != "" || {isNil "cba_settings_fnc_set"}) exitWith {false};
 if ((missionNamespace getVariable _name) isEqualTo _value) exitWith {false};   // e.g. a text box left unchanged
-// keep the "overwrite clients / mission" ticks the setting already has
-private _priority = [_name, _source] call cba_settings_fnc_priority;
-[_name, _value, _priority, _source, true] call cba_settings_fnc_set
+missionNamespace setVariable [_name, _value];
+if (isNil "axr_setPending") then {axr_setPending = createHashMap};
+axr_setPending set [_name, _value];
+true

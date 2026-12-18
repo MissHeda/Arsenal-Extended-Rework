@@ -24,6 +24,7 @@ if (is3DEN && {!isNil "ace_arsenal_center"} && {!isNil "aceax_arsenal_edenEntity
     };
 };
 
+call axr_fnc_setFlush;   // the settings window closes with the Arsenal: CBA gets its changes
 private _tick = _ars get "tick";
 if (!isNil "_tick") then {removeMissionEventHandler ["Draw3D", _tick]};
 axr_ars = createHashMap;

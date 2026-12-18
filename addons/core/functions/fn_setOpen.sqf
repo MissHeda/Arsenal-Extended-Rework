@@ -76,11 +76,13 @@ private _y = 1;
             _edit ctrlAddEventHandler ["KillFocus", {
                 params ["_edit"];
                 _edit setVariable ["axr_focus", false];
-                [_edit getVariable "axr_name", ctrlText _edit] call axr_fnc_setWrite;
+                [ctrlParent _edit, _edit getVariable "axr_name", ctrlText _edit, "focus"] call axr_fnc_setText;
             }];
             _edit ctrlAddEventHandler ["KeyDown", {
                 params ["_edit", "_key"];
-                if (_key in [28, 156]) then {[_edit getVariable "axr_name", ctrlText _edit] call axr_fnc_setWrite};   // Enter
+                if (_key in [28, 156]) then {   // Enter
+                    [ctrlParent _edit, _edit getVariable "axr_name", ctrlText _edit, "enter"] call axr_fnc_setText;
+                };
                 false
             }];
         } else {
@@ -118,13 +120,14 @@ _display displayAddEventHandler ["MouseButtonDown", {
     if (_mx < _x0 || {_mx > _x0 + _w} || {_my < _y0} || {_my > _y0 + _h}) then {_display closeDisplay 2};
     false
 }];
-// a text still being typed counts, however the window is closed
+// a text still being typed counts, however the window is closed; then CBA gets every change at once
 _display displayAddEventHandler ["Unload", {
     params ["_display"];
     {
         _x params ["_name", "", "_edit"];
-        if (!isNull _edit && {_edit getVariable ["axr_focus", false]}) then {[_name, ctrlText _edit] call axr_fnc_setWrite};
+        if (!isNull _edit && {_edit getVariable ["axr_focus", false]}) then {[_display, _name, ctrlText _edit, "close"] call axr_fnc_setText};
     } forEach (_display getVariable ["axr_rows", []]);
+    call axr_fnc_setFlush;
 }];
 [_display] call axr_fnc_setRefresh;
 ctrlSetFocus _close;

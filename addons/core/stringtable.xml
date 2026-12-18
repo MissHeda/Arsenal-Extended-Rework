@@ -26,10 +26,20 @@
             <English>First set %1 to %2</English>
             <German>Erst %1 auf %2 stellen</German>
         </Key>
+        <Key ID="STR_axr_hint_jump">
+            <Original>(also changes %1)</Original>
+            <English>(also changes %1)</English>
+            <German>(ändert dabei %1)</German>
+        </Key>
         <Key ID="STR_axr_hint_missing">
             <Original>This Arsenal does not have this combination</Original>
             <English>This Arsenal does not have this combination</English>
             <German>Diese Kombination gibt es in diesem Arsenal nicht</German>
+        </Key>
+        <Key ID="STR_axr_hint_needs">
+            <Original>Needs %1, which cannot be picked here</Original>
+            <English>Needs %1, which cannot be picked here</English>
+            <German>Braucht %1, das hier nicht wählbar ist</German>
         </Key>
         <Key ID="STR_axr_hint_never">
             <Original>Never available: the data of this item asks for an option the item does not have</Original>
@@ -210,6 +220,11 @@
             <Original>Shows the label of the model in grey to the right of every row that has variants, as Arsenal Extended does.</Original>
             <English>Shows the label of the model in grey to the right of every row that has variants, as Arsenal Extended does.</English>
             <German>Zeigt rechts in jeder Zeile mit Varianten grau das Label des Modells, wie Arsenal Extended.</German>
+        </Key>
+        <Key ID="STR_axr_set_broad">
+            <Original>Not applied: this pattern takes about %1 classes out of their groups, each would get a row of its own and the game can freeze for a long time. Press Enter in the box again to apply it anyway.</Original>
+            <English>Not applied: this pattern takes about %1 classes out of their groups, each would get a row of its own and the game can freeze for a long time. Press Enter in the box again to apply it anyway.</English>
+            <German>Nicht übernommen: Dieses Muster nimmt etwa %1 Klassen aus ihren Gruppen, jede bekäme eine eigene Zeile und das Spiel kann lange einfrieren. Zum Übernehmen im Feld nochmal Enter drücken.</German>
         </Key>
         <Key ID="STR_axr_set_close">
             <Original>Close</Original>

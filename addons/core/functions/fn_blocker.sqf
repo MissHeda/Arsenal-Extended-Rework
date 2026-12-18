@@ -8,8 +8,9 @@
  *
  * Arguments: 0: side <STRING>  1: option index <NUMBER>  2: value <STRING>
  * Return: [kind <STRING>, data <ARRAY>, missing <BOOL>]
- *   "path"  data: ways of the same length, each [[option index, value], ...] in click order (one click: all of them;
- *           more clicks: the first found)
+ *   "path"  data: ways of the same length, each [[option index, value, changes], ...] in click order (one click:
+ *           all of them; more clicks: the clearest of up to 16 found). changes: [[option index, value], ...] the
+ *           other options a jump to a near variant changes as well
  *   "apart" items with the value exist, but no way over single clicks was found.
  *           data: [proven <BOOL> false = search limit or depth reached, [[option index, value], ...] the options of the
  *           closest such item that differ]
@@ -59,8 +60,9 @@ private _clicks = [];
     };
 } forEach (_st get "cells");
 // a jump (weak match of axr_fnc_find) tries every value of every other option
+private _strings = _rec get "strings";
 private _jumpCost = 0;
-{_jumpCost = _jumpCost + count _x} forEach (_rec get "strings");
+{_jumpCost = _jumpCost + count _x} forEach _strings;
 _jumpCost = _jumpCost max 30;
 
 private _left = 6000;
@@ -77,7 +79,8 @@ for "_depth" from 1 to 5 do {
         {
             _x params ["_ids", "_path"];
             {
-                if (_left <= 0 || {_depth > 1 && {_ways isNotEqualTo []}}) exitWith {};
+                // one click: every way; more: up to 16 ways of the same length, the clearest one is shown
+                if (_left <= 0 || {_depth > 1 && {count _ways >= 16}}) exitWith {};
                 _x params ["_oi", "_id", "_v", "_always"];
                 if ((_ids select _oi) == _id || {_jump && {!_always}}) then {continue};
                 private _to = +_ids;
@@ -96,7 +99,17 @@ for "_depth" from 1 to 5 do {
                 private _toKey = _to joinString ",";
                 if (_toKey in _seen) then {continue};
                 _seen set [_toKey, true];
-                private _way = _path + [[_oi, _v]];
+                // a jump changes other options as well: the hint names them
+                private _changes = [];
+                if (_jump) then {
+                    private _clicked = _oi;
+                    {
+                        if (_forEachIndex != _clicked && {_x >= 0} && {_x != (_ids select _forEachIndex)}) then {
+                            _changes pushBack [_forEachIndex, (_strings select _forEachIndex) select _x];
+                        };
+                    } forEach _to;
+                };
+                private _way = _path + [[_oi, _v, _changes]];
                 private _goal = +_to;
                 _goal set [_opt, _want];
                 _left = _left - 1;
@@ -109,7 +122,26 @@ for "_depth" from 1 to 5 do {
     if (_ways isNotEqualTo [] || {_next isEqualTo []} || {_left <= 0}) exitWith {};
     _level = _next;
 };
-if (_ways isNotEqualTo []) exitWith {["path", _ways, _missing]};
+if (_ways isNotEqualTo []) exitWith {
+    if (count (_ways select 0) > 1) then {
+        // clearest of the ways found: no option set twice, as few jumps as possible
+        private _best = [];
+        private _bestScore = 1e9;
+        {
+            private _set = [];
+            private _score = 0;
+            {
+                _x params ["_oi", "", "_changes"];
+                if (_oi in _set) then {_score = _score + 100};
+                _set pushBack _oi;
+                if (_changes isNotEqualTo []) then {_score = _score + 10 + count _changes};
+            } forEach _x;
+            if (_score < _bestScore) then {_bestScore = _score; _best = _x};
+        } forEach _ways;
+        _ways = [_best];
+    };
+    ["path", _ways, _missing]
+};
 
 // no way over single clicks: an item with the value, brought as close to the current one as possible
 private _cls = ([_rec, _start, _opt, _value, 2, _allowed] call axr_fnc_find) select 0;
@@ -130,7 +162,6 @@ while {_again} do {
         };
     } forEach _start;
 };
-private _strings = _rec get "strings";
 private _differ = [];
 {
     if (_forEachIndex != _opt && {_x != (_start select _forEachIndex)} && {_x >= 0}) then {

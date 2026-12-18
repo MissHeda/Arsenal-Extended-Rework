@@ -67,6 +67,9 @@ class CfgFunctions {
             class setRefresh {};
             class setToggle {};
             class setWrite {};
+            class setFlush {};
+            class setText {};
+            class setBroad {};
             class setSource {};
             class liveApply {};
             // in-game menu

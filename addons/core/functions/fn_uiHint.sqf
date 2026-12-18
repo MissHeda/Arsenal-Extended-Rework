@@ -65,6 +65,19 @@ private _fnc_set = {   // "Set Belt to On or Half"
     if (_more) then {_list = _list + " ..."};
     format [localize _key, [_i] call _fnc_option, _list]
 };
+private _fnc_way = {   // numbered steps; a step that jumps to a near variant names what else it changes
+    params ["_way"];
+    {
+        _x params ["_i", "_name", ["_changes", []]];
+        private _line = format ["%1. %2", _forEachIndex + 1, ["STR_axr_hint_set", _i, [_name]] call _fnc_set];
+        if (_changes isNotEqualTo []) then {
+            private _also = (_changes select [0, 2]) call _fnc_pairs;
+            if (count _changes > 2) then {_also = _also + ", ..."};
+            _line = _line + " " + format [localize "STR_axr_hint_jump", _also];
+        };
+        _lines pushBack _line;
+    } forEach _way;
+};
 
 private _lines = [];
 if (_state == 2) then {
@@ -90,7 +103,28 @@ if (_state == 2) then {
         };
         private _now = _need call _fnc_now;
         if (_now != "") then {_lines pushBack format [localize "STR_axr_hint_not", _now]};
-        {_lines pushBack (["STR_axr_hint_first", _x select 0, [_x select 1]] call _fnc_set)} forEach _need;
+        private _cells = _st get "cells";
+        {
+            _x params ["_ri", "_rv"];
+            // is the value it needs a button of the panel, and can it be picked right now?
+            private _shown = (_cells findIf {(_x select 1) == 0 && {(_x select 2) == _ri} && {(_x select 4) == _rv}}) >= 0;
+            private _always = (_options select _ri) select 6;
+            private _target = "";
+            if (_shown) then {
+                _target = ([_rec, _st get "ids", _ri, _rv, [0, 2] select _always, _st get "allowed"] call axr_fnc_find) select 0;
+            };
+            if (_target != "") then {
+                _lines pushBack (["STR_axr_hint_first", _ri, [_rv]] call _fnc_set);
+            } else {
+                // blocked itself: the way to it, then the value
+                private _found = if (_shown) then {[_side, _ri, _rv] call axr_fnc_blocker} else {["none", []]};
+                if ((_found select 0) == "path") then {
+                    [((_found select 1) select 0) + [[_ri, _rv]]] call _fnc_way;
+                } else {
+                    _lines pushBack format [localize "STR_axr_hint_needs", [[_ri, _rv]] call _fnc_pairs];
+                };
+            };
+        } forEach _need;
     } else {
         ([_side, _oi, _value] call axr_fnc_blocker) params ["_found", "_data", "_missing"];
         if (_missing) then {_lines pushBack localize "STR_axr_hint_missing"};
@@ -114,9 +148,7 @@ if (_state == 2) then {
                     private _way = _data select 0;
                     private _now = (_way select {(_x select 0) != _oi}) call _fnc_now;
                     if (!_missing && {_now != ""}) then {_lines pushBack format [localize "STR_axr_hint_not", _now]};
-                    {
-                        _lines pushBack format ["%1. %2", _forEachIndex + 1, ["STR_axr_hint_set", _x select 0, [_x select 1]] call _fnc_set];
-                    } forEach _way;
+                    [_way] call _fnc_way;
                 };
             };
             case "apart": {
