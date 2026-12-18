@@ -121,8 +121,14 @@ private _autoPicture = _rec get "auto";
     _title ctrlSetText _optionLabel;
     _ctrls pushBack _title;
     if (_isLeft) then {aceax_arsenal_valuesIdc pushBack (ctrlIDC _title)};
-    // [title, cells, text box]
-    private _block = [_title, [], controlNull];
+    // a click on the title folds the block (axr_fnc_uiFold): a button of its own on top, the title stays as it is
+    private _fold = _display ctrlCreate ["axr_ui_fold", -1, _group];
+    _fold setVariable ["axr_fold", [_side, (["o:", "t:"] select _kind) + toLowerANSI _optionName]];
+    _fold ctrlSetTooltip localize "STR_axr_fold_tip";
+    _fold ctrlAddEventHandler ["ButtonClick", {[_this select 0] call axr_fnc_uiFold}];
+    _ctrls pushBack _fold;
+    // [title, cells, text box, fold button]
+    private _block = [_title, [], controlNull, _fold];
     _blocks pushBack _block;
 
     if (_isText) then {

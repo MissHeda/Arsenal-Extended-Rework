@@ -11,6 +11,26 @@
             <English>Arsenal Extended Rework: the original 'ACE3 Arsenal Extended - Core' is loaded as well. Unload it - this mod replaces it. Arsenal Extended Rework is switched off for now.</English>
             <German>Arsenal Extended Rework: das originale 'ACE3 Arsenal Extended - Core' ist ebenfalls geladen. Bitte entladen - dieser Mod ersetzt es. Arsenal Extended Rework ist solange abgeschaltet.</German>
         </Key>
+        <Key ID="STR_axr_fold_panel_tip">
+            <Original>Click: fold / unfold the option panel</Original>
+            <English>Click: fold / unfold the option panel</English>
+            <German>Klick: Optionsfeld ein- / ausklappen</German>
+        </Key>
+        <Key ID="STR_axr_fold_tip">
+            <Original>Click: fold / unfold this option</Original>
+            <English>Click: fold / unfold this option</English>
+            <German>Klick: diese Option ein- / ausklappen</German>
+        </Key>
+        <Key ID="STR_axr_grip_h_tip">
+            <Original>Drag: height of the option panel. Double-click: default height.</Original>
+            <English>Drag: height of the option panel. Double-click: default height.</English>
+            <German>Ziehen: Höhe des Optionsfelds. Doppelklick: Standardhöhe.</German>
+        </Key>
+        <Key ID="STR_axr_grip_w_tip">
+            <Original>Drag: list width. Double-click: default width.</Original>
+            <English>Drag: list width. Double-click: default width.</English>
+            <German>Ziehen: Listenbreite. Doppelklick: Standardbreite.</German>
+        </Key>
         <Key ID="STR_axr_hint_absent">
             <Original>This Arsenal has no item with this option</Original>
             <English>This Arsenal has no item with this option</English>
@@ -90,6 +110,21 @@
             <Original>No item that can be reached here has %1 together</Original>
             <English>No item that can be reached here has %1 together</English>
             <German>Kein hier erreichbarer Gegenstand hat %1 zusammen</German>
+        </Key>
+        <Key ID="STR_axr_layout_done">
+            <Original>Layout reset.</Original>
+            <English>Layout reset.</English>
+            <German>Layout zurückgesetzt.</German>
+        </Key>
+        <Key ID="STR_axr_layout_reset">
+            <Original>Reset layout</Original>
+            <English>Reset layout</English>
+            <German>Layout zurücksetzen</German>
+        </Key>
+        <Key ID="STR_axr_layout_reset_tip">
+            <Original>List widths and panel heights back to the default, every block unfolded.</Original>
+            <English>List widths and panel heights back to the default, every block unfolded.</English>
+            <German>Listenbreiten und Feldhöhen zurück auf Standard, alle Blöcke ausgeklappt.</German>
         </Key>
         <Key ID="STR_axr_lock_checklist">
             <Original>no effect here: another mod brings its own checklist</Original>
@@ -200,6 +235,16 @@
             <Original>ACE self interaction to change gear in the field (sleeves, visor...) where the item's data allows it.</Original>
             <English>ACE self interaction to change gear in the field (sleeves, visor...) where the item's data allows it.</English>
             <German>ACE-Selbstinteraktion, um Ausrüstung im Feld umzustellen (Ärmel, Visier...), wo die Daten des Gegenstands es erlauben.</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_enableLayout">
+            <Original>Resize and fold</Original>
+            <English>Resize and fold</English>
+            <German>Größe ändern und einklappen</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_enableLayout_tip">
+            <Original>Drag the edge of a list or the gap above an option panel to resize it, click a block title or the panel header to fold it. Stored in your profile. Double-click a grip: back to the default size.</Original>
+            <English>Drag the edge of a list or the gap above an option panel to resize it, click a block title or the panel header to fold it. Stored in your profile. Double-click a grip: back to the default size.</English>
+            <German>Rand einer Liste oder Spalt über dem Optionsfeld ziehen ändert die Größe, Klick auf einen Blocktitel oder den Kopf des Felds klappt ein. Wird im Profil gespeichert. Doppelklick auf einen Griff: zurück zur Standardgröße.</German>
         </Key>
         <Key ID="STR_axr_set_axr_enableRightPanel">
             <Original>Right list: group weapon attachments</Original>

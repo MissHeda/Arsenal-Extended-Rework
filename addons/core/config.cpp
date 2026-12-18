@@ -61,6 +61,13 @@ class CfgFunctions {
             class uiClick {};
             class uiPick {};
             class uiHint {};
+            class uiFold {};
+            class layoutClean {};
+            class layoutLimits {};
+            class layoutWidth {};
+            class layoutGrip {};
+            class layoutDrag {};
+            class layoutReset {};
             class blocker {};
             // settings window in the Arsenal
             class setOpen {};
@@ -192,6 +199,26 @@ class axr_ui_button: RscButton {
     colorBackgroundActive[] = {0.5, 0.5, 0.5, 0.2};
     colorDisabled[] = {0.8, 0.8, 0.8, 0.8};
     colorBackgroundDisabled[] = {0, 0, 0, 0};
+};
+
+// fold button over a block title / the panel header: invisible until hovered, a "+" when folded
+class axr_ui_fold: axr_ui_button {
+    style = 1;   // ST_RIGHT
+    shadow = 0;
+    w = GWS(80);
+    h = GHS(5);
+    colorText[] = {0.8, 0.8, 0.8, 1};
+    colorBackgroundActive[] = {1, 1, 1, 0.06};
+};
+// grips: invisible until hovered (the engine draws a button under the mouse in colorBackgroundActive)
+class axr_ui_gripW: axr_ui_button {
+    w = GWS(1.2);
+    h = GHS(10);
+    colorBackgroundActive[] = {1, 1, 1, 0.3};
+};
+class axr_ui_gripH: axr_ui_gripW {
+    w = GWS(80);
+    h = GHS(4);
 };
 
 // gear button: the free corner above the right tab column, as high as ACE's search bar

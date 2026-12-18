@@ -28,6 +28,11 @@ looks like in the game is not confirmed yet.** See the test list below.
   `CfgAxrTokens`, and item type, armour, capacity, magazines and muzzles must be equal (model file and mass may
   differ: most mods ship one p3d per colour).
 - Mod checklist and "sort by mod" (moved here from BWSK Gear).
+- Resize and fold (setting "Resize and fold", on by default, nothing visible until the mouse is over it): drag the
+  inner edge of the left or right list to widen it (ACE's width is the narrowest), drag the gap above an option
+  panel to set its height, click a block title to fold that option away (remembered by option name, for every
+  model), click the panel header to fold the whole panel. Stored in the profile, double-click a grip for its default
+  size, "Reset layout" in the gear window puts everything back.
 - The option panel looks and behaves like Arsenal Extended's (nothing added to it), the grey model label in
   the list rows included (setting "Model label in the item list"). Under the hood: last variant remembered
   per family, deterministic weak match (closest variant).
@@ -40,7 +45,7 @@ at once and is handed to CBA (and stored in the profile) when the window or the 
 mission or `userconfig` dictates is shown locked with the reason.
 
 Every feature has a switch: option panel, right panel, container groups, mod checklist, remember variant,
-auto-detection, in-game menu, debug timings. Two blacklists take class names with wildcards
+resize and fold, auto-detection, in-game menu, debug timings. Two blacklists take class names with wildcards
 (`*` any text, `?` one character, comma separated):
 
 - **exclude from auto-detection**: `ACE_Flag_*, *_tna_F`
@@ -128,6 +133,17 @@ Core is never loaded: this mod stands in for it.
     switching "group variants" or auto-grouping off (second click). With the grouping off no note appears.
 15. **Stored changes.** Change two switches, then confirm a broad pattern and end Arma in the Task Manager while it
     freezes: after a restart the two switches are stored, the broad pattern is not.
+
+14. **Fold.** Click an option title: its values go, the title stays with a "+"; click again. Click the model
+    label at the top of the panel: only the header stays. Pick another item with the same option: still folded.
+15. **Resize.** Mouse over the right edge of the left list: a light strip; drag it right, then the left edge of the
+    right list to the left. Lists, sort / search bars, weight and load bars move along, the stats box stays beside
+    the left list (also after selecting other items). Drag the gap above an option panel up and down. Double-click
+    each grip: default size. Container tab with the checklist sort ("by mod") chosen: the "Mods" field moves along.
+16. **Stored.** Close the Arsenal, open it again (also after a game restart): widths, heights and folds are back.
+    Gear button > "Reset layout": everything back to ACE's / Arsenal Extended's look. Switch "Resize and fold" off:
+    default look at once, grips gone; on again: the stored layout returns. Change the interface size in the game
+    options: the lists fit the screen.
 
 ## Offline verification
 

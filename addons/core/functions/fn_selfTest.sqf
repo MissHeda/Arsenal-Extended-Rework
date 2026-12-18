@@ -173,6 +173,24 @@ if (!isNull _display) then {
     [true, "5 skipped: open the ACE Arsenal and run again for the panel checks"] call _fnc_result;
 };
 
+// 6: a stored layout that is missing or broken gives the default (or keeps what is valid), never an error
+private _def = [1, [], [false, false], [-1, -1], [-1, -1]];
+{
+    _x params ["_in", "_want", "_name"];
+    private _got = [_in] call axr_fnc_layoutClean;
+    [_got isEqualTo _want, "6 layout " + _name, str _got] call _fnc_result;
+} forEach [
+    [nil, _def, "nothing stored"],
+    ["text", _def, "not an array"],
+    [[2, [], [true, true], [50, 50], [100, 100]], _def, "other version"],
+    [[1, "x", 7, [1e40, "a"], [-5, 99999]], _def, "every part broken"],
+    [[1, ["O:Rank", "o:rank", 5, "", "o:"], [true, 1], [50, 5], [120, 79]], [1, ["o:rank"], [true, false], [50, -1], [120, -1]], "valid parts kept"],
+    [[1, [], [false, false], [-1, -1], [80, -1]], [1, [], [false, false], [-1, -1], [80, -1]], "default kept"],
+    [[1, [nil, "t:camo"], [nil, true], [nil, 40], [{}, 200]], [1, ["t:camo"], [false, true], [-1, 40], [-1, 200]], "empty entries"]
+];
+private _fin = [1, [], [false, false], [log 0, -1], [-1, -1]];
+[([_fin] call axr_fnc_layoutClean) isEqualTo _def, "6 layout: infinite height"] call _fnc_result;
+
 [[2, 0] select (_failed == 0), format ["SELFTEST done: %1 passed, %2 failed", _passed, _failed]] call axr_fnc_log;
 systemChat format ["[AXR] self-test: %1 passed, %2 failed (details in the RPT)", _passed, _failed];
 [_passed, _failed]

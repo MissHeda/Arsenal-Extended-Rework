@@ -58,7 +58,8 @@ private _fnc_state = {
             if (ctrlText _edit isNotEqualTo _current) then {_edit ctrlSetText _current};
             _edit ctrlEnable _enabled;
             private _cover = _edit getVariable ["axr_cover", controlNull];
-            _cover ctrlShow !_enabled;
+            _cover setVariable ["axr_blocked", !_enabled];
+            _cover ctrlShow (!_enabled && {!(_edit getVariable ["axr_folded", false])});
             [_cover, [1, 0] select _enabled] call _fnc_state;
         };
     };

@@ -216,7 +216,27 @@ Dump: `[] call axr_fnc_dumpAuto` writes every family to the RPT and the clipboar
 detection), `axr_blacklistGroup` (wildcards, never grouped at all), `axr_rememberVariant`, `axr_rowLabel` (grey model label in the list rows, as ACEX),
 `axr_debug`. Wildcards: `*` and `?`, comma or space separated, case-insensitive.
 
+`axr_enableLayout` (resize and fold, see "Layout" below).
+
 ACEX has no CBA settings (checked in its source), so there are none to keep.
+
+Layout (2026-12-18, Mia's wish): per player in `profileNamespace "axr_layout"` =
+`[1, folded keys, panel folded [l, r], panel height [l, r], list width [l, r]]`, grid units, -1 = default.
+`fn_layoutClean` checks whatever is stored (type, finite, range, size) and falls back per part; the self-test runs
+broken values through it. Saved once when the Arsenal closes. Widths: only wider than ACE's 80 grid (ACE's sort,
+search and weight controls have fixed inner layouts); `fn_layoutLimits` fits both lists so that 86 grid stay in the
+middle, a stored width that does not fit this screen is kept for another. `fn_layoutWidth` moves from the positions ACE
+had at opening: frames / backgrounds 3-6, lists 13-15, sort / direction 16 / 161 / 17 / 171, search 18 / 41 / 19 / 42,
+weight 8, load bar 7 / 701, the panels' list snapshots and the checklist's `axr_cl_dirPos` / "Mods" fields. ACE puts
+its stats (51) and actions box (90) back at a fixed x on every selection, `fn_tick` moves them along (only a box at
+ACE's x or at ours). Heights: a dragged height replaces the 120 / half-list cap, the list keeps 30 grid. Folding:
+an invisible button over each title / the header (`axr_ui_fold`), title controls and IDCs unchanged; a toggle only
+hides and lays out, nothing is rebuilt. Folded options are keyed by option name ("o:" / "t:"), for every model.
+Grips (`axr_ui_gripW` / `gripH`) are buttons on the display: hover shows them, ButtonDown starts the drag, `fn_tick`
+follows `getMousePosition` and ends at the display's MouseButtonUp, the grip's click or `inputMouse 0` going to 0 after
+it was seen down; ACE's camera press is cleared while dragging. Two presses within 0.4 s: default size. Wider lists
+give the option panel more value columns (20 grid each). Not resizable: the tab icon columns, info box, stats and
+actions boxes, ACE's loadout screen.
 
 Gear button (`fn_arsenalOpened`) and window (`fn_setOpen`, a display of its own over the Arsenal): reads and writes
 CBA's values, no copy. Source as in CBA's menu: "server" in single player / as host, else "client" (`fn_setSource`).

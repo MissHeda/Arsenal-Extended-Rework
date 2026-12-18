@@ -16,18 +16,19 @@ private _gh = pixelH * pixelGridNoUIScale * 0.25;
 // free width between the lists (each 93 grid wide); narrow screens: at least 130, over the lists if need be
 private _w = ((safeZoneW / _gw - 190) min 170) max 130;
 
-// [section] or [setting, text box]; order and sections as in CBA's menu (fn_settings)
+// [section], [setting, text box] or ["#reset"] (button, not a setting); order and sections as in CBA's menu (fn_settings)
 private _plan = [
     ["STR_axr_sub_arsenal"],
     ["axr_enableArsenal", false], ["axr_enableRightPanel", false], ["axr_enableContainerGroups", false],
     ["axr_rememberVariant", false], ["axr_rowLabel", false], ["axr_enableChecklist", false],
+    ["axr_enableLayout", false], ["#reset"],
     ["STR_axr_sub_auto"],
     ["axr_enableAuto", false], ["axr_blacklistAuto", true], ["axr_blacklistGroup", true],
     ["STR_axr_sub_other"],
     ["axr_enableIngame", false], ["axr_debug", false]
 ];
 private _content = 1;
-{_content = _content + (if (count _x == 1) then {8} else {[7, 14] select (_x select 1)})} forEach _plan;
+{_content = _content + (if (count _x == 1) then {8} else {[7, 14] select (_x select 1)})} forEach _plan;   // "#reset": 8
 private _h = (_content + 26) min (safeZoneH / _gh - 4);
 private _x0 = 0.5 - _w * _gw / 2;
 private _y0 = safeZoneY + (safeZoneH - _h * _gh) / 2;
@@ -56,6 +57,20 @@ private _rows = [];
 private _y = 1;
 {
     _x params ["_name", ["_isText", false]];
+    if (_name == "#reset") then {
+        // puts list widths, panel heights and folded blocks back (axr_fnc_layoutReset); not in axr_rows (fn_setRefresh)
+        private _reset = ["axr_ui_setClose", [10 * _gw, (_y + 0.5) * _gh, (_w - 16) min 60, 6.5], _group] call _fnc_ctrl;
+        _reset ctrlSetText localize "STR_axr_layout_reset";
+        _reset ctrlSetTooltip localize "STR_axr_layout_reset_tip";
+        _reset ctrlAddEventHandler ["ButtonClick", {
+            params ["_reset"];
+            call axr_fnc_layoutReset;
+            private _note = (ctrlParent _reset) getVariable ["axr_note", controlNull];
+            _note ctrlSetText localize "STR_axr_layout_done";
+        }];
+        _y = _y + 8;
+        continue;
+    };
     if (count _x == 1) then {
         private _title = ["axr_ui_setTitle", [2 * _gw, _y * _gh, _w - 8, 7], _group] call _fnc_ctrl;
         _title ctrlSetText localize _name;

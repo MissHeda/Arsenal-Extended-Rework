@@ -29,8 +29,21 @@ if (axr_enableArsenal) then {[false] call axr_fnc_filterVirtual};
     _group ctrlCommit 0;
     _display ctrlCreate ["axr_ui_label", _idcGroup + 1, _group];
     _display ctrlCreate ["axr_ui_author", _idcGroup + 2, _group];
+    // a click on the header (label, author) folds the whole panel (axr_fnc_uiFold)
+    private _headFold = _display ctrlCreate ["axr_ui_fold", -1, _group];
+    _headFold setVariable ["axr_fold", [_side, ""]];
+    _headFold ctrlSetTooltip localize "STR_axr_fold_panel_tip";
+    _headFold ctrlAddEventHandler ["ButtonClick", {[_this select 0] call axr_fnc_uiFold}];
+    // grip for the panel height, on the display (not in the scrolling panel); axr_fnc_uiLayout places it
+    private _gripH = _display ctrlCreate ["axr_ui_gripH", -1];
+    _gripH ctrlShow false;
+    _gripH setVariable ["axr_grip", ["h", _side]];
+    _gripH ctrlSetTooltip localize "STR_axr_grip_h_tip";
+    _gripH ctrlAddEventHandler ["ButtonDown", {[_this select 0] call axr_fnc_layoutGrip}];
+    _gripH ctrlAddEventHandler ["ButtonClick", {axr_ars set ["drag", []]}];
     axr_ars set [_side, createHashMapFromArray [
         ["side", _side], ["group", _group], ["list", _list], ["orig", ctrlPosition _list], ["idcGroup", _idcGroup],
+        ["headFold", _headFold], ["gripH", _gripH], ["gripOn", false],
         ["titleBase", _titleBase], ["valueBase", _valueBase], ["overflowBase", _overflowBase],
         ["ctrls", []], ["blocks", []], ["cells", []], ["cfgOf", createHashMap], ["sig", ""], ["mode", ""],
         ["stamp", ""], ["gen", 0], ["height", 0]
@@ -48,6 +61,42 @@ _right set ["list14", _display displayCtrl 14];
 _right set ["list15", _display displayCtrl 15];
 _right set ["orig14", ctrlPosition (_display displayCtrl 14)];
 _right set ["orig15", ctrlPosition (_display displayCtrl 15)];
+
+// layout of the player (list widths, panel heights, folded blocks): ACE's positions as they are now are the base
+axr_layout = [profileNamespace getVariable ["axr_layout", []]] call axr_fnc_layoutClean;
+axr_ars set ["layoutDirty", false];
+axr_ars set ["drag", []];
+axr_ars set ["layoutOn", axr_enableLayout];
+private _base = createHashMap;
+{
+    private _ctrl = _display displayCtrl _x;
+    if (!isNull _ctrl) then {_base set [_x, ctrlPosition _ctrl]};
+} forEach [3, 4, 8, 13, 16, 18, 41, 5, 6, 7, 14, 15, 17, 19, 42];
+private _bar = (_display displayCtrl 7) controlsGroupCtrl 701;
+if (!isNull _bar) then {_base set [701, ctrlPosition _bar]};
+// the direction combos stand right of the sort combos, as wide (the checklist may have parked them already)
+{
+    _x params ["_dir", "_sort"];
+    private _p = _base get _sort;
+    if (!isNil "_p") then {_base set [_dir, [(_p select 0) + (_p select 2), _p select 1, _p select 2, _p select 3]]};
+} forEach [[161, 16], [171, 17]];
+axr_ars set ["base", _base];
+{
+    _x params ["_side", "_name"];
+    private _grip = _display ctrlCreate ["axr_ui_gripW", -1];
+    _grip ctrlShow false;
+    _grip setVariable ["axr_grip", ["w", _side]];
+    _grip ctrlSetTooltip localize "STR_axr_grip_w_tip";
+    _grip ctrlAddEventHandler ["ButtonDown", {[_this select 0] call axr_fnc_layoutGrip}];
+    _grip ctrlAddEventHandler ["ButtonClick", {axr_ars set ["drag", []]}];
+    axr_ars set [_name, _grip];
+} forEach [["left", "gripWleft"], ["right", "gripWright"]];
+// a drag ends where the button is let go, whatever is under the mouse then
+_display displayAddEventHandler ["MouseButtonUp", {
+    if ((_this select 1) == 0) then {axr_ars set ["drag", []]};
+    false
+}];
+call axr_fnc_layoutWidth;
 
 // gear button in the free corner above the right tab column: opens our settings. Also there when the grouping is
 // off, or it could not be switched on again from here
