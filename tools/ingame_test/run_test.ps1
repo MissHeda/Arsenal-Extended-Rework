@@ -46,8 +46,12 @@ $prof = Join-Path $S 'arma_profile'
 $shots = Join-Path $S 'shots'
 $log = Join-Path $S 'log.txt'
 $timing = Join-Path $S 'timing.txt'
-$running = @(Get-Process -Name 'arma3_x64', 'arma3', 'arma3battleye' -ErrorAction SilentlyContinue)
-if ($running.Count -gt 0) { throw "Arma is already running (PID $($running.Id -join ', ')): not starting a test next to it" }
+# another test of this rig would share profile, RPT and pictures: never two. Someone else's Arma (Mia allowed
+# background tests next to hers on 2026-12-19): the run starts, never takes the focus and sends no input (GoFront)
+$running = @(Get-CimInstance Win32_Process -Filter "Name='arma3_x64.exe' OR Name='arma3.exe' OR Name='arma3battleye.exe'")
+$mine = @($running | Where-Object { $_.CommandLine -match '-name=axrtest' })
+if ($mine.Count -gt 0) { throw "A test Arma of this rig is already running (PID $($mine.ProcessId -join ', ')): not starting a second one" }
+if ($running.Count -gt 0) { "note: another Arma runs (PID $($running.ProcessId -join ', ')): background only, no focus, no input" }
 New-Item -ItemType Directory -Force $prof, $shots, (Join-Path $S 'mod\addons') | Out-Null
 Get-ChildItem $prof -Filter *.rpt -ErrorAction SilentlyContinue | ForEach-Object { try { Remove-Item $_.FullName -Force -ErrorAction Stop } catch {} }
 Get-ChildItem $shots -Filter *.png -ErrorAction SilentlyContinue | Remove-Item -Force
@@ -209,14 +213,6 @@ if ($Slice) {
 $init = "uiNamespace setVariable ['axrtest_phase','$Phase']; $($sliceSqf)playMission['','\z\axr_test\missions\AXR_Test.VR']"
 $argv = @('-window', '-noPause', '-noSound', '-skipIntro', '-noSplash', '-showScriptErrors', "-x=$Width", "-y=$Height",
   '-name=axrtest', "`"-profiles=$prof`"", "`"-mod=$($mods -join ';')`"", "`"-init=$init`"")
-# never beside someone else's Arma (Mia playing, another session's test): wait until no other arma3 runs
-$tw = Get-Date
-while ($true) {
-  $other = @(Get-CimInstance Win32_Process -Filter "Name='arma3_x64.exe' OR Name='arma3.exe' OR Name='arma3battleye.exe'" | Where-Object { $_.CommandLine -notmatch '-name=axrtest' })
-  if ($other.Count -eq 0) { break }
-  if (((Get-Date) - $tw).TotalMinutes -gt 240) { throw "another Arma has been running for 4 h (pid $($other[0].ProcessId)): not starting" }
-  "waiting: another Arma runs (pid $($other[0].ProcessId))"; Start-Sleep -Seconds 30
-}
 $before = [W]::GetForegroundWindow()
 $started = Get-Date
 $id = [W]::Start($Arma, ($argv -join ' '), (Get-Location).Path, 4)
@@ -292,7 +288,13 @@ function NewLines {
 }
 # FRONT: wait until nobody has used the PC for -IdleSeconds (at most 150 s), then take the focus
 $cursor = New-Object W+POINT
+function OtherArma {
+  @(Get-CimInstance Win32_Process -Filter "Name='arma3_x64.exe' OR Name='arma3.exe' OR Name='arma3battleye.exe'" | Where-Object { $_.ProcessId -ne $p.Id -and $_.CommandLine -notmatch '-name=axrtest' })
+}
 function GoFront {
+  # someone else's Arma is open (Mia may play): never take the focus; the checks that need real input fail and say so
+  $o = @(OtherArma)
+  if ($o.Count -gt 0) { "FRONT refused: another Arma runs (pid $($o[0].ProcessId)), no real input in this run"; return }
   $t0 = Get-Date
   while ([W]::IdleMs() -lt $IdleSeconds * 1000) {
     if (((Get-Date) - $t0).TotalSeconds -gt 150) { "FRONT refused: the PC is in use"; return }
