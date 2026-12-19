@@ -29,6 +29,14 @@ if (isNil {_st get "rec"}) exitWith {
     if (_side == "left") then {aceax_arsenal_adjustedHeight = 0};
 };
 
+// shown before its controls are: ctrlShow true on a controls group shows every control in it again (measured in
+// the in-game test: folded values came back). Hidden while its list is (axr_fnc_tick lays it out when it shows it).
+private _visible = ctrlShown _list && {ctrlFade _list < 0.5} && {!(axr_ars getOrDefault ["loadouts", false])};
+if (_visible) then {
+    if (!ctrlShown _group) then {_group ctrlShow true};
+} else {
+    _group ctrlShow false;
+};
 private _layout = if (axr_enableLayout) then {axr_layout} else {[] call axr_fnc_layoutClean};
 private _i = ["left", "right"] find _side;
 private _panelFolded = (_layout select 2) select _i;
@@ -108,7 +116,6 @@ if (_side == "left") then {aceax_arsenal_adjustedHeight = _height};
 _list ctrlSetPosition [_orig select 0, _orig select 1, _w, (_orig select 3) - (_height + 4) * _gh];
 _list ctrlCommit 0;
 _group ctrlSetPosition [_orig select 0, (_orig select 1) + (_orig select 3) - _height * _gh, _w, _height * _gh];
-_group ctrlShow true;
 _group ctrlCommit 0;
 // the grip for the panel height: the 4 grid gap between list and panel
 _grip ctrlSetPosition [_orig select 0, (_orig select 1) + (_orig select 3) - (_height + 4) * _gh, _w, 4 * _gh];

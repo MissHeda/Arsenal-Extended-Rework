@@ -32,7 +32,8 @@ looks like in the game is not confirmed yet.** See the test list below.
   inner edge of the left or right list to widen it (ACE's width is the narrowest), drag the gap above an option
   panel to set its height, click a block title to fold that option away (remembered by option name, for every
   model), click the panel header to fold the whole panel. Stored in the profile, double-click a grip for its default
-  size, "Reset layout" in the gear window puts everything back.
+  size, "Reset layout" in the gear window puts everything back. Over a grip and while dragging, a double arrow
+  beside the pointer shows that it can be dragged (the game cannot change the pointer itself there).
 - The option panel looks and behaves like Arsenal Extended's (nothing added to it), the grey model label in
   the list rows included (setting "Model label in the item list"). Under the hood: last variant remembered
   per family, deterministic weak match (closest variant).
@@ -97,9 +98,14 @@ hemtt launch compat
 hemtt launch bwsk
 ```
 
+```powershell
+hemtt launch bwsklight
+```
+
 `hemtt launch` starts Arma with CBA and ACE and this mod; `compat` adds the ACEX data mod for vanilla / ACE gear;
-`bwsk` adds the BWSK weapons, gear and vehicles mods from their local release builds (paths in
-`.hemtt/launch.toml`), so it shows BWSK as of its last `hemtt release`, not its current source. Arsenal Extended
+`bwsk` adds BWMod and the BWSK weapons, gear and vehicles mods from their local release builds (paths in
+`.hemtt/launch.toml`), so it shows BWSK as of its last `hemtt release`, not its current source; `bwsklight` leaves
+the gear mod out (with it the game did not reach the main menu within an hour on 2026-12-19, with or without this mod). Arsenal Extended
 Core is never loaded: this mod stands in for it.
 
 ## Test list (in this order)
@@ -124,7 +130,8 @@ Core is never loaded: this mod stands in for it.
 11. **BWSK scale.** With the call sign helmets loaded: time to open the Arsenal and to click a value; the
     self-test prints the time per lookup in the largest model.
 
-12. **Gear button.** Top right in the Arsenal: the window opens between the lists, every switch acts at once; after
+12. **Gear button.** Top right in the Arsenal: the window opens in the middle (the game does not draw the Arsenal
+    behind a window of its own; the lists show each change when the window closes); after
     closing the window the same value stands in CBA's settings and survives a restart. Esc closes only the window.
 13. **Greyed values.** Mouse over a grey value: the tooltip names the option that blocks it and what to press.
     Pressing exactly that makes the value available.
@@ -136,9 +143,10 @@ Core is never loaded: this mod stands in for it.
 
 16. **Fold.** Click an option title: its values go, the title stays with a "+"; click again. Click the model
     label at the top of the panel: only the header stays. Pick another item with the same option: still folded.
-17. **Resize.** Mouse over the right edge of the left list: a light strip; drag it right, then the left edge of the
-    right list to the left. Lists, sort / search bars, weight and load bars move along, the stats box stays beside
-    the left list (also after selecting other items). Drag the gap above an option panel up and down. Double-click
+17. **Resize.** Mouse over the right edge of the left list: a light strip and a double arrow (<->) beside the
+    pointer, an up-down arrow over the gap above an option panel; drag it right, then the left edge of the
+    right list to the left. Lists, sort / search bars move along (weight, load bar and info box in the bottom row stay
+    where ACE put them, beside its button bar), the stats box stays beside the left list (also after selecting other items). Drag the gap above an option panel up and down. Double-click
     each grip: default size. Container tab with the checklist sort ("by mod") chosen: the "Mods" field moves along.
 18. **Stored.** Close the Arsenal, open it again (also after a game restart): widths, heights and folds are back.
     Gear button > "Reset layout": everything back to ACE's / Arsenal Extended's look. Switch "Resize and fold" off:

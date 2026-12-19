@@ -39,8 +39,11 @@ if (axr_enableArsenal) then {[false] call axr_fnc_filterVirtual};
     _gripH ctrlShow false;
     _gripH setVariable ["axr_grip", ["h", _side]];
     _gripH ctrlSetTooltip localize "STR_axr_grip_h_tip";
-    _gripH ctrlAddEventHandler ["MouseButtonDown", {_this call axr_fnc_layoutGrip}];
+    _gripH ctrlAddEventHandler ["MouseButtonDown", {(_this select [0, 4]) call axr_fnc_layoutGrip}];
+    _gripH ctrlAddEventHandler ["MouseButtonDblClick", {((_this select [0, 4]) + [true]) call axr_fnc_layoutGrip}];
     _gripH ctrlAddEventHandler ["ButtonClick", {axr_ars set ["drag", []]}];
+    _gripH ctrlAddEventHandler ["MouseEnter", {axr_ars set ["hover", _this select 0]}];
+    _gripH ctrlAddEventHandler ["MouseExit", {call axr_fnc_gripExit}];
     axr_ars set [_side, createHashMapFromArray [
         ["side", _side], ["group", _group], ["list", _list], ["orig", ctrlPosition _list], ["idcGroup", _idcGroup],
         ["headFold", _headFold], ["gripH", _gripH], ["gripOn", false],
@@ -71,12 +74,7 @@ private _base = createHashMap;
 {
     private _ctrl = _display displayCtrl _x;
     if (!isNull _ctrl) then {_base set [_x, ctrlPosition _ctrl]};
-} forEach [3, 4, 8, 13, 16, 18, 41, 52, 53, 54, 5, 6, 7, 11, 14, 15, 17, 19, 42];
-// inside the weight (8) and load (7) boxes: background, bar, title and value (most have no IDC of their own)
-{
-    private _group = _display displayCtrl _x;
-    if (!isNull _group) then {_base set ["kids" + str _x, (allControls _group) apply {[_x, ctrlPosition _x]}]};
-} forEach [7, 8];
+} forEach [3, 4, 13, 16, 18, 41, 52, 53, 54, 5, 6, 14, 15, 17, 19, 42];
 // the direction combos stand right of the sort combos, as wide (the checklist may have parked them already)
 {
     _x params ["_dir", "_sort"];
@@ -90,10 +88,19 @@ axr_ars set ["base", _base];
     _grip ctrlShow false;
     _grip setVariable ["axr_grip", ["w", _side]];
     _grip ctrlSetTooltip localize "STR_axr_grip_w_tip";
-    _grip ctrlAddEventHandler ["MouseButtonDown", {_this call axr_fnc_layoutGrip}];
+    _grip ctrlAddEventHandler ["MouseButtonDown", {(_this select [0, 4]) call axr_fnc_layoutGrip}];
+    _grip ctrlAddEventHandler ["MouseButtonDblClick", {((_this select [0, 4]) + [true]) call axr_fnc_layoutGrip}];
     _grip ctrlAddEventHandler ["ButtonClick", {axr_ars set ["drag", []]}];
+    _grip ctrlAddEventHandler ["MouseEnter", {axr_ars set ["hover", _this select 0]}];
+    _grip ctrlAddEventHandler ["MouseExit", {call axr_fnc_gripExit}];
     axr_ars set [_name, _grip];
 } forEach [["left", "gripWleft"], ["right", "gripWright"]];
+// the game cannot change the mouse pointer outside a map control (ctrlMapCursor): a double arrow beside the pointer
+// shows that a grip can be dragged, while the mouse is over one and while it is dragged (axr_fnc_tick places it)
+private _dragIcon = _display ctrlCreate ["axr_ui_dragIcon", -1];
+_dragIcon ctrlShow false;
+_dragIcon ctrlEnable false;
+axr_ars set ["dragIcon", _dragIcon];
 // a drag ends where the button is let go, whatever is under the mouse then
 _display displayAddEventHandler ["MouseButtonUp", {
     if ((_this select 1) == 0) then {axr_ars set ["drag", []]};

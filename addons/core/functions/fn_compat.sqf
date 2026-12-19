@@ -346,7 +346,9 @@ aceax_arsenal_fnc_generateOptionsUI = {if (!isNil {axr_ars get "left"}) then {["
 aceax_arsenal_fnc_toggleUI = {
     params [["_show", true, [true]]];
     private _left = axr_ars get "left";
-    if (!isNil "_left") then {(_left get "group") ctrlShow (_show && {!isNil {_left get "rec"}})};
+    if (isNil "_left") exitWith {};
+    // shown through the layout (it keeps folded values hidden, a plain ctrlShow on the group would not)
+    if (_show) then {["left"] call axr_fnc_uiLayout} else {(_left get "group") ctrlShow false};
 };
 aceax_arsenal_fnc_onValueButton = {
     params ["", "_control"];

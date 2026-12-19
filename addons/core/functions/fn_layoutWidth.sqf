@@ -3,8 +3,9 @@
  * panels out again (also their height and what is folded).
  * The left list grows to the right, the right list to the left; ACE's default (80 grid) is the narrowest. Moved with
  * the list are the controls ACE places along it: frame, background, sort and direction combos, search bar and its
- * button, weight / load bar, item info box; the stats page buttons beside the left list move along with it; the
- * checklist's "Mods" field follows the direction combo. Starting point is always the
+ * button; the stats page buttons beside the left list move along with it; the checklist's "Mods" field follows the
+ * direction combo. The boxes in the bottom row (weight 8, load bar 7, item info 11) stay where ACE put them: ACE's
+ * button bar (Hide ... Close) fills the room between them, a wider box would cover its buttons. Starting point is always the
  * position ACE gave them when the Arsenal opened (axr_fnc_arsenalOpened), so nothing adds up.
  * ACE puts its stats and actions boxes back at their x on every selection: axr_fnc_tick moves them along (dx "dL").
  */
@@ -31,24 +32,11 @@ private _fnc_move = {
 {
     _x params ["_idc", "_fx", "_fw"];
     [_display displayCtrl _idc, _base get _idc, _dl, _fx, _fw] call _fnc_move;
-} forEach [[3, 0, 1], [4, 0, 1], [8, 0, 1], [16, 0, 0.5], [18, 0, 1], [41, 1, 0], [52, 1, 0], [53, 1, 0], [54, 1, 0]];
+} forEach [[3, 0, 1], [4, 0, 1], [16, 0, 0.5], [18, 0, 1], [41, 1, 0], [52, 1, 0], [53, 1, 0], [54, 1, 0]];
 {
     _x params ["_idc", "_fx", "_fw"];
     [_display displayCtrl _idc, _base get _idc, _dr, _fx, _fw] call _fnc_move;
-} forEach [[5, -1, 1], [6, -1, 1], [7, -1, 1], [11, -1, 1], [17, -1, 0.5], [19, -1, 1], [42, -1, 0]];
-// inside the weight and load boxes: what spans the box (background, bar) gets wider, what stands right of the
-// left edge (the weight value) keeps its distance to the right edge
-{
-    _x params ["_key", "_d"];
-    {
-        _x params ["_ctrl", "_pos"];
-        if ((_pos select 2) > 79 * _gw) then {
-            [_ctrl, _pos, _d, 0, 1] call _fnc_move;
-        } else {
-            if ((_pos select 0) > 0.5 * _gw) then {[_ctrl, _pos, _d, 1, 0] call _fnc_move};
-        };
-    } forEach (_base getOrDefault [_key, []]);
-} forEach [["kids7", _dr], ["kids8", _dl]];
+} forEach [[5, -1, 1], [6, -1, 1], [17, -1, 0.5], [19, -1, 1], [42, -1, 0]];
 
 // direction combos: parked off screen by the checklist while its sort is chosen; then only the checklist's copy moves
 private _parked = _display getVariable ["axr_cl_parked", [false, false]];

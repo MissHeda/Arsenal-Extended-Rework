@@ -14,9 +14,9 @@ class CfgPatches {
         requiredAddons[] = {"cba_main", "cba_xeh", "cba_settings"};
         units[] = {};
         weapons[] = {};
-        version = "0.1.0";
-        versionStr = "0.1.0";
-        versionAr[] = {0, 1, 0};
+        version = "1.0.0";
+        versionStr = "1.0.0";
+        versionAr[] = {1, 0, 0};
     };
 };
 
@@ -66,6 +66,8 @@ class CfgFunctions {
             class layoutLimits {};
             class layoutWidth {};
             class layoutGrip {};
+            class gripExit {};
+            class dragIcon {};
             class layoutDrag {};
             class layoutReset {};
             class blocker {};
@@ -215,6 +217,12 @@ class axr_ui_gripW: axr_ui_button {
     w = GWS(1.2);
     h = GHS(10);
     colorBackgroundActive[] = {1, 1, 1, 0.3};
+};
+// drag symbol beside the pointer over a grip (axr_fnc_dragIcon sets picture and place)
+class axr_ui_dragIcon: RscPictureKeepAspect {
+    text = "";
+    colorText[] = {1, 1, 1, 1};
+    shadow = 2;
 };
 class axr_ui_gripH: axr_ui_gripW {
     w = GWS(80);

@@ -177,7 +177,8 @@ if (!isNull _display) then {
 private _def = [1, [], [false, false], [-1, -1], [-1, -1]];
 {
     _x params ["_in", "_want", "_name"];
-    private _got = [_in] call axr_fnc_layoutClean;
+    // the "nothing stored" case holds nil: [_in] with _in undefined would raise an error, so call without it
+    private _got = if (isNil "_in") then {[] call axr_fnc_layoutClean} else {[_in] call axr_fnc_layoutClean};
     [_got isEqualTo _want, "6 layout " + _name, str _got] call _fnc_result;
 } forEach [
     [nil, _def, "nothing stored"],

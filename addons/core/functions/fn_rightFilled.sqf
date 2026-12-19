@@ -96,6 +96,16 @@ private _delete = [];
 _delete sort false;
 if (_isAtt) then {
     {_list lbDelete _x} forEach _delete;
+    // The list still carries the row index of the last tab (ACE cleared the rows, the engine kept the index;
+    // lbSetCurSel -1 does not hold on a filled list). After the deletes that index points at another row, ACE's
+    // sorting selects it again and the attachment is taken off and put back (in-game test 2026-12-19: one extra
+    // weaponItemChanged "" per fill; with nothing mounted a stray item went on and off). Point it at the row ACE
+    // selects at the end: the mounted item's baseWeapon, else ACE's "Empty" (row 0, data "").
+    private _target = 0;
+    for "_r" from 0 to (lbSize _list) - 1 do {
+        if ((_list lbData _r) == _mounted) exitWith {_target = _r};
+    };
+    if (lbSize _list > 0) then {_list lbSetCurSel _target};
 } else {
     {_list lnbDeleteRow _x} forEach _delete;
 };
