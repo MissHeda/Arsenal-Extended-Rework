@@ -15,11 +15,13 @@ param(
   [string]$Arma = 'C:\SteamLibrary\steamapps\common\Arma 3\arma3_x64.exe',
   [string]$Workshop = 'C:\SteamLibrary\steamapps\workshop\content\107410',
   [string]$Python = 'python',
-  [ValidateSet('main', 'reopen', 'shape', 'idle', 'probe', 'conflict', 'soak', 'probe2')][string]$Phase = 'main',
-  # the three BWSK mods from their release folders, as `hemtt launch bwsk`
+  [ValidateSet('main', 'reopen', 'shape', 'idle', 'probe', 'conflict', 'soak', 'probe2', 'vanilla')][string]$Phase = 'main',
+  # the BWSK mods: weapons from the Workshop (see -BwskWeapons), gear and vehicles from their local release folders
   [switch]$Bwsk,
   # which BWSK mods with -Bwsk (weapons, gear, vehicles)
   [string[]]$BwskParts = @('weapons', 'gear', 'vehicles'),
+  # BWSK weapons from: the Workshop item (default, the published release) or a folder (e.g. a local .hemttout\release)
+  [string]$BwskWeapons = 'workshop',
   # leave Arsenal Extended Rework out (start-time baseline; use with -Phase idle)
   [switch]$NoAxr,
   # further mod folders (full paths) or Workshop ids
@@ -176,6 +178,10 @@ if ($Bwsk) {
   $repos = @{ 'weapons' = 'Bundeswehr-Spezialkraefte'; 'gear' = 'Bundeswehr-Spezialkraefte-gear'; 'vehicles' = 'Bundeswehr-Spezialkraefte-vehicles' }
   foreach ($part in $parts) {
     if (-not $repos.ContainsKey($part)) { throw "-BwskParts takes weapons, gear, vehicles, not $part" }
+    if ($part -eq 'weapons') {
+      if ($BwskWeapons -eq 'workshop') { $mods += "$Workshop\3850868689" } else { $mods += $BwskWeapons }
+      continue
+    }
     $mods += Join-Path (Split-Path -Parent $Repo) "$($repos[$part])\.hemttout\release"
   }
 }
@@ -203,6 +209,14 @@ if ($Slice) {
 $init = "uiNamespace setVariable ['axrtest_phase','$Phase']; $($sliceSqf)playMission['','\z\axr_test\missions\AXR_Test.VR']"
 $argv = @('-window', '-noPause', '-noSound', '-skipIntro', '-noSplash', '-showScriptErrors', "-x=$Width", "-y=$Height",
   '-name=axrtest', "`"-profiles=$prof`"", "`"-mod=$($mods -join ';')`"", "`"-init=$init`"")
+# never beside someone else's Arma (Mia playing, another session's test): wait until no other arma3 runs
+$tw = Get-Date
+while ($true) {
+  $other = @(Get-CimInstance Win32_Process -Filter "Name='arma3_x64.exe' OR Name='arma3.exe' OR Name='arma3battleye.exe'" | Where-Object { $_.CommandLine -notmatch '-name=axrtest' })
+  if ($other.Count -eq 0) { break }
+  if (((Get-Date) - $tw).TotalMinutes -gt 240) { throw "another Arma has been running for 4 h (pid $($other[0].ProcessId)): not starting" }
+  "waiting: another Arma runs (pid $($other[0].ProcessId))"; Start-Sleep -Seconds 30
+}
 $before = [W]::GetForegroundWindow()
 $started = Get-Date
 $id = [W]::Start($Arma, ($argv -join ' '), (Get-Location).Path, 4)
@@ -299,6 +313,10 @@ function GoBack {
 function DoInput($op, [int]$dx, [int]$dy) {
   $p.Refresh()
   if ([W]::GetForegroundWindow() -ne $p.MainWindowHandle) { [W]::Front($p.MainWindowHandle) | Out-Null }
+  # input only ever goes to this run's own Arma (PID $($p.Id)): if its window is not in front, send nothing
+  if ($p.HasExited -or $p.MainWindowHandle -eq [IntPtr]::Zero -or [W]::GetForegroundWindow() -ne $p.MainWindowHandle) {
+    "INPUT skipped ($op): own Arma window not in front"; return
+  }
   switch ($op) {
     'CLICK' { [W]::Down(); Start-Sleep -Milliseconds 100; [W]::Up() }
     'DBL' { [W]::Down(); Start-Sleep -Milliseconds 60; [W]::Up(); Start-Sleep -Milliseconds 90; [W]::Down(); Start-Sleep -Milliseconds 60; [W]::Up() }

@@ -62,9 +62,35 @@ if (axrtest_front) then {
 
     format ["grips: left %1 shown %2, right %3 shown %4, height %5 shown %6", ctrlPosition (axr_ars get "gripWleft"), ctrlShown (axr_ars get "gripWleft"),
         ctrlPosition (axr_ars get "gripWright"), ctrlShown (axr_ars get "gripWright"), ctrlPosition (_left get "gripH"), ctrlShown (_left get "gripH")] call axrtest_log;
+    // drag symbol: the game cannot change the pointer, so a double arrow shows beside it over a grip
+    private _icon = axr_ars getOrDefault ["dragIcon", controlNull];
+    {
+        _x params ["_g", "_kind", "_shot"];
+        setMousePosition (_g call axrtest_center);
+        sleep 0.6;
+        private _pos = ctrlPosition _icon;
+        private _m = getMousePosition;
+        format ["drag symbol over %1 grip: shown %2 kind %3 text %4 at %5, mouse %6, hover %7", _kind, ctrlShown _icon,
+            _icon getVariable ["axr_kind", ""], ctrlText _icon, _pos, _m, axr_ars getOrDefault ["hover", controlNull]] call axrtest_log;
+        [ctrlShown _icon && {(_icon getVariable ["axr_kind", ""]) == _kind}
+            && {abs ((_pos select 0) - (_m select 0)) < 0.1} && {abs ((_pos select 1) - (_m select 1)) < 0.1},
+            format ["drag symbol shows over the %1 grip", _kind], str _pos] call axrtest_check;
+        _shot call axrtest_shot;
+    } forEach [[axr_ars get "gripWleft", "w", "03a_symbol_width"], [_left get "gripH", "h", "03b_symbol_height"]];
+    setMousePosition [0.5, 0.45];
+    sleep 0.6;
+    [!ctrlShown _icon, "drag symbol hidden away from the grips", str ctrlShown _icon] call axrtest_check;
+    // a grip hidden or moved under a resting pointer may send no MouseExit: a stale hover must not show the symbol
+    axr_ars set ["hover", axr_ars get "gripWleft"];
+    sleep 0.3;
+    [!ctrlShown _icon, "drag symbol hidden with a stale hover", str ctrlShown _icon] call axrtest_check;
+    axr_ars set ["hover", controlNull];
+
     private _grip = axr_ars get "gripWleft";
     private _cam = +(missionNamespace getVariable ["ace_arsenal_cameraPosition", []]);
+    axrtest_iconDrag = false;
     private _ok = [_grip call axrtest_center, "DRAG", 200, 0] call axrtest_input;
+    [axrtest_iconDrag, "drag symbol shows while dragging"] call axrtest_check;
     private _w = (axr_layout select 4) select 0;
     [_ok && {_w > 80}, "drag the left list's edge: wider", format ["width %1", _w]] call axrtest_check;
     [(axr_ars get "drag") isEqualTo [], "drag ended when the button was let go", str (axr_ars get "drag")] call axrtest_check;

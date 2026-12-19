@@ -13,6 +13,7 @@ Stand-alone replacement for ACE3 Arsenal Extended - Core 0.10.0. Reads the same 
 - Mod checklist and "sort by mod".
 - Resize and fold: wider item lists, option panel height, folded options and panels; stored per player, double-click
   a grip for its default size, "Reset layout" in the settings window.
+- A double arrow beside the mouse pointer over a resize grip and while dragging it.
 - Settings window behind the gear button at the top right of the Arsenal; every feature has a CBA setting.
 - Broken data in other mods is tolerated and listed once (`[] call axr_fnc_validate`).
 - Loaded together with the original ACEX Core it reports the conflict and switches itself off.

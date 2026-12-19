@@ -32,7 +32,8 @@ looks like in the game is not confirmed yet.** See the test list below.
   inner edge of the left or right list to widen it (ACE's width is the narrowest), drag the gap above an option
   panel to set its height, click a block title to fold that option away (remembered by option name, for every
   model), click the panel header to fold the whole panel. Stored in the profile, double-click a grip for its default
-  size, "Reset layout" in the gear window puts everything back.
+  size, "Reset layout" in the gear window puts everything back. Over a grip and while dragging, a double arrow
+  beside the pointer shows that it can be dragged (the game cannot change the pointer itself there).
 - The option panel looks and behaves like Arsenal Extended's (nothing added to it), the grey model label in
   the list rows included (setting "Model label in the item list"). Under the hood: last variant remembered
   per family, deterministic weak match (closest variant).
@@ -142,7 +143,8 @@ Core is never loaded: this mod stands in for it.
 
 16. **Fold.** Click an option title: its values go, the title stays with a "+"; click again. Click the model
     label at the top of the panel: only the header stays. Pick another item with the same option: still folded.
-17. **Resize.** Mouse over the right edge of the left list: a light strip; drag it right, then the left edge of the
+17. **Resize.** Mouse over the right edge of the left list: a light strip and a double arrow (<->) beside the
+    pointer, an up-down arrow over the gap above an option panel; drag it right, then the left edge of the
     right list to the left. Lists, sort / search bars move along (weight, load bar and info box in the bottom row stay
     where ACE put them, beside its button bar), the stats box stays beside the left list (also after selecting other items). Drag the gap above an option panel up and down. Double-click
     each grip: default size. Container tab with the checklist sort ("by mod") chosen: the "Mods" field moves along.

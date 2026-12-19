@@ -82,6 +82,7 @@ axrtest_input = {
     waitUntil {
         private _dr = axr_ars getOrDefault ["drag", []];
         if (_dr isNotEqualTo [] && {_drags isEqualTo []}) then {_drags = +_dr};
+        if (_dr isNotEqualTo [] && {ctrlShown (axr_ars getOrDefault ["dragIcon", controlNull])}) then {axrtest_iconDrag = true};
         (axrtest_downs >= _want && {(inputMouse 0) == 0}) || {diag_tickTime - _t0 > 20}
     };
     sleep 0.8;
@@ -131,6 +132,10 @@ axrtest_findClass = {
     private _phase = uiNamespace getVariable ["axrtest_phase", "main"];
     format ["phase %1 res %2 safeZone %3 tick %4", _phase, getResolution, [safeZoneX, safeZoneY, safeZoneW, safeZoneH], diag_tickTime] call axrtest_log;
     if (_phase == "idle") exitWith {"DONE" call axrtest_log};
+    if (_phase == "vanilla") exitWith {
+        call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\vanilla.sqf";
+        "DONE" call axrtest_log;
+    };
     if (_phase == "soak") exitWith {
         call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\soak.sqf";
         format ["RESULT %1 passed, %2 failed", axrtest_pass, axrtest_fail] call axrtest_log;

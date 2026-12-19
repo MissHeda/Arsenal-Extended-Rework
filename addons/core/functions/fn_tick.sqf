@@ -5,6 +5,7 @@
 private _ars = axr_ars;
 private _display = _ars getOrDefault ["display", displayNull];
 if (isNull _display) exitWith {removeMissionEventHandler ["Draw3D", _thisEventHandler]};
+call axr_fnc_dragIcon;
 if (_ars getOrDefault ["loadouts", false]) exitWith {};
 private _left = _ars get "left";
 private _right = _ars get "right";

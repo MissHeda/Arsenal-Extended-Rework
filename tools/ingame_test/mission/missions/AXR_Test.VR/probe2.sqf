@@ -1,3 +1,8 @@
+{
+    private _m = ["CfgWeapons", _x, false] call axr_fnc_modelOf;
+    format ["zo4 class %1: baseWeapon %2, model %3 order %4", _x, _x call ace_arsenal_fnc_baseWeapon,
+        if (isNil "_m") then {"-"} else {(_m select 0) get "key"}, if (isNil "_m") then {-1} else {_m select 1}] call axrtest_log;
+} forEach ["bwsk_ZO4x30I_Black", "bwsk_ZO4x30I_FDE", "bwsk_ZO4x30I_Snow", "bwsk_ZO4x30I_NSV_Black", "bwsk_ZO4x30I_NSV_FDE", "bwsk_ZO4x30I_NSV_Snow"];
 format ["remembered variants: %1", profileNamespace getVariable ["axr_lastVariant", "none"]] call axrtest_log;
 // Phase "probe2": the attachment cases the reopen phase could not explain (2026-12-19).
 // a) can the engine mount the variant the panel offers?  b) what do the option cells of the ZO4x30I show?
@@ -76,7 +81,10 @@ private _ehSel = (_d displayCtrl 14) ctrlAddEventHandler ["LBSelChanged", {
     format ["zo4 LBSelChanged row %1 data %2, stack %3", _i, _ctrl lbData _i, diag_stacktrace apply {[_x select 0, _x select 1]}] call axrtest_log;
 }];
 private _ehFilled = ["ace_arsenal_rightPanelFilled", {
-    format ["zo4 rightPanelFilled (after the rework's handler): ACE current %1", (missionNamespace getVariable ["ace_arsenal_currentItems", []]) param [18, []]] call axrtest_log;
+    private _lb = (_this select 0) displayCtrl 14;
+    private _r = [];
+    for "_i" from 0 to (lbSize _lb) - 1 do {if ("zo4" in toLowerANSI (_lb lbData _i)) then {_r pushBack [_i, _lb lbData _i]}};
+    format ["zo4 rightPanelFilled (after the rework's handler): ACE current %1, ZO4 rows %2, cursel %3", (missionNamespace getVariable ["ace_arsenal_currentItems", []]) param [18, []], _r, lbCurSel _lb] call axrtest_log;
 }] call CBA_fnc_addEventHandler;
 isNil {[_d, _d displayCtrl 24] call ace_arsenal_fnc_fillRightPanel};
 isNil {[_d, _d displayCtrl 22] call ace_arsenal_fnc_fillRightPanel};

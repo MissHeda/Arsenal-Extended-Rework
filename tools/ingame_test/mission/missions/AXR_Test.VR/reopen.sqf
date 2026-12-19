@@ -140,11 +140,14 @@ format ["attachment slice %1: %2 models", _slice, count _keys] call axrtest_log;
         } else {
             // ctrlActivate does not run handlers added with ctrlAddEventHandler: call the click handler unscheduled
             private _button = (_cells select 0) select 6;
+            // compare with what is mounted right before the click: ACE itself may swap a switchable pair (CBA accessory
+            // switching, its baseWeapon names the twin) when the tab is filled, so _first is not always still on
+            private _before = ((primaryWeaponItems player) select {(toLowerANSI _x) in _all}) apply {toLowerANSI _x};
             isNil {[_button] call axr_fnc_uiClick};
             sleep 0.8;
             private _items = (primaryWeaponItems player) select {_x != ""};
             private _now = _items select {(toLowerANSI _x) in _all};
-            if (_now isNotEqualTo [] && {!((toLowerANSI _first) in (_now apply {toLowerANSI _x}))}) then {
+            if (_now isNotEqualTo [] && {(_now apply {toLowerANSI _x}) isNotEqualTo _before}) then {
                 _worked = _worked + 1;
                 if (_shots < 3) then {_shots = _shots + 1; format ["24_attachment_%1", _shots] call axrtest_shot};
             } else {
