@@ -1,0 +1,29 @@
+[h1] Arsenal Extended Rework [/h1]
+[hr][/hr]
+A faster, fuller replacement for [b]ACE3 Arsenal Extended - Core[/b]. Gear that comes in many colours, sizes and versions shows up as one entry in the ACE Arsenal, and you pick the version with buttons. Every mod that already ships Arsenal Extended data works as it is - nothing to change, nothing to convert.
+
+[h1] Features [/h1]
+[hr][/hr][list]
+[*][b]Variant buttons[/b] - uniforms, vests, helmets, weapons and more: one row in the list, the colour, camo or version picked with buttons.
+[*][b]Attachments too[/b] - optics, lights, lasers, muzzle devices and bipods / grips get the same buttons on the right side.
+[*][b]Fast with big mods[/b] - the Arsenal opens and switches items quickly, even with thousands of variants loaded.
+[*][b]Automatic grouping[/b] - colour variants without Arsenal Extended data are grouped by themselves (can be switched off).
+[*][b]Grouped containers[/b] - variants in your uniform, vest and backpack inventory are grouped as well.
+[*][b]Mod checklist[/b] - sort by mod and tick whole mods on or off in the item lists.
+[*][b]Your layout[/b] - drag the list edges wider, set the height of the option panel, fold options you never use. Remembered per player.
+[*][b]Settings in the Arsenal[/b] - the gear button at the top right: every feature has its own switch.
+[/list]
+[h1] Requirements [/h1]
+[hr][/hr][list]
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=450814997]CBA_A3[/url]
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=463939057]ACE3[/url]
+[/list]
+[h1] Coming from ACE3 Arsenal Extended? [/h1]
+[hr][/hr]
+[b]Unload "ACE3 Arsenal Extended - Core" and load this mod instead.[/b] Don't run both: this mod notices the original, shows a message and switches itself off, so you get plain ACE Arsenal behaviour.
+
+All data mods for Arsenal Extended keep working (the ones that list "ACE3 Arsenal Extended - Core" as a requirement): the Steam launcher may still want to load the original with them - untick it there, this mod takes its place. Saved loadouts, texture options and 3DEN loadouts carry over.
+
+[h1] Credits [/h1]
+[hr][/hr]
+Based on [b]ACE3 Arsenal Extended[/b] by GrueArbre (Julien Etelain). Released under the GPL-2.0; the parts taken from the original's MIT-licensed addons keep the MIT licence. Not affiliated with the ACE3 team.

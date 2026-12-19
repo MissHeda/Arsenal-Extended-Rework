@@ -127,7 +127,8 @@ if (_mode != "") then {
     private _group = _x get "group";
     private _list = _x get "list";
     private _show = !isNil {_x get "rec"} && {ctrlShown _list} && {ctrlFade _list < 0.5};
-    if ((ctrlShown _group) isNotEqualTo _show) then {_group ctrlShow _show};
+    // showing goes through the layout: ctrlShow true on the group would show folded values again
+    if ((ctrlShown _group) isNotEqualTo _show) then {if (_show) then {[_x get "side"] call axr_fnc_uiLayout} else {_group ctrlShow false}};
     private _grip = _x getOrDefault ["gripH", controlNull];
     _show = _show && {axr_enableLayout} && {_x getOrDefault ["gripOn", false]};
     if ((ctrlShown _grip) isNotEqualTo _show) then {_grip ctrlShow _show};

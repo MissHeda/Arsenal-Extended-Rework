@@ -1,0 +1,173 @@
+// Unattended test of Arsenal Extended Rework in the ACE Arsenal (tools\ingame_test\run_test.ps1).
+// Lines for the runner go to the RPT and start with AXRTEST:
+//   PASS / FAIL <name> <detail>   one check
+//   SHOT <name>                   the runner saves a picture of the window
+//   FRONT / BACK                  the runner brings the window to the front for real mouse input / gives it back
+//   INPUT <op> <dx> <dy>          the runner presses the real left mouse button where the game's cursor is:
+//                                 CLICK, DBL (two clicks 90 ms apart), DRAG (hold, move dx/dy pixels, let go)
+//   DONE                          the run is over
+// Phase (uiNamespace axrtest_phase, set by -init): "main" (first start: everything, saves a layout),
+// "reopen" (second start on the same profile: the saved layout is back, broken stored values, the BWSK
+// attachments), "shape" (other resolution / interface size: the lists stay on the screen).
+if (!hasInterface) exitWith {};
+
+axrtest_pass = 0;
+axrtest_fail = 0;
+axrtest_check = {
+    params ["_ok", "_name", ["_detail", ""]];
+    if (_ok) then {axrtest_pass = axrtest_pass + 1} else {axrtest_fail = axrtest_fail + 1};
+    diag_log text format ["AXRTEST %1 %2 %3", ["FAIL", "PASS"] select _ok, _name, _detail];
+};
+axrtest_log = {diag_log text format ["AXRTEST %1", _this]};
+axrtest_shot = {
+    sleep 0.8;
+    diag_log text format ["AXRTEST SHOT %1", _this];
+    sleep 1.7;
+};
+axrtest_display = {
+    private _d = uiNamespace getVariable ["ace_arsenal_display", displayNull];
+    if (isNull _d) then {_d = findDisplay 1127001};
+    _d
+};
+axrtest_open = {
+    private _t0 = diag_tickTime;
+    [player, player, true] call ace_arsenal_fnc_openBox;
+    waitUntil {!isNull (call axrtest_display) || {diag_tickTime - _t0 > 90}};
+    waitUntil {!isNil "axr_ars" && {!isNull (axr_ars getOrDefault ["display", displayNull])} || {diag_tickTime - _t0 > 90}};
+    sleep 2;
+    format ["arsenal open after %1 s", (diag_tickTime - _t0) toFixed 1] call axrtest_log;
+    !isNull (call axrtest_display)
+};
+axrtest_close = {
+    private _d = call axrtest_display;
+    if (!isNull _d) then {
+        _d closeDisplay 2;
+        private _t0 = diag_tickTime;
+        waitUntil {isNull (call axrtest_display) || {diag_tickTime - _t0 > 20}};
+    };
+    sleep 1;
+};
+axrtest_default = [1, [], [false, false], [-1, -1], [-1, -1]];
+
+// presses of the real left mouse button, counted every frame (the runner's clicks last about 100 ms)
+axrtest_downs = 0;
+axrtest_wasDown = false;
+addMissionEventHandler ["EachFrame", {
+    private _down = (inputMouse 0) > 0;
+    if (_down && {!axrtest_wasDown}) then {axrtest_downs = axrtest_downs + 1};
+    axrtest_wasDown = _down;
+}];
+axrtest_front = false;
+axrtest_toFront = {
+    "FRONT" call axrtest_log;
+    private _t0 = diag_tickTime;
+    waitUntil {isGameFocused || {diag_tickTime - _t0 > 200}};
+    axrtest_front = isGameFocused;
+    sleep 1;
+    [axrtest_front, "input: the game window has the focus for real mouse input",
+        ["", "(runner did not bring it to the front: somebody is using the PC, or Windows refused)"] select !axrtest_front] call axrtest_check;
+    axrtest_front
+};
+axrtest_back = {"BACK" call axrtest_log; sleep 1};
+// [cursor x, y], op, dx, dy (pixels) -> true when the presses arrived
+axrtest_input = {
+    params ["_pos", "_op", ["_dx", 0], ["_dy", 0]];
+    if (!axrtest_front) exitWith {false};
+    setMousePosition _pos;
+    sleep 0.4;
+    private _want = axrtest_downs + ([1, 2] select (_op == "DBL"));
+    format ["INPUT %1 %2 %3", _op, _dx, _dy] call axrtest_log;
+    private _t0 = diag_tickTime;
+    private _drags = [];
+    waitUntil {
+        private _dr = axr_ars getOrDefault ["drag", []];
+        if (_dr isNotEqualTo [] && {_drags isEqualTo []}) then {_drags = +_dr};
+        (axrtest_downs >= _want && {(inputMouse 0) == 0}) || {diag_tickTime - _t0 > 20}
+    };
+    sleep 0.8;
+    format ["input %1 at %2: presses %3 of %4, button now %5, focused %6, drag seen %7, cursor now %8", _op, _pos, axrtest_downs, _want,
+        inputMouse 0, isGameFocused, _drags, getMousePosition] call axrtest_log;
+    axrtest_downs >= _want
+};
+// a real click on a control (ctrlActivate does not run handlers added with ctrlAddEventHandler)
+axrtest_click = {[_this call axrtest_center, "CLICK"] call axrtest_input};
+// what is still shown in a side's option panel (after a fold): idc, class, text, position
+axrtest_shown = {
+    private _group = (axr_ars get _this) get "group";
+    private _shown = (allControls _group) select {ctrlShown _x};
+    format ["shown in %1 panel: %2", _this, _shown apply {[ctrlIDC _x, ctrlClassName _x, ctrlText _x, ctrlPosition _x]}] call axrtest_log;
+};
+axrtest_center = {
+    ctrlPosition _this params ["_x", "_y", "_w", "_h"];
+    private _parent = ctrlParentControlsGroup _this;
+    if (!isNull _parent) then {
+        ctrlPosition _parent params ["_px", "_py"];
+        _x = _x + _px;
+        _y = _y + _py;
+    };
+    [_x + _w / 2, _y + _h / 2]
+};
+
+// a weapon whose built-in attachments all exist (BWSK rifles without BWMod link BWMod parts: a message box)
+axrtest_linksOk = {
+    private _cfg = configFile >> "CfgWeapons" >> _this;
+    isClass _cfg && {("true" configClasses (_cfg >> "LinkedItems")) findIf {!isClass (configFile >> "CfgWeapons" >> getText (_x >> "item"))} < 0}
+};
+// a model with at least two options for the left panel, worn by the player: BWSK weapon and helmet if loaded
+axrtest_findClass = {
+    params ["_prefix", "_type"];
+    private _found = "";
+    {
+        private _cls = configName _x;
+        private _cfg = configFile >> "CfgWeapons" >> _cls;
+        if (isClass _cfg && {getNumber (_cfg >> "scope") == 2} && {(toLowerANSI _cls) find _prefix == 0}
+            && {_type < 0 || {getNumber (_cfg >> "ItemInfo" >> "type") == _type}}) exitWith {_found = _cls};
+    } forEach ("true" configClasses (configFile >> "XtdGearInfos" >> "CfgWeapons"));
+    _found
+};
+
+[] spawn {
+    waitUntil {!isNull player && {time > 1}};
+    private _phase = uiNamespace getVariable ["axrtest_phase", "main"];
+    format ["phase %1 res %2 safeZone %3 tick %4", _phase, getResolution, [safeZoneX, safeZoneY, safeZoneW, safeZoneH], diag_tickTime] call axrtest_log;
+    if (_phase == "idle") exitWith {"DONE" call axrtest_log};
+    if (_phase == "soak") exitWith {
+        call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\soak.sqf";
+        format ["RESULT %1 passed, %2 failed", axrtest_pass, axrtest_fail] call axrtest_log;
+        "DONE" call axrtest_log;
+    };
+    waitUntil {!isNil "axr_active"};
+    private _bwsk = isClass (configFile >> "CfgPatches" >> "bwsk_acex");
+    format ["bwsk %1 ace %2 axr_active %3 stats %4", _bwsk, isClass (configFile >> "CfgPatches" >> "ace_arsenal"), axr_active,
+        (uiNamespace getVariable ["axr_index", createHashMap]) getOrDefault ["stats", []]] call axrtest_log;
+
+    // gear: BWSK HK416A8 with a TA31 and a BWSK helmet with options, else vanilla
+    removeAllWeapons player;
+    removeHeadgear player;
+    private _weapon = "arifle_MX_F";
+    {
+        if (_x call axrtest_linksOk) exitWith {_weapon = _x};
+    } forEach ["bwsk_mcc_HK416A8_556_11_BLK_HK", "bwsk_G27_Black", "bwsk_G36KA4_Black"];
+    {
+        private _bad = "true" configClasses (configFile >> "CfgWeapons" >> _x >> "LinkedItems") select {!isClass (configFile >> "CfgWeapons" >> getText (_x >> "item"))};
+        if (_bad isNotEqualTo []) then {format ["broken built-in attachment: %1 links %2", _x, _bad apply {getText (_x >> "item")}] call axrtest_log};
+    } forEach ((("true" configClasses (configFile >> "XtdGearInfos" >> "CfgWeapons")) apply {configName _x}) select {isClass (configFile >> "CfgWeapons" >> _x >> "LinkedItems")});
+    player addWeapon _weapon;
+    if (isClass (configFile >> "CfgWeapons" >> "bwsk_mcc_TA31_BLK")) then {player addPrimaryWeaponItem "bwsk_mcc_TA31_BLK"};
+    private _helmet = ["bwsk", 605] call axrtest_findClass;
+    if (_helmet == "") then {_helmet = "H_HelmetB"};
+    player addHeadgear _helmet;
+    format ["gear %1 %2 %3", _weapon, primaryWeaponItems player, _helmet] call axrtest_log;
+
+    switch (_phase) do {
+        case "main": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\main.sqf"};
+        case "reopen": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\reopen.sqf"};
+        case "shape": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\shape.sqf"};
+        case "conflict": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\conflict.sqf"};
+        case "probe2": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\probe2.sqf"};
+        case "probe": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\probe.sqf"};
+        case "idle": {"idle phase: only the start" call axrtest_log};
+    };
+    format ["RESULT %1 passed, %2 failed", axrtest_pass, axrtest_fail] call axrtest_log;
+    "DONE" call axrtest_log;
+};

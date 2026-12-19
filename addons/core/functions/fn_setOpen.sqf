@@ -1,8 +1,9 @@
 /*
  * axr_fnc_setOpen - the settings window behind the gear button (top right in the Arsenal).
  * A small display of its own on top of the Arsenal: Esc closes only the window, ACE's keys (Backspace hides the
- * interface, Ctrl+V imports a loadout) stay out of the text boxes. It sits between the two lists, so the effect of
- * a change can be seen in both.
+ * interface, Ctrl+V imports a loadout) stay out of the text boxes. A change acts on the Arsenal at once, but the game
+ * does not draw the Arsenal while a display of its own is open over it (measured in the in-game test 2026-12-19):
+ * the lists show the result when the window closes.
  */
 private _ars = axr_ars;
 private _parent = _ars getOrDefault ["display", displayNull];
