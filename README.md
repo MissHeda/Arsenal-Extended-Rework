@@ -11,9 +11,11 @@ unchanged.
 
 Needs CBA_A3. Without ACE3 it loads and does nothing.
 
-Status: checked offline (lint, `hemtt check`, offline comparison against a port of ACEX). The RPT of a start with
-`hemtt launch bwsk` on 2026-12-16 shows the index built, Arsenal clicks and no script error from this mod; **what it
-looks like in the game is not confirmed yet.** See the test list below.
+Status: tested in the game on 2026-12-19 with a scripted test (`tools/ingame_test`, real mouse input and
+pictures): CBA + ACE + ACEX Vanilla data, two screen shapes, together with the original ACEX Core (conflict
+message), and BWSK Weapons 1.5.7 + Vehicles + BWMod (all 419 attachment entries grouped, 79 attachment models
+clicked). Not tested in the game: the BWSK gear mod (its release did not finish loading, also without this
+mod), multiplayer, other ACEX data mods. See the test list below.
 
 ## What is different from ACEX
 
