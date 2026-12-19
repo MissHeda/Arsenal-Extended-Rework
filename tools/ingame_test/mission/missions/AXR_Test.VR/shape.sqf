@@ -26,7 +26,7 @@ sleep 0.5;
 "widest" call _fnc_onScreen;
 "32_widest" call axrtest_shot;
 private _blocks = (axr_ars get "left") getOrDefault ["blocks", []];
-if (_blocks isNotEqualTo [] && {call axrtest_toFront}) then {
+if (_blocks isNotEqualTo []) then {
     ((_blocks select 0) select 3) call axrtest_click;
     sleep 0.5;
     [(axr_layout select 1) isNotEqualTo [], "fold works here"] call axrtest_check;

@@ -58,7 +58,14 @@ addMissionEventHandler ["EachFrame", {
     axrtest_wasDown = _down;
 }];
 axrtest_front = false;
+// no real input at all (Mia 2026-12-19: scripts in the background, never take over the mouse): the UI is driven
+// through its handlers (axrtest_click, axrtest_drag); what only a real pointer shows is listed in the README
 axrtest_toFront = {
+    axrtest_front = false;
+    "no real input: clicks and drags are scripted through the handlers" call axrtest_log;
+    false
+};
+axrtest_toFrontReal = {
     "FRONT" call axrtest_log;
     private _t0 = diag_tickTime;
     waitUntil {isGameFocused || {diag_tickTime - _t0 > 200}};
@@ -68,10 +75,11 @@ axrtest_toFront = {
         ["", "(runner did not bring it to the front: somebody is using the PC, or Windows refused)"] select !axrtest_front] call axrtest_check;
     axrtest_front
 };
-axrtest_back = {"BACK" call axrtest_log; sleep 1};
+axrtest_back = {};
 // [cursor x, y], op, dx, dy (pixels) -> true when the presses arrived
 axrtest_input = {
     params ["_pos", "_op", ["_dx", 0], ["_dy", 0]];
+    // never used by the phases any more (no real input); kept for a run Mia asks for by hand
     if (!axrtest_front) exitWith {false};
     setMousePosition _pos;
     sleep 0.4;
@@ -91,7 +99,37 @@ axrtest_input = {
     axrtest_downs >= _want
 };
 // a real click on a control (ctrlActivate does not run handlers added with ctrlAddEventHandler)
-axrtest_click = {[_this call axrtest_center, "CLICK"] call axrtest_input};
+// a click without the mouse: what the control's ButtonClick handler runs (ctrlActivate does not run handlers added
+// with ctrlAddEventHandler); fold buttons, the gear button and the settings window's reset button
+axrtest_click = {
+    private _c = _this;
+    switch (true) do {
+        case (isNull _c): {false};
+        case (!isNil {_c getVariable "axr_fold"}): {isNil {[_c] call axr_fnc_uiFold}; true};
+        case (_c isEqualTo (axr_ars getOrDefault ["gear", controlNull])): {isNil {call axr_fnc_setOpen}; true};
+        case (ctrlText _c == localize "STR_axr_layout_reset"): {
+            isNil {call axr_fnc_layoutReset};
+            ((ctrlParent _c) getVariable ["axr_note", controlNull]) ctrlSetText localize "STR_axr_layout_done";
+            true
+        };
+        default {ctrlActivate _c; true};
+    }
+};
+// a drag without the mouse: press on the grip (axr_fnc_layoutGrip), the size for the mouse moved by [dx, dy] pixels
+// (axr_fnc_layoutDragTo, what the frame handler runs while dragging), let go; all in one frame. Returns the drag state
+// seen while pressed. A double click: [grip, 0, x, y, true] call axr_fnc_layoutGrip
+axrtest_drag = {
+    params ["_grip", "_dx", "_dy"];
+    private _c = _grip call axrtest_center;
+    private _seen = [];
+    isNil {
+        [_grip, 0, _c select 0, _c select 1] call axr_fnc_layoutGrip;
+        _seen = +(axr_ars getOrDefault ["drag", []]);
+        [(_c select 0) + _dx * pixelW, (_c select 1) + _dy * pixelH] call axr_fnc_layoutDragTo;
+        axr_ars set ["drag", []];
+    };
+    _seen
+};
 // what is still shown in a side's option panel (after a fold): idc, class, text, position
 axrtest_shown = {
     private _group = (axr_ars get _this) get "group";

@@ -51,84 +51,75 @@ if (count _blocks >= 1) then {
     [!((axr_layout select 2) select 0), "unfold the panel"] call axrtest_check;
 };
 
-// ----- real mouse: drag the grips, a plain click, a double click; the camera must not turn -----
-if (axrtest_front) then {
-    private _cam0 = +(missionNamespace getVariable ["ace_arsenal_cameraPosition", []]);
-    [[0.5, 0.45], "DRAG", 160, 0] call axrtest_input;
-    private _cam1 = +(missionNamespace getVariable ["ace_arsenal_cameraPosition", []]);
-    private _camWorks = _cam0 isNotEqualTo _cam1;
-    format ["control: a drag on the empty middle turns the camera: %1 (%2 -> %3)", _camWorks, _cam0, _cam1] call axrtest_log;
-    [_camWorks, "input reaches the game (a drag in the middle turns ACE's camera)"] call axrtest_check;
-
-    format ["grips: left %1 shown %2, right %3 shown %4, height %5 shown %6", ctrlPosition (axr_ars get "gripWleft"), ctrlShown (axr_ars get "gripWleft"),
-        ctrlPosition (axr_ars get "gripWright"), ctrlShown (axr_ars get "gripWright"), ctrlPosition (_left get "gripH"), ctrlShown (_left get "gripH")] call axrtest_log;
-    // drag symbol: the game cannot change the pointer, so a double arrow shows beside it over a grip
-    private _icon = axr_ars getOrDefault ["dragIcon", controlNull];
-    {
-        _x params ["_g", "_kind", "_shot"];
-        setMousePosition (_g call axrtest_center);
-        sleep 0.6;
-        private _pos = ctrlPosition _icon;
-        private _m = getMousePosition;
-        format ["drag symbol over %1 grip: shown %2 kind %3 text %4 at %5, mouse %6, hover %7", _kind, ctrlShown _icon,
-            _icon getVariable ["axr_kind", ""], ctrlText _icon, _pos, _m, axr_ars getOrDefault ["hover", controlNull]] call axrtest_log;
-        [ctrlShown _icon && {(_icon getVariable ["axr_kind", ""]) == _kind}
-            && {abs ((_pos select 0) - (_m select 0)) < 0.1} && {abs ((_pos select 1) - (_m select 1)) < 0.1},
-            format ["drag symbol shows over the %1 grip", _kind], str _pos] call axrtest_check;
-        _shot call axrtest_shot;
-    } forEach [[axr_ars get "gripWleft", "w", "03a_symbol_width"], [_left get "gripH", "h", "03b_symbol_height"]];
-    setMousePosition [0.5, 0.45];
-    sleep 0.6;
-    [!ctrlShown _icon, "drag symbol hidden away from the grips", str ctrlShown _icon] call axrtest_check;
-    // a grip hidden or moved under a resting pointer may send no MouseExit: a stale hover must not show the symbol
+// ----- grips driven by script (no real mouse, Mia 2026-12-19): press, drag, plain click, double click -----
+format ["grips: left %1 shown %2, right %3 shown %4, height %5 shown %6", ctrlPosition (axr_ars get "gripWleft"), ctrlShown (axr_ars get "gripWleft"),
+    ctrlPosition (axr_ars get "gripWright"), ctrlShown (axr_ars get "gripWright"), ctrlPosition (_left get "gripH"), ctrlShown (_left get "gripH")] call axrtest_log;
+// drag symbol: shown for a drag in progress (the hover case needs the real pointer over a grip: by hand)
+private _icon = axr_ars getOrDefault ["dragIcon", controlNull];
+{
+    _x params ["_g", "_kind", "_shot"];
+    // a press not yet seen by inputMouse (the frame handler would end it) at the pointer's place: the size stays
+    axr_ars set ["drag", [_kind, "left", false, getMousePosition select ([1, 0] select (_kind == "w")), 80, false]];
+    sleep 0.3;
+    format ["drag symbol during a %1 drag: shown %2 kind %3 text %4 at %5, mouse %6", _kind, ctrlShown _icon,
+        _icon getVariable ["axr_kind", ""], ctrlText _icon, ctrlPosition _icon, getMousePosition] call axrtest_log;
+    [ctrlShown _icon && {(_icon getVariable ["axr_kind", ""]) == _kind}, format ["drag symbol shows while a %1 grip is dragged", _kind]] call axrtest_check;
+    _shot call axrtest_shot;
+    axr_ars set ["drag", []];
+    sleep 0.3;
+} forEach [[axr_ars get "gripWleft", "w", "03a_symbol_width"], [_left get "gripH", "h", "03b_symbol_height"]];
+[!ctrlShown _icon, "drag symbol gone when the drag ends", str ctrlShown _icon] call axrtest_check;
+// a grip hidden or moved under a resting pointer may send no MouseExit: a stale hover must not show the symbol
+private _gp = ctrlPosition (axr_ars get "gripWleft");
+getMousePosition params ["_mx", "_my"];
+if !(_mx >= (_gp select 0) && {_mx <= (_gp select 0) + (_gp select 2)} && {_my >= (_gp select 1)} && {_my <= (_gp select 1) + (_gp select 3)}) then {
     axr_ars set ["hover", axr_ars get "gripWleft"];
     sleep 0.3;
     [!ctrlShown _icon, "drag symbol hidden with a stale hover", str ctrlShown _icon] call axrtest_check;
     axr_ars set ["hover", controlNull];
+};
 
-    private _grip = axr_ars get "gripWleft";
-    private _cam = +(missionNamespace getVariable ["ace_arsenal_cameraPosition", []]);
-    axrtest_iconDrag = false;
-    private _ok = [_grip call axrtest_center, "DRAG", 200, 0] call axrtest_input;
-    [axrtest_iconDrag, "drag symbol shows while dragging"] call axrtest_check;
-    private _w = (axr_layout select 4) select 0;
-    [_ok && {_w > 80}, "drag the left list's edge: wider", format ["width %1", _w]] call axrtest_check;
-    [(axr_ars get "drag") isEqualTo [], "drag ended when the button was let go", str (axr_ars get "drag")] call axrtest_check;
-    [_cam isEqualTo (missionNamespace getVariable ["ace_arsenal_cameraPosition", []]), "camera did not turn while dragging",
-        format ["%1 -> %2", _cam, missionNamespace getVariable ["ace_arsenal_cameraPosition", []]]] call axrtest_check;
-    private _list13 = (ctrlPosition (_d displayCtrl 13)) select 2;
-    private _gw = pixelW * pixelGridNoUIScale * 0.25;
-    [_w <= 80 || {abs (_list13 / _gw - _w) < 0.6}, "left list really has the stored width", format ["%1 grid", _list13 / _gw]] call axrtest_check;
-    "04_drag_left" call axrtest_shot;
+private _grip = axr_ars get "gripWleft";
+private _seen = [_grip, 200, 0] call axrtest_drag;
+private _w = (axr_layout select 4) select 0;
+[_seen isNotEqualTo [] && {_w > 80}, "drag the left list's edge: wider", format ["width %1, drag %2", _w, _seen]] call axrtest_check;
+private _list13 = (ctrlPosition (_d displayCtrl 13)) select 2;
+private _gw = pixelW * pixelGridNoUIScale * 0.25;
+[_w <= 80 || {abs (_list13 / _gw - _w) < 0.6}, "left list really has the stored width", format ["%1 grid", _list13 / _gw]] call axrtest_check;
+sleep 0.5;
+"04_drag_left" call axrtest_shot;
 
-    _ok = [_grip call axrtest_center, "CLICK"] call axrtest_input;
-    [_ok && {((axr_layout select 4) select 0) == _w} && {(axr_ars get "drag") isEqualTo []}, "plain click on the grip changes nothing", str (axr_layout select 4)] call axrtest_check;
+sleep 0.5;   // a press more than 0.4 s after the last one is not a double click
+[_grip, 0, 0] call axrtest_drag;
+[((axr_layout select 4) select 0) == _w, "plain click on the grip changes nothing", str (axr_layout select 4)] call axrtest_check;
 
-    _ok = [_grip call axrtest_center, "DBL"] call axrtest_input;
-    [_ok && {((axr_layout select 4) select 0) == -1}, "double click on the grip: default width", str (axr_layout select 4)] call axrtest_check;
-    "05_dbl_reset" call axrtest_shot;
+isNil {([_grip, 0] + (_grip call axrtest_center) + [true]) call axr_fnc_layoutGrip};
+[((axr_layout select 4) select 0) == -1 && {(axr_ars get "drag") isEqualTo []}, "double click on the grip: default width", str (axr_layout select 4)] call axrtest_check;
+sleep 0.5;
+"05_dbl_reset" call axrtest_shot;
 
-    _grip = axr_ars get "gripWright";
-    if (ctrlShown _grip) then {
-        _ok = [_grip call axrtest_center, "DRAG", -200, 0] call axrtest_input;
-        [_ok && {((axr_layout select 4) select 1) > 80}, "drag the right list's edge: wider", str (axr_layout select 4)] call axrtest_check;
-        "06_drag_right" call axrtest_shot;
-    } else {
-        [false, "right width grip is shown", "hidden"] call axrtest_check;
-    };
+_grip = axr_ars get "gripWright";
+if (ctrlShown _grip) then {
+    [_grip, -200, 0] call axrtest_drag;
+    [((axr_layout select 4) select 1) > 80, "drag the right list's edge: wider", str (axr_layout select 4)] call axrtest_check;
+    sleep 0.5;
+    "06_drag_right" call axrtest_shot;
+} else {
+    [false, "right width grip is shown", "hidden"] call axrtest_check;
+};
 
-    _grip = _left get "gripH";
-    if (ctrlShown _grip) then {
-        _ok = [_grip call axrtest_center, "DRAG", 0, -150] call axrtest_input;
-        private _h = (axr_layout select 3) select 0;
-        [_ok && {_h != -1}, "drag the gap above the option panel: height changes", str (axr_layout select 3)] call axrtest_check;
-        [(axr_ars get "drag") isEqualTo [], "height drag ended"] call axrtest_check;
-        "07_drag_height" call axrtest_shot;
-        _ok = [(_left get "gripH") call axrtest_center, "DBL"] call axrtest_input;
-        [_ok && {((axr_layout select 3) select 0) == -1}, "double click on the height grip: default height", str (axr_layout select 3)] call axrtest_check;
-    } else {
-        [false, "height grip is shown", "hidden"] call axrtest_check;
-    };
+_grip = _left get "gripH";
+if (ctrlShown _grip) then {
+    [_grip, 0, -150] call axrtest_drag;
+    private _h = (axr_layout select 3) select 0;
+    [_h != -1, "drag the gap above the option panel: height changes", str (axr_layout select 3)] call axrtest_check;
+    sleep 0.5;
+    "07_drag_height" call axrtest_shot;
+    sleep 0.5;
+    isNil {([_grip, 0] + (_grip call axrtest_center) + [true]) call axr_fnc_layoutGrip};
+    [((axr_layout select 3) select 0) == -1, "double click on the height grip: default height", str (axr_layout select 3)] call axrtest_check;
+} else {
+    [false, "height grip is shown", "hidden"] call axrtest_check;
 };
 
 // ----- wide lists set by script, another tab (ACE moves the stats box on every selection) -----

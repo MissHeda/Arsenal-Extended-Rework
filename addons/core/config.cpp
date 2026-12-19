@@ -67,6 +67,7 @@ class CfgFunctions {
             class layoutWidth {};
             class layoutGrip {};
             class gripExit {};
+            class layoutDragTo {};
             class dragIcon {};
             class layoutDrag {};
             class layoutReset {};

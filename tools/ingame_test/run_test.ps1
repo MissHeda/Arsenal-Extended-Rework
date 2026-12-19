@@ -292,6 +292,8 @@ function OtherArma {
   @(Get-CimInstance Win32_Process -Filter "Name='arma3_x64.exe' OR Name='arma3.exe' OR Name='arma3battleye.exe'" | Where-Object { $_.ProcessId -ne $p.Id -and $_.CommandLine -notmatch '-name=axrtest' })
 }
 function GoFront {
+  # Mia, 2026-12-19: test with scripts in the background, never take over the mouse. No focus, no input, no cursor.
+  "FRONT refused: this rig sends no real input"; return
   # someone else's Arma is open (Mia may play): never take the focus; the checks that need real input fail and say so
   $o = @(OtherArma)
   if ($o.Count -gt 0) { "FRONT refused: another Arma runs (pid $($o[0].ProcessId)), no real input in this run"; return }
@@ -307,6 +309,7 @@ function GoFront {
   "FRONT taken: $($script:front)"
 }
 function GoBack {
+  if (-not $script:front) { "BACK (nothing to give back)"; return }
   $script:front = $false
   if ($script:prevFront -and $script:prevFront -ne [IntPtr]::Zero) { [W]::Front($script:prevFront) | Out-Null }
   [W]::SetCursorPos($script:cursor.X, $script:cursor.Y) | Out-Null

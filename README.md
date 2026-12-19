@@ -11,8 +11,8 @@ unchanged.
 
 Needs CBA_A3. Without ACE3 it loads and does nothing.
 
-Status: tested in the game on 2026-12-19 with a scripted test (`tools/ingame_test`, real mouse input and
-pictures): CBA + ACE + ACEX Vanilla data, two screen shapes, together with the original ACEX Core (conflict
+Status: tested in the game on 2026-12-19 with a scripted test (`tools/ingame_test`, pictures; real mouse input
+until the evening, since then clicks and drags only through their handlers): CBA + ACE + ACEX Vanilla data, two screen shapes, together with the original ACEX Core (conflict
 message), and BWSK Weapons 1.5.7 + Vehicles + BWMod (all 419 attachment entries grouped, 79 attachment models
 clicked). Not tested in the game: the BWSK gear mod (its release did not finish loading, also without this
 mod), multiplayer, other ACEX data mods. See the test list below.
@@ -154,6 +154,18 @@ Core is never loaded: this mod stands in for it.
     Gear button > "Reset layout": everything back to ACE's / Arsenal Extended's look. Switch "Resize and fold" off:
     default look at once, grips gone; on again: the stored layout returns. Change the interface size in the game
     options: the lists fit the screen.
+
+### Only by hand (the test rig sends no real mouse input)
+
+The scripted test drives clicks and drags through the same handlers the mouse runs (`axr_fnc_uiFold`,
+`axr_fnc_layoutGrip`, `axr_fnc_layoutDragTo`, `axr_fnc_setOpen`), so these need a real pointer once:
+
+- the double arrow beside the pointer while it rests on a list edge or the gap above an option panel (the test only
+  sees it during a drag and checks that a stale hover shows nothing);
+- a real drag: the grip follows the mouse, the drag ends when the button is let go, ACE's camera does not turn;
+- a real double click on a grip (the game reports the second press of a fast double click only as a double click);
+- clicks on a block title, the panel header, the gear button and "Reset layout" landing on the right control;
+- the tooltips of the grips.
 
 ## Offline verification
 
