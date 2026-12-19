@@ -162,10 +162,14 @@ As designed in reference/groundwork/understand_2.md, option C.
   `ace_arsenal_fnc_baseWeapon` of it, the row ACE selects at the end of the fill. Switchable pairs whose
   baseWeapon names the twin (BWSK ZO4x30I with / without its night sight) are swapped by ACE itself on each
   fill, with or without this mod (in-game test 2026-12-19); that is a data fix (`baseWeapon` = own class).
-- After the deletes the selection is set to that row: the engine keeps the previous tab's row index across
-  ACE's `lbClear` (`lbSetCurSel -1` does not hold on a filled list) and ACE's sorting would select whatever
-  row now sits there, often "Empty" (attachment off and on again; measured: one extra `weaponItemChanged ""`
-  per fill). Now ACE raises `weaponItemChanged` for the mounted item up to three times, without a change.
+- After a tab switch the engine keeps the previous tab's row index across ACE's `lbClear`; after the deletes
+  it points at another row and ACE's sorting would select that (measured: attachment off and on, or a stray item
+  on and off, per fill). Only then (`lbCurSel` >= 0 before the deletes) the selection is put on the mounted
+  class's own row (no change), else on its baseWeapon's row (where ACE ends anyway), else "Empty". On a fresh
+  list (Arsenal opening, nothing selected) the selection is set back to none: the deletes leave a stray index
+  (measured 154 on 25 rows) that ACE's sorting would select, and any extra selection there replaced a hidden CBA
+  switch state (BWSK 1.5.8 ZO4 NSV, scope 1) at once. Plain ACE keeps that state until the optic tab is filled;
+  with this mod the same now (in-game test 2026-12-19).
 - The classes ACE listed are the allowed set: compatibility with the weapon, whitelist and the
   favourites filter are already applied by ACE. Buttons offer nothing else.
 - Buttons in a group below the list (list 14 is shortened). A click writes the row and calls

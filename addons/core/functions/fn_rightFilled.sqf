@@ -46,11 +46,15 @@ for "_i" from 0 to _count - 1 do {
 if (count _groups == 0) exitWith {};
 
 private _mounted = "";
+private _mountedRaw = "";
 private _amounts = createHashMap;
 if (_isAtt) then {
     private _items = (missionNamespace getVariable ["ace_arsenal_currentItems", []]) param [[18, 20, 19, 21] select ([2002, 2004, 2006, 2020] find _leftIDC), []];
     _mounted = _items param [[26, 24, 22, 28] find _rightIDC, ""];
-    if (_mounted isEqualType "" && {_mounted != ""}) then {_mounted = _mounted call ace_arsenal_fnc_baseWeapon} else {_mounted = ""};
+    if (_mounted isEqualType "" && {_mounted != ""}) then {
+        _mountedRaw = _mounted;
+        _mounted = _mounted call ace_arsenal_fnc_baseWeapon;
+    } else {_mounted = ""};
 } else {
     {
         private _lc = toLowerANSI _x;
@@ -95,17 +99,31 @@ private _delete = [];
 } forEach _groups;
 _delete sort false;
 if (_isAtt) then {
+    // After a tab switch the list still carries the row index of the last tab (the engine keeps it across ACE's
+    // lbClear). After the deletes that index points at another row, ACE's sorting selects it again and the attachment
+    // is taken off and put back, or a stray item goes on and off (in-game test 2026-12-19). Then the selection is put
+    // on the mounted item's own row (selecting it changes nothing), else on the row ACE selects at the end (its
+    // baseWeapon), else ACE's "Empty". On a fresh list (no index, e.g. when the Arsenal opens) nothing is selected:
+    // a hidden switch state (CBA accessory switching, scope 1) would be replaced by its baseWeapon class.
+    private _stale = lbCurSel _list;
     {_list lbDelete _x} forEach _delete;
-    // The list still carries the row index of the last tab (ACE cleared the rows, the engine kept the index;
-    // lbSetCurSel -1 does not hold on a filled list). After the deletes that index points at another row, ACE's
-    // sorting selects it again and the attachment is taken off and put back (in-game test 2026-12-19: one extra
-    // weaponItemChanged "" per fill; with nothing mounted a stray item went on and off). Point it at the row ACE
-    // selects at the end: the mounted item's baseWeapon, else ACE's "Empty" (row 0, data "").
-    private _target = 0;
-    for "_r" from 0 to (lbSize _list) - 1 do {
-        if ((_list lbData _r) == _mounted) exitWith {_target = _r};
+    if (_stale >= 0 && {lbSize _list > 0}) then {
+        private _target = -1;
+        {
+            private _want = _x;
+            if (_want != "" || {_forEachIndex == 2}) then {
+                for "_r" from 0 to (lbSize _list) - 1 do {
+                    if ((_list lbData _r) == _want) exitWith {_target = _r};
+                };
+            };
+            if (_target >= 0) exitWith {};
+        } forEach [_mountedRaw, _mounted, ""];
+        _list lbSetCurSel (_target max 0);
+    } else {
+        // No selection before the deletes (fresh list): deleting rows leaves a stray index behind (measured: 154 on
+        // 25 rows), which ACE's sorting would select ("Empty", then the baseWeapon: the hidden state is lost).
+        _list lbSetCurSel -1;
     };
-    if (lbSize _list > 0) then {_list lbSetCurSel _target};
 } else {
     {_list lnbDeleteRow _x} forEach _delete;
 };

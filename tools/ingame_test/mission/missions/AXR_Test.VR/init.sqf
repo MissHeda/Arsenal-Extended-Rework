@@ -33,7 +33,9 @@ axrtest_open = {
     private _t0 = diag_tickTime;
     [player, player, true] call ace_arsenal_fnc_openBox;
     waitUntil {!isNull (call axrtest_display) || {diag_tickTime - _t0 > 90}};
-    waitUntil {!isNil "axr_ars" && {!isNull (axr_ars getOrDefault ["display", displayNull])} || {diag_tickTime - _t0 > 90}};
+    if (isClass (configFile >> "CfgPatches" >> "axr_core")) then {
+        waitUntil {!isNil "axr_ars" && {!isNull (axr_ars getOrDefault ["display", displayNull])} || {diag_tickTime - _t0 > 90}};
+    };
     sleep 2;
     format ["arsenal open after %1 s", (diag_tickTime - _t0) toFixed 1] call axrtest_log;
     !isNull (call axrtest_display)
@@ -170,6 +172,11 @@ axrtest_findClass = {
     private _phase = uiNamespace getVariable ["axrtest_phase", "main"];
     format ["phase %1 res %2 safeZone %3 tick %4", _phase, getResolution, [safeZoneX, safeZoneY, safeZoneW, safeZoneH], diag_tickTime] call axrtest_log;
     if (_phase == "idle") exitWith {"DONE" call axrtest_log};
+    if (_phase == "bwsk158" && {!isClass (configFile >> "CfgPatches" >> "axr_core")}) exitWith {
+        call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\bwsk158.sqf";
+        format ["RESULT %1 passed, %2 failed", axrtest_pass, axrtest_fail] call axrtest_log;
+        "DONE" call axrtest_log;
+    };
     if (_phase == "vanilla") exitWith {
         call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\vanilla.sqf";
         "DONE" call axrtest_log;
@@ -207,6 +214,7 @@ axrtest_findClass = {
         case "reopen": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\reopen.sqf"};
         case "shape": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\shape.sqf"};
         case "conflict": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\conflict.sqf"};
+        case "bwsk158": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\bwsk158.sqf"};
         case "probe2": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\probe2.sqf"};
         case "probe": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\probe.sqf"};
         case "idle": {"idle phase: only the start" call axrtest_log};
