@@ -130,7 +130,7 @@ class axr_ui_label: RscText {
 };
 class axr_ui_author: axr_ui_label {
     y = GHS(7);
-    h = GHS(4);
+    h = GHS(5);
     sizeEx = GHS(4);
 };
 class axr_ui_title: RscText {
@@ -224,6 +224,15 @@ class axr_ui_dragIcon: RscPictureKeepAspect {
     text = "";
     colorText[] = {1, 1, 1, 1};
     shadow = 2;
+};
+// line between an item list and its option panel
+class axr_ui_sep: RscText {
+    text = "";
+    x = 0;
+    y = 0;
+    w = GWS(80);
+    h = GHS(0.25);
+    colorBackground[] = {1, 1, 1, 0.25};
 };
 class axr_ui_gripH: axr_ui_gripW {
     w = GWS(80);

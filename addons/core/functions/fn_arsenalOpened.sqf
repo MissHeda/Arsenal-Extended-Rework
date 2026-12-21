@@ -34,6 +34,10 @@ if (axr_enableArsenal) then {[false] call axr_fnc_filterVirtual};
     _headFold setVariable ["axr_fold", [_side, ""]];
     _headFold ctrlSetTooltip localize "STR_axr_fold_panel_tip";
     _headFold ctrlAddEventHandler ["ButtonClick", {[_this select 0] call axr_fnc_uiFold}];
+    // line between list and panel (axr_fnc_uiLayout places it, axr_fnc_tick shows it with the panel)
+    private _sep = _display ctrlCreate ["axr_ui_sep", -1];
+    _sep ctrlShow false;
+    _sep ctrlEnable false;
     // grip for the panel height, on the display (not in the scrolling panel); axr_fnc_uiLayout places it
     private _gripH = _display ctrlCreate ["axr_ui_gripH", -1];
     _gripH ctrlShow false;
@@ -46,7 +50,7 @@ if (axr_enableArsenal) then {[false] call axr_fnc_filterVirtual};
     _gripH ctrlAddEventHandler ["MouseExit", {call axr_fnc_gripExit}];
     axr_ars set [_side, createHashMapFromArray [
         ["side", _side], ["group", _group], ["list", _list], ["orig", ctrlPosition _list], ["idcGroup", _idcGroup],
-        ["headFold", _headFold], ["gripH", _gripH], ["gripOn", false],
+        ["headFold", _headFold], ["gripH", _gripH], ["sep", _sep], ["gripOn", false],
         ["titleBase", _titleBase], ["valueBase", _valueBase], ["overflowBase", _overflowBase],
         ["ctrls", []], ["blocks", []], ["cells", []], ["cfgOf", createHashMap], ["sig", ""], ["mode", ""],
         ["stamp", ""], ["gen", 0], ["height", 0]

@@ -215,6 +215,7 @@ axrtest_findClass = {
         case "shape": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\shape.sqf"};
         case "conflict": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\conflict.sqf"};
         case "bwsk158": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\bwsk158.sqf"};
+        case "gap": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\gap.sqf"};
         case "probe2": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\probe2.sqf"};
         case "probe": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\probe.sqf"};
         case "idle": {"idle phase: only the start" call axrtest_log};

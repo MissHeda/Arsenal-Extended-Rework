@@ -244,6 +244,10 @@ its stats (51) and actions box (90) back at a fixed x on every selection, `fn_ti
 ACE's x or at ours). Heights: a dragged height replaces the 120 / half-list cap, the list keeps 30 grid. Folding:
 an invisible button over each title / the header (`axr_ui_fold`), title controls and IDCs unchanged; a toggle only
 hides and lays out, nothing is rebuilt. Folded options are keyed by option name ("o:" / "t:"), for every model.
+Panel header: label 7 grid, author 5 (font 4), each only when it has text, at least 5 grid for the fold button;
+Arsenal Extended kept 12 grid even for an empty label, which with the 4 grid grip gap made the space above the panel
+Mia reported (2026-12-21). Titles are 6 grid high for their 5 grid font (at 5 the descenders were cut). A 1 px line
+(`axr_ui_sep`, white 25 %) sits in the middle of the grip gap, shown with the panel, also without the layout feature.
 Grips (`axr_ui_gripW` / `gripH`) are buttons on the display: hover shows them, a left MouseButtonDown starts the
 drag (a key on a focused grip does not), size = size at the press + the mouse's way, nothing changes before the
 mouse has moved one grid step (a plain click stores nothing); pulling a folded panel's grip unfolds it. `fn_tick`

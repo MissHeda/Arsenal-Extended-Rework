@@ -1,5 +1,5 @@
 // Phase "reopen": second start on the profile of phase "main". The stored layout is back; broken stored values
-// give the default without an error; with BWSK loaded: the 419 attachment entries are indexed and work.
+// give the default without an error; with BWSK loaded: its attachment entries (1.5.7: 419, 1.5.8: 416) are indexed and work.
 // run_test.ps1 -Slice a-b: only attachment models a..b-1 (sorted by name), and the layout checks only in the slice
 // that starts at 0. Each new weapon loads its models and textures: about 60 in one game ran the test machine out of
 // memory (the same with and without the rework, measured by the soak phase), so the 100 models go in slices.
@@ -55,7 +55,7 @@ private _att = _infos select {(toLowerANSI getText (_x >> "model")) find "bwsk_a
 private _models = createHashMap;
 {(_models getOrDefault [toLowerANSI getText (_x >> "model"), [], true]) pushBack configName _x} forEach _att;
 format ["attachment entries %1 in %2 models", count _att, count _models] call axrtest_log;
-[count _att == 419 && {count _models == 100}, "BWSK has 419 attachment entries in 100 models", format ["%1 / %2", count _att, count _models]] call axrtest_check;
+[count _att in [416, 419] && {count _models == 100}, "BWSK has 416 (1.5.8) / 419 (1.5.7) attachment entries in 100 models", format ["%1 / %2", count _att, count _models]] call axrtest_check;
 
 private _wrong = [];
 {
