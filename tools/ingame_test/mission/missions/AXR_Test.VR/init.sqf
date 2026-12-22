@@ -59,6 +59,30 @@ addMissionEventHandler ["EachFrame", {
     if (_down && {!axrtest_wasDown}) then {axrtest_downs = axrtest_downs + 1};
     axrtest_wasDown = _down;
 }];
+// The user works or plays beside the test: keys and mouse of theirs reached a test Arma in the background (2026-12-22).
+// No phase needs real input, so it is switched off, again every second in case a script switches it on. What still
+// arrives is counted, without saying which key. axrtest_input / axrtest_toFrontReal would need axrtest_block = false.
+axrtest_block = true;
+axrtest_foreign = 0;
+0 spawn {
+    while {true} do {
+        if (axrtest_block) then {disableUserInput true};
+        {
+            if (!isNull _x && {isNil {_x getVariable "axrtest_seen"}}) then {
+                private _disp = _x;
+                _disp setVariable ["axrtest_seen", true];
+                {
+                    _disp displayAddEventHandler [_x, {
+                        axrtest_foreign = axrtest_foreign + 1;
+                        format ["foreign input %1", axrtest_foreign] call axrtest_log;
+                        false
+                    }];
+                } forEach ["KeyDown", "MouseButtonDown"];
+            };
+        } forEach [findDisplay 46, call axrtest_display];
+        uiSleep 1;
+    };
+};
 axrtest_front = false;
 // no real input at all (Mia 2026-12-19: scripts in the background, never take over the mouse): the UI is driven
 // through its handlers (axrtest_click, axrtest_drag); what only a real pointer shows is listed in the README
