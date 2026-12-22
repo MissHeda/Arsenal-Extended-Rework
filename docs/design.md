@@ -59,6 +59,7 @@ root entry wins everywhere.
 
 ### 4.2 The index (`uiNamespace`, variable `axr_index`)
 
+(Without interface - dedicated server, headless client - nothing is built until the first lookup, `fn_indexNeed`.)
 Built once per game start in XEH preStart (config cannot change afterwards), rebuilt at preInit only
 if it is missing. One pass over the root `XtdGearInfos` and one over the three class roots; every
 class is read exactly once. No string-condition `configClasses`.
@@ -250,7 +251,7 @@ below the list, on the display, so it does not scroll: the model's label on the 
 right) when the layout feature is on; the whole bar folds, its top edge is the height grip. Below it a darker surface
 (`axr_ui_plate`) down to the weight bar. One spacing: margins 2 left / 2.5 right (6.5 when it scrolls, clear of the scroll bar) / 2 top and bottom,
 block title 5 (font 4.5, grey) + 1, values 9 high with 1 between, 3 between blocks; as many columns of at least
-16.5 grid as fit. The tick is a small mark in a value's top left corner; a text that would reach it sits lower. The
+16.5 grid as fit. The tick (white on a dark square, for light values) is a small mark in a value's top left corner; a text that would reach it sits lower. The
 value's text is its own control (`axr_ui_cellText`); the button keeps the text for scripts but draws it invisibly.
 A value without picture (or with a missing one) gets a plain dark texture. The list ends on a whole row: a row is
 the config's sizeEx high (7 grid; `fn_listMetrics`), whatever font size ACE's setting gives the list at opening

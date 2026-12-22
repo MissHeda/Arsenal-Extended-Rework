@@ -159,4 +159,14 @@ if (_newBuild) then {
     axr_enableLayout = true;
     ["left"] call axr_fnc_uiLayout;
 };
+// the tick on a light value: the white cloak
+private _light = "MH_UNSC_Cloak_Helm_Down_White";
+if (_newBuild && {isClass (configFile >> "CfgGlasses" >> _light)}) then {
+    call axrtest_close;
+    player addGoggles _light;
+    call axrtest_open;
+    [2016] call _fnc_tab;
+    sleep 1.5;
+    "56_gap_light" call axrtest_shot;
+};
 call axrtest_close;
