@@ -31,7 +31,7 @@ call axrtest_close;
     [42, axrtest_default, "number"],
     [[], axrtest_default, "empty array"],
     [[1, [1, 2, "o:" + (toString [65, 66, 67])], [0, "x"], [1e30, -7], [-1, 99999]], [1, ["o:abc"], [false, false], [-1, -1], [-1, -1]], "array of wrong parts"],
-    [[1, [], [true, true], [5000, 12], [300, 2500]], [1, [], [true, true], [-1, 12], [300, -1]], "out-of-range sizes"]
+    [[1, [], [true, true], [5000, 12], [300, 2500]], [1, [], [true, true], [-1, -1], [300, -1]], "out-of-range sizes"]
 ];
 // widths beyond the screen are cut to the room there is
 profileNamespace setVariable ["axr_layout", [1, [], [false, false], [-1, -1], [2000, 2000]]];

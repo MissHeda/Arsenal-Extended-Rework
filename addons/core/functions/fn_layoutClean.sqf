@@ -27,14 +27,13 @@ private _fnc_pair = {
     _value apply {if (isNil "_x") then {_fallback} else {[_fallback, _x] select (_x call _check)}}
 };
 private _isBool = {_this isEqualType false};
-// -1 or a size in range (heights: header 12 up to a 4k screen at the smallest interface, widths: ACE's 80 and more)
-private _isHeight = {_this isEqualType 0 && {finite _this} && {_this == -1 || {_this >= 12 && {_this <= 2000}}}};
+// -1 or a width in range (ACE's 80 and more)
 private _isWidth = {_this isEqualType 0 && {finite _this} && {_this == -1 || {_this >= 80 && {_this <= 2000}}}};
 
 [
     1,
     _keys,
     [_panel, _isBool, false] call _fnc_pair,
-    [_height, _isHeight, -1] call _fnc_pair,
+    [-1, -1],   // panel heights: could be dragged once, always the default since 2026-12-22
     [_width, _isWidth, -1] call _fnc_pair
 ]

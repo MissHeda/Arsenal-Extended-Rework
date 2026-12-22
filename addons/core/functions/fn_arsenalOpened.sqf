@@ -43,19 +43,9 @@ if (axr_enableArsenal) then {[false] call axr_fnc_filterVirtual};
     _headFold setVariable ["axr_fold", [_side, ""]];
     _headFold ctrlSetTooltip localize "STR_axr_fold_panel_tip";
     _headFold ctrlAddEventHandler ["ButtonClick", {[_this select 0] call axr_fnc_uiFold}];
-    // grip for the panel height: the top edge of the header bar (axr_fnc_uiLayout places it)
-    private _gripH = _display ctrlCreate ["axr_ui_gripH", -1];
-    _gripH ctrlShow false;
-    _gripH setVariable ["axr_grip", ["h", _side]];
-    _gripH ctrlSetTooltip localize "STR_axr_grip_h_tip";
-    _gripH ctrlAddEventHandler ["MouseButtonDown", {(_this select [0, 4]) call axr_fnc_layoutGrip}];
-    _gripH ctrlAddEventHandler ["MouseButtonDblClick", {((_this select [0, 4]) + [true]) call axr_fnc_layoutGrip}];
-    _gripH ctrlAddEventHandler ["ButtonClick", {axr_ars set ["drag", []]}];
-    _gripH ctrlAddEventHandler ["MouseEnter", {axr_ars set ["hover", _this select 0]}];
-    _gripH ctrlAddEventHandler ["MouseExit", {call axr_fnc_gripExit}];
     axr_ars set [_side, createHashMapFromArray [
         ["side", _side], ["group", _group], ["list", _list], ["orig", ctrlPosition _list], ["idcGroup", _idcGroup],
-        ["headFold", _headFold], ["gripH", _gripH], ["chrome", _chrome], ["gripOn", false],
+        ["headFold", _headFold], ["chrome", _chrome],
         ["titleBase", _titleBase], ["valueBase", _valueBase], ["overflowBase", _overflowBase],
         ["ctrls", []], ["blocks", []], ["cells", []], ["cfgOf", createHashMap], ["sig", ""], ["mode", ""],
         ["stamp", ""], ["gen", 0], ["height", 0]
@@ -83,7 +73,7 @@ private _base = createHashMap;
 {
     private _ctrl = _display displayCtrl _x;
     if (!isNull _ctrl) then {_base set [_x, ctrlPosition _ctrl]};
-} forEach [3, 4, 13, 16, 18, 41, 52, 53, 54, 5, 6, 14, 15, 17, 19, 42];
+} forEach [3, 4, 13, 16, 18, 41, 52, 53, 54, 5, 6, 7, 14, 15, 17, 19, 42];
 // the direction combos stand right of the sort combos, as wide (the checklist may have parked them already)
 {
     _x params ["_dir", "_sort"];
@@ -97,27 +87,29 @@ axr_ars set ["base", _base];
     _grip ctrlShow false;
     _grip setVariable ["axr_grip", ["w", _side]];
     _grip ctrlSetTooltip localize "STR_axr_grip_w_tip";
+    _grip ctrlMapAnimAdd [0, 0.01, [-1e5, -1e5]];   // nothing of the map to draw there
+    ctrlMapAnimCommit _grip;
     _grip ctrlAddEventHandler ["MouseButtonDown", {(_this select [0, 4]) call axr_fnc_layoutGrip}];
     _grip ctrlAddEventHandler ["MouseButtonDblClick", {((_this select [0, 4]) + [true]) call axr_fnc_layoutGrip}];
-    _grip ctrlAddEventHandler ["ButtonClick", {axr_ars set ["drag", []]}];
-    _grip ctrlAddEventHandler ["MouseEnter", {axr_ars set ["hover", _this select 0]}];
-    _grip ctrlAddEventHandler ["MouseExit", {call axr_fnc_gripExit}];
+    _grip ctrlAddEventHandler ["MouseButtonUp", {axr_ars set ["drag", []]}];
     axr_ars set [_name, _grip];
 } forEach [["left", "gripWleft"], ["right", "gripWright"]];
-// the game cannot change the mouse pointer outside a map control (ctrlMapCursor): a double arrow beside the pointer
-// shows that a grip can be dragged, while the mouse is over one and while it is dragged (axr_fnc_tick places it)
-private _dragIcon = _display ctrlCreate ["axr_ui_dragIcon", -1];
-_dragIcon ctrlShow false;
-_dragIcon ctrlEnable false;
-axr_ars set ["dragIcon", _dragIcon];
+private _mark = _display ctrlCreate ["axr_ui_gripMark", -1];
+_mark ctrlShow false;
+_mark ctrlEnable false;
+axr_ars set ["gripMark", _mark];
 // a drag ends where the button is let go, whatever is under the mouse then
 _display displayAddEventHandler ["MouseButtonUp", {
     if ((_this select 1) == 0) then {axr_ars set ["drag", []]};
     false
 }];
+// font size and row height of the lists: the rows are as high as they were when the display was created
+axr_listMetrics = nil;
+{[_x] call axr_fnc_listMetrics} forEach [13, 14, 15];
+call axr_fnc_applyScale;
 call axr_fnc_layoutWidth;
 
-// gear button in the free corner above the right tab column: opens our settings. Also there when the grouping is
+// gear button below the left tab column: opens our settings. Also there when the grouping is
 // off, or it could not be switched on again from here
 private _gear = _display ctrlCreate ["axr_ui_gear", 9990100];
 _gear ctrlSetTooltip localize "STR_axr_set_open";

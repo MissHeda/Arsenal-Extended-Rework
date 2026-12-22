@@ -79,7 +79,7 @@ private _fnc_measure = {
         _right = _right max (((_pp select 0) + (_pp select 2)) / _gw);
         // the tick's box against the text's glyphs: centred text of width _tw in the text box
         private _tx0 = ((_pt select 0) + 0.5 * ((_pt select 2) - _tw * _gw)) / _gw;
-        private _ty0 = ((_pt select 1) + 0.5 * (_pt select 3) - 2.5 * _gh) / _gh;
+        private _ty0 = ((_pt select 1) + 0.5 * (_pt select 3) - 1.3 * _gh) / _gh;   // top of the letters, not of the line
         private _cx1 = ((_pc select 0) + (_pc select 2)) / _gw;
         private _cy1 = ((_pc select 1) + (_pc select 3)) / _gh;
         if (_tx0 < _cx1 && {_ty0 < _cy1}) then {_overlap = _overlap + 1};

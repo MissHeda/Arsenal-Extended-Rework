@@ -31,19 +31,20 @@ mod), multiplayer, other ACEX data mods. See the test list below.
   differ: most mods ship one p3d per colour).
 - Mod checklist and "sort by mod" (moved here from BWSK Gear).
 - Resize and fold (setting "Resize and fold", on by default, nothing visible until the mouse is over it): drag the
-  inner edge of the left or right list to widen it (ACE's width is the narrowest), drag the gap above an option
-  panel to set its height, click a block title to fold that option away (remembered by option name, for every
+  inner edge of the left or right list to widen it (ACE's width is the narrowest), click a block title to fold that option away (remembered by option name, for every
   model), click the panel header to fold the whole panel. Stored in the profile, double-click a grip for its default
-  size, "Reset layout" in the gear window puts everything back. Over a grip and while dragging, a double arrow
-  beside the pointer shows that it can be dragged (the game cannot change the pointer itself there).
-- The option panel looks and behaves like Arsenal Extended's (nothing added to it), the grey model label in
-  the list rows included (setting "Model label in the item list"). Under the hood: last variant remembered
+  width, "Reset layout" in the gear window puts everything back. Over the edge and while dragging, the mouse
+  pointer is a double arrow.
+- A brush beside the mod icon marks items with options, its tooltip names them (setting "Brush in rows with
+  variants"); Arsenal Extended's grey model label is a setting, off by default. The search finds grouped variants.
+- Font size and picture size of lists and panels (settings).
+- The option panel behaves like Arsenal Extended's. Under the hood: last variant remembered
   per family, deterministic weak match (closest variant).
 - Intended differences in behaviour, with names: [docs/compat.md](docs/compat.md). Design: [docs/design.md](docs/design.md).
 
 ## Settings (CBA, "Arsenal Extended Rework")
 
-The same settings are behind the gear button at the top right of the Arsenal. A change there acts in the open Arsenal
+The same settings are behind the gear button below the left tab column of the Arsenal. A change there acts in the open Arsenal
 at once and is handed to CBA (and stored in the profile) when the window or the Arsenal closes; what the server, the
 mission or `userconfig` dictates is shown locked with the reason.
 
@@ -143,14 +144,14 @@ Core is never loaded: this mod stands in for it.
 15. **Stored changes.** Change two switches, then confirm a broad pattern and end Arma in the Task Manager while it
     freezes: after a restart the two switches are stored, the broad pattern is not.
 
-16. **Fold.** Click an option title: its values go, the title stays with a "+"; click again. Click the model
+16. **Fold.** Click an option title: its values go, the title stays, its arrow turns; click again. Click the model
     label at the top of the panel: only the header stays. Pick another item with the same option: still folded.
-17. **Resize.** Mouse over the right edge of the left list: a light strip and a double arrow (<->) beside the
-    pointer, an up-down arrow over the gap above an option panel; drag it right, then the left edge of the
-    right list to the left. Lists, sort / search bars move along (weight, load bar and info box in the bottom row stay
-    where ACE put them, beside its button bar), the stats box stays beside the left list (also after selecting other items). Drag the gap above an option panel up and down. Double-click
-    each grip: default size. Container tab with the checklist sort ("by mod") chosen: the "Mods" field moves along.
-18. **Stored.** Close the Arsenal, open it again (also after a game restart): widths, heights and folds are back.
+17. **Resize.** Mouse over the right edge of the left list: a light strip and the pointer becomes a double arrow
+    (<->); drag it right, then the left edge of the
+    right list to the left. Lists, sort / search bars move along (weight and info box in the bottom row stay
+    where ACE put them, beside its button bar), the stats box stays beside the left list (also after selecting other items). Double-click
+    each grip: default width. Container tab with the checklist sort ("by mod") chosen: the "Mods" field moves along.
+18. **Stored.** Close the Arsenal, open it again (also after a game restart): widths and folds are back.
     Gear button > "Reset layout": everything back to ACE's / Arsenal Extended's look. Switch "Resize and fold" off:
     default look at once, grips gone; on again: the stored layout returns. Change the interface size in the game
     options: the lists fit the screen.
@@ -160,12 +161,12 @@ Core is never loaded: this mod stands in for it.
 The scripted test drives clicks and drags through the same handlers the mouse runs (`axr_fnc_uiFold`,
 `axr_fnc_layoutGrip`, `axr_fnc_layoutDragTo`, `axr_fnc_setOpen`), so these need a real pointer once:
 
-- the double arrow beside the pointer while it rests on a list edge or the gap above an option panel (the test only
-  sees it during a drag and checks that a stale hover shows nothing);
+- the pointer as a double arrow while it rests on a list edge and during a drag (the test only sees that the control
+  is set, not the pointer);
 - a real drag: the grip follows the mouse, the drag ends when the button is let go, ACE's camera does not turn;
 - a real double click on a grip (the game reports the second press of a fast double click only as a double click);
 - clicks on a block title, the panel header, the gear button and "Reset layout" landing on the right control;
-- the tooltips of the grips.
+- the tooltip of the brushes and a click on one.
 
 ## Offline verification
 

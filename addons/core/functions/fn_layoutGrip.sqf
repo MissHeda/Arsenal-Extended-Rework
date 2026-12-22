@@ -17,11 +17,11 @@ _grip setVariable ["axr_pressed", diag_tickTime];
 if (_double || {diag_tickTime - _last < 0.4}) exitWith {
     _ars set ["drag", []];
     _grip setVariable ["axr_pressed", -1];
-    (axr_layout select ([3, 4] select (_kind == "w"))) set [_i, -1];
+    (axr_layout select 4) set [_i, -1];
     _ars set ["layoutDirty", true];
-    if (_kind == "w") then {call axr_fnc_layoutWidth} else {[_side] call axr_fnc_uiLayout};
+    call axr_fnc_layoutWidth;
 };
 // start value: the size shown now (a default size has no stored number); the drag adds the mouse's way to it
-private _start = if (_kind == "w") then {([] call axr_fnc_layoutLimits) select _i} else {(_ars get _side) getOrDefault ["height", 12]};
-// [kind, side, inputMouse saw the button, mouse x / y at the press, start size, moved at least one grid step]
-_ars set ["drag", [_kind, _side, false, [_my, _mx] select (_kind == "w"), _start, false]];
+private _start = ([] call axr_fnc_layoutLimits) select _i;
+// [kind, side, inputMouse saw the button, mouse x at the press, start size, moved at least one grid step]
+_ars set ["drag", [_kind, _side, false, _mx, _start, false]];

@@ -112,8 +112,8 @@ private _focusVar = ["ace_arsenal_rightSearchbarFocus", "ace_arsenal_leftSearchb
 // running into the next value
 private _font = getText (configFile >> "axr_ui_cellText" >> "font");
 if (_font == "") then {_font = getText (configFile >> "RscText" >> "font")};
-private _fontSize = 5 * pixelH * pixelGridNoUIScale * 0.25;
-private _fitWidth = 15.5 * pixelW * pixelGridNoUIScale * 0.25;
+private _fontSize = 5 * axr_textScale * pixelH * pixelGridNoUIScale * 0.25;
+private _fitWidth = 15.5 * axr_pictureScale * pixelW * pixelGridNoUIScale * 0.25;
 private _autoPicture = _rec get "auto";
 {
     (_all select _x) params ["_kind", "_oi", "_option"];
@@ -121,6 +121,7 @@ private _autoPicture = _rec get "auto";
     private _kindName = ["options", "textureoptions"] select _kind;
     private _title = _display ctrlCreate ["axr_ui_title", _titleBase + _kind * 40000 + _oi, _group];
     _title ctrlSetText _optionLabel;
+    _title ctrlSetFontHeight (0.9 * _fontSize);
     _ctrls pushBack _title;
     if (_isLeft) then {aceax_arsenal_valuesIdc pushBack (ctrlIDC _title)};
     // a click on the title folds the block (axr_fnc_uiFold): a button of its own on top, the title stays as it is
@@ -129,8 +130,14 @@ private _autoPicture = _rec get "auto";
     _fold ctrlSetTooltip localize "STR_axr_fold_tip";
     _fold ctrlAddEventHandler ["ButtonClick", {[_this select 0] call axr_fnc_uiFold}];
     _ctrls pushBack _fold;
-    // [title, cells, text box, fold button]
-    private _block = [_title, [], controlNull, _fold];
+    // the header bar's arrow on the right and a line below: a sub-heading that can be folded
+    private _arrow = _display ctrlCreate ["axr_ui_barArrow", -1, _group];
+    _arrow ctrlSetText "\a3\ui_f\data\gui\rsccommon\rsccombo\arrow_combo_ca.paa";
+    _arrow ctrlEnable false;
+    private _line = _display ctrlCreate ["axr_ui_line", -1, _group];
+    _ctrls append [_arrow, _line];
+    // [title, cells, text box, fold button, arrow, line]
+    private _block = [_title, [], controlNull, _fold, _arrow, _line];
     _blocks pushBack _block;
 
     if (_isText) then {
@@ -176,6 +183,7 @@ private _autoPicture = _rec get "auto";
             private _tile = _display ctrlCreate ["axr_ui_tile", -1, _group];   // behind see-through pictures
             private _picture = _display ctrlCreate [["axr_ui_image", "axr_ui_imageSquare"] select (_center > 0 || {_autoPicture}), _base, _group];
             _picture ctrlSetText _image;
+            private _frame = _display ctrlCreate ["axr_ui_frame", -1, _group];
             private _text = _display ctrlCreate ["axr_ui_cellText", -1, _group];
             _text ctrlSetText _valueLabel;
             private _check = _display ctrlCreate ["axr_ui_check", _base + 1, _group];
@@ -185,11 +193,13 @@ private _autoPicture = _rec get "auto";
             _button ctrlSetTextColor [0, 0, 0, 0];
             _button setVariable ["axr_text", _text];
             _button setVariable ["axr_pic", _picture];
+            _button setVariable ["axr_frame", _frame];
             // the description of the value, as in Arsenal Extended; a greyed value adds what blocks it (fn_uiHint)
             _button ctrlSetTooltip _desc;
             _button setVariable ["axr_desc", _desc];
             _button setVariable ["axr_cell", [_side, _kind, _oi, _valueName]];
             _button ctrlAddEventHandler ["MouseEnter", {[_this select 0] call axr_fnc_uiHint}];
+            _text ctrlSetFontHeight _fontSize;
             private _width = 0;
             if (_valueLabel != "" && {_font != ""}) then {
                 _width = _valueLabel getTextWidth [_font, _fontSize];
@@ -199,15 +209,15 @@ private _autoPicture = _rec get "auto";
                     _width = _width * _scale;
                 };
             };
-            // its width in grid: axr_fnc_uiLayout lowers a text that would reach the tick
+            // its width in grid (in-game test)
             _text setVariable ["axr_width", _width / (pixelW * pixelGridNoUIScale * 0.25)];
             _button setVariable ["axr_focusVar", ["ace_arsenal_rightTabFocus", "ace_arsenal_leftTabFocus"] select _isLeft];
             _button ctrlAddEventHandler ["SetFocus", {missionNamespace setVariable [(_this select 0) getVariable "axr_focusVar", true]}];
             _button ctrlAddEventHandler ["KillFocus", {missionNamespace setVariable [(_this select 0) getVariable "axr_focusVar", false]}];
             _button ctrlAddEventHandler ["ButtonClick", {[_this select 0] call axr_fnc_uiClick}];
-            _ctrls append [_tile, _picture, _text, _check, _button];
+            _ctrls append [_tile, _picture, _frame, _text, _check, _button];
             _cfgOf set [_base, [_oi, _optionName, _forEachIndex, _valueName, _kindName]];
-            (_block select 1) pushBack [_picture, _check, _button, _text, _tile];
+            (_block select 1) pushBack [_picture, _check, _button, _text, _tile, _frame];
             _cells pushBack [_base, _kind, _oi, _forEachIndex, _valueName, _check, _button, controlNull];
             if (_isLeft) then {aceax_arsenal_valuesIdc append [_base, _base + 1, _base + 2]};
         } forEach _values;

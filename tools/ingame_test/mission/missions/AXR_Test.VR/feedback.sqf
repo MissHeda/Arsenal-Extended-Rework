@@ -1,0 +1,149 @@
+// Phase feedback: Mia's report 2026-12-22. Sort choice that jumps back to the checklist, right side beside a wide
+// list, search for a variant that has no row of its own.
+private _opt = ["bwsk_ZO4x30I_Black", "optic_Aco"] select {isClass (configFile >> "CfgWeapons" >> _x)} select 0;
+private _rifle = ["bwsk_mcc_HK416A8_556_11_BLK_HK", "arifle_MX_F"] select {isClass (configFile >> "CfgWeapons" >> _x)} select 0;
+removeAllWeapons player;
+removeBackpack player;
+player addWeapon _rifle;
+player addPrimaryWeaponItem _opt;
+player forceAddUniform "U_O_T_FullGhillie_tna_F";
+player forceAddUniform "U_O_V_Soldier_Viper_F";
+private _pack = ["BWA3_TacticalPack_Fleck", "B_TacticalPack_oli"] select {isClass (configFile >> "CfgVehicles" >> _x)} select 0;
+player addBackpack _pack;
+profileNamespace setVariable ["axr_cl_mode", [true, true]];
+profileNamespace setVariable ["axr_layout", [1, [], [false, false], [-1, -1], [109, 129]]];
+call axrtest_open;
+private _d = call axrtest_display;
+private _fnc_tab = {
+    params ["_idc"];
+    private _code = "";
+    private _walk = {
+        params ["_cfg"];
+        {
+            if (getNumber (_x >> "idc") == _idc && {isText (_x >> "onButtonClick")}) exitWith {_code = getText (_x >> "onButtonClick")};
+            if (isClass (_x >> "controls")) then {[_x >> "controls"] call _walk};
+            if (_code != "") exitWith {};
+        } forEach ("true" configClasses _cfg);
+    };
+    [configFile >> "ace_arsenal_display" >> "controls"] call _walk;
+    private _ctrl = _d displayCtrl _idc;
+    isNil {[_ctrl] call compile _code};
+    sleep 1;
+};
+private _fnc_sort = {
+    params ["_combo", "_i"];
+    private _c = _d displayCtrl _combo;
+    private _from = _c lbText (lbCurSel _c);
+    private _want = _c lbText _i;
+    _c lbSetCurSel _i;
+    sleep 0.7;
+    [_c lbText (lbCurSel _c) == _want, format ["sort combo %1: '%2' -> '%3' stays", _combo, _from, _want],
+        format ["now '%1', lastSort %2 / %3, ignoreFirst %4", _c lbText (lbCurSel _c), ace_arsenal_lastSortLeft, ace_arsenal_lastSortRight, ace_arsenal_ignoreFirstSortPanelCall]] call axrtest_check;
+};
+private _fnc_own = {
+    private _c = _d displayCtrl _this;
+    private _r = -1;
+    for "_i" from 0 to (lbSize _c) - 1 do {if (((_c lbData _i) find "axr_sortChecklist") == 0) then {_r = _i}};
+    _r
+};
+{
+    [_x] call _fnc_tab;
+    {
+        private _own = _x call _fnc_own;
+        for "_k" from 0 to 1 do {
+            [_x, _k] call _fnc_sort;
+            [_x, _own] call _fnc_sort;
+        };
+        [_x, 0] call _fnc_sort;
+        [_x, _own] call _fnc_sort;
+    } forEach [16, 17];
+} forEach [2002, 2010, 2014];
+{
+    [_x select 0] call _fnc_tab;
+    {
+        private _c = _d displayCtrl _x;
+        private _gw = pixelW * pixelGridNoUIScale * 0.25;
+        private _p = ctrlPosition _c;
+        format ["feedback tab ctrl %1: shown %2 fade %3 x %4 w %5 y %6 h %7", _x, ctrlShown _c, ctrlFade _c, ((_p select 0) - safeZoneX) / _gw, (_p select 2) / _gw, _p select 1, _p select 3] call axrtest_log;
+    } forEach [3, 4, 5, 6, 7, 8, 11, 13, 14, 15, 17, 171, 19, 42];
+    (format ["60_fb_%1", _x select 1]) call axrtest_shot;
+} forEach [[2010, "uniform"], [2014, "backpack"], [2002, "weapon"]];
+
+// every row of the backpack tab that belongs to one model
+[2014] call _fnc_tab;
+private _l = _d displayCtrl 13;
+private _seen = createHashMap;
+for "_i" from 0 to (lbSize _l) - 1 do {
+    private _m = ["CfgVehicles", _l lbData _i] call axr_fnc_modelOf;
+    if (!isNil "_m") then {(_seen getOrDefault [(_m select 0) get "key", [], true]) pushBack (_l lbData _i)};
+};
+[(values _seen) findIf {count _x > 1} == -1, "backpacks: one row per model", str ((values _seen) select {count _x > 1})] call axrtest_check;
+for "_i" from 0 to (lbSize _l) - 1 do {
+    if ("acticalPack" in (_l lbData _i)) then {
+        private _m = ["CfgVehicles", _l lbData _i] call axr_fnc_modelOf;
+        format ["feedback row %1 '%2' model %3", _l lbData _i, _l lbText _i, if (isNil "_m") then {"-"} else {(_m select 0) get "key"}] call axrtest_log;
+    };
+};
+// a variant without a row of its own is found by its name and by its class
+private _tab = axr_ars get "tab2014";
+private _hidden = [];
+{
+    private _m = ["CfgVehicles", _x] call axr_fnc_modelOf;
+    if (!isNil "_m" && {!(_x in (_tab select 4))}) then {_hidden pushBack _x};
+    if (count _hidden > 2) exitWith {};
+} forEach keys (_tab select 2);
+private _bar = _d displayCtrl 18;
+{
+    private _cls = _x;
+    {
+        _bar ctrlSetText _x;
+        [_d, _bar, false] call ace_arsenal_fnc_handleSearchbar;
+        sleep 0.5;
+        private _n = 0;
+        for "_i" from 0 to (lbSize _l) - 1 do {if ((_l lbData _i) == _cls) then {_n = _n + 1}};
+        [_n == 1, format ["search '%1' finds %2", _x, _cls], format ["%1 rows", lbSize _l]] call axrtest_check;
+    } forEach [getText (configFile >> "CfgVehicles" >> _cls >> "displayName"), _cls];
+} forEach _hidden;
+[backpack player == _pack, "the backpack is still worn after the searches", backpack player] call axrtest_check;
+"63_fb_search" call axrtest_shot;
+_bar ctrlSetText "";
+[_d, _bar, false] call ace_arsenal_fnc_handleSearchbar;
+sleep 0.5;
+[backpack player == _pack, "worn after the search is empty again", format ["%1, %2 rows", backpack player, lbSize _l]] call axrtest_check;
+// brushes in the rows, at the top, in between and at the end of the list
+if (!isNil "axr_fnc_rowIcons") then {
+    [2010] call _fnc_tab;
+    {
+        _l ctrlSetScrollValues [_x, -1];
+        sleep 0.4;
+        private _pool = ((axr_ars get "brushes") getOrDefault [13, []]) select {ctrlShown _x};
+        format ["feedback brushes at scroll %1 (%2): %3, first '%4' tip '%5'", _x, (ctrlScrollValues _l) select 0, count _pool,
+            _l lbText ((_pool param [0, _l]) getVariable ["axr_row", -1]), ctrlTooltip (_pool param [0, _l])] call axrtest_log;
+        [_pool isNotEqualTo [], format ["brushes shown at scroll %1", _x]] call axrtest_check;
+        (format ["65_fb_brush_%1", _forEachIndex]) call axrtest_shot;
+    } forEach [0, 0.13, 0.5, 1];
+    // block folded: arrow and line
+    [2002] call _fnc_tab;
+    private _bl = (axr_ars get "right") get "blocks";
+    if (_bl isNotEqualTo []) then {[(_bl select 0) select 3] call axr_fnc_uiFold; sleep 0.4; "66_fb_fold" call axrtest_shot; [(_bl select 0) select 3] call axr_fnc_uiFold};
+    // sizes: settings window, then the Arsenal opened again with them
+    call axr_fnc_setOpen;
+    sleep 0.6;
+    "67_fb_settings" call axrtest_shot;
+    private _w = axr_ars getOrDefault ["settings", displayNull];
+    if (!isNull _w) then {_w closeDisplay 2};
+    call axrtest_close;
+    axr_textScale = 1.3;
+    axr_pictureScale = 1.5;
+    call axrtest_open;
+    _d = call axrtest_display;
+    [2010] call _fnc_tab;
+    "68_fb_big" call axrtest_shot;
+    [2002] call _fnc_tab;
+    "69_fb_big_weapon" call axrtest_shot;
+    axr_textScale = 1;
+    axr_pictureScale = 1;
+};
+call axrtest_close;
+profileNamespace setVariable ["axr_layout", nil];
+profileNamespace setVariable ["axr_cl_mode", nil];

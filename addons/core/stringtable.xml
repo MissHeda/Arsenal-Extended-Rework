@@ -11,6 +11,11 @@
             <English>Arsenal Extended Rework: the original 'ACE3 Arsenal Extended - Core' is loaded as well. Unload it - this mod replaces it. Arsenal Extended Rework is switched off for now.</English>
             <German>Arsenal Extended Rework: das originale 'ACE3 Arsenal Extended - Core' ist ebenfalls geladen. Bitte entladen - dieser Mod ersetzt es. Arsenal Extended Rework ist solange abgeschaltet.</German>
         </Key>
+        <Key ID="STR_axr_customize">
+            <Original>Customize: %1</Original>
+            <English>Customize: %1</English>
+            <German>Anpassen: %1</German>
+        </Key>
         <Key ID="STR_axr_fold_panel_tip">
             <Original>Click: fold / unfold the option panel</Original>
             <English>Click: fold / unfold the option panel</English>
@@ -20,11 +25,6 @@
             <Original>Click: fold / unfold this option</Original>
             <English>Click: fold / unfold this option</English>
             <German>Klick: diese Option ein- / ausklappen</German>
-        </Key>
-        <Key ID="STR_axr_grip_h_tip">
-            <Original>Drag: height of the option panel. Double-click: default height.</Original>
-            <English>Drag: height of the option panel. Double-click: default height.</English>
-            <German>Ziehen: Höhe des Optionsfelds. Doppelklick: Standardhöhe.</German>
         </Key>
         <Key ID="STR_axr_grip_w_tip">
             <Original>Drag: list width. Double-click: default width.</Original>
@@ -247,9 +247,9 @@
             <German>Größe ändern und einklappen</German>
         </Key>
         <Key ID="STR_axr_set_axr_enableLayout_tip">
-            <Original>Drag the edge of a list or the gap above an option panel to resize it, click a block title or the panel header to fold it. Stored in your profile. Double-click a grip: back to the default size.</Original>
-            <English>Drag the edge of a list or the gap above an option panel to resize it, click a block title or the panel header to fold it. Stored in your profile. Double-click a grip: back to the default size.</English>
-            <German>Rand einer Liste oder Spalt über dem Optionsfeld ziehen ändert die Größe, Klick auf einen Blocktitel oder den Kopf des Felds klappt ein. Wird im Profil gespeichert. Doppelklick auf einen Griff: zurück zur Standardgröße.</German>
+            <Original>Drag the inner edge of a list to change its width, click a block title or the panel header to fold it. Stored in your profile. Double-click a grip: back to the default size.</Original>
+            <English>Drag the inner edge of a list to change its width, click a block title or the panel header to fold it. Stored in your profile. Double-click a grip: back to the default size.</English>
+            <German>Den inneren Rand einer Liste ziehen ändert ihre Breite, Klick auf einen Blocktitel oder den Kopf des Felds klappt ein. Wird im Profil gespeichert. Doppelklick auf einen Griff: zurück zur Standardgröße.</German>
         </Key>
         <Key ID="STR_axr_set_axr_enableRightPanel">
             <Original>Right list: group weapon attachments</Original>
@@ -261,6 +261,16 @@
             <English>Optics, rail, muzzle and bipod variants become one row with buttons below the list.</English>
             <German>Varianten von Optik, Schiene, Mündung und Zweibein werden eine Zeile mit Knöpfen unter der Liste.</German>
         </Key>
+        <Key ID="STR_axr_set_axr_pictureScale">
+            <Original>Picture size</Original>
+            <English>Picture size</English>
+            <German>Bildgröße</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_pictureScale_tip">
+            <Original>Size of the pictures in the lists and in the option panels. The lists change the next time the Arsenal opens.</Original>
+            <English>Size of the pictures in the lists and in the option panels. The lists change the next time the Arsenal opens.</English>
+            <German>Größe der Bilder in den Listen und in den Optionsfeldern. Die Listen ändern sich beim nächsten Öffnen des Arsenals.</German>
+        </Key>
         <Key ID="STR_axr_set_axr_rememberVariant">
             <Original>Remember the last variant per family</Original>
             <English>Remember the last variant per family</English>
@@ -271,6 +281,16 @@
             <English>The list shows the variant you picked last time instead of the first one.</English>
             <German>Die Liste zeigt die zuletzt gewählte Variante statt der ersten.</German>
         </Key>
+        <Key ID="STR_axr_set_axr_rowIcon">
+            <Original>Brush in rows with variants</Original>
+            <English>Brush in rows with variants</English>
+            <German>Pinsel in Zeilen mit Varianten</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_rowIcon_tip">
+            <Original>Shows a small brush beside the mod icon of every item that has options. Its tooltip names them, a click selects the item.</Original>
+            <English>Shows a small brush beside the mod icon of every item that has options. Its tooltip names them, a click selects the item.</English>
+            <German>Zeigt neben dem Mod-Symbol einen kleinen Pinsel bei jedem Gegenstand mit Optionen. Der Tooltip nennt sie, ein Klick wählt den Gegenstand aus.</German>
+        </Key>
         <Key ID="STR_axr_set_axr_rowLabel">
             <Original>Model label in the item list</Original>
             <English>Model label in the item list</English>
@@ -280,6 +300,16 @@
             <Original>Shows the label of the model in grey to the right of every row that has variants, as Arsenal Extended does.</Original>
             <English>Shows the label of the model in grey to the right of every row that has variants, as Arsenal Extended does.</English>
             <German>Zeigt rechts in jeder Zeile mit Varianten grau das Label des Modells, wie Arsenal Extended.</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_textScale">
+            <Original>Font size</Original>
+            <English>Font size</English>
+            <German>Schriftgröße</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_textScale_tip">
+            <Original>Font size of the lists and the option panels, on top of ACE's own font setting.</Original>
+            <English>Font size of the lists and the option panels, on top of ACE's own font setting.</English>
+            <German>Schriftgröße der Listen und der Optionsfelder, zusätzlich zu ACEs eigener Schrifteinstellung.</German>
         </Key>
         <Key ID="STR_axr_set_broad">
             <Original>Not applied: this pattern takes about %1 classes out of their groups, each would get a row of its own and the game can freeze for a long time. Press Enter in the box again to apply it anyway.</Original>

@@ -1,38 +1,48 @@
 /*
- * axr_fnc_dragIcon - one frame of the drag symbol (called by axr_fnc_tick). The game cannot change the mouse pointer
- * outside a map control, so a double arrow (the Eden Editor's scale cursor) sits beside the pointer while it is over a
- * layout grip or a grip is being dragged: <-> for a list width, an up-down arrow for a panel height.
+ * axr_fnc_dragIcon - one frame of the mouse pointer over a width grip (called by axr_fnc_tick): the pointer turns into
+ * the Eden Editor's double arrow while it is over a grip and while one is dragged, and the grip gets a light strip.
+ * Only a map control's pointer can be changed by a script, so the grips are see-through map controls; while dragging
+ * the grip covers the whole screen, or the pointer would turn back beside it.
  */
 private _ars = axr_ars;
-private _icon = _ars getOrDefault ["dragIcon", controlNull];
-if (isNull _icon) exitWith {};
+private _mark = _ars getOrDefault ["gripMark", controlNull];
+if (isNull _mark) exitWith {};
 private _drag = _ars getOrDefault ["drag", []];
-private _kind = "";
-// none on ACE's loadout screen (no grips there)
-if !(_ars getOrDefault ["loadouts", false]) then {
-    if (_drag isNotEqualTo []) then {
-        _kind = _drag param [0, ""];
+private _dragged = if (_drag isEqualTo []) then {controlNull} else {_ars getOrDefault ["gripW" + (_drag param [1, ""]), controlNull]};
+private _was = _ars getOrDefault ["gripFull", controlNull];
+private _full = [safeZoneX, safeZoneY, safeZoneW, safeZoneH];
+if (_was isNotEqualTo _dragged && {!isNull _was}) then {
+    // let go: back to its strip
+    _was ctrlSetPosition (_was getVariable ["axr_strip", [0, 0, 0, 0]]);
+    _was ctrlCommit 0;
+};
+if (!isNull _dragged && {ctrlPosition _dragged isNotEqualTo _full}) then {
+    _dragged ctrlSetPosition _full;
+    _dragged ctrlCommit 0;
+};
+_ars set ["gripFull", _dragged];
+getMousePosition params ["_px", "_py"];
+private _hot = controlNull;
+{
+    private _grip = _ars getOrDefault [_x, controlNull];
+    if (isNull _grip) then {continue};
+    (_grip getVariable ["axr_strip", [0, 0, 0, 0]]) params ["_gx", "_gy", "_gw", "_gh"];
+    private _over = if (isNull _dragged) then {
+        ctrlShown _grip && {_px >= _gx} && {_px <= _gx + _gw} && {_py >= _gy} && {_py <= _gy + _gh}
     } else {
-        private _hover = _ars getOrDefault ["hover", controlNull];
-        // MouseExit may not come when a grip is hidden or moved away under a resting pointer: the pointer must be in it
-        if (!isNull _hover && {ctrlShown _hover} && {axr_enableLayout}) then {
-            getMousePosition params ["_px", "_py"];
-            ctrlPosition _hover params ["_gx", "_gy", "_gw", "_gh"];
-            if (_px >= _gx && {_px <= _gx + _gw} && {_py >= _gy} && {_py <= _gy + _gh}) then {
-                _kind = (_hover getVariable ["axr_grip", []]) param [0, ""];
-            };
-        };
+        _grip isEqualTo _dragged
     };
+    if (_over) then {_hot = _grip};
+    if (_over isNotEqualTo (_grip getVariable ["axr_over", false])) then {
+        _grip setVariable ["axr_over", _over];
+        _grip ctrlMapCursor ["", ["Arrow", "3DENTransformScale90"] select _over];
+    };
+} forEach ["gripWleft", "gripWright"];
+_ars set ["hover", _hot];
+if (isNull _hot) then {
+    if (ctrlShown _mark) then {_mark ctrlShow false};
+} else {
+    _mark ctrlSetPosition (_hot getVariable ["axr_strip", [0, 0, 0, 0]]);
+    _mark ctrlCommit 0;
+    if (!ctrlShown _mark) then {_mark ctrlShow true};
 };
-if !(_kind in ["w", "h"]) exitWith {if (ctrlShown _icon) then {_icon ctrlShow false}};
-if (_kind isNotEqualTo (_icon getVariable ["axr_kind", ""])) then {
-    _icon setVariable ["axr_kind", _kind];
-    _icon ctrlSetText (["\a3\3den\data\cfgwrapperui\cursors\3dentransformscale0_ca.paa",
-        "\a3\3den\data\cfgwrapperui\cursors\3dentransformscale90_ca.paa"] select (_kind == "w"));
-};
-// above and right of the pointer's tip: not under it (it would take the mouse) and not where the tooltip opens
-getMousePosition params ["_mx", "_my"];
-private _s = 28;
-_icon ctrlSetPosition [_mx + 8 * pixelW, _my - (_s + 4) * pixelH, _s * pixelW, _s * pixelH];
-_icon ctrlCommit 0;
-if (!ctrlShown _icon) then {_icon ctrlShow true};

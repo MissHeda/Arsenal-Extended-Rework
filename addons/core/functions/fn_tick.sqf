@@ -6,6 +6,7 @@ private _ars = axr_ars;
 private _display = _ars getOrDefault ["display", displayNull];
 if (isNull _display) exitWith {removeMissionEventHandler ["Draw3D", _thisEventHandler]};
 call axr_fnc_dragIcon;
+call axr_fnc_rowIcons;
 if (_ars getOrDefault ["loadouts", false]) exitWith {};
 private _left = _ars get "left";
 private _right = _ars get "right";
@@ -16,7 +17,7 @@ if (isNil "_left" || {isNil "_right"}) exitWith {};
 if (!isNil "axr_setPending") then {call axr_fnc_setKeep};
 private _set = [
     axr_enableArsenal, axr_rememberVariant, axr_enableChecklist, axr_enableAuto, axr_blacklistAuto, axr_blacklistGroup,
-    axr_enableRightPanel, axr_enableContainerGroups, axr_rowLabel
+    axr_enableRightPanel, axr_enableContainerGroups, axr_rowLabel, axr_rowIcon, axr_textScale, axr_pictureScale
 ];
 if (isNil {_ars get "setSig"}) then {_ars set ["setSig", _set]};
 // (not while the interface is hidden: ACE's fills would show the right list again)
@@ -70,6 +71,7 @@ if (_dl != 0 || {_dlBox != 0}) then {
     if (ctrlShown _grip isNotEqualTo _show) then {_grip ctrlShow _show};
 } forEach [["gripWleft", 13], ["gripWright", 5]];
 
+call axr_fnc_searchVariants;
 if (axr_enableArsenal) then {
     private _tabIdc = missionNamespace getVariable ["ace_arsenal_currentLeftPanel", -1];
     private _tab = _ars get ("tab" + str _tabIdc);
@@ -95,6 +97,7 @@ if (axr_enableArsenal) then {
     };
     if (_ars getOrDefault ["decorate", false]) then {
         _ars set ["decorate", false];
+        _ars set ["rowGen", (_ars getOrDefault ["rowGen", 0]) + 1];
         if (axr_rowLabel) then {
             private _jobs = [];
             if (!isNil "_tab") then {_jobs pushBack [_list, _tab select 0]};
@@ -136,7 +139,4 @@ if (_mode != "") then {
     if (!ctrlShown _group) then {
         {if (ctrlShown _x) then {_x ctrlShow false}} forEach ((_x getOrDefault ["chrome", []]) + [_x getOrDefault ["headFold", controlNull]]);
     };
-    private _grip = _x getOrDefault ["gripH", controlNull];
-    _show = _show && {axr_enableLayout} && {_x getOrDefault ["gripOn", false]};
-    if ((ctrlShown _grip) isNotEqualTo _show) then {_grip ctrlShow _show};
 } forEach [_left, _right];

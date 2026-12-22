@@ -92,7 +92,6 @@ axrtest_input = {
     waitUntil {
         private _dr = axr_ars getOrDefault ["drag", []];
         if (_dr isNotEqualTo [] && {_drags isEqualTo []}) then {_drags = +_dr};
-        if (_dr isNotEqualTo [] && {ctrlShown (axr_ars getOrDefault ["dragIcon", controlNull])}) then {axrtest_iconDrag = true};
         (axrtest_downs >= _want && {(inputMouse 0) == 0}) || {diag_tickTime - _t0 > 20}
     };
     sleep 0.8;
@@ -217,6 +216,7 @@ axrtest_findClass = {
         case "bwsk158": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\bwsk158.sqf"};
         case "gap": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\gap.sqf"};
         case "audit": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\audit.sqf"};
+        case "feedback": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\feedback.sqf"};
         case "probe2": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\probe2.sqf"};
         case "probe": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\probe.sqf"};
         case "idle": {"idle phase: only the start" call axrtest_log};

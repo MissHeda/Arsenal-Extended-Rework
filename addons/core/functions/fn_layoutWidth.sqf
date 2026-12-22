@@ -4,7 +4,7 @@
  * The left list grows to the right, the right list to the left; ACE's default (80 grid) is the narrowest. Moved with
  * the list are the controls ACE places along it: frame, background, sort and direction combos, search bar and its
  * button; the stats page buttons beside the left list move along with it; the checklist's "Mods" field follows the
- * direction combo. The boxes in the bottom row (weight 8, load bar 7, item info 11) stay where ACE put them: ACE's
+ * direction combo. The boxes in the bottom row (weight 8, item info 11) stay where ACE put them: ACE's
  * button bar (Hide ... Close) fills the room between them, a wider box would cover its buttons. Starting point is always the
  * position ACE gave them when the Arsenal opened (axr_fnc_arsenalOpened), so nothing adds up.
  * ACE puts its stats and actions boxes back at their x on every selection: axr_fnc_tick moves them along (dx "dL").
@@ -36,7 +36,19 @@ private _fnc_move = {
 {
     _x params ["_idc", "_fx", "_fw"];
     [_display displayCtrl _idc, _base get _idc, _dr, _fx, _fw] call _fnc_move;
-} forEach [[5, -1, 1], [6, -1, 1], [17, -1, 0.5], [19, -1, 1], [42, -1, 0]];
+} forEach [[5, -1, 1], [6, -1, 1], [7, -1, 1], [17, -1, 0.5], [19, -1, 1], [42, -1, 0]];
+// the load bar below the right list is a group: its background and bar grow with it
+private _loadBar = _display displayCtrl 7;
+if (!isNull _loadBar) then {
+    {
+        if (ctrlParentControlsGroup _x isEqualTo _loadBar) then {
+            private _p = ctrlPosition _x;
+            _p set [2, _wr * _gw];
+            _x ctrlSetPosition _p;
+            _x ctrlCommit 0;
+        };
+    } forEach allControls _display;
+};
 
 // direction combos: parked off screen by the checklist while its sort is chosen; then only the checklist's copy moves
 private _parked = _display getVariable ["axr_cl_parked", [false, false]];
@@ -98,10 +110,15 @@ private _gh = pixelH * pixelGridNoUIScale * 0.25;
 {
     _x params ["_grip", "_gx"];
     if (!isNull _grip) then {
-        _grip ctrlSetPosition [_gx, safeZoneY + 14 * _gh, 1.2 * _gw, safeZoneH - 24 * _gh];
-        _grip ctrlCommit 0;
+        private _strip = [_gx, safeZoneY + 14 * _gh, 1.8 * _gw, safeZoneH - 24 * _gh];
+        _grip setVariable ["axr_strip", _strip];
+        // the one being dragged covers the screen (axr_fnc_dragIcon)
+        if ((_ars getOrDefault ["gripFull", controlNull]) isNotEqualTo _grip) then {
+            _grip ctrlSetPosition _strip;
+            _grip ctrlCommit 0;
+        };
     };
 } forEach [
     [_ars getOrDefault ["gripWleft", controlNull], safeZoneX + (13 + _wl) * _gw],
-    [_ars getOrDefault ["gripWright", controlNull], safeZoneX + safeZoneW - (13 + _wr + 1.2) * _gw]
+    [_ars getOrDefault ["gripWright", controlNull], safeZoneX + safeZoneW - (13 + _wr + 1.8) * _gw]
 ];

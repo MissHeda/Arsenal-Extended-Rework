@@ -15,7 +15,6 @@ private _i = ["left", "right"] find _side;
 if (_i < 0) exitWith {_ars set ["drag", []]};
 
 private _way = switch (true) do {
-    case (_kind == "h"): {(_from - _my) / _gh};
     case (_i == 0): {(_mx - _from) / _gw};
     default {(_from - _mx) / _gw};
 };
@@ -32,19 +31,5 @@ if (_kind == "w") then {
         _widths set [_i, _size];
         _ars set ["layoutDirty", true];
         call axr_fnc_layoutWidth;
-    };
-} else {
-    private _st = _ars get _side;
-    private _orig = _st get "orig";
-    _size = (_size max 12) min (((_orig select 3) / _gh - 30) max 12);
-    private _heights = axr_layout select 3;
-    private _panel = axr_layout select 2;
-    private _changed = false;
-    // a folded panel that is pulled open is no longer folded
-    if (_panel select _i) then {_panel set [_i, false]; _changed = true};
-    if (_size != (_heights select _i)) then {_heights set [_i, _size]; _changed = true};
-    if (_changed) then {
-        _ars set ["layoutDirty", true];
-        [_side] call axr_fnc_uiLayout;
     };
 };

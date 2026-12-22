@@ -5,6 +5,9 @@ params ["_combo", "_index"];
 if (_index < 0) exitWith {};
 
 private _side = parseNumber (ctrlIDC _combo == 17);
+// The refill below selects ACE's last sort again. ACE's sortPanel stores the pick there, but skips a call while its
+// flag ignoreFirstSortPanelCall is set, and the choice jumped back to the checklist (Mia 2026-12-22): stored here as well
+missionNamespace setVariable [["ace_arsenal_lastSortLeft", "ace_arsenal_lastSortRight"] select _side, _combo lbText _index];
 private _active = [_combo] call axr_cl_fnc_isOwnSort;
 if (_active isEqualTo (axr_cl_applied select _side)) exitWith {};
 

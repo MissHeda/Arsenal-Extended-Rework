@@ -12,7 +12,7 @@ private _measure = _font != "" && {_size > 0};
 // (a weapon's or attachment's is up to two rows wide), a gap (2) and the mod icon on the right, if there is one
 private _gw = pixelW * pixelGridNoUIScale * 0.25;
 private _wide = ctrlIDC _list == 14 || {(missionNamespace getVariable ["ace_arsenal_currentLeftPanel", -1]) in [2002, 2004, 2006, 2020]};
-private _base = (((ctrlPosition _list) select 2) / _gw) - 5.5 - ([10.5, 17.5] select _wide) - 2;
+private _base = (((ctrlPosition _list) select 2) / _gw) - 5.5 - ([10.5, 17.5] select _wide) - 2 - ([0, 7] select axr_rowIcon);
 for "_i" from 0 to (lbSize _list) - 1 do {
     private _m = [_root, _list lbData _i, false] call axr_fnc_modelOf;
     if (!isNil "_m" && {!((_m select 0) getOrDefault ["auto", false])}) then {

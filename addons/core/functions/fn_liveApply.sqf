@@ -11,8 +11,8 @@ private _old = _ars getOrDefault ["setSig", _new];
 private _tabIdc = missionNamespace getVariable ["ace_arsenal_currentLeftPanel", -1];
 if (_tabIdc < 0) exitWith {};   // ACE has not filled the lists yet: next frame
 _ars set ["setSig", _new];
-_old params ["_left0", "_remember0", "_checklist0", "_auto0", "_blackA0", "_blackG0", "_attachments0", "_container0", "_label0"];
-_new params ["_left1", "_remember1", "_checklist1", "_auto1", "_blackA1", "_blackG1", "_attachments1", "_container1", "_label1"];
+_old params ["_left0", "_remember0", "_checklist0", "_auto0", "_blackA0", "_blackG0", "_attachments0", "_container0", "_label0", "", "_text0", "_pic0"];
+_new params ["_left1", "_remember1", "_checklist1", "_auto1", "_blackA1", "_blackG1", "_attachments1", "_container1", "_label1", "", "_text1", "_pic1"];
 
 // in 3DEN CBA does not run the settings' own scripts (fn_settings)
 if (axr_cacheStamp isNotEqualTo format ["%1|%2|%3", _auto1, _blackA1, _blackG1]) then {call axr_fnc_autoApply};
@@ -29,6 +29,17 @@ if (_label0 isNotEqualTo _label1) then {
             };
         } forEach [_list, _display displayCtrl 14];
     };
+};
+
+if ([_text0, _pic0] isNotEqualTo [_text1, _pic1]) then {
+    call axr_fnc_applyScale;
+    {
+        if (!isNil {(_ars get _x) get "rec"}) then {
+            [_x] call axr_fnc_uiBuild;
+            [_x] call axr_fnc_uiRefresh;
+        };
+    } forEach ["left", "right"];
+    _ars set ["decorate", true];
 };
 
 private _items = missionNamespace getVariable ["ace_arsenal_currentItems", []];

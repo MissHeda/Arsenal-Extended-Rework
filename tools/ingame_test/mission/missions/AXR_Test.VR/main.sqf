@@ -53,31 +53,20 @@ if (count _blocks >= 1) then {
 
 // ----- grips driven by script (no real mouse, Mia 2026-12-19): press, drag, plain click, double click -----
 format ["grips: left %1 shown %2, right %3 shown %4, height %5 shown %6", ctrlPosition (axr_ars get "gripWleft"), ctrlShown (axr_ars get "gripWleft"),
-    ctrlPosition (axr_ars get "gripWright"), ctrlShown (axr_ars get "gripWright"), ctrlPosition (_left get "gripH"), ctrlShown (_left get "gripH")] call axrtest_log;
-// drag symbol: shown for a drag in progress (the hover case needs the real pointer over a grip: by hand)
-private _icon = axr_ars getOrDefault ["dragIcon", controlNull];
-{
-    _x params ["_g", "_kind", "_shot"];
-    // a press not yet seen by inputMouse (the frame handler would end it) at the pointer's place: the size stays
-    axr_ars set ["drag", [_kind, "left", false, getMousePosition select ([1, 0] select (_kind == "w")), 80, false]];
-    sleep 0.3;
-    format ["drag symbol during a %1 drag: shown %2 kind %3 text %4 at %5, mouse %6", _kind, ctrlShown _icon,
-        _icon getVariable ["axr_kind", ""], ctrlText _icon, ctrlPosition _icon, getMousePosition] call axrtest_log;
-    [ctrlShown _icon && {(_icon getVariable ["axr_kind", ""]) == _kind}, format ["drag symbol shows while a %1 grip is dragged", _kind]] call axrtest_check;
-    _shot call axrtest_shot;
-    axr_ars set ["drag", []];
-    sleep 0.3;
-} forEach [[axr_ars get "gripWleft", "w", "03a_symbol_width"], [_left get "gripH", "h", "03b_symbol_height"]];
-[!ctrlShown _icon, "drag symbol gone when the drag ends", str ctrlShown _icon] call axrtest_check;
-// a grip hidden or moved under a resting pointer may send no MouseExit: a stale hover must not show the symbol
-private _gp = ctrlPosition (axr_ars get "gripWleft");
-getMousePosition params ["_mx", "_my"];
-if !(_mx >= (_gp select 0) && {_mx <= (_gp select 0) + (_gp select 2)} && {_my >= (_gp select 1)} && {_my <= (_gp select 1) + (_gp select 3)}) then {
-    axr_ars set ["hover", axr_ars get "gripWleft"];
-    sleep 0.3;
-    [!ctrlShown _icon, "drag symbol hidden with a stale hover", str ctrlShown _icon] call axrtest_check;
-    axr_ars set ["hover", controlNull];
-};
+    ctrlPosition (axr_ars get "gripWright"), ctrlShown (axr_ars get "gripWright"), "-", "-"] call axrtest_log;
+// mouse pointer: the grip covers the screen with the Eden Editor's double arrow while it is dragged (the hover case
+// needs the real pointer over a grip: by hand)
+private _gl = axr_ars get "gripWleft";
+private _strip = ctrlPosition _gl;
+[isClass (configFile >> "CfgWrapperUI" >> "Cursors" >> "3DENTransformScale90"), "the double arrow pointer exists"] call axrtest_check;
+axr_ars set ["drag", ["w", "left", false, getMousePosition select 0, 80, false]];
+sleep 0.3;
+private _pg = ctrlPosition _gl;
+[(_pg select 2) > 0.99 * safeZoneW && {_gl getVariable ["axr_over", false]} && {ctrlShown (axr_ars get "gripMark")}, "pointer changed on the whole screen during a drag", str _pg] call axrtest_check;
+"03a_pointer_width" call axrtest_shot;
+axr_ars set ["drag", []];
+sleep 0.3;
+[abs (((ctrlPosition _gl) select 2) - (_strip select 2)) < 0.001 && {!(_gl getVariable ["axr_over", false])}, "pointer and grip back after the drag", str ctrlPosition _gl] call axrtest_check;
 
 private _grip = axr_ars get "gripWleft";
 private _seen = [_grip, 200, 0] call axrtest_drag;
@@ -106,20 +95,6 @@ if (ctrlShown _grip) then {
     "06_drag_right" call axrtest_shot;
 } else {
     [false, "right width grip is shown", "hidden"] call axrtest_check;
-};
-
-_grip = _left get "gripH";
-if (ctrlShown _grip) then {
-    [_grip, 0, -150] call axrtest_drag;
-    private _h = (axr_layout select 3) select 0;
-    [_h != -1, "drag the gap above the option panel: height changes", str (axr_layout select 3)] call axrtest_check;
-    sleep 0.5;
-    "07_drag_height" call axrtest_shot;
-    sleep 0.5;
-    isNil {([_grip, 0] + (_grip call axrtest_center) + [true]) call axr_fnc_layoutGrip};
-    [((axr_layout select 3) select 0) == -1, "double click on the height grip: default height", str (axr_layout select 3)] call axrtest_check;
-} else {
-    [false, "height grip is shown", "hidden"] call axrtest_check;
 };
 
 // ----- wide lists set by script, another tab (ACE moves the stats box on every selection) -----
@@ -177,7 +152,7 @@ call axrtest_back;
 // ----- leave a layout stored for phase "reopen" -----
 ctrlActivate (_d displayCtrl 2002);
 sleep 1.5;
-private _expect = [1, [], [false, false], [60, -1], [120, 110]];
+private _expect = [1, [], [false, false], [-1, -1], [120, 110]];
 if (_foldKey != "") then {(_expect select 1) pushBack _foldKey};
 axr_layout = +_expect;
 axr_ars set ["layoutDirty", true];

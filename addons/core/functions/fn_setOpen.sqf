@@ -21,7 +21,8 @@ private _w = ((safeZoneW / _gw - 190) min 170) max 130;
 private _plan = [
     ["STR_axr_sub_arsenal"],
     ["axr_enableArsenal", false], ["axr_enableRightPanel", false], ["axr_enableContainerGroups", false],
-    ["axr_rememberVariant", false], ["axr_rowLabel", false], ["axr_enableChecklist", false],
+    ["axr_rememberVariant", false], ["axr_rowIcon", false], ["axr_rowLabel", false],
+    ["axr_textScale", false, 0.7, 1.5], ["axr_pictureScale", false, 0.7, 2], ["axr_enableChecklist", false],
     ["axr_enableLayout", false], ["#reset"],
     ["STR_axr_sub_auto"],
     ["axr_enableAuto", false], ["axr_blacklistAuto", true], ["axr_blacklistGroup", true],
@@ -57,7 +58,7 @@ _group ctrlCommit 0;
 private _rows = [];
 private _y = 1;
 {
-    _x params ["_name", ["_isText", false]];
+    _x params ["_name", ["_isText", false], ["_min", 0], ["_max", 0]];
     if (_name == "#reset") then {
         // puts list widths, panel heights and folded blocks back (axr_fnc_layoutReset); not in axr_rows (fn_setRefresh)
         private _reset = ["axr_ui_setClose", [10 * _gw, (_y + 0.5) * _gh, (_w - 16) min 60, 6.5], _group] call _fnc_ctrl;
@@ -85,6 +86,25 @@ private _y = 1;
             _group
         ] call _fnc_ctrl;
         _label setVariable ["axr_name", _name];
+        if (_max > 0) then {
+            // a size in steps of 10 %; the label shows the value (axr_fnc_setRefresh)
+            _label ctrlEnable false;
+            _label ctrlSetPosition [18 * _gw, _y * _gh, (_w - 24) * _gw, 6.5 * _gh];
+            _label ctrlCommit 0;
+            {
+                _x params ["_sign", "_step", "_bx"];
+                private _b = ["axr_ui_setClose", [_bx * _gw, (_y + 0.25) * _gh, 6, 6], _group] call _fnc_ctrl;
+                _b ctrlSetText _sign;
+                _b setVariable ["axr_step", [_name, _step, _min, _max]];
+                _b ctrlAddEventHandler ["ButtonClick", {
+                    params ["_b"];
+                    (_b getVariable "axr_step") params ["_name", "_step", "_min", "_max"];
+                    private _new = (round (10 * ((missionNamespace getVariable _name) + _step))) / 10;
+                    [_name, (_new max _min) min _max] call axr_fnc_setWrite;
+                    [ctrlParent _b] call axr_fnc_setRefresh;
+                }];
+            } forEach [["-", -0.1, 3], ["+", 0.1, 10]];
+        } else {
         if (_isText) then {
             _edit = ["axr_ui_setEdit", [3 * _gw, (_y + 6.5) * _gh, _w - 10, 6], _group] call _fnc_ctrl;
             _edit setVariable ["axr_name", _name];
@@ -117,6 +137,7 @@ private _y = 1;
                 private _name = _label getVariable "axr_name";
                 [ctrlParent _label, _name, !(missionNamespace getVariable [_name, false])] call axr_fnc_setToggle;
             }];
+        };
         };
         _rows pushBack [_name, _check, _edit, _label];
         _y = _y + ([7, 14] select _isText);

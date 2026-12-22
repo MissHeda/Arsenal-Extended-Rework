@@ -67,10 +67,13 @@ class CfgFunctions {
             class layoutLimits {};
             class layoutWidth {};
             class layoutGrip {};
-            class gripExit {};
             class layoutDragTo {};
             class dragIcon {};
             class rowLabels {};
+            class rowIcons {};
+            class rowTip {};
+            class applyScale {};
+            class searchVariants {};
             class listMetrics {};
             class layoutDrag {};
             class layoutReset {};
@@ -118,6 +121,8 @@ class Extended_PostInit_EventHandlers {
 class RscText;
 class RscPicture;
 class RscPictureKeepAspect;
+class RscFrame;
+class RscMapControl;
 class RscEdit;
 class RscCheckBox;
 class RscButton;
@@ -147,14 +152,14 @@ class axr_ui_title: RscText {
     sizeEx = GHS(4.5);
     colorText[] = {0.72, 0.72, 0.72, 1};
 };
-// panel header on the display, in the black of ACE's sort and weight bars: name left, author right, fold arrow
+// panel header on the display, a shade darker than the panel's surface: name left, author right, fold arrow
 class axr_ui_bar: RscText {
     text = "";
     x = 0;
     y = 0;
     w = GWS(80);
     h = GHS(6);
-    colorBackground[] = {0, 0, 0, 1};
+    colorBackground[] = {0, 0, 0, 0.3};
 };
 class axr_ui_barTitle: RscText {
     shadow = 0;
@@ -191,6 +196,17 @@ class axr_ui_plate: RscText {
 // surface of a value, seen where its picture is transparent (weapons, silhouettes)
 class axr_ui_tile: axr_ui_plate {
     colorBackground[] = {0.3, 0.3, 0.3, 1};
+};
+// thin outline of a value; brighter around the chosen one (axr_fnc_uiRefresh)
+class axr_ui_frame: RscFrame {
+    text = "";
+    colorText[] = {1, 1, 1, 0.22};
+    colorBackground[] = {0, 0, 0, 0};
+};
+// line below a block title
+class axr_ui_line: axr_ui_plate {
+    h = "pixelH";
+    colorBackground[] = {1, 1, 1, 0.25};
 };
 // text of a value: the button above it keeps the text for scripts, drawn invisibly
 class axr_ui_cellText: RscText {
@@ -276,7 +292,7 @@ class axr_ui_button: RscButton {
     colorBackgroundDisabled[] = {0, 0, 0, 0};
 };
 
-// fold button over a block title / the panel header: invisible until hovered, a "+" when folded
+// fold button over a block title / the panel header: invisible until hovered (axr_ui_barArrow shows the state)
 class axr_ui_fold: axr_ui_button {
     style = 1;   // ST_RIGHT
     shadow = 0;
@@ -285,32 +301,62 @@ class axr_ui_fold: axr_ui_button {
     colorText[] = {0.8, 0.8, 0.8, 1};
     colorBackgroundActive[] = {1, 1, 1, 0.06};
 };
-// grips: invisible until hovered (the engine draws a button under the mouse in colorBackgroundActive)
-class axr_ui_gripW: axr_ui_button {
-    w = GWS(1.2);
+// grips of the list widths. A map control is the only control whose mouse pointer a script can change
+// (ctrlMapCursor, axr_fnc_dragIcon): a see-through one, looking at a place far outside the map (axr_fnc_arsenalOpened)
+class axr_ui_gripW: RscMapControl {
+    x = 0;
+    y = 0;
+    w = GWS(1.8);
     h = GHS(10);
-    colorBackgroundActive[] = {1, 1, 1, 0.3};
+    maxSatelliteAlpha = 0;
+    showCountourInterval = 0;
+    drawObjects = 0;
+    colorBackground[] = {0, 0, 0, 0};
+    colorOutside[] = {0, 0, 0, 0};
+    colorSea[] = {0, 0, 0, 0};
+    colorForest[] = {0, 0, 0, 0};
+    colorForestBorder[] = {0, 0, 0, 0};
+    colorRocks[] = {0, 0, 0, 0};
+    colorRocksBorder[] = {0, 0, 0, 0};
+    colorLevels[] = {0, 0, 0, 0};
+    colorMainCountlines[] = {0, 0, 0, 0};
+    colorCountlines[] = {0, 0, 0, 0};
+    colorMainCountlinesWater[] = {0, 0, 0, 0};
+    colorCountlinesWater[] = {0, 0, 0, 0};
+    colorGrid[] = {0, 0, 0, 0};
+    colorGridMap[] = {0, 0, 0, 0};
+    colorText[] = {0, 0, 0, 0};
 };
-// drag symbol beside the pointer over a grip (axr_fnc_dragIcon sets picture and place)
-class axr_ui_dragIcon: RscPictureKeepAspect {
+// light strip over the grip under the mouse
+class axr_ui_gripMark: RscText {
     text = "";
-    colorText[] = {1, 1, 1, 1};
-    shadow = 2;
+    colorBackground[] = {1, 1, 1, 0.3};
 };
-class axr_ui_gripH: axr_ui_gripW {
-    w = GWS(80);
-    h = GHS(4);
+// brush in a row that has variants (axr_fnc_rowIcons)
+class axr_ui_brush: axr_ui_button {
+    style = 2098;   // ST_CENTER + ST_PICTURE + ST_KEEP_ASPECT_RATIO
+    text = "\axr_core\ui\brush_ca.paa";
+    w = GWS(5);
+    h = GHS(5);
+    colorText[] = {0.9, 0.9, 0.9, 1};
+    colorBackground[] = {0, 0, 0, 0.35};
+    colorFocused[] = {0, 0, 0, 0.35};
+    colorBackgroundActive[] = {0.96, 0.65, 0.14, 0.7};
+    offsetX = 0;
+    offsetY = 0;
+    offsetPressedX = 0;
+    offsetPressedY = 0;
 };
 
-// gear button: the free corner above the right tab column, as high as ACE's search bar
+// gear button: below ACE's left tab column, of the same size as a tab, level with the weight box
 class axr_ui_gear: RscButton {
     style = 2098;   // ST_CENTER + ST_PICTURE + ST_KEEP_ASPECT_RATIO
     text = "\axr_core\ui\gear_ca.paa";
     sizeEx = GHS(5);
-    x = QQ(safeZoneX + safeZoneW - 10 * (pixelW * pixelGridNoUIScale * 0.25));
-    y = QQ(safeZoneY + 1.8 * (pixelH * pixelGridNoUIScale * 0.25));
+    x = QQ(safeZoneX + 1 * (pixelW * pixelGridNoUIScale * 0.25));
+    y = QQ(safeZoneY + safeZoneH - 11 * (pixelH * pixelGridNoUIScale * 0.25));
     w = GWS(9);
-    h = GHS(6);
+    h = GHS(9);
     colorText[] = {1, 1, 1, 1};
     colorBackground[] = {0, 0, 0, 0.5};
     colorFocused[] = {0, 0, 0, 0.5};

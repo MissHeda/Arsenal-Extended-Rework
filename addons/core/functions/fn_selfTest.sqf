@@ -185,9 +185,9 @@ private _def = [1, [], [false, false], [-1, -1], [-1, -1]];
     ["text", _def, "not an array"],
     [[2, [], [true, true], [50, 50], [100, 100]], _def, "other version"],
     [[1, "x", 7, [1e40, "a"], [-5, 99999]], _def, "every part broken"],
-    [[1, ["O:Rank", "o:rank", 5, "", "o:"], [true, 1], [50, 5], [120, 79]], [1, ["o:rank"], [true, false], [50, -1], [120, -1]], "valid parts kept"],
+    [[1, ["O:Rank", "o:rank", 5, "", "o:"], [true, 1], [50, 5], [120, 79]], [1, ["o:rank"], [true, false], [-1, -1], [120, -1]], "valid parts kept"],
     [[1, [], [false, false], [-1, -1], [80, -1]], [1, [], [false, false], [-1, -1], [80, -1]], "default kept"],
-    [[1, [nil, "t:camo"], [nil, true], [nil, 40], [{}, 200]], [1, ["t:camo"], [false, true], [-1, 40], [-1, 200]], "empty entries"]
+    [[1, [nil, "t:camo"], [nil, true], [nil, 40], [{}, 200]], [1, ["t:camo"], [false, true], [-1, -1], [-1, 200]], "empty entries"]
 ];
 private _fin = [1, [], [false, false], [log 0, -1], [-1, -1]];
 [([_fin] call axr_fnc_layoutClean) isEqualTo _def, "6 layout: infinite height"] call _fnc_result;

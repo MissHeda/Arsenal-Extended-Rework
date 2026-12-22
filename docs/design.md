@@ -239,33 +239,36 @@ broken values through it. Saved once when the Arsenal closes. Widths: only wider
 search and weight controls have fixed inner layouts); `fn_layoutLimits` fits both lists so that 86 grid stay in the
 middle, a stored width that does not fit this screen is kept for another. `fn_layoutWidth` moves from the positions ACE
 had at opening: frames / backgrounds 3-6, lists 13-15, sort / direction 16 / 161 / 17 / 171, search 18 / 41 / 19 / 42,
-the stats page buttons 52-54 (not the bottom row: weight 8, load bar 7 and info box 11
-stay, ACE's button bar fills the room between them and a wider box covered its buttons, in-game test 2026-12-19), the panels' list snapshots and the checklist's `axr_cl_dirPos` / "Mods" fields. ACE puts
+the stats page buttons 52-54 (not the bottom row: weight 8, and info box 11
+stay; the load bar 7 below the right list grows with it, ACE's button bar fills the room between them and a wider box covered its buttons, in-game test 2026-12-19), the panels' list snapshots and the checklist's `axr_cl_dirPos` / "Mods" fields. ACE puts
 its stats (51) and actions box (90) back at a fixed x on every selection, `fn_tick` moves them along (only a box at
-ACE's x or at ours). Heights: a dragged height replaces the 120 / half-list cap, the list keeps 30 grid. Folding:
+ACE's x or at ours). Heights could be dragged until 2026-12-22 (Mia had it removed): the two places stay in the format, always -1. Folding:
 an invisible button over each title / the header (`axr_ui_fold`), title controls and IDCs unchanged; a toggle only
 hides and lays out, nothing is rebuilt. Folded options are keyed by option name ("o:" / "t:"), for every model.
-Panel (rework 2026-12-22, Mia: "schöner und ordentlich"): a black header bar (ACE's sort / weight bar colour) right
+Panel (rework 2026-12-22, Mia: "schöner und ordentlich"): a header bar, a shade darker than the panel, right
 below the list, on the display, so it does not scroll: the model's label on the left (else its author, else
 "Options"), the author small and grey on the right when the label is there and room is left, the fold arrow (down /
-right) when the layout feature is on; the whole bar folds, its top edge is the height grip. Below it a darker surface
+right) when the layout feature is on; the whole bar folds (no height grip any more, the height follows the content). Below it a darker surface
 (`axr_ui_plate`) down to the weight bar. One spacing: margins 2 left / 2.5 right (6.5 when it scrolls, clear of the scroll bar) / 2 top and bottom,
-block title 5 (font 4.5, grey) + 1, values 9 high with 1 between, 3 between blocks; as many columns of at least
-16.5 grid as fit. The tick (white on a dark square, for light values) is a small mark in a value's top left corner; a text that would reach it sits lower. The
+block title 5 (font 4.5, grey, a line below, the header's arrow on the right) + 1.5, values 10 high with 1 between, 3 between blocks; as many columns of at least
+16.5 grid as fit. The tick (white on a dark square, for light values) is a small mark in a value's top left corner, above the letters of a centred text. Each value has a thin outline (`axr_ui_frame`), bright around the chosen one. The
 value's text is its own control (`axr_ui_cellText`); the button keeps the text for scripts but draws it invisibly.
 A value without picture (or with a missing one) gets a plain dark texture. The list ends on a whole row: a row is
 the config's sizeEx high (7 grid; `fn_listMetrics`), whatever font size ACE's setting gives the list at opening
 (4.5 grid by default, `ctrlFontHeight`; used to measure whether name and label fit). The rest of the room (less than
 a row) goes to the panel, or to the bar when it is folded. Label and author keep their IDCs in the group, hidden.
-Grips (`axr_ui_gripW` / `gripH`) are buttons on the display: hover shows them, a left MouseButtonDown starts the
-drag (a key on a focused grip does not), size = size at the press + the mouse's way, nothing changes before the
-mouse has moved one grid step (a plain click stores nothing); pulling a folded panel's grip unfolds it. `fn_tick`
-follows `getMousePosition` and ends at the display's MouseButtonUp, the grip's click or `inputMouse 0` going to 0 after
-it was seen down; ACE's camera press is cleared while dragging. A double click (MouseButtonDblClick: the game reports a
-fast second press only so) or two presses within 0.4 s: default size. The pointer cannot be changed outside a map
-control (`ctrlMapCursor` is the only command), so `axr_fnc_dragIcon` (every frame) puts the Eden Editor's scale
-cursor icon (`3denTransformScale90` / `...0`, vanilla `3den.pbo`) beside the pointer while a grip is under it
-(MouseEnter / MouseExit) or dragged; above and right of the tip, so it never lies under the mouse. Wider lists
+Sizes: `axr_textScale` (fonts, at once) and `axr_pictureScale` (values at once; the lists' pictures fill the row, and
+no command sets a row height, so `axr_checklist` gives ACE's lists a `rowHeight` that reads the setting when the
+display is created: next opening). Brushes (`fn_rowIcons`): a listbox row has one picture on each side and both are
+taken, so they are a pool of buttons over the visible rows, placed again when list, rows or scroll position change.
+Search (`fn_searchVariants`): ACE deletes rows that do not match; a grouped model without a matching row gets one for
+its first variant that matches.
+Grips (`axr_ui_gripW`) are see-through map controls: only a map control's pointer can be changed (`ctrlMapCursor`), it
+becomes the Eden Editor's `3DENTransformScale90` over the grip and, with the grip covering the screen, while dragging
+(`fn_dragIcon`, every frame, by mouse position). A left MouseButtonDown starts the drag, size = size at the press + the
+mouse's way, nothing changes before one grid step. `fn_tick` follows `getMousePosition` and ends at MouseButtonUp or
+`inputMouse 0` going to 0 after it was seen down; ACE's camera press is cleared while dragging. A double click
+(MouseButtonDblClick: the game reports a fast second press only so) or two presses within 0.4 s: default size. Wider lists
 give the option panel more value columns (20 grid each). Hidden (folded) controls stand at
 the top of the panel so they do not stretch its scroll range. Not resizable: the tab icon columns, the stats and
 actions boxes (they only move), ACE's loadout screen. The fold button lies over each title: a tooltip or mouse
