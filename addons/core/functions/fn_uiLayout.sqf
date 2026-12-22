@@ -86,8 +86,8 @@ private _inset = 0.008;
     _fold ctrlShow (_showTitle && {axr_enableLayout});
     _arrow ctrlShow (_showTitle && {axr_enableLayout});
     _arrow ctrlSetAngle [[0, -90] select _folded, 0.5, 0.5];
-    // below the arrow of the header bar, or left of the scroll bar
-    _arrow ctrlSetPosition [((_wg - 4.4) min (_padL + _avail - 3.2)) * _gw, _ty + 0.5 * (_titleH - 3.2) * _gh, 3.2 * _gw, 3.2 * _gh];
+    // ends with the line and the values; the arrow of the header bar stands exactly above it
+    _arrow ctrlSetPosition [(_padL + _avail - 3.2) * _gw, _ty + 0.5 * (_titleH - 3.2) * _gh, 3.2 * _gw, 3.2 * _gh];
     _arrow ctrlCommit 0;
     _line ctrlShow _showTitle;
     _line ctrlSetPosition [_padL * _gw, _ty + (_titleH + 0.2) * _gh * ([0, 1] select _showTitle), _avail * _gw, pixelH];
@@ -175,7 +175,7 @@ _chrome params [["_plate", controlNull], ["_bar", controlNull], ["_barTitle", co
 private _name = [_labelText, _authorText] select (_labelText == "");
 if (_name == "") then {_name = localize "STR_axr_panel_options"};
 private _byline = ["", _authorText] select (_labelText != "");
-private _arrowW = [0, 5] select axr_enableLayout;
+private _arrowW = [0, _wg - _padL - _avail + 3.8] select axr_enableLayout;   // the arrow (3.2) and what is right of it
 private _font = getText (configFile >> "axr_ui_barTitle" >> "font");
 private _nameW = if (_font == "") then {_wg * 0.6} else {(_name getTextWidth [_font, 5.5 * axr_textScale * _gh]) / _gw + 1};
 _barTitle ctrlSetFontHeight (5.5 * axr_textScale * _gh);

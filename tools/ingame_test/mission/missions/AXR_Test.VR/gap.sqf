@@ -96,6 +96,13 @@ private _fnc_measure = {
     private _scrolls = _bottom > (_pg select 3);
     [_right <= _wg - ([2.4, 5.6] select _scrolls), format ["%1: values clear of the scroll bar", _tag], format ["%1 of %2", _right toFixed 1, _wg toFixed 1]] call axrtest_check;
     [_overlap == 0, format ["%1: tick never over a value's text", _tag], str _overlap] call axrtest_check;
+    // every option title's arrow stands exactly below the arrow of the header bar
+    if (ctrlShown _barArrow && {(_pg select 0) > safeZoneX}) then {
+        private _off = ((_st get "blocks") select {ctrlShown (_x param [4, controlNull])}) apply {
+            round (((_pg select 0) + ((ctrlPosition (_x select 4)) select 0) - ((ctrlPosition _barArrow) select 0)) / pixelW)
+        };
+        [_off findIf {abs _x > 1} == -1, format ["%1: arrows in one column", _tag], str _off] call axrtest_check;
+    };
 };
 
 removeAllWeapons player;
