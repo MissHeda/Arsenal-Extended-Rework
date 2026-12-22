@@ -244,10 +244,18 @@ its stats (51) and actions box (90) back at a fixed x on every selection, `fn_ti
 ACE's x or at ours). Heights: a dragged height replaces the 120 / half-list cap, the list keeps 30 grid. Folding:
 an invisible button over each title / the header (`axr_ui_fold`), title controls and IDCs unchanged; a toggle only
 hides and lays out, nothing is rebuilt. Folded options are keyed by option name ("o:" / "t:"), for every model.
-Panel header: label 7 grid, author 5 (font 4), each only when it has text, at least 5 grid for the fold button;
-Arsenal Extended kept 12 grid even for an empty label, which with the 4 grid grip gap made the space above the panel
-Mia reported (2026-12-21). Titles are 6 grid high for their 5 grid font (at 5 the descenders were cut). A 1 px line
-(`axr_ui_sep`, white 25 %) sits in the middle of the grip gap, shown with the panel, also without the layout feature.
+Panel (rework 2026-12-22, Mia: "schöner und ordentlich"): a black header bar (ACE's sort / weight bar colour) right
+below the list, on the display, so it does not scroll: the model's label on the left (else its author, else
+"Options"), the author small and grey on the right when the label is there and room is left, the fold arrow (down /
+right) when the layout feature is on; the whole bar folds, its top edge is the height grip. Below it a darker surface
+(`axr_ui_plate`) down to the weight bar. One spacing: margins 2 left / 2.5 right (6.5 when it scrolls, clear of the scroll bar) / 2 top and bottom,
+block title 5 (font 4.5, grey) + 1, values 9 high with 1 between, 3 between blocks; as many columns of at least
+16.5 grid as fit. The tick is a small mark in a value's top left corner; a text that would reach it sits lower. The
+value's text is its own control (`axr_ui_cellText`); the button keeps the text for scripts but draws it invisibly.
+A value without picture (or with a missing one) gets a plain dark texture. The list ends on a whole row: a row is
+the config's sizeEx high (7 grid; `fn_listMetrics`), whatever font size ACE's setting gives the list at opening
+(4.5 grid by default, `ctrlFontHeight`; used to measure whether name and label fit). The rest of the room (less than
+a row) goes to the panel, or to the bar when it is folded. Label and author keep their IDCs in the group, hidden.
 Grips (`axr_ui_gripW` / `gripH`) are buttons on the display: hover shows them, a left MouseButtonDown starts the
 drag (a key on a focused grip does not), size = size at the press + the mouse's way, nothing changes before the
 mouse has moved one grid step (a plain click stores nothing); pulling a folded panel's grip unfolds it. `fn_tick`

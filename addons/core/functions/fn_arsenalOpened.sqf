@@ -23,22 +23,27 @@ if (axr_enableArsenal) then {[false] call axr_fnc_filterVirtual};
 {
     _x params ["_side", "_idcGroup", "_idcList", "_titleBase", "_valueBase", "_overflowBase"];
     private _list = _display displayCtrl _idcList;
+    // the panel's surface first: drawn below its scrolling content
+    private _plate = _display ctrlCreate ["axr_ui_plate", -1];
     private _group = _display ctrlCreate ["RscControlsGroupNoHScrollbars", _idcGroup];
     _group ctrlSetPosition [0, 0, 0, 0];
     _group ctrlShow false;
     _group ctrlCommit 0;
-    _display ctrlCreate ["axr_ui_label", _idcGroup + 1, _group];
-    _display ctrlCreate ["axr_ui_author", _idcGroup + 2, _group];
-    // a click on the header (label, author) folds the whole panel (axr_fnc_uiFold)
-    private _headFold = _display ctrlCreate ["axr_ui_fold", -1, _group];
+    // label and author keep their IDCs for scripts written for Arsenal Extended; the header bar shows them
+    {(_display ctrlCreate [_x, _idcGroup + 1 + _forEachIndex, _group]) ctrlShow false} forEach ["axr_ui_label", "axr_ui_author"];
+    // header bar on the display (it does not scroll): name, author, fold arrow; axr_fnc_uiLayout places it
+    private _chrome = [_plate] + (["axr_ui_bar", "axr_ui_barTitle", "axr_ui_barAuthor", "axr_ui_barArrow"] apply {_display ctrlCreate [_x, -1]});
+    {
+        _x ctrlShow false;
+        _x ctrlEnable false;
+    } forEach _chrome;
+    // a click on the header bar folds the whole panel (axr_fnc_uiFold)
+    private _headFold = _display ctrlCreate ["axr_ui_fold", -1];
+    _headFold ctrlShow false;
     _headFold setVariable ["axr_fold", [_side, ""]];
     _headFold ctrlSetTooltip localize "STR_axr_fold_panel_tip";
     _headFold ctrlAddEventHandler ["ButtonClick", {[_this select 0] call axr_fnc_uiFold}];
-    // line between list and panel (axr_fnc_uiLayout places it, axr_fnc_tick shows it with the panel)
-    private _sep = _display ctrlCreate ["axr_ui_sep", -1];
-    _sep ctrlShow false;
-    _sep ctrlEnable false;
-    // grip for the panel height, on the display (not in the scrolling panel); axr_fnc_uiLayout places it
+    // grip for the panel height: the top edge of the header bar (axr_fnc_uiLayout places it)
     private _gripH = _display ctrlCreate ["axr_ui_gripH", -1];
     _gripH ctrlShow false;
     _gripH setVariable ["axr_grip", ["h", _side]];
@@ -50,7 +55,7 @@ if (axr_enableArsenal) then {[false] call axr_fnc_filterVirtual};
     _gripH ctrlAddEventHandler ["MouseExit", {call axr_fnc_gripExit}];
     axr_ars set [_side, createHashMapFromArray [
         ["side", _side], ["group", _group], ["list", _list], ["orig", ctrlPosition _list], ["idcGroup", _idcGroup],
-        ["headFold", _headFold], ["gripH", _gripH], ["sep", _sep], ["gripOn", false],
+        ["headFold", _headFold], ["gripH", _gripH], ["chrome", _chrome], ["gripOn", false],
         ["titleBase", _titleBase], ["valueBase", _valueBase], ["overflowBase", _overflowBase],
         ["ctrls", []], ["blocks", []], ["cells", []], ["cfgOf", createHashMap], ["sig", ""], ["mode", ""],
         ["stamp", ""], ["gen", 0], ["height", 0]
@@ -62,7 +67,7 @@ if (axr_enableArsenal) then {[false] call axr_fnc_filterVirtual};
 // ACE's sorting empties the right-hand text of every row: write the model labels again afterwards
 {
     (_display displayCtrl _x) ctrlAddEventHandler ["LBSelChanged", {axr_ars set ["decorate", true]}];
-} forEach [16, 161];
+} forEach [16, 161, 17, 171];
 private _right = axr_ars get "right";
 _right set ["list14", _display displayCtrl 14];
 _right set ["list15", _display displayCtrl 15];

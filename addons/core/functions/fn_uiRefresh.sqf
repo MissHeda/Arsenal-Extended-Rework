@@ -28,6 +28,12 @@ private _fnc_state = {
         _ctrl ctrlSetTooltip (_ctrl getVariable ["axr_desc", ""]);
     };
 };
+// a value that cannot be picked: picture dimmed, a grey veil over the value (the tick is too small to carry it)
+private _fnc_grey = {
+    params ["_button", "_enabled"];
+    (_button getVariable ["axr_text", controlNull]) ctrlSetBackgroundColor ([[0.45, 0.45, 0.45, 0.35], [0, 0, 0, 0]] select _enabled);
+    (_button getVariable ["axr_pic", controlNull]) ctrlSetTextColor ([[1, 1, 1, 0.45], [1, 1, 1, 1]] select _enabled);
+};
 {
     _x params ["_base", "_kind", "_oi", "_vi", "_value", "_check", "_button", "_edit"];
     if (_kind == 0) then {
@@ -40,7 +46,8 @@ private _fnc_state = {
         _check cbSetChecked _checked;
         _check ctrlEnable _enabled;
         if (_always) then {_button ctrlSetBackgroundColor ([[0.4, 0.4, 0.4, 0.4], [0, 0, 0, 0]] select _exact)};
-        _button ctrlSetTextColor (if (_exact) then {[1, 1, 1, 1]} else {[[0.8, 0.8, 0.8, 0.8], [0.9, 0.9, 0.9, 0.9]] select _enabled});
+        (_button getVariable ["axr_text", _button]) ctrlSetTextColor (if (_exact) then {[1, 1, 1, 1]} else {[[0.8, 0.8, 0.8, 0.8], [0.9, 0.9, 0.9, 0.9]] select _enabled});
+        [_button, _enabled] call _fnc_grey;
         [_button, if (_exact) then {0} else {[1, 2] select _enabled}] call _fnc_state;
     } else {
         private _option = _textures select _oi;
@@ -53,6 +60,7 @@ private _fnc_state = {
         if (isNull _edit) then {
             _check cbSetChecked (_value == _current);
             _check ctrlEnable _enabled;   // Arsenal Extended leaves the button of a texture value alone
+            [_button, _enabled] call _fnc_grey;
             [_button, [1, 0] select _enabled] call _fnc_state;
         } else {
             if (ctrlText _edit isNotEqualTo _current) then {_edit ctrlSetText _current};

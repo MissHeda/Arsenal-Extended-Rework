@@ -108,10 +108,12 @@ private _titleBase = _st get "titleBase";
 private _valueBase = _st get "valueBase";
 private _overflow = _st get "overflowBase";
 private _focusVar = ["ace_arsenal_rightSearchbarFocus", "ace_arsenal_leftSearchbarFocus"] select _isLeft;
-// a label wider than its button is set in a smaller font instead of running into the next button
-private _font = getText (configFile >> "axr_ui_button" >> "font");
+// a label wider than the narrowest value (axr_fnc_uiLayout: at least 16.5 grid) is set in a smaller font instead of
+// running into the next value
+private _font = getText (configFile >> "axr_ui_cellText" >> "font");
+if (_font == "") then {_font = getText (configFile >> "RscText" >> "font")};
 private _fontSize = 5 * pixelH * pixelGridNoUIScale * 0.25;
-private _fitWidth = 19.5 * pixelW * pixelGridNoUIScale * 0.25 - 0.016;
+private _fitWidth = 15.5 * pixelW * pixelGridNoUIScale * 0.25;
 private _autoPicture = _rec get "auto";
 {
     (_all select _x) params ["_kind", "_oi", "_option"];
@@ -166,27 +168,43 @@ private _autoPicture = _rec get "auto";
             if (_image == "" && {_autoPicture}) then {
                 _image = getText (configFile >> (_rec get "root") >> ((_rec get "classOf") getOrDefault [_valueName, ""]) >> "picture");
             };
+            // no picture, or one that is not there: a plain dark value instead of a see-through one
+            if (_image == "" || {(_image select [0, 1]) != "#" && {!fileExists _image} && {!fileExists (_image + ".paa")}}) then {_image = "#(argb,8,8,3)color(0.13,0.13,0.13,1)"};
+            private _tile = _display ctrlCreate ["axr_ui_tile", -1, _group];   // behind see-through pictures
             private _picture = _display ctrlCreate [["axr_ui_image", "axr_ui_imageSquare"] select (_center > 0 || {_autoPicture}), _base, _group];
             _picture ctrlSetText _image;
+            private _text = _display ctrlCreate ["axr_ui_cellText", -1, _group];
+            _text ctrlSetText _valueLabel;
             private _check = _display ctrlCreate ["axr_ui_check", _base + 1, _group];
             private _button = _display ctrlCreate ["axr_ui_button", _base + 2, _group];
+            // the button keeps the text (scripts read it there) but draws it invisibly: axr_ui_cellText shows it
             _button ctrlSetText _valueLabel;
+            _button ctrlSetTextColor [0, 0, 0, 0];
+            _button setVariable ["axr_text", _text];
+            _button setVariable ["axr_pic", _picture];
             // the description of the value, as in Arsenal Extended; a greyed value adds what blocks it (fn_uiHint)
             _button ctrlSetTooltip _desc;
             _button setVariable ["axr_desc", _desc];
             _button setVariable ["axr_cell", [_side, _kind, _oi, _valueName]];
             _button ctrlAddEventHandler ["MouseEnter", {[_this select 0] call axr_fnc_uiHint}];
+            private _width = 0;
             if (_valueLabel != "" && {_font != ""}) then {
-                private _width = _valueLabel getTextWidth [_font, _fontSize];
-                if (_width > _fitWidth) then {_button ctrlSetFontHeight (_fontSize * ((_fitWidth / _width) max 0.55))};
+                _width = _valueLabel getTextWidth [_font, _fontSize];
+                if (_width > _fitWidth) then {
+                    private _scale = (_fitWidth / _width) max 0.55;
+                    _text ctrlSetFontHeight (_fontSize * _scale);
+                    _width = _width * _scale;
+                };
             };
+            // its width in grid: axr_fnc_uiLayout lowers a text that would reach the tick
+            _text setVariable ["axr_width", _width / (pixelW * pixelGridNoUIScale * 0.25)];
             _button setVariable ["axr_focusVar", ["ace_arsenal_rightTabFocus", "ace_arsenal_leftTabFocus"] select _isLeft];
             _button ctrlAddEventHandler ["SetFocus", {missionNamespace setVariable [(_this select 0) getVariable "axr_focusVar", true]}];
             _button ctrlAddEventHandler ["KillFocus", {missionNamespace setVariable [(_this select 0) getVariable "axr_focusVar", false]}];
             _button ctrlAddEventHandler ["ButtonClick", {[_this select 0] call axr_fnc_uiClick}];
-            _ctrls append [_picture, _check, _button];
+            _ctrls append [_tile, _picture, _text, _check, _button];
             _cfgOf set [_base, [_oi, _optionName, _forEachIndex, _valueName, _kindName]];
-            (_block select 1) pushBack [_picture, _check, _button];
+            (_block select 1) pushBack [_picture, _check, _button, _text, _tile];
             _cells pushBack [_base, _kind, _oi, _forEachIndex, _valueName, _check, _button, controlNull];
             if (_isLeft) then {aceax_arsenal_valuesIdc append [_base, _base + 1, _base + 2]};
         } forEach _values;

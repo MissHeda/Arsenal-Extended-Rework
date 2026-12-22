@@ -84,23 +84,25 @@ if (axr_enableArsenal) then {
         _left set ["sig", _sig];
         [_worn] call axr_fnc_leftSync;
     };
-    // the label of the model to the right of every row that has one, grey, as Arsenal Extended shows it
-    // (ACE draws the right-hand text of a row invisibly and empties it when it sorts)
+    // the label of the model to the right of every row that has one, grey, as Arsenal Extended shows it, in the item
+    // list and in the attachment list (ACE draws the right-hand text of a row invisibly and empties it when it sorts;
+    // a refill - search, tab, sorting - shows as another row count or first row)
+    private _list14 = _right getOrDefault ["list14", controlNull];
+    private _decoSig = format ["%1|%2|%3|%4|%5", lbSize _list, _list lbData 0, lbSize _list14, _list14 lbData 0, _right get "mode"];
+    if (_decoSig isNotEqualTo (_ars getOrDefault ["decoSig", ""])) then {
+        _ars set ["decoSig", _decoSig];
+        _ars set ["decorate", true];
+    };
     if (_ars getOrDefault ["decorate", false]) then {
         _ars set ["decorate", false];
-        if (axr_rowLabel && {!isNil "_tab"}) then {
-            private _root = _tab select 0;
-            for "_i" from 0 to (lbSize _list) - 1 do {
-                private _m = [_root, _list lbData _i, false] call axr_fnc_modelOf;
-                if (!isNil "_m" && {!((_m select 0) getOrDefault ["auto", false])}) then {
-                    private _label = (_m select 0) getOrDefaultCall ["label", {
-                        getText (configFile >> "XtdGearModels" >> ((_m select 0) get "root") >> ((_m select 0) get "name") >> "label")
-                    }, true];
-                    _list lbSetTextRight [_i, _label];
-                    _list lbSetColorRight [_i, [0.5, 0.5, 0.5, 1]];
-                    _list lbSetSelectColorRight [_i, [0, 0, 0, 1]];
-                };
-            };
+        if (axr_rowLabel) then {
+            private _jobs = [];
+            if (!isNil "_tab") then {_jobs pushBack [_list, _tab select 0]};
+            if ((_right get "mode") == "att" && {ctrlShown _list14}) then {_jobs pushBack [_list14, "CfgWeapons"]};
+            {
+                _x params ["_lb", "_root"];
+                [_lb, _root] call axr_fnc_rowLabels;
+            } forEach _jobs;
         };
     };
 };
@@ -130,8 +132,10 @@ if (_mode != "") then {
     private _show = !isNil {_x get "rec"} && {ctrlShown _list} && {ctrlFade _list < 0.5};
     // showing goes through the layout: ctrlShow true on the group would show folded values again
     if ((ctrlShown _group) isNotEqualTo _show) then {if (_show) then {[_x get "side"] call axr_fnc_uiLayout} else {_group ctrlShow false}};
-    private _sep = _x getOrDefault ["sep", controlNull];
-    if ((ctrlShown _sep) isNotEqualTo (ctrlShown _group)) then {_sep ctrlShow ctrlShown _group};
+    // the header bar and surface on the display follow the panel (axr_fnc_uiLayout shows them with it)
+    if (!ctrlShown _group) then {
+        {if (ctrlShown _x) then {_x ctrlShow false}} forEach ((_x getOrDefault ["chrome", []]) + [_x getOrDefault ["headFold", controlNull]]);
+    };
     private _grip = _x getOrDefault ["gripH", controlNull];
     _show = _show && {axr_enableLayout} && {_x getOrDefault ["gripOn", false]};
     if ((ctrlShown _grip) isNotEqualTo _show) then {_grip ctrlShow _show};

@@ -156,6 +156,11 @@
             <English>locked: %1</English>
             <German>gesperrt: %1</German>
         </Key>
+        <Key ID="STR_axr_panel_options">
+            <Original>Options</Original>
+            <English>Options</English>
+            <German>Optionen</German>
+        </Key>
         <Key ID="STR_axr_set_axr_blacklistAuto">
             <Original>Blacklist: exclude from auto-detection</Original>
             <English>Blacklist: exclude from auto-detection</English>

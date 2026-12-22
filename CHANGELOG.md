@@ -7,8 +7,9 @@ Stand-alone replacement for ACE3 Arsenal Extended - Core 0.10.0. Reads the same 
 
 - Option panel as in Arsenal Extended, built from one index made at game start: opening the Arsenal, selecting an
   item and clicking a value stay fast with very large mods.
-- A thin line between the item list and the option panel; no empty header line above the panel when a model has no
-  label (less space than in Arsenal Extended), option titles no longer cut off at the bottom.
+- Option panel with a black header bar right below the list (name, author, fold arrow) on a surface of its own,
+  one even spacing, values clear of the scroll bar; the list ends on a whole row.
+- Model labels also in the attachment list; values without a picture are plain dark instead of see-through.
 - Right panel: optics, rail, muzzle and bipod variants as one row with buttons.
 - Grouped variants in the uniform, vest and backpack inventory lists.
 - Auto-detection of colour / camouflage variants without XtdGear data (setting, blacklist).

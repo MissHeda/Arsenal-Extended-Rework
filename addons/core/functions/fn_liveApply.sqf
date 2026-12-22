@@ -22,9 +22,12 @@ if (_label0 isNotEqualTo _label1) then {
     if (_label1) then {
         _ars set ["decorate", true];
     } else {
-        for "_i" from 0 to (lbSize _list) - 1 do {
-            if (_list lbData _i != "") then {_list lbSetTextRight [_i, ""]};
-        };
+        {
+            private _lb = _x;
+            for "_i" from 0 to (lbSize _lb) - 1 do {
+                if (_lb lbData _i != "") then {_lb lbSetTextRight [_i, ""]};
+            };
+        } forEach [_list, _display displayCtrl 14];
     };
 };
 

@@ -69,6 +69,8 @@ class CfgFunctions {
             class gripExit {};
             class layoutDragTo {};
             class dragIcon {};
+            class rowLabels {};
+            class listMetrics {};
             class layoutDrag {};
             class layoutReset {};
             class blocker {};
@@ -133,6 +135,7 @@ class axr_ui_author: axr_ui_label {
     h = GHS(5);
     sizeEx = GHS(4);
 };
+// block title: a little smaller and grey, the panel header carries the model's name
 class axr_ui_title: RscText {
     shadow = 0;
     text = "";
@@ -140,7 +143,66 @@ class axr_ui_title: RscText {
     y = 0;
     w = GWS(80);
     h = GHS(5);
+    sizeEx = GHS(4.5);
+    colorText[] = {0.72, 0.72, 0.72, 1};
+};
+// panel header on the display, in the black of ACE's sort and weight bars: name left, author right, fold arrow
+class axr_ui_bar: RscText {
+    text = "";
+    x = 0;
+    y = 0;
+    w = GWS(80);
+    h = GHS(6);
+    colorBackground[] = {0, 0, 0, 1};
+};
+class axr_ui_barTitle: RscText {
+    shadow = 0;
+    text = "";
+    x = 0;
+    y = 0;
+    w = GWS(60);
+    h = GHS(6);
+    sizeEx = GHS(5.5);
+    colorText[] = {1, 1, 1, 1};
+};
+class axr_ui_barAuthor: axr_ui_barTitle {
+    style = 1;   // ST_RIGHT
+    sizeEx = GHS(4);
+    colorText[] = {0.6, 0.6, 0.6, 1};
+};
+class axr_ui_barArrow: RscPictureKeepAspect {
+    text = "";
+    x = 0;
+    y = 0;
+    w = GWS(3);
+    h = GHS(3);
+    colorText[] = {0.85, 0.85, 0.85, 1};
+};
+// the panel's own surface below the header, darker than ACE's list
+class axr_ui_plate: RscText {
+    text = "";
+    x = 0;
+    y = 0;
+    w = GWS(80);
+    h = GHS(10);
+    colorBackground[] = {0, 0, 0, 0.45};
+};
+// surface of a value, seen where its picture is transparent (weapons, silhouettes)
+class axr_ui_tile: axr_ui_plate {
+    colorBackground[] = {0.3, 0.3, 0.3, 1};
+};
+// text of a value: the button above it keeps the text for scripts, drawn invisibly
+class axr_ui_cellText: RscText {
+    style = 2;   // ST_CENTER
+    shadow = 2;   // outline: also readable on a light value
+    text = "";
+    x = 0;
+    y = 0;
+    w = GWS(18);
+    h = GHS(9);
     sizeEx = GHS(5);
+    colorText[] = {1, 1, 1, 1};
+    colorBackground[] = {0, 0, 0, 0};
 };
 class axr_ui_image: RscPicture {
     text = "";
@@ -172,20 +234,29 @@ class axr_ui_edit: RscEdit {
 class axr_ui_check: RscCheckBox {
     x = 0;
     y = 0;
-    w = GWS(19.5);
-    h = GHS(10);
-    textureChecked = "\z\aceax\addons\arsenal\data\ui\checked.paa";
-    textureUnchecked = "\z\aceax\addons\arsenal\data\ui\unchecked.paa";
-    textureFocusedChecked = "\z\aceax\addons\arsenal\data\ui\checked.paa";
-    textureFocusedUnchecked = "\z\aceax\addons\arsenal\data\ui\unchecked.paa";
-    textureHoverChecked = "\z\aceax\addons\arsenal\data\ui\checked.paa";
-    textureHoverUnchecked = "\z\aceax\addons\arsenal\data\ui\unchecked.paa";
-    texturePressedChecked = "\z\aceax\addons\arsenal\data\ui\checked.paa";
-    texturePressedUnchecked = "\z\aceax\addons\arsenal\data\ui\unchecked.paa";
-    textureDisabledChecked = "\z\aceax\addons\arsenal\data\ui\disabled.paa";
-    textureDisabledUnchecked = "\z\aceax\addons\arsenal\data\ui\disabled.paa";
-    colorDisabled[] = {0.1, 0.1, 0.1, 0.5};
-    colorBackgroundDisabled[] = {0.6, 0.6, 0.6, 0.25};
+    // a small tick in the value's top left corner (axr_fnc_uiLayout), never under its text
+    w = GWS(3.2);
+    h = GHS(3.2);
+    textureChecked = "\axr_core\ui\tick_ca.paa";
+    textureUnchecked = "#(argb,8,8,3)color(0,0,0,0)";
+    textureFocusedChecked = "\axr_core\ui\tick_ca.paa";
+    textureFocusedUnchecked = "#(argb,8,8,3)color(0,0,0,0)";
+    textureHoverChecked = "\axr_core\ui\tick_ca.paa";
+    textureHoverUnchecked = "#(argb,8,8,3)color(0,0,0,0)";
+    texturePressedChecked = "\axr_core\ui\tick_ca.paa";
+    texturePressedUnchecked = "#(argb,8,8,3)color(0,0,0,0)";
+    textureDisabledChecked = "\axr_core\ui\tick_ca.paa";
+    textureDisabledUnchecked = "#(argb,8,8,3)color(0,0,0,0)";
+    color[] = {1, 1, 1, 1};
+    colorFocused[] = {1, 1, 1, 1};
+    colorHover[] = {1, 1, 1, 1};
+    colorPressed[] = {1, 1, 1, 1};
+    colorDisabled[] = {0.6, 0.6, 0.6, 0.7};
+    colorBackground[] = {0, 0, 0, 0};
+    colorBackgroundFocused[] = {0, 0, 0, 0};
+    colorBackgroundHover[] = {0, 0, 0, 0};
+    colorBackgroundPressed[] = {0, 0, 0, 0};
+    colorBackgroundDisabled[] = {0, 0, 0, 0};
 };
 class axr_ui_button: RscButton {
     text = "";
@@ -224,15 +295,6 @@ class axr_ui_dragIcon: RscPictureKeepAspect {
     text = "";
     colorText[] = {1, 1, 1, 1};
     shadow = 2;
-};
-// line between an item list and its option panel
-class axr_ui_sep: RscText {
-    text = "";
-    x = 0;
-    y = 0;
-    w = GWS(80);
-    h = GHS(0.25);
-    colorBackground[] = {1, 1, 1, 0.25};
 };
 class axr_ui_gripH: axr_ui_gripW {
     w = GWS(80);
