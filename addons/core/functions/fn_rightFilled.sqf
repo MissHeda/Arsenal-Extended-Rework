@@ -38,7 +38,7 @@ for "_i" from 0 to _count - 1 do {
     private _cls = if (_isAtt) then {_list lbData _i} else {_list lnbData [_i, 0]};
     if (_cls != "") then {
         private _m = ["CfgWeapons", _cls, false] call axr_fnc_modelOf;
-        if (!isNil "_m") then {
+        if (!isNil "_m" && {((_m select 0) get "options") isNotEqualTo []}) then {
             ((_groups getOrDefault [(_m select 0) get "key", [_m select 0, []], true]) select 1) pushBack [_i, _cls, _m select 1];
         };
     };

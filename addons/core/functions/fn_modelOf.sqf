@@ -10,6 +10,7 @@
  */
 params [["_root", "", [""]], ["_cls", "", [""]], ["_deep", true, [true]]];
 if (_cls == "") exitWith {nil};
+if (axr_indexLazy) then {call axr_fnc_indexNeed};
 private _lc = toLowerANSI _cls;
 if (axr_groupRx != "" && {_lc regexMatch axr_groupRx}) exitWith {nil};
 private _seq = (axr_classSeq getOrDefault [_root, axr_emptyMap]) get _lc;

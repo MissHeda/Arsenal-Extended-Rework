@@ -58,7 +58,25 @@ if (_leftIDC in [2010, 2012, 2014]) then {
     };
 } else {
     private _ctrl = _display displayCtrl 14; // IDC_rightTabContent
+    // the core has already put the selection on the row ACE ends on (axr_fnc_rightFilled); a delete shifts that
+    // index, and ACE's sorting would select the shifted row (attachment off and on, a CBA switch state lost):
+    // the selection is set again by class afterwards
+    private _sel = lbCurSel _ctrl;
+    private _selData = if (_sel >= 0) then {_ctrl lbData _sel} else {""};
+    private _deleted = false;
     for "_i" from (lbSize _ctrl) - 1 to 0 step -1 do {
-        if ((_ctrl lbValue _i) != -1 && {[_ctrl lbData _i, ""] call _fnc_drop}) then {_ctrl lbDelete _i};
+        if ((_ctrl lbValue _i) != -1 && {[_ctrl lbData _i, ""] call _fnc_drop}) then {
+            _ctrl lbDelete _i;
+            _deleted = true;
+        };
+    };
+    if (_deleted) then {
+        private _target = -1;
+        if (_sel >= 0) then {
+            for "_r" from 0 to (lbSize _ctrl) - 1 do {
+                if ((_ctrl lbData _r) == _selData) exitWith {_target = _r};
+            };
+        };
+        _ctrl lbSetCurSel _target;
     };
 };

@@ -142,7 +142,10 @@ private _autoPicture = _rec get "auto";
         _edit ctrlAddEventHandler ["KillFocus", {missionNamespace setVariable [(_this select 0) getVariable "axr_focusVar", false]}];
         _edit ctrlAddEventHandler ["KeyUp", {
             params ["_ctrl"];
-            [ace_arsenal_center, aceax_arsenal_currentModel, _ctrl getVariable "axr_option", ctrlText _ctrl] call aceax_gearinfo_fnc_setTextureOption;
+            // only a changed text goes out (public variable + global texture): Shift, arrows and the like send nothing
+            private _option = _ctrl getVariable "axr_option";
+            if ((ctrlText _ctrl) isEqualTo ([ace_arsenal_center, aceax_arsenal_currentModel, _option] call aceax_gearinfo_fnc_getTextureOption)) exitWith {};
+            [ace_arsenal_center, aceax_arsenal_currentModel, _option, ctrlText _ctrl] call aceax_gearinfo_fnc_setTextureOption;
         }];
         _edit setVariable ["aceax_arsenal_config", [_oi, _optionName]];
         // a disabled text box gives no tooltip: an empty button on top says what it needs (fn_uiRefresh shows it)

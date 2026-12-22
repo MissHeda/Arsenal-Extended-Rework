@@ -15,6 +15,9 @@ private _conflict = call (uiNamespace getVariable "axr_fnc_conflict");
 uiNamespace setVariable ["axr_conflict", _conflict];
 if (_conflict isNotEqualTo []) exitWith {};   // the original is loaded as well: stand down, see fn_conflict
 
+// a dedicated server or headless client has no Arsenal: it builds the index only when another mod's script asks
+// for a model (fn_indexNeed), not at every start (several seconds and tens of MB with big gear mods)
+if (!hasInterface) exitWith {};
 call (uiNamespace getVariable "axr_fnc_buildIndex");
 // families are only used by the Arsenal UI
-if (hasInterface) then {call (uiNamespace getVariable "axr_fnc_autoBuild")};
+call (uiNamespace getVariable "axr_fnc_autoBuild");

@@ -36,6 +36,7 @@ class CfgFunctions {
             class buildIndex {};
             class validWeapon {};
             class modelOf {};
+            class indexNeed {};
             class tupleOf {};
             class find {};
             class modelDef {};

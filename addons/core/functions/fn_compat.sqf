@@ -30,6 +30,7 @@ aceax_ingame_layout = [
 // record of a model by name; a model without any indexed class gets a record that is not kept
 axr_fnc_recordByName = {
     params ["_root", "_model"];
+    if (axr_indexLazy) then {call axr_fnc_indexNeed};
     private _rec = axr_models get (_root + "/" + toLowerANSI _model);
     if (!isNil "_rec") exitWith {_rec};
     private _cfg = configFile >> "XtdGearModels" >> _root >> _model;

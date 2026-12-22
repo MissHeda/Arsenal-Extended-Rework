@@ -3,14 +3,21 @@
  * Nothing here reads the class tree: the index comes from preStart.
  */
 axr_active = false;
+axr_indexLazy = false;
 axr_conflict = call axr_fnc_conflict;
 if (axr_conflict isNotEqualTo []) exitWith {};
 
 private _index = uiNamespace getVariable "axr_index";
 if (isNil "_index") then {
-    // preStart did not run (e.g. the mod was built without the preStart handler): build now, once
-    _index = call axr_fnc_buildIndex;
-    call axr_fnc_autoBuild;
+    if (hasInterface) then {
+        // preStart did not run (e.g. the mod was built without the preStart handler): build now, once
+        _index = call axr_fnc_buildIndex;
+        call axr_fnc_autoBuild;
+    } else {
+        // dedicated server / headless client: empty until the first lookup (axr_fnc_indexNeed)
+        _index = createHashMapFromArray [["models", createHashMap], ["classSeq", createHashMap], ["seqRec", []], ["seqKey", []]];
+        axr_indexLazy = true;
+    };
 };
 axr_models = _index get "models";
 axr_classSeq = _index get "classSeq";

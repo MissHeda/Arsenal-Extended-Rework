@@ -68,6 +68,9 @@ private _empty = createHashMap;
             } else {
                 [_root, _x, false] call axr_fnc_modelOf
             };
+            // a model that offers no choice (undefined, or no options) would hide its other classes behind an empty
+            // panel: each of its classes keeps its own row (auto families have the option "variant")
+            if (!isNil "_m" && {((_m select 0) get "options") isEqualTo []}) then {_m = nil};
             if (isNil "_m") then {
                 if (isNil "_y") then {_collapsed set [_x, nil]} else {_collapsed set [_x, _y]};
             } else {

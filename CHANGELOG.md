@@ -18,5 +18,7 @@ Stand-alone replacement for ACE3 Arsenal Extended - Core 0.10.0. Reads the same 
   a grip for its default size, "Reset layout" in the settings window.
 - A double arrow beside the mouse pointer over a resize grip and while dragging it.
 - Settings window behind the gear button at the top right of the Arsenal; every feature has a CBA setting.
+- Models without any option do not hide their variants behind one row.
+- No index build on dedicated servers and headless clients until a script asks for a model.
 - Broken data in other mods is tolerated and listed once (`[] call axr_fnc_validate`).
 - Loaded together with the original ACEX Core it reports the conflict and switches itself off.
