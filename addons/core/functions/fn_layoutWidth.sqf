@@ -20,6 +20,7 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
 private _dl = (_wl - 80) * _gw;
 private _dr = (_wr - 80) * _gw;
 _ars set ["dL", _dl];
+_ars set ["dR", _dr];
 
 // [IDC, dx factor, dw factor] of the base position; d = how much wider than ACE's list
 private _fnc_move = {
@@ -36,7 +37,9 @@ private _fnc_move = {
 {
     _x params ["_idc", "_fx", "_fw"];
     [_display displayCtrl _idc, _base get _idc, _dr, _fx, _fw] call _fnc_move;
-} forEach [[5, -1, 1], [6, -1, 1], [7, -1, 1], [17, -1, 0.5], [19, -1, 1], [42, -1, 0]];
+} forEach [[7, -1, 1], [17, -1, 0.5], [19, -1, 1], [42, -1, 0]];
+// frame and background: ACE changes their height with the tab and puts them back at its own width then
+call axr_fnc_layoutBack;
 // the load bar below the right list is a group: its background and bar grow with it
 private _loadBar = _display displayCtrl 7;
 if (!isNull _loadBar) then {

@@ -240,7 +240,7 @@ search and weight controls have fixed inner layouts); `fn_layoutLimits` fits bot
 middle, a stored width that does not fit this screen is kept for another. `fn_layoutWidth` moves from the positions ACE
 had at opening: frames / backgrounds 3-6, lists 13-15, sort / direction 16 / 161 / 17 / 171, search 18 / 41 / 19 / 42,
 the stats page buttons 52-54 (not the bottom row: weight 8, and info box 11
-stay; the load bar 7 below the right list grows with it, ACE's button bar fills the room between them and a wider box covered its buttons, in-game test 2026-12-19), the panels' list snapshots and the checklist's `axr_cl_dirPos` / "Mods" fields. ACE puts
+stay; the load bar 7 below the right list grows with it, frame and background 5 and 6 are kept at the list's width every frame by `fn_layoutBack` because ACE sets them back to 80 grid whenever the right side changes between attachments and container, ACE's button bar fills the room between them and a wider box covered its buttons, in-game test 2026-12-19), the panels' list snapshots and the checklist's `axr_cl_dirPos` / "Mods" fields. ACE puts
 its stats (51) and actions box (90) back at a fixed x on every selection, `fn_tick` moves them along (only a box at
 ACE's x or at ours). Heights could be dragged until 2026-12-22 (Mia had it removed): the two places stay in the format, always -1. Folding:
 an invisible button over each title / the header (`axr_ui_fold`), title controls and IDCs unchanged; a toggle only

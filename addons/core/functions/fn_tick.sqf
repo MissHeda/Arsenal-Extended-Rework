@@ -39,6 +39,7 @@ if (axr_enableLayout isNotEqualTo (_ars getOrDefault ["layoutOn", axr_enableLayo
     call axr_fnc_layoutWidth;
 };
 if ((_ars getOrDefault ["drag", []]) isNotEqualTo []) then {call axr_fnc_layoutDrag};
+call axr_fnc_layoutBack;
 private _dl = _ars getOrDefault ["dL", 0];
 private _dlBox = _ars getOrDefault ["dLBox", 0];
 if (_dl != 0 || {_dlBox != 0}) then {

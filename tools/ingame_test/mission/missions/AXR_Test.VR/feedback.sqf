@@ -69,6 +69,45 @@ private _fnc_own = {
     (format ["60_fb_%1", _x select 1]) call axrtest_shot;
 } forEach [[2010, "uniform"], [2014, "backpack"], [2002, "weapon"]];
 
+// frame, background and load bar as wide as their list, at three widths, set in one tab and looked at in the others:
+// ACE puts them back at its own width with every change of the right side, and gives them another height
+private _fnc_back = {
+    params ["_name", "_tab"];
+    private _gw = pixelW * pixelGridNoUIScale * 0.25;
+    private _gh = pixelH * pixelGridNoUIScale * 0.25;
+    private _wide = _tab == 2002;
+    private _bad = [];
+    {
+        _x params ["_ids", "_list"];
+        private _want = ctrlPosition (_d displayCtrl _list);
+        {
+            private _p = ctrlPosition (_d displayCtrl _x);
+            if (abs ((_p select 0) - (_want select 0)) > 0.1 * _gw || {abs ((_p select 2) - (_want select 2)) > 0.1 * _gw}) then {
+                _bad pushBack format ["%1: x %2 w %3, list x %4 w %5", _x, ((_p select 0) - safeZoneX) / _gw, (_p select 2) / _gw, ((_want select 0) - safeZoneX) / _gw, (_want select 2) / _gw];
+            };
+        } forEach _ids;
+    } forEach [[[3, 4], 13], [[5, 6] + ([[7], []] select _wide), [15, 14] select _wide]];
+    private _h = safeZoneH - ([34, 28] select _wide) * _gh;
+    {
+        private _p = ctrlPosition (_d displayCtrl _x);
+        if (abs ((_p select 3) - _h) > 0.1 * _gh) then {_bad pushBack format ["%1: h %2 instead of %3", _x, _p select 3, _h]};
+    } forEach [5, 6];
+    [_bad isEqualTo [], format ["backgrounds as wide as the lists: %1", _name], str _bad] call axrtest_check;
+};
+{
+    _x params ["_wl", "_wr", "_from"];
+    [_from] call _fnc_tab;
+    axr_layout set [4, [_wl, _wr]];
+    isNil {call axr_fnc_layoutWidth};
+    sleep 0.3;
+    [format ["%1/%2 set in tab %3", _wl, _wr, _from], _from] call _fnc_back;
+    {
+        [_x] call _fnc_tab;
+        [format ["%1/%2 set in tab %3, now tab %4", _wl, _wr, _from, _x], _x] call _fnc_back;
+    } forEach [2010, 2014, 2002, 2010];
+} forEach [[109, 129, 2010], [80, 80, 2002], [95, 110, 2002], [109, 129, 2014]];
+[((ctrlPosition (_d displayCtrl 14)) select 2) > 100 * pixelW * pixelGridNoUIScale * 0.25, "the right list really is wider than ACE's", str ctrlPosition (_d displayCtrl 14)] call axrtest_check;
+
 // every row of the backpack tab that belongs to one model
 [2014] call _fnc_tab;
 private _l = _d displayCtrl 13;
