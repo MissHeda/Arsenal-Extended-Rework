@@ -11,6 +11,7 @@ player forceAddUniform "U_O_V_Soldier_Viper_F";
 private _pack = ["BWA3_TacticalPack_Fleck", "B_TacticalPack_oli"] select {isClass (configFile >> "CfgVehicles" >> _x)} select 0;
 player addBackpack _pack;
 profileNamespace setVariable ["axr_cl_mode", [true, true]];
+axr_rememberSort = true;
 profileNamespace setVariable ["axr_layout", [1, [], [false, false], [-1, -1], [-1, -1]]];
 call axrtest_open;
 private _d = call axrtest_display;
@@ -140,7 +141,7 @@ _bar ctrlSetText "";
 [_d, _bar, false] call ace_arsenal_fnc_handleSearchbar;
 sleep 0.5;
 [backpack player == _pack, "worn after the search is empty again", format ["%1, %2 rows", backpack player, lbSize _l]] call axrtest_check;
-// marks on the pictures, at the top, in between and at the end of the list
+// marks at the left edge, at the top, in between and at the end of the list
 if (!isNil "axr_fnc_rowIcons") then {
     [2010] call _fnc_tab;
     {
@@ -150,14 +151,14 @@ if (!isNil "axr_fnc_rowIcons") then {
         format ["feedback brushes at scroll %1 (%2): %3, first '%4' mouse %5", _x, (ctrlScrollValues _l) select 0, count _pool,
             _l lbText ((_pool param [0, _l]) getVariable ["axr_row", -1]), ctrlEnabled (_pool param [0, _l])] call axrtest_log;
         [_pool isNotEqualTo [], format ["marks shown at scroll %1", _x]] call axrtest_check;
-        // on the picture, inside the row, without mouse and tooltip
+        // at the left edge, inside the row, without mouse and tooltip
         ([_l] call axr_fnc_listView) params ["_first", "", "_rowH"];
         private _pl = ctrlPosition _l;
         [_pool findIf {
             (ctrlPosition _x) params ["_mx", "_my", "_mw", "_mh"];
             private _ry = (_pl select 1) + ((_x getVariable "axr_row") - _first) * _rowH;
-            ctrlEnabled _x || {ctrlTooltip _x != ""} || {_mx < _pl select 0} || {_mx + _mw > (_pl select 0) + 0.02 + 4 * _rowH * pixelW / pixelH} || {_my < _ry - pixelH} || {_my + _mh > _ry + _rowH + pixelH}
-        } == -1, format ["marks lie on the pictures at scroll %1", _x]] call axrtest_check;
+            ctrlEnabled _x || {ctrlTooltip _x != ""} || {_mx < _pl select 0} || {_mx + _mw > (_pl select 0) + 0.0078} || {_my < _ry - pixelH} || {_my + _mh > _ry + _rowH + pixelH}
+        } == -1, format ["marks lie at the left edge of their rows at scroll %1", _x]] call axrtest_check;
         (format ["65_fb_brush_%1", _forEachIndex]) call axrtest_shot;
     } forEach [0, 0.13, 0.5, 1];
     // block folded: arrow and line
@@ -178,6 +179,49 @@ if (!isNil "axr_fnc_rowIcons") then {
     if (!isNull _w) then {_w closeDisplay 2};
     call axrtest_close;
 };
+call axrtest_close;
+// sorting not remembered (default): the stored choice "by checklist" does not count, also in the second opening
+axr_rememberSort = false;
+{
+    call axrtest_open;
+    _d = call axrtest_display;
+    private _sorts = [16, 17] apply {(_d displayCtrl _x) lbText (lbCurSel (_d displayCtrl _x))};
+    [!(axr_cl_sortName in _sorts) && {(lbCurSel (_d displayCtrl 16)) == 0}, format ["opening %1 starts alphabetically", _x], str _sorts] call axrtest_check;
+    {private _c = _d displayCtrl _x; for "_i" from 0 to (lbSize _c) - 1 do {if ((_c lbText _i) == axr_cl_sortName) then {_c lbSetCurSel _i}}} forEach [16, 17];
+    sleep 0.6;
+    call axrtest_close;
+} forEach [1, 2];
+// picture size: rows follow at the next opening, tiles at once
+{
+    axr_imageScale = _x;
+    call axrtest_open;
+    private _rowPx = (([13] call axr_fnc_listMetrics) select 2) / pixelH;
+    private _wantPx = round (7 * _x * pixelGridNoUIScale * 0.25);
+    [abs (_rowPx - _wantPx) < 0.6, format ["picture size %1: row height", _x], str [_rowPx, _wantPx]] call axrtest_check;
+    axr_imageScale = 1;
+    sleep 0.6;
+    private _h1 = (axr_ars get "left") getOrDefault ["height", 0];
+    axr_imageScale = 2;
+    sleep 0.6;
+    private _h2 = (axr_ars get "left") getOrDefault ["height", 0];
+    [_h2 > _h1 && {_h1 > 0}, format ["picture size %1: tiles change in the open Arsenal", _x], str [_h1, _h2]] call axrtest_check;
+    call axrtest_close;
+} forEach [0.7, 2, 1];
+axr_imageScale = 1;
+// a picture-in-picture camera of another script ends the Arsenal's camera: it comes back
+call axrtest_open;
+{
+    _x params ["_when", "_ending"];
+    private _c = "camera" camCreate [0, 0, 0];
+    _c cameraEffect ["internal", "back", "axrtest_pip"];
+    if (_ending) then {_c cameraEffect ["terminate", "back"]};
+    sleep 0.6;
+    private _far = (AGLToASL positionCameraToWorld [0, 0, 0]) distance (getPosASL ace_arsenal_camera);
+    [_far < 0.2, "camera of the Arsenal back after " + _when, str _far] call axrtest_check;
+    _c cameraEffect ["terminate", "back"];
+    camDestroy _c;
+    sleep 0.4;
+} forEach [["a picture-in-picture camera", false], ["one that ends again", true]];
 call axrtest_close;
 profileNamespace setVariable ["axr_layout", nil];
 profileNamespace setVariable ["axr_cl_mode", nil];

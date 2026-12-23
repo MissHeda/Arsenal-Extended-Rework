@@ -243,7 +243,7 @@ Layout (2026-12-18, Mia's wish): per player in `profileNamespace "axr_layout"` =
 broken values through it. Saved once when the Arsenal closes. `fn_layoutApply` places ACE's controls around the lists:
 search 18 / 41 and the gear in one line; both list areas end 14.5 grid above the bottom, because the weight field (8)
 gets the 12 grid of the item info (11) opposite, so both sides are alike (Mia 2026-12-23). In the container view ACE's
-load bar (7) stands between list and panel (`fn_uiLayout` leaves 6.5 grid). `fn_layoutBack` keeps 5, 6 and 7 there every
+load bar (7) stands at the very bottom, below the panel, as in ACE (`fn_uiLayout` leaves 6.5 grid; Mia 2026-12-23). `fn_layoutBack` keeps 5, 6 and 7 there every
 frame: ACE sets 5 and 6 back whenever the right side changes between attachments and container. `fn_layoutBars` writes the per cent into the load bar
 and puts the weight on the left, like the item name opposite. Folding:
 an invisible button over each title / the header (`axr_ui_fold`), title controls and IDCs unchanged; a toggle only
@@ -257,18 +257,23 @@ block title 5 (font 4.5, grey, a line below, the header's arrow on the right) + 
 19.8 grid as fit. The tick (white on a dark square, for light values) is a small mark in a value's top left corner, above the letters of a centred text. Each value has a thin outline (`axr_ui_frame`), bright around the chosen one. The
 value's text is its own control (`axr_ui_cellText`); the button keeps the text for scripts but draws it invisibly.
 A value without picture (or with a missing one) gets a plain dark texture. The list ends on a whole row: a row is
-8.4 grid high in whole pixels (`rowHeight` from `axr_checklist`, ACE's own is 7; `fn_listMetrics`). The engine rounds a
+7 grid times the picture size high in whole pixels (`rowHeight` from `axr_checklist`, as ACE's at 100 %; `fn_listMetrics`). The engine rounds a
 row to pixels, so other values let marks and scroll position drift; the list gets one pixel more than its rows, else the
 engine counts one row less. This holds, whatever font size ACE's setting gives the list at opening
 (4.5 grid by default, `ctrlFontHeight`; used to measure whether name and label fit). The panel is
 exactly as high as its content; the rest (less than a row) stays empty between list and bar. With only folded titles it
 never scrolls. The engine counts hidden controls when it decides about scrolling. Label and author keep their IDCs in the group, hidden.
-Marks (`fn_rowIcons`): a listbox draws nothing
-over its pictures, so they are a pool of disabled pictures in the top right corner of each item picture (as wide as its
-texture: `getTextureInfo`), placed again when list, rows or scroll position change. No tooltip, no mouse.
+Marks (`fn_rowIcons`): a listbox draws nothing over its rows, so they are a pool of disabled pictures, a narrow bar at
+the left edge of each row with options (tried and dropped: brush, sliders, corner, arrow, dots, number of variants),
+placed again when list, rows or scroll position change. No tooltip, no mouse.
+Picture size (`axr_imageScale`, 0.7 to 2): tiles follow at once, rows at the next opening (`rowHeight` is read when the
+display is created).
+Sorting (`axr_rememberSort`, default off): every opening starts alphabetically on both sides; ticked mods stay stored.
+Camera (`fn_cameraBack`): `cameraEffect` with a render target, started by any script, ends the Arsenal's camera (first
+person view with HUD after TRY and back, the same with plain ACE); it is given back after a tenth of a second.
 Search (`fn_searchVariants`): ACE deletes rows that do not match; a grouped model without a matching row gets one for
 its first variant that matches.
-The lists' margins (`fn_rowIcons`) are in interface units, not grid: they depend on the player's interface size.
+The lists' margins (`fn_uiLayout`, `fn_listMetrics`) are in interface units, not grid: they depend on the player's interface size.
 Keyboard: hiding a controls group makes the engine hand the focus to the next control, so an item without options sent
 the arrow keys to the other list. `fn_key` makes the step itself, `fn_focus` gives the focus back to the list used
 last unless the player moved it, `fn_reveal` keeps the selected row in view when the panel shortens the list. The

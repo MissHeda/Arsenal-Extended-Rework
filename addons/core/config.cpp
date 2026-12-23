@@ -48,6 +48,7 @@ class CfgFunctions {
             class dumpAuto {};
             // Arsenal
             class arsenalOpened {};
+            class cameraBack {};
             class arsenalClosed {};
             class filterVirtual {};
             class leftFilled {};
@@ -323,13 +324,13 @@ class axr_ui_fold: axr_ui_button {
     colorText[] = {0.8, 0.8, 0.8, 1};
     colorBackgroundActive[] = {1, 1, 1, 0.06};
 };
-// mark on the picture of an item that has options (axr_fnc_rowIcons), takes no mouse
+// bar at the left edge of a row that has options (axr_fnc_rowIcons), takes no mouse
 class axr_ui_mark: RscPicture {
-    text = "\axr_core\ui\corner_ca.paa";
+    text = "#(argb,8,8,3)color(1,1,1,1)";
     x = 0;
     y = 0;
-    w = GWS(3.5);
-    h = GHS(3.5);
+    w = GWS(0.8);
+    h = GHS(5);
     colorText[] = {1, 1, 1, 0.55};
 };
 

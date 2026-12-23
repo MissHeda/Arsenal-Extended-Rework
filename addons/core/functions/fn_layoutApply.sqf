@@ -3,7 +3,7 @@
  *  - search bar, magnifier and gear in one line
  *  - both sides end at the same height: ACE's weight field (8) gets the height of the item info (11) opposite, 12 grid,
  *    and the left list ends above it; the weight stands in it like the item's name opposite (axr_fnc_layoutBars)
- *  - in the container view the load bar (7) stands between list and option panel (axr_fnc_uiLayout, axr_fnc_layoutBack)
+ *  - in the container view the load bar (7) stands at the bottom, below list and option panel (axr_fnc_uiLayout, axr_fnc_layoutBack)
  * Starting point is always the position ACE gave them when the Arsenal opened, so nothing adds up.
  */
 private _ars = axr_ars;

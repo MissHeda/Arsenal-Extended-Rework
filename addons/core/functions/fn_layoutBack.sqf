@@ -1,6 +1,6 @@
 /*
  * axr_fnc_layoutBack - keeps frame (5) and background (6) of the right list as high as our list area, and the load bar
- * (7) above the option panel. ACE sets 5 and 6 back whenever the right side changes between attachments and container
+ * (7) at the bottom of it, below list and option panel. ACE sets 5 and 6 back whenever the right side changes between attachments and container
  * (TOGGLE_RIGHT_PANEL_* in its defines.hpp). Called every frame by axr_fnc_tick and by axr_fnc_layoutApply.
  */
 private _ars = axr_ars;
@@ -23,5 +23,5 @@ private _fnc_keep = {
     [_x, _y, _bottom - _y] call _fnc_keep;
 } forEach [5, 6];
 private _load = (_base getOrDefault [7, [0, 0, 0, 0]]) select 3;
-[7, _bottom - _load - ((_ars get "right") getOrDefault ["below", 0]), _load] call _fnc_keep;
+[7, _bottom - _load, _load] call _fnc_keep;
 call axr_fnc_layoutBars;

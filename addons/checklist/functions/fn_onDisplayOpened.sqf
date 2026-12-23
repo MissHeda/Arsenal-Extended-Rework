@@ -3,10 +3,19 @@ params ["_display"];
 
 call axr_cl_fnc_placeSort;
 
-// Restore the mode per side: ACE resets its last sort every mission and never saves it
+// Setting "remember the last sorting" on: restore the mode per side (ACE resets its last sort every mission and never
+// saves it). Off (default): both sides start as in a new mission, alphabetically; ACE's last sort survives a closed
+// Arsenal in the same mission. The ticked mods are loaded either way.
 (call axr_cl_fnc_loadProfile) params ["_left", "_right"];
-if (_left) then {ace_arsenal_lastSortLeft = axr_cl_sortName};
-if (_right) then {ace_arsenal_lastSortRight = axr_cl_sortName};
+if (missionNamespace getVariable ["axr_rememberSort", false]) then {
+    if (_left) then {ace_arsenal_lastSortLeft = axr_cl_sortName};
+    if (_right) then {ace_arsenal_lastSortRight = axr_cl_sortName};
+} else {
+    ace_arsenal_lastSortLeft = "";
+    ace_arsenal_lastSortRight = "";
+    ace_arsenal_lastSortDirectionLeft = 1;
+    ace_arsenal_lastSortDirectionRight = 1;
+};
 call axr_cl_fnc_applyDirection;
 
 // Added here, not in preInit: CBA calls handlers in registration order, so ours run after
