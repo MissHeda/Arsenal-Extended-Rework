@@ -1,7 +1,7 @@
 /*
  * axr_fnc_loFilled - ace_arsenal_loadoutsListFilled: only the loadouts of the open category stay in the list; also
  * those that match the text in the search bar (ACE filters before it has filled more than ten). Columns for our width:
- * a weapon is two rows (16 grid of 134) wide, clothing one.
+ * a weapon is two rows (20 grid of 150) wide, clothing one.
  */
 private _lo = axr_lo;
 private _display = _lo getOrDefault ["display", displayNull];
@@ -25,4 +25,4 @@ for "_i" from ((lnbSize _list) select 0) - 1 to 0 step -1 do {
 // share icon or player name, name, weapons, clothing (ACE's order)
 private _player = (missionNamespace getVariable ["ace_arsenal_currentLoadoutsTab", -1]) == 406;
 private _share = (missionNamespace getVariable ["ace_arsenal_allowSharedLoadouts", false]) && {isMultiplayer};
-_list lnbSetColumnsPos [0.005, [[0.005, 0.05] select (_share && _mine), 0.16] select _player, 0.32, 0.44, 0.56, 0.68, 0.74, 0.80, 0.86, 0.92];
+_list lnbSetColumnsPos [0.005, [[0.005, 0.05] select (_share && _mine), 0.14] select _player, 0.25, 0.385, 0.52, 0.655, 0.722, 0.789, 0.856, 0.923];

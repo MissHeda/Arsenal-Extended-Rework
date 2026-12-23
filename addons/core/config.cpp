@@ -67,6 +67,7 @@ class CfgFunctions {
             class layoutApply {};
             class hideAll {};
             class layoutBack {};
+            class layoutBars {};
             class focus {};
             class focusSide {};
             class key {};
@@ -147,6 +148,7 @@ class RscCheckBox;
 class RscButton;
 class RscCombo;
 class RscListBox;
+class RscControlsGroupNoScrollbars;
 
 class axr_ui_label: RscText {
     shadow = 0;
@@ -325,7 +327,7 @@ class axr_ui_fold: axr_ui_button {
 };
 // mark on the picture of an item that has options (axr_fnc_rowIcons), takes no mouse
 class axr_ui_mark: RscPicture {
-    text = "\axr_core\ui\options_ca.paa";
+    text = "\axr_core\ui\corner_ca.paa";
     x = 0;
     y = 0;
     w = GWS(3.5);
@@ -411,9 +413,27 @@ class axr_ui_setClose: axr_ui_button {
     colorBackgroundActive[] = {0.5, 0.5, 0.5, 0.5};
 };
 
+// load bar of a container (axr_fnc_layoutBars): words above the bar
+class axr_ui_loadWord: axr_ui_barTitle {
+    h = GHS(4.4);
+    sizeEx = GHS(4);
+    colorText[] = {0.72, 0.72, 0.72, 1};
+};
+class axr_ui_loadValue: axr_ui_loadWord {
+    style = 1;   // ST_RIGHT
+    colorText[] = {1, 1, 1, 1};
+};
+
 // loadout screen (axr_fnc_loOpen)
+class axr_ui_loGroup: RscControlsGroupNoScrollbars {
+    x = 0;
+    y = 0;
+    w = GWS(62);
+    h = GHS(100);
+    class controls {};
+};
 class axr_ui_loBack: axr_ui_plate {
-    colorBackground[] = {0.1, 0.1, 0.1, 0.88};
+    colorBackground[] = {0.1, 0.1, 0.1, 0.8};
 };
 class axr_ui_loHead: axr_ui_barTitle {
     h = GHS(8);

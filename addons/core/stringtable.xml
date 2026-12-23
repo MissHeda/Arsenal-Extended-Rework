@@ -126,6 +126,11 @@
             <English>Categories</English>
             <German>Kategorien</German>
         </Key>
+        <Key ID="STR_axr_load">
+            <Original>Space used</Original>
+            <English>Space used</English>
+            <German>Belegt</German>
+        </Key>
         <Key ID="STR_axr_lo_category">
             <Original>Category:</Original>
             <English>Category:</English>

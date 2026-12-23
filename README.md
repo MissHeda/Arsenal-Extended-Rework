@@ -33,10 +33,11 @@ mod), multiplayer, other ACEX data mods. See the test list below.
 - Fold (setting "Fold options"): click a block title to fold that option away (remembered by option name, for every
   model), click the panel header to fold the whole panel. Stored in the profile; "Unfold everything" in the gear
   window opens all of it again.
-- Both sides of the Arsenal end at the same height; the load bar of a container stands above the option panel.
-- A small mark on the picture shows which items have options, also in uniforms, vests and backpacks (setting "Mark on
+- Both sides of the Arsenal end at the same height; the load bar of a container stands above the option panel
+  with the space used in per cent.
+- A small white corner on the picture shows which items have options, also in uniforms, vests and backpacks (setting "Mark on
   items with options"); Arsenal Extended's grey model label is a setting, off by default. The search finds grouped variants.
-- Loadout screen with categories of your own (setting "Loadout screen with categories"): new, rename, delete, a
+- Loadout screen with categories of your own on the left and the loadouts on the right (setting "Loadout screen with categories"): new, rename, delete, a
   category field per loadout, search at the top. ACE's saved loadouts are not changed.
 - Font size and picture size of lists and panels (settings).
 - The option panel behaves like Arsenal Extended's. Under the hood: last variant remembered

@@ -137,7 +137,7 @@ class ace_arsenal_loadoutsDisplay {
         class centerBox: ctrlControlsGroupNoScrollbars {
             class controls {
                 class contentPanel: RscListNBox {
-                    rowHeight = "([7, 8] select (missionNamespace getVariable ['axr_enableLoadouts', false] && {missionNamespace getVariable ['axr_active', false]})) * (pixelH * pixelGridNoUIScale * 0.25)";
+                    rowHeight = "([7, 10] select (missionNamespace getVariable ['axr_enableLoadouts', false] && {missionNamespace getVariable ['axr_active', false]})) * (pixelH * pixelGridNoUIScale * 0.25)";
                 };
             };
         };

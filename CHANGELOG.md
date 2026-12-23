@@ -9,7 +9,7 @@ Stand-alone replacement for ACE3 Arsenal Extended - Core 0.10.0. Reads the same 
   item and clicking a value stay fast with very large mods.
 - Option panel with a header bar right below the list (name, author, fold arrow) on a surface of its own,
   one even spacing, values clear of the scroll bar; the list ends on a whole row.
-- A small mark on the picture of every item that has options (item list, attachments, container contents). The grey
+- A small white corner on the picture of every item that has options (item list, attachments, container contents). The grey
   model label can be switched on instead or as well.
 - The search also finds variants that are grouped into one row, by name or class.
 - Arrow keys up and down stay in the list used last and keep the selected row in view.
@@ -20,7 +20,8 @@ Stand-alone replacement for ACE3 Arsenal Extended - Core 0.10.0. Reads the same 
 - Auto-detection of colour / camouflage variants without XtdGear data (setting, blacklist).
 - Mod checklist and "sort by mod".
 - Fold options and panels; stored per player, "Unfold everything" in the settings window.
-- Both sides end at the same height; the load bar of a container stands above the option panel.
+- Both sides end at the same height; the load bar of a container stands above the option panel, with the space
+  used in per cent.
 - Loadout screen with categories of your own, larger pictures and the search at the top. ACE's saved loadouts are not
   changed; the categories are stored beside them.
 - Settings window behind the gear button at the end of the left search bar; every feature has a CBA setting.

@@ -24,3 +24,4 @@ private _fnc_keep = {
 } forEach [5, 6];
 private _load = (_base getOrDefault [7, [0, 0, 0, 0]]) select 3;
 [7, _bottom - _load - ((_ars get "right") getOrDefault ["below", 0]), _load] call _fnc_keep;
+call axr_fnc_layoutBars;

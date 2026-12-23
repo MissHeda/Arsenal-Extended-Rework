@@ -1,5 +1,5 @@
 /*
- * axr_fnc_rowIcons - a small mark in the top right corner of the picture of every visible row that has options (Mia
+ * axr_fnc_rowIcons - a small white corner on the top right of the picture of every visible row that has options (Mia
  * 2026-12-23). Called every frame by axr_fnc_tick, works only when list, rows or scroll position changed. A listbox
  * draws nothing over its pictures, so the marks are pictures on top; disabled, so mouse and wheel reach the list.
  */

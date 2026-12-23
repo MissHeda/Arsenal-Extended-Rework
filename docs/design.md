@@ -240,7 +240,8 @@ broken values through it. Saved once when the Arsenal closes. `fn_layoutApply` p
 search 18 / 41 and the gear in one line; both list areas end 14.5 grid above the bottom, because the weight field (8)
 gets the 12 grid of the item info (11) opposite, so both sides are alike (Mia 2026-12-23). In the container view ACE's
 load bar (7) stands between list and panel (`fn_uiLayout` leaves 6.5 grid). `fn_layoutBack` keeps 5, 6 and 7 there every
-frame: ACE sets 5 and 6 back whenever the right side changes between attachments and container. Folding:
+frame: ACE sets 5 and 6 back whenever the right side changes between attachments and container. `fn_layoutBars` writes the per cent into the load bar
+and puts the weight on the left, like the item name opposite. Folding:
 an invisible button over each title / the header (`axr_ui_fold`), title controls and IDCs unchanged; a toggle only
 hides and lays out, nothing is rebuilt. Folded options are keyed by option name ("o:" / "t:"), for every model.
 Panel (rework 2026-12-22, Mia: "schöner und ordentlich"): a header bar, a shade darker than the panel, right
@@ -272,7 +273,8 @@ the top of the panel so they do not stretch its scroll range. The fold button li
 handler another mod puts on a title control no longer gets the mouse.
 
 Loadout screen (`fn_lo*`, 2026-12-23): `ace_arsenal_loadoutsDisplayOpened` runs before ACE fills its list. ACE's controls
-are only moved and recoloured, its functions do the saving, loading, sharing; new are the category column and field.
+are only moved and recoloured, its functions do the saving, loading, sharing; new are the category panel (on the left edge, where the
+Arsenal has its item list, so the unit stays free) and field.
 Store: `profileNamespace "axr_loadouts"` = `[1, categories, [[loadout name, category], ...]]`, checked by `fn_loClean`,
 saved when the screen closes. ACE knows a loadout only by its name and raises no event for a rename, so `fn_loSync`
 compares the names after every selection and button: one gone and one new = renamed, gone = deleted, new = saved into
