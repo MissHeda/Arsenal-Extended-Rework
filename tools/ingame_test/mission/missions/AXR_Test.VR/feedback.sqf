@@ -220,7 +220,7 @@ if (!isNil "axr_fnc_rowIcons") then {
         if (_pool isNotEqualTo []) then {
             private _sb = _d displayCtrl 19;
             private _cls = _n15 lnbData [(_pool select 0) getVariable ["axr_row", 0], 0];
-            private _models = keys (((["CfgWeapons", _cls] call axr_fnc_modelOf) select 0) getOrDefault ["classes", createHashMap]);
+            private _models = values (((["CfgWeapons", _cls] call axr_fnc_modelOf) select 0) get "byTuple");
             private _names = (_models - [_cls]) apply {getText (configFile >> "CfgWeapons" >> _x >> "displayName")};
             if (_names isNotEqualTo []) then {
                 _sb ctrlSetText (_names select 0);

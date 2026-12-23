@@ -49,7 +49,7 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
         private _tip = [_side == 1, _root, _i call _fnc_data] call axr_fnc_rowSymbol;
         if (_tip == "") then {continue};
         private _x1 = _edge - _iconW - 1.5 * _gw;
-        if (_table) then {_x1 = _lx + 0.0155 + ((lnbGetColumnsPosition _list) select 2) * _lw - 0.5 * _gw};
+        if (_table) then {_x1 = _lx + 0.0155 + ((lnbGetColumnsPosition _list) select 2) * (_lw - ([0, 0.0205] select _scrolls)) - 0.5 * _gw};
         private _label = if (_table) then {""} else {trim (_list lbTextRight _i)};   // blanks keep the name off the symbol (axr_fnc_rowLabels)
         if (_label != "" && {_font != ""}) then {
             private _end = if ((_list lbPictureRight _i) == "") then {_edge} else {_edge - _iconW - 1.5 * _gw};

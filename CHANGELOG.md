@@ -11,7 +11,7 @@ Stand-alone replacement for ACE3 Arsenal Extended - Core 0.10.0. Reads the same 
   one even spacing, values clear of the scroll bar; the list ends on a whole row.
 - A symbol beside the mod icon marks every item that has options (item list, attachments, container contents): its tooltip names them, a
   click selects the item. The grey model label can be switched on instead or as well.
-- The search also finds variants that are grouped into one row, by name or class (in containers by name).
+- The search also finds variants that are grouped into one row, by name or class.
 - Arrow keys up and down stay in the list used last and keep the selected row in view.
 - Settings for the font size and the picture size of lists and option panels.
 - Values have a thin outline, bright around the chosen one; values without a picture are plain dark instead of see-through.
