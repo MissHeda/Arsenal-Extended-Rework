@@ -29,6 +29,7 @@ lbClear _catList;
     _catList lbSetData [_i, _data];
     _catList lbSetTextRight [_i, str _n];
     _catList lbSetColorRight [_i, [0.6, 0.6, 0.6, 1]];
+    _catList lbSetSelectColorRight [_i, [1, 1, 1, 1]];
     if (_forEachIndex == 1) then {_catList lbSetColor [_i, [0.75, 0.75, 0.75, 1]]};
     if (_data isEqualTo _view) then {_catList lbSetCurSel _i};
 } forEach _rows;

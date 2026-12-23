@@ -40,7 +40,7 @@ private _fnc_new = {
     [_ctrl, _x, _y, _w, _hh] call _fnc_put;
     _ctrl
 };
-private _rowH = 10;
+private _rowH = 8;   // the same as rowHeight in the config of axr_checklist
 private _listH = (floor ((_h - 29) / _rowH)) * _rowH;
 private _yRow = 9 + _listH + 2.5;       // name, category, search text
 private _yBtn = _yRow + 8.5;            // buttons

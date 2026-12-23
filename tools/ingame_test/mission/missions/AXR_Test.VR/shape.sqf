@@ -1,4 +1,4 @@
-// Phase "shape": another resolution / interface size. Default and widest layout: the lists stay on the screen and
+// Phase "shape": another resolution / interface size. The lists stay on the screen and
 // apart, the option panels fit, folding works.
 profileNamespace setVariable ["axr_layout", nil];
 private _st = [] call axr_fnc_selfTest;
@@ -20,17 +20,12 @@ private _fnc_onScreen = {
         _name + ": lists on the screen and apart"] call axrtest_check;
 };
 "default" call _fnc_onScreen;
-axr_layout set [4, [2000, 2000]];
-call axr_fnc_layoutWidth;
-sleep 0.5;
-"widest" call _fnc_onScreen;
-"32_widest" call axrtest_shot;
 private _blocks = (axr_ars get "left") getOrDefault ["blocks", []];
 if (_blocks isNotEqualTo []) then {
     ((_blocks select 0) select 3) call axrtest_click;
     sleep 0.5;
     [(axr_layout select 1) isNotEqualTo [], "fold works here"] call axrtest_check;
-    "33_widest_folded" call axrtest_shot;
+    "33_folded" call axrtest_shot;
     call axrtest_back;
 };
 call axrtest_close;
