@@ -111,6 +111,7 @@ private _inset = 0.008;
         private _col = 0;
         {
             _x params ["_picture", "_check", "_button", ["_text", controlNull], ["_tile", controlNull], ["_frame", controlNull]];
+            private _inner = _frame getVariable ["axr_inner", controlNull];
             if (_showValues) then {
                 private _cx = _padL + _col * (_cellW + _gap);
                 {
@@ -118,6 +119,9 @@ private _inset = 0.008;
                     _x ctrlSetPosition [_cx * _gw, _y * _gh, _cellW * _gw, _cellH * _gh];
                     _x ctrlCommit 0;
                 } forEach [_tile, _picture, _frame, _text, _button];
+                _inner ctrlShow true;
+                _inner ctrlSetPosition [_cx * _gw + pixelW, _y * _gh + pixelH, _cellW * _gw - 2 * pixelW, _cellH * _gh - 2 * pixelH];
+                _inner ctrlCommit 0;
                 _check ctrlShow true;
                 _check ctrlSetPosition [(_cx + 0.4) * _gw, (_y + 0.4) * _gh, 3 * _gw, 3 * _gh];
                 _check ctrlCommit 0;
@@ -131,7 +135,7 @@ private _inset = 0.008;
                     _x ctrlShow false;
                     _x ctrlSetPosition [0, 0, _gw, _gh];
                     _x ctrlCommit 0;
-                } forEach [_tile, _picture, _frame, _check, _button, _text];
+                } forEach [_tile, _picture, _frame, _inner, _check, _button, _text];
             };
         } forEach _cells;
         if (_col != 0) then {_y = _y + _cellH + _gap};
@@ -162,8 +166,15 @@ if (_side == "left") then {aceax_arsenal_adjustedHeight = _height};
 
 private _x0 = _orig select 0;
 private _barY = (_orig select 1) + _listPx;
+// a selected row that was in view stays there when the panel opens and the list gets shorter: axr_fnc_reveal, over the
+// next frames, because the engine still works on the scroll position itself after a selection
+private _sel = if (ctrlIDC _list == 15) then {lnbCurSelRow _list} else {lbCurSel _list};
+([_list] call axr_fnc_listView) params ["_first", "_fits"];
+private _seen = _sel >= 0 && {_sel > _first - 0.5} && {_sel < _first + _fits - 0.5};
 _list ctrlSetPosition [_x0, _orig select 1, _w, _listPx];
 _list ctrlCommit 0;
+if (_seen) then {_st set ["reveal", [_sel, 4]]};
+[_st] call axr_fnc_reveal;
 // folded: no group height, and the bar takes the rest below it as well (less than a row): only the bar is left
 if (_panelFolded) then {_barH = _height};
 // (folded it stands off screen: an empty group still draws a scroll arrow)

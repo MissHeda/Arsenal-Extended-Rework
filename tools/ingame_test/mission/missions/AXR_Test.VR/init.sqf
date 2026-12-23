@@ -241,6 +241,7 @@ axrtest_findClass = {
         case "gap": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\gap.sqf"};
         case "audit": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\audit.sqf"};
         case "feedback": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\feedback.sqf"};
+        case "keys": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\keys.sqf"};
         case "probe2": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\probe2.sqf"};
         case "probe": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\probe.sqf"};
         case "idle": {"idle phase: only the start" call axrtest_log};

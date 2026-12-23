@@ -70,9 +70,16 @@ class CfgFunctions {
             class layoutGrip {};
             class layoutDragTo {};
             class dragIcon {};
+            class focus {};
+            class focusSide {};
+            class key {};
             class rowLabels {};
             class rowIcons {};
             class rowTip {};
+            class rowSymbol {};
+            class cargoGrey {};
+            class listView {};
+            class reveal {};
             class applyScale {};
             class searchVariants {};
             class listMetrics {};
@@ -114,6 +121,21 @@ class Extended_PreInit_EventHandlers {
 class Extended_PostInit_EventHandlers {
     class axr_core {
         init = "call axr_fnc_postInit";
+    };
+};
+
+// ---------------------------------------------------------------------------------------------
+// white mouse pointer over the edge of a list (the Eden Editor's one is cyan): axr_fnc_dragIcon
+class CfgWrapperUI {
+    class Cursors {
+        class axr_resize {
+            texture = "\a3\3DEN\Data\CfgWrapperUI\Cursors\3DENTransformScale90_ca.paa";
+            width = 32;
+            height = 32;
+            hotspotX = 0.5;
+            hotspotY = 0.5;
+            color[] = {1, 1, 1, 1};
+        };
     };
 };
 
@@ -198,10 +220,11 @@ class axr_ui_plate: RscText {
 class axr_ui_tile: axr_ui_plate {
     colorBackground[] = {0.3, 0.3, 0.3, 1};
 };
-// thin outline of a value; brighter around the chosen one (axr_fnc_uiRefresh)
+// outline of a value, brighter around the chosen one (axr_fnc_uiRefresh); two of them, one inside the other: the
+// engine's frame is one pixel
 class axr_ui_frame: RscFrame {
     text = "";
-    colorText[] = {1, 1, 1, 0.22};
+    colorText[] = {1, 1, 1, 0.3};
     colorBackground[] = {0, 0, 0, 0};
 };
 // line below a block title
@@ -333,32 +356,31 @@ class axr_ui_gripMark: RscText {
     text = "";
     colorBackground[] = {1, 1, 1, 0.3};
 };
-// brush in a row that has variants (axr_fnc_rowIcons)
-class axr_ui_brush: axr_ui_button {
+// symbol in a row that has variants (axr_fnc_rowIcons): three sliders, no surface, orange under the mouse
+class axr_ui_adjust: axr_ui_button {
     style = 2098;   // ST_CENTER + ST_PICTURE + ST_KEEP_ASPECT_RATIO
-    text = "\axr_core\ui\brush_ca.paa";
+    text = "\axr_core\ui\adjust_ca.paa";
     w = GWS(5);
     h = GHS(5);
-    colorText[] = {0.9, 0.9, 0.9, 1};
-    colorBackground[] = {0, 0, 0, 0.35};
-    colorFocused[] = {0, 0, 0, 0.35};
-    colorBackgroundActive[] = {0.96, 0.65, 0.14, 0.7};
+    colorText[] = {1, 1, 1, 1};
+    colorBackgroundActive[] = {0, 0, 0, 0};
     offsetX = 0;
     offsetY = 0;
     offsetPressedX = 0;
     offsetPressedY = 0;
 };
 
-// gear button: below ACE's left tab column, of the same size as a tab, level with the weight box
+// gear button: at the end of the left search bar, as big as ACE's magnifier, which stands left of it
+// (axr_fnc_arsenalOpened makes the room, axr_fnc_layoutWidth moves both along). Small and grey, white under the mouse
 class axr_ui_gear: RscButton {
     style = 2098;   // ST_CENTER + ST_PICTURE + ST_KEEP_ASPECT_RATIO
     text = "\axr_core\ui\gear_ca.paa";
     sizeEx = GHS(5);
-    x = QQ(safeZoneX + 1 * (pixelW * pixelGridNoUIScale * 0.25));
-    y = QQ(safeZoneY + safeZoneH - 11 * (pixelH * pixelGridNoUIScale * 0.25));
-    w = GWS(9);
-    h = GHS(9);
-    colorText[] = {1, 1, 1, 1};
+    x = QQ(safeZoneX + 87 * (pixelW * pixelGridNoUIScale * 0.25));
+    y = QQ(safeZoneY + 1.8 * (pixelH * pixelGridNoUIScale * 0.25));
+    w = GWS(6);
+    h = GHS(6);
+    colorText[] = {0.65, 0.65, 0.65, 1};
     colorBackground[] = {0, 0, 0, 0.5};
     colorFocused[] = {0, 0, 0, 0.5};
     colorShadow[] = {0, 0, 0, 0};

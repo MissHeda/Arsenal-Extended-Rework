@@ -165,6 +165,13 @@ if (!isNil "axr_fnc_rowIcons") then {
     [2002] call _fnc_tab;
     private _bl = (axr_ars get "right") get "blocks";
     if (_bl isNotEqualTo []) then {[(_bl select 0) select 3] call axr_fnc_uiFold; sleep 0.4; "66_fb_fold" call axrtest_shot; [(_bl select 0) select 3] call axr_fnc_uiFold};
+    // gear and magnifier at the end of the search bar, white pointer
+    private _pG = ctrlPosition (axr_ars get "gear");
+    private _pM = ctrlPosition (_d displayCtrl 41);
+    private _pS = ctrlPosition (_d displayCtrl 18);
+    [abs ((_pS select 0) + (_pS select 2) - (_pM select 0)) < 2 * pixelW && {abs ((_pM select 0) + (_pM select 2) - (_pG select 0)) < 2 * pixelW}
+        && {abs ((_pG select 1) - (_pM select 1)) < 2 * pixelH}, "search bar, magnifier and gear in one line", str [_pS, _pM, _pG]] call axrtest_check;
+    [getArray (configFile >> "CfgWrapperUI" >> "Cursors" >> "axr_resize" >> "color") isEqualTo [1, 1, 1, 1], "white resize pointer"] call axrtest_check;
     // sizes: settings window, then the Arsenal opened again with them
     call axr_fnc_setOpen;
     sleep 0.6;

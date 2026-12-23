@@ -10,8 +10,12 @@ if (isNull _display || {!axr_enableArsenal} || {_ars getOrDefault ["loadouts", f
 {
     _x params ["_side", "_idc", "_combo", "_var", "_panel"];
     private _text = missionNamespace getVariable [_var, ""];
-    private _list = _display displayCtrl _idc;
-    private _sig = [_text, missionNamespace getVariable [_panel, -1], lbSize _list, _list lbData 0];
+    // the contents of a uniform, vest or backpack stand in another list, with the amounts in a third column
+    private _table = _side == 1 && {((_ars get "right") get "mode") == "cargo"};
+    private _list = _display displayCtrl ([_idc, 15] select _table);
+    private _fnc_size = {if (_table) then {(lnbSize _list) select 0} else {lbSize _list}};
+    private _fnc_data = {if (_table) then {_list lnbData [_this, 0]} else {_list lbData _this}};
+    private _sig = [_text, missionNamespace getVariable [_panel, -1], call _fnc_size, 0 call _fnc_data];
     if (_sig isEqualTo (_ars getOrDefault ["searchSig" + str _side, []])) then {continue};
     _ars set ["searchSig" + str _side, _sig];
     if !(_text isEqualType "" && {_text != ""} && {ctrlShown _list}) then {continue};
@@ -34,13 +38,13 @@ if (isNull _display || {!axr_enableArsenal} || {_ars getOrDefault ["loadouts", f
             };
         } forEach (_tab select 5);
     } else {
-        if (((_ars get "right") get "mode") != "att") exitWith {};
+        if !(((_ars get "right") get "mode") in ["att", "cargo"]) exitWith {};
         {_models pushBack (_y select 1)} forEach ((_ars get "right") getOrDefault ["attAllowed", createHashMap]);
     };
     if (_models isEqualTo []) then {continue};
 
     private _shown = createHashMap;
-    for "_i" from 0 to (lbSize _list) - 1 do {_shown set [_list lbData _i, true]};
+    for "_i" from 0 to (call _fnc_size) - 1 do {_shown set [_i call _fnc_data, true]};
     private _names = uiNamespace getVariable "axr_nameCache";
     if (isNil "_names") then {
         _names = createHashMap;
@@ -62,11 +66,24 @@ if (isNull _display || {!axr_enableArsenal} || {_ars getOrDefault ["loadouts", f
     forceUnicode -1;
     if (_add isEqualTo []) then {continue};
 
-    {[_root, _x, _list] call ace_arsenal_fnc_addListBoxItem} forEach _add;
+    if (_table) then {
+        {
+            private _cfg = configFile >> _root >> _x;
+            private _name = getText (_cfg >> "displayName");
+            private _row = _list lnbAddRow ["", _name, "0"];
+            _list lnbSetValue [[_row, 2], 0];
+            _list lnbSetData [[_row, 0], _x];
+            _list lnbSetPicture [[_row, 0], getText (_cfg >> "picture")];
+            _list lnbSetTooltip [[_row, 0], format ["%1\n%2", _name, _x]];
+        } forEach _add;
+        [_list] call axr_fnc_cargoGrey;
+    } else {
+        {[_root, _x, _list] call ace_arsenal_fnc_addListBoxItem} forEach _add;
+    };
     if (!isNil "axr_cl_fnc_filterPanel" && {!isNil "axr_cl_unchecked"}) then {[_display, _side] call axr_cl_fnc_filterPanel};
     [_display displayCtrl _combo] call ace_arsenal_fnc_sortPanel;
-    _sig set [2, lbSize _list];
-    _sig set [3, _list lbData 0];
+    _sig set [2, call _fnc_size];
+    _sig set [3, 0 call _fnc_data];
     _ars set ["decorate", true];
 } forEach [
     [0, 13, 16, "ace_arsenal_lastSearchTextLeft", "ace_arsenal_currentLeftPanel"],

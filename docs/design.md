@@ -259,12 +259,18 @@ the config's sizeEx high (7 grid; `fn_listMetrics`), whatever font size ACE's se
 a row) goes to the panel, or to the bar when it is folded. Label and author keep their IDCs in the group, hidden.
 Sizes: `axr_textScale` (fonts, at once) and `axr_pictureScale` (values at once; the lists' pictures fill the row, and
 no command sets a row height, so `axr_checklist` gives ACE's lists a `rowHeight` that reads the setting when the
-display is created: next opening). Brushes (`fn_rowIcons`): a listbox row has one picture on each side and both are
+display is created: next opening). Symbols (`fn_rowIcons`): a listbox row has one picture on each side and both are
 taken, so they are a pool of buttons over the visible rows, placed again when list, rows or scroll position change.
 Search (`fn_searchVariants`): ACE deletes rows that do not match; a grouped model without a matching row gets one for
 its first variant that matches.
+Row text: blanks as right-hand text (`fn_rowLabels`) make the engine cut a long name off before the symbol. The lists'
+margins (`fn_rowIcons`) are in interface units, not grid: they depend on the player's interface size.
+Keyboard: hiding a controls group makes the engine hand the focus to the next control, so an item without options sent
+the arrow keys to the other list. `fn_key` makes the step itself, `fn_focus` gives the focus back to the list used
+last unless the player moved it, `fn_reveal` keeps the selected row in view when the panel shortens the list. The
+engine scrolls in whole rows (`fn_listView`).
 Grips (`axr_ui_gripW`) are see-through map controls: only a map control's pointer can be changed (`ctrlMapCursor`), it
-becomes the Eden Editor's `3DENTransformScale90` over the grip and, with the grip covering the screen, while dragging
+becomes `axr_resize` (the Eden Editor's double arrow in white) over the grip and, with the grip covering the screen, while dragging
 (`fn_dragIcon`, every frame, by mouse position). A left MouseButtonDown starts the drag, size = size at the press + the
 mouse's way, nothing changes before one grid step. `fn_tick` follows `getMousePosition` and ends at MouseButtonUp or
 `inputMouse 0` going to 0 after it was seen down; ACE's camera press is cleared while dragging. A double click

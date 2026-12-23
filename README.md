@@ -35,8 +35,8 @@ mod), multiplayer, other ACEX data mods. See the test list below.
   model), click the panel header to fold the whole panel. Stored in the profile, double-click a grip for its default
   width, "Reset layout" in the gear window puts everything back. Over the edge and while dragging, the mouse
   pointer is a double arrow.
-- A brush beside the mod icon marks items with options, its tooltip names them (setting "Brush in rows with
-  variants"); Arsenal Extended's grey model label is a setting, off by default. The search finds grouped variants.
+- A symbol (three sliders) beside the mod icon marks items with options, also in uniforms, vests and backpacks; its
+  tooltip names them (setting "Symbol in rows with options"); Arsenal Extended's grey model label is a setting, off by default. The search finds grouped variants.
 - Font size and picture size of lists and panels (settings).
 - The option panel behaves like Arsenal Extended's. Under the hood: last variant remembered
   per family, deterministic weak match (closest variant).
@@ -44,7 +44,7 @@ mod), multiplayer, other ACEX data mods. See the test list below.
 
 ## Settings (CBA, "Arsenal Extended Rework")
 
-The same settings are behind the gear button below the left tab column of the Arsenal. A change there acts in the open Arsenal
+The same settings are behind the gear button at the end of the left search bar. A change there acts in the open Arsenal
 at once and is handed to CBA (and stored in the profile) when the window or the Arsenal closes; what the server, the
 mission or `userconfig` dictates is shown locked with the reason.
 
@@ -133,7 +133,7 @@ Core is never loaded: this mod stands in for it.
 11. **BWSK scale.** With the call sign helmets loaded: time to open the Arsenal and to click a value; the
     self-test prints the time per lookup in the largest model.
 
-12. **Gear button.** Top right in the Arsenal: the window opens in the middle (the game does not draw the Arsenal
+12. **Gear button.** At the end of the left search bar: the window opens in the middle (the game does not draw the Arsenal
     behind a window of its own; the lists show each change when the window closes); after
     closing the window the same value stands in CBA's settings and survives a restart. Esc closes only the window.
 13. **Greyed values.** Mouse over a grey value: the tooltip names the option that blocks it and what to press.
@@ -166,7 +166,8 @@ The scripted test drives clicks and drags through the same handlers the mouse ru
 - a real drag: the grip follows the mouse, the drag ends when the button is let go, ACE's camera does not turn;
 - a real double click on a grip (the game reports the second press of a fast double click only as a double click);
 - clicks on a block title, the panel header, the gear button and "Reset layout" landing on the right control;
-- the tooltip of the brushes and a click on one.
+- the tooltip of the symbols in the rows and a click on one;
+- the arrow keys up and down in every list, held down as well (the tests call the function behind them).
 
 ## Offline verification
 
