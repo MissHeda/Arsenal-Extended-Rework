@@ -71,22 +71,15 @@ _right set ["list15", _display displayCtrl 15];
 _right set ["orig14", ctrlPosition (_display displayCtrl 14)];
 _right set ["orig15", ctrlPosition (_display displayCtrl 15)];
 
-// layout of the player (list widths, panel heights, folded blocks): ACE's positions as they are now are the base
+// folded blocks and panels of the player; ACE's positions as they are now are the base
 axr_layout = [profileNamespace getVariable ["axr_layout", []]] call axr_fnc_layoutClean;
 axr_ars set ["layoutDirty", false];
-axr_ars set ["drag", []];
 axr_ars set ["layoutOn", axr_enableLayout];
 private _base = createHashMap;
 {
     private _ctrl = _display displayCtrl _x;
     if (!isNull _ctrl) then {_base set [_x, ctrlPosition _ctrl]};
-} forEach [3, 4, 13, 16, 18, 41, 52, 53, 54, 5, 6, 7, 14, 15, 17, 19, 42];
-// the direction combos stand right of the sort combos, as wide (the checklist may have parked them already)
-{
-    _x params ["_dir", "_sort"];
-    private _p = _base get _sort;
-    if (!isNil "_p") then {_base set [_dir, [(_p select 0) + (_p select 2), _p select 1, _p select 2, _p select 3]]};
-} forEach [[161, 16], [171, 17]];
+} forEach [3, 4, 5, 6, 7, 8, 18, 41];
 // the gear button takes the end of the left search bar: the bar gets shorter, ACE's magnifier moves left
 private _search = _base get 41;
 private _searchBar = _base get 18;
@@ -101,36 +94,12 @@ axr_ars set ["base", _base];
 private _gear = _display ctrlCreate ["axr_ui_gear", 9990100];
 _gear ctrlSetTooltip localize "STR_axr_set_open";
 _gear ctrlAddEventHandler ["ButtonClick", {call axr_fnc_setOpen}];
-_gear ctrlAddEventHandler ["MouseEnter", {(_this select 0) ctrlSetTextColor [1, 1, 1, 1]}];
-_gear ctrlAddEventHandler ["MouseExit", {(_this select 0) ctrlSetTextColor [0.65, 0.65, 0.65, 1]}];
 axr_ars set ["gear", _gear];
-{
-    _x params ["_side", "_name"];
-    private _grip = _display ctrlCreate ["axr_ui_gripW", -1];
-    _grip ctrlShow false;
-    _grip setVariable ["axr_grip", ["w", _side]];
-    _grip ctrlSetTooltip localize "STR_axr_grip_w_tip";
-    _grip ctrlMapAnimAdd [0, 0.01, [-1e5, -1e5]];   // nothing of the map to draw there
-    ctrlMapAnimCommit _grip;
-    _grip ctrlAddEventHandler ["MouseButtonDown", {(_this select [0, 4]) call axr_fnc_layoutGrip}];
-    _grip ctrlAddEventHandler ["MouseButtonDblClick", {((_this select [0, 4]) + [true]) call axr_fnc_layoutGrip}];
-    _grip ctrlAddEventHandler ["MouseButtonUp", {axr_ars set ["drag", []]}];
-    axr_ars set [_name, _grip];
-} forEach [["left", "gripWleft"], ["right", "gripWright"]];
-private _mark = _display ctrlCreate ["axr_ui_gripMark", -1];
-_mark ctrlShow false;
-_mark ctrlEnable false;
-axr_ars set ["gripMark", _mark];
-// a drag ends where the button is let go, whatever is under the mouse then
-_display displayAddEventHandler ["MouseButtonUp", {
-    if ((_this select 1) == 0) then {axr_ars set ["drag", []]};
-    false
-}];
 // font size and row height of the lists: the rows are as high as they were when the display was created
 axr_listMetrics = nil;
 {[_x] call axr_fnc_listMetrics} forEach [13, 14, 15];
 call axr_fnc_applyScale;
-call axr_fnc_layoutWidth;
+call axr_fnc_layoutApply;
 
 // arrow keys: always in the list that was used last
 _display displayAddEventHandler ["KeyDown", {[_this select 0, _this select 1] call axr_fnc_key}];

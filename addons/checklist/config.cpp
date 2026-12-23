@@ -130,3 +130,16 @@ class ace_arsenal_display {
         };
     };
 };
+// Loadout screen (axr_fnc_loOpen): higher rows, so the pictures of a loadout can be told apart
+class ctrlControlsGroupNoScrollbars;
+class ace_arsenal_loadoutsDisplay {
+    class controls {
+        class centerBox: ctrlControlsGroupNoScrollbars {
+            class controls {
+                class contentPanel: RscListNBox {
+                    rowHeight = "([7, 10] select (missionNamespace getVariable ['axr_enableLoadouts', false] && {missionNamespace getVariable ['axr_active', false]})) * (pixelH * pixelGridNoUIScale * 0.25)";
+                };
+            };
+        };
+    };
+};

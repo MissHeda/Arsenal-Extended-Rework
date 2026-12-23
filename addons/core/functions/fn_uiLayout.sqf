@@ -21,8 +21,13 @@ private _gw = pixelW * pixelGridNoUIScale * 0.25;
 private _gh = pixelH * pixelGridNoUIScale * 0.25;
 if (!finite _gw || {!finite _gh} || {_gh <= 0} || {_gw <= 0}) exitWith {};
 
+// the list of a container keeps room for ACE's load bar between itself and the panel (axr_fnc_layoutBack places it)
+private _table = ctrlIDC _list == 15;
+private _load = [0, 6.5 * _gh] select _table;
+_st set ["below", 0];
+
 if (isNil {_st get "rec"}) exitWith {
-    _list ctrlSetPosition _orig;
+    _list ctrlSetPosition [_orig select 0, _orig select 1, _orig select 2, (_orig select 3) - _load];
     _list ctrlCommit 0;
     _group ctrlShow false;
     _group ctrlSetPosition [_orig select 0, (_orig select 1) + (_orig select 3), _orig select 2, 0];
@@ -162,16 +167,19 @@ _height = ((_orig select 3) - _listPx) / _gh;
 // more than fits: once more with room for the scroll bar, which would cover the last column
 if (!_scroll && {!_panelFolded} && {_content > _height - _barH + 0.01}) exitWith {[_side, true] call axr_fnc_uiLayout};
 _st set ["height", _height];
+_st set ["below", _height * _gh];
 if (_side == "left") then {aceax_arsenal_adjustedHeight = _height};
 
 private _x0 = _orig select 0;
 private _barY = (_orig select 1) + _listPx;
 // a selected row that was in view stays there when the panel opens and the list gets shorter: axr_fnc_reveal, over the
 // next frames, because the engine still works on the scroll position itself after a selection
-private _sel = if (ctrlIDC _list == 15) then {lnbCurSelRow _list} else {lbCurSel _list};
+private _sel = if (_table) then {lnbCurSelRow _list} else {lbCurSel _list};
 ([_list] call axr_fnc_listView) params ["_first", "_fits"];
 private _seen = _sel >= 0 && {_sel > _first - 0.5} && {_sel < _first + _fits - 0.5};
-_list ctrlSetPosition [_x0, _orig select 1, _w, _listPx];
+private _rowsPx = _listPx - _load;
+if (_table && {_rowH > 0.002} && {_rowsPx > _rowH}) then {_rowsPx = (floor (_rowsPx / _rowH + 0.01)) * _rowH};
+_list ctrlSetPosition [_x0, _orig select 1, _w, _rowsPx];
 _list ctrlCommit 0;
 if (_seen) then {_st set ["reveal", [_sel, 4]]};
 [_st] call axr_fnc_reveal;

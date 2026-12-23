@@ -28,6 +28,8 @@ axr_autoActive = createHashMap;   // filled by axr_fnc_autoApply once the settin
 axr_groupRx = "";
 axr_cacheStamp = "";
 axr_ars = createHashMap;          // state of the open Arsenal
+axr_lo = createHashMap;           // state of the open loadout screen
+axr_pictureAspect = createHashMap;
 axr_layout = [profileNamespace getVariable ["axr_layout", []]] call axr_fnc_layoutClean;   // fn_layoutClean
 axr_hasAce = isClass (configFile >> "CfgPatches" >> "ace_arsenal");
 
@@ -56,26 +58,29 @@ if (axr_hasAce) then {
     ["ace_arsenal_leftPanelFilled", {_this call axr_fnc_leftFilled}] call CBA_fnc_addEventHandler;
     ["ace_arsenal_rightPanelFilled", {_this call axr_fnc_rightFilled}] call CBA_fnc_addEventHandler;
     ["ace_arsenal_loadoutsDisplayOpened", {
+        _this call axr_fnc_loOpen;
         // the loadout screen checks items against the full list (Arsenal Extended does the same)
         if (!isNil {axr_ars get "initial"}) then {
             ace_arsenal_virtualItems = axr_ars get "initial";
             axr_ars set ["loadouts", true];
-            // ACE hid its own controls just before this event, and axr_fnc_tick rests until the screen closes
-            // (then it shows the panels again)
-            {
-                private _side = axr_ars get _x;
-                if (!isNil "_side") then {(_side get "group") ctrlShow false};
-            } forEach ["left", "right"];
-            (axr_ars getOrDefault ["gear", controlNull]) ctrlShow false;
+            call axr_fnc_hideAll;
+            call axr_fnc_rowIcons;
         };
     }] call CBA_fnc_addEventHandler;
     ["ace_arsenal_loadoutsDisplayClosed", {
+        call axr_fnc_loClose;
         if (axr_ars getOrDefault ["loadouts", false]) then {
             axr_ars set ["loadouts", false];
             // ACE updated the worn (unique) items of the full list meanwhile: collapse again from it
             [false] call axr_fnc_filterVirtual;
         };
     }] call CBA_fnc_addEventHandler;
+};
+
+if (axr_hasAce) then {
+    ["ace_arsenal_loadoutsTabChanged", {call axr_fnc_loTab}] call CBA_fnc_addEventHandler;
+    ["ace_arsenal_loadoutsListFilled", {call axr_fnc_loFilled}] call CBA_fnc_addEventHandler;
+    ["ace_arsenal_onLoadoutSave", {call axr_fnc_loSaved}] call CBA_fnc_addEventHandler;
 };
 
 // loadouts saved with texture options (CBA extended loadouts), as Arsenal Extended does
