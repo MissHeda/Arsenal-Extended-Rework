@@ -1,6 +1,6 @@
 // Phase feedback: Mia's report 2026-12-22. Sort choice that jumps back to the checklist, right side beside a wide
 // list, search for a variant that has no row of its own.
-private _opt = ["bwsk_ZO4x30I_Black", "optic_Aco"] select {isClass (configFile >> "CfgWeapons" >> _x)} select 0;
+private _opt = call axrtest_optic;
 private _rifle = ["bwsk_mcc_HK416A8_556_11_BLK_HK", "arifle_MX_F"] select {isClass (configFile >> "CfgWeapons" >> _x)} select 0;
 removeAllWeapons player;
 removeBackpack player;
@@ -177,16 +177,6 @@ if (!isNil "axr_fnc_rowIcons") then {
     private _w = axr_ars getOrDefault ["settings", displayNull];
     if (!isNull _w) then {_w closeDisplay 2};
     call axrtest_close;
-    axr_textScale = 1.3;
-    axr_pictureScale = 1.5;
-    call axrtest_open;
-    _d = call axrtest_display;
-    [2010] call _fnc_tab;
-    "68_fb_big" call axrtest_shot;
-    [2002] call _fnc_tab;
-    "69_fb_big_weapon" call axrtest_shot;
-    axr_textScale = 1;
-    axr_pictureScale = 1;
 };
 call axrtest_close;
 profileNamespace setVariable ["axr_layout", nil];

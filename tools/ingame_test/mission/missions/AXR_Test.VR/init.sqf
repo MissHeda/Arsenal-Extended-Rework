@@ -18,6 +18,20 @@ axrtest_check = {
     if (_ok) then {axrtest_pass = axrtest_pass + 1} else {axrtest_fail = axrtest_fail + 1};
     diag_log text format ["AXRTEST %1 %2 %3", ["FAIL", "PASS"] select _ok, _name, _detail];
 };
+// an optic for the test rifle that has options: BWSK Weapons 1.6.0 (2026-12-23) removed bwsk_ZO4x30I_Black
+axrtest_optic = {
+    private _rifle = ["bwsk_mcc_HK416A8_556_11_BLK_HK", "arifle_MX_F"] select {isClass (configFile >> "CfgWeapons" >> _x)} select 0;
+    private _all = (compatibleItems _rifle) select {
+        private _cfg = configFile >> "CfgWeapons" >> _x;
+        getNumber (_cfg >> "ItemInfo" >> "type") == 201 && {getNumber (_cfg >> "scope") == 2} && {
+            private _m = ["CfgWeapons", _x, false] call axr_fnc_modelOf;
+            !isNil "_m" && {((_m select 0) get "options") isNotEqualTo []}
+        }
+    };
+    if ("bwsk_ZO4x30I_Black" in _all) exitWith {"bwsk_ZO4x30I_Black"};
+    _all sort true;
+    _all param [0, "optic_Aco"]
+};
 axrtest_log = {diag_log text format ["AXRTEST %1", _this]};
 axrtest_shot = {
     sleep 0.8;
@@ -141,18 +155,13 @@ axrtest_input = {
 };
 // a real click on a control (ctrlActivate does not run handlers added with ctrlAddEventHandler)
 // a click without the mouse: what the control's ButtonClick handler runs (ctrlActivate does not run handlers added
-// with ctrlAddEventHandler); fold buttons, the gear button and the settings window's reset button
+// with ctrlAddEventHandler); fold buttons, the gear button
 axrtest_click = {
     private _c = _this;
     switch (true) do {
         case (isNull _c): {false};
         case (!isNil {_c getVariable "axr_fold"}): {isNil {[_c] call axr_fnc_uiFold}; true};
         case (_c isEqualTo (axr_ars getOrDefault ["gear", controlNull])): {isNil {call axr_fnc_setOpen}; true};
-        case (ctrlText _c == localize "STR_axr_layout_reset"): {
-            isNil {call axr_fnc_layoutReset};
-            ((ctrlParent _c) getVariable ["axr_note", controlNull]) ctrlSetText localize "STR_axr_layout_done";
-            true
-        };
         default {ctrlActivate _c; true};
     }
 };

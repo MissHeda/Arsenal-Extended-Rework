@@ -15,10 +15,4 @@ private _rec = _m select 0;
 private _key = _rec get "key";
 ["left", _rec, _cls, [1, _cfgTab, _source, _allowed getOrDefault [_key, []], _full], format ["%1|%2", _cur, _ars getOrDefault ["fgen", 0]]] call axr_fnc_uiShow;
 
-if (axr_rememberVariant && {_cls in _source}) then {
-    private _last = profileNamespace getVariable ["axr_lastVariant", createHashMap];
-    if !(_last isEqualType createHashMap) then {_last = createHashMap};
-    _last set [_key, _cls];
-    profileNamespace setVariable ["axr_lastVariant", _last];
-};
 [ace_arsenal_center] call aceax_gearinfo_fnc_applyTextureOptions;

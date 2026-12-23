@@ -3,11 +3,11 @@
  * The panel sits right below its list: a header bar with the model's name on
  * the left, its author small and grey on the right and the fold arrow, then a darker surface with the option blocks.
  * One spacing for all of it (grid units): inner margin 2 left / 2.5 right (6.5 when the panel scrolls: its bar is 5.5 wide), 2 above the first
- * and below the last block, block title 5 + 1 to its values, values 10 high with 1 between them, 3 between blocks.
- * Values fill the width: as many columns of at least 16.5 grid as fit (four in ACE's list width).
- * The list ends on a whole row (ACE's rowHeight): what is left goes to the panel, no cut row above the bar.
+ * and below the last block, block title 5 + 1 to its values, values 12 high with 1 between them, 3 between blocks.
+ * Values fill the width: as many columns of at least 19.8 grid as fit (three in ACE's list width).
+ * The list ends on a whole row (ACE's rowHeight), the panel is exactly as high as its content.
  * The panel is at most 120 grid (and at most half the list) high, the rest scrolls. Folded blocks show their title, a
- * folded panel only its header bar. Text and values grow with the settings axr_textScale / axr_pictureScale.
+ * folded panel only its header bar.
  * Arguments: 0: side <STRING>  1: room for the scroll bar <BOOL> (only the function itself, second pass)
  */
 params ["_side", ["_scroll", false]];
@@ -46,32 +46,38 @@ if (_visible) then {
 } else {
     _group ctrlShow false;
 };
-private _layout = if (axr_enableLayout) then {axr_layout} else {[] call axr_fnc_layoutClean};
+private _layout = axr_layout;
 private _i = ["left", "right"] find _side;
-private _panelFolded = axr_enableLayout && {(_layout select 2) select _i};
+private _panelFolded = (_layout select 2) select _i;
 private _foldedKeys = _layout select 1;
 private _w = _orig select 2;
 private _wg = _w / _gw;
 
 // spacing, grid units
-private _barH = 6 * axr_textScale;
+private _barH = 6;
 private _padL = 2;
 private _padR = [2.5, 6.5] select _scroll;
 private _padV = 2;
-private _titleH = 5 * axr_textScale;
+private _titleH = 5;
 private _titleGap = 1.5;
-private _cellH = (10 * axr_pictureScale) max (6 * axr_textScale);
+private _cellH = 12;
 private _gap = 1;
 private _blockGap = 3;
 private _avail = (_wg - _padL - _padR) max 10;
-private _cols = (floor ((_avail + _gap) / (16.5 * axr_pictureScale + _gap) + 0.001)) max 1;
+private _cols = (floor ((_avail + _gap) / (19.8 + _gap) + 0.001)) max 1;
 private _cellW = (_avail - (_cols - 1) * _gap) / _cols;
 
 // label and author stay hidden in the group (their IDCs are kept for scripts); the header bar shows them
 private _idcGroup = _st get "idcGroup";
 private _labelText = ctrlText (_group controlsGroupCtrl (_idcGroup + 1));
 private _authorText = ctrlText (_group controlsGroupCtrl (_idcGroup + 2));
-{(_group controlsGroupCtrl (_idcGroup + _x)) ctrlShow false} forEach [1, 2];
+// at the top and tiny: the engine counts hidden controls when it decides whether the group scrolls
+{
+    private _ctrl = _group controlsGroupCtrl (_idcGroup + _x);
+    _ctrl ctrlShow false;
+    _ctrl ctrlSetPosition [0, 0, _gw, _gh];
+    _ctrl ctrlCommit 0;
+} forEach [1, 2];
 
 private _y = _padV;
 private _lastGap = 0;
@@ -88,8 +94,8 @@ private _inset = 0.008;
     _title ctrlShow _showTitle;
     _title ctrlSetPosition [_padL * _gw - _inset, _ty, _avail * _gw, _titleH * _gh];
     _title ctrlCommit 0;
-    _fold ctrlShow (_showTitle && {axr_enableLayout});
-    _arrow ctrlShow (_showTitle && {axr_enableLayout});
+    _fold ctrlShow _showTitle;
+    _arrow ctrlShow _showTitle;
     _arrow ctrlSetAngle [[0, -90] select _folded, 0.5, 0.5];
     // ends with the line and the values; the arrow of the header bar stands exactly above it
     _arrow ctrlSetPosition [(_padL + _avail - 3.2) * _gw, _ty + 0.5 * (_titleH - 3.2) * _gh, 3.2 * _gw, 3.2 * _gh];
@@ -106,12 +112,12 @@ private _inset = 0.008;
         _edit ctrlShow _showValues;
         // the cover only stands over a text box that is shown and greyed (axr_fnc_uiRefresh)
         _cover ctrlShow (_showValues && {_cover getVariable ["axr_blocked", false]});
-        private _pos = [[0, 0, 1 * _gw, 1 * _gh], [_padL * _gw, _y * _gh, (_avail min 80) * _gw, 7 * axr_textScale * _gh]] select _showValues;
+        private _pos = [[0, 0, 1 * _gw, 1 * _gh], [_padL * _gw, _y * _gh, (_avail min 80) * _gw, 7 * _gh]] select _showValues;
         _cover ctrlSetPosition _pos;
         _cover ctrlCommit 0;
         _edit ctrlSetPosition _pos;
         _edit ctrlCommit 0;
-        if (_showValues) then {_y = _y + 7 * axr_textScale};
+        if (_showValues) then {_y = _y + 7};
     } else {
         private _col = 0;
         {
@@ -155,15 +161,15 @@ private _inset = 0.008;
 private _content = if (_panelFolded) then {0} else {((_y - _lastGap) max 0) + _padV};
 
 private _listH = (_orig select 3) / _gh;
-// a panel that would only just not fit is shown whole (15 grid more)
 private _cap = 120 min (0.5 * _listH);
+// a panel that would only just not fit is shown whole (15 grid more); only folded titles: they never scroll
 if (_barH + _content <= _cap + 15) then {_cap = _cap + 15};
-private _height = if (_panelFolded) then {_barH} else {((_barH + _content) min _cap) max (_barH + 8)};
-// the list ends on a whole row; the rest of the room goes to the panel
+private _allFolded = (_st get "blocks") findIf {!((((_x param [3, controlNull]) getVariable ["axr_fold", []]) param [1, ""]) in _foldedKeys)} < 0;
+if (_allFolded) then {_cap = 0.8 * _listH};
+// as high as its content; the list above ends on a whole row, what is left between them (less than a row) is empty
+private _height = if (_panelFolded) then {_barH} else {(_barH + _content) min _cap};
 private _rowH = ([ctrlIDC _list] call axr_fnc_listMetrics) select 2;
 private _listPx = (_orig select 3) - _height * _gh;
-if (_rowH > 0.002 && {_listPx > _rowH}) then {_listPx = (floor (_listPx / _rowH + 0.01)) * _rowH};
-_height = ((_orig select 3) - _listPx) / _gh;
 // more than fits: once more with room for the scroll bar, which would cover the last column
 if (!_scroll && {!_panelFolded} && {_content > _height - _barH + 0.01}) exitWith {[_side, true] call axr_fnc_uiLayout};
 _st set ["height", _height];
@@ -171,20 +177,23 @@ _st set ["below", _height * _gh];
 if (_side == "left") then {aceax_arsenal_adjustedHeight = _height};
 
 private _x0 = _orig select 0;
-private _barY = (_orig select 1) + _listPx;
+private _barY = (_orig select 1) + _listPx;   // the bar of the panel
 // a selected row that was in view stays there when the panel opens and the list gets shorter: axr_fnc_reveal, over the
 // next frames, because the engine still works on the scroll position itself after a selection
 private _sel = if (_table) then {lnbCurSelRow _list} else {lbCurSel _list};
 ([_list] call axr_fnc_listView) params ["_first", "_fits"];
 private _seen = _sel >= 0 && {_sel > _first - 0.5} && {_sel < _first + _fits - 0.5};
 private _rowsPx = _listPx - _load;
-if (_table && {_rowH > 0.002} && {_rowsPx > _rowH}) then {_rowsPx = (floor (_rowsPx / _rowH + 0.01)) * _rowH};
-_list ctrlSetPosition [_x0, _orig select 1, _w, _rowsPx];
-_list ctrlCommit 0;
+// a pixel more than whole rows: the engine rounds down, and one row less would shift what it scrolls to
+if (_rowH > 0.002 && {_rowsPx > _rowH}) then {_rowsPx = (floor ((_rowsPx - pixelH) / _rowH + 0.01)) * _rowH + pixelH};
+// twice: a list that held all its rows works out its scroll range with the old height at the first commit and would get
+// no scroll bar, the rows below its edge could not be reached (measured 2026-12-23, ListNBox 15)
+for "_i" from 1 to 2 do {
+    _list ctrlSetPosition [_x0, _orig select 1, _w, _rowsPx];
+    _list ctrlCommit 0;
+};
 if (_seen) then {_st set ["reveal", [_sel, 4]]};
 [_st] call axr_fnc_reveal;
-// folded: no group height, and the bar takes the rest below it as well (less than a row): only the bar is left
-if (_panelFolded) then {_barH = _height};
 // (folded it stands off screen: an empty group still draws a scroll arrow)
 _group ctrlSetPosition [[_x0, safeZoneX - 2 * _w] select _panelFolded, _barY + _barH * _gh, _w, ((_height - _barH) max 0) * _gh];
 _group ctrlCommit 0;
@@ -194,11 +203,11 @@ _chrome params [["_plate", controlNull], ["_bar", controlNull], ["_barTitle", co
 private _name = [_labelText, _authorText] select (_labelText == "");
 if (_name == "") then {_name = localize "STR_axr_panel_options"};
 private _byline = ["", _authorText] select (_labelText != "");
-private _arrowW = [0, _wg - _padL - _avail + 3.8] select axr_enableLayout;   // the arrow (3.2) and what is right of it
+private _arrowW = _wg - _padL - _avail + 3.8;   // the arrow (3.2) and what is right of it
 private _font = getText (configFile >> "axr_ui_barTitle" >> "font");
-private _nameW = if (_font == "") then {_wg * 0.6} else {(_name getTextWidth [_font, 5.5 * axr_textScale * _gh]) / _gw + 1};
-_barTitle ctrlSetFontHeight (5.5 * axr_textScale * _gh);
-_barAuthor ctrlSetFontHeight (4 * axr_textScale * _gh);
+private _nameW = if (_font == "") then {_wg * 0.6} else {(_name getTextWidth [_font, 5.5 * _gh]) / _gw + 1};
+_barTitle ctrlSetFontHeight (5.5 * _gh);
+_barAuthor ctrlSetFontHeight (4 * _gh);
 private _byW = _wg - _padL - _nameW - _arrowW - 3;
 if (_byW < 8) then {_byline = ""};
 {
@@ -220,5 +229,5 @@ _barArrow ctrlSetAngle [[0, -90] select _panelFolded, 0.5, 0.5];
 _headFold ctrlSetText "";
 {_x ctrlShow (_visible && {ctrlShown _group})} forEach [_plate, _bar, _barTitle];
 _barAuthor ctrlShow (_visible && {ctrlShown _group} && {_byline != ""});
-_barArrow ctrlShow (_visible && {ctrlShown _group} && {axr_enableLayout});
-_headFold ctrlShow (_visible && {ctrlShown _group} && {axr_enableLayout});
+_barArrow ctrlShow (_visible && {ctrlShown _group});
+_headFold ctrlShow (_visible && {ctrlShown _group});

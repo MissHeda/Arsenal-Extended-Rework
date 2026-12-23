@@ -1,7 +1,7 @@
 // Phase audit: the findings of the code audit 2026-12-22, also run against the build before (-Build) as counter-check.
 // 1 the checklist's row filter keeps the mounted attachment, 2 a model without options does not swallow its classes,
 // 3 the lookup index of a machine without interface is built by the first lookup.
-private _optic = ["bwsk_ZO4x30I_Black", "optic_Aco"] select {isClass (configFile >> "CfgWeapons" >> _x)} select 0;
+private _optic = call axrtest_optic;
 private _rifle = ["bwsk_mcc_HK416A8_556_11_BLK_HK", "arifle_MX_F"] select {isClass (configFile >> "CfgWeapons" >> _x)} select 0;
 removeAllWeapons player;
 removeHeadgear player;

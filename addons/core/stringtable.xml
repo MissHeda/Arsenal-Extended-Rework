@@ -101,21 +101,6 @@
             <English>No item that can be reached here has %1 together</English>
             <German>Kein hier erreichbarer Gegenstand hat %1 zusammen</German>
         </Key>
-        <Key ID="STR_axr_layout_done">
-            <Original>Everything is unfolded.</Original>
-            <English>Everything is unfolded.</English>
-            <German>Alles ist ausgeklappt.</German>
-        </Key>
-        <Key ID="STR_axr_layout_reset">
-            <Original>Unfold everything</Original>
-            <English>Unfold everything</English>
-            <German>Alles ausklappen</German>
-        </Key>
-        <Key ID="STR_axr_layout_reset_tip">
-            <Original>Unfolds every option block and both option panels.</Original>
-            <English>Unfolds every option block and both option panels.</English>
-            <German>Klappt alle Optionsblöcke und beide Optionsfelder aus.</German>
-        </Key>
         <Key ID="STR_axr_lo_all">
             <Original>All loadouts</Original>
             <English>All loadouts</English>
@@ -301,16 +286,6 @@
             <English>ACE self interaction to change gear in the field (sleeves, visor...) where the item's data allows it.</English>
             <German>ACE-Selbstinteraktion, um Ausrüstung im Feld umzustellen (Ärmel, Visier...), wo die Daten des Gegenstands es erlauben.</German>
         </Key>
-        <Key ID="STR_axr_set_axr_enableLayout">
-            <Original>Fold options</Original>
-            <English>Fold options</English>
-            <German>Optionen einklappen</German>
-        </Key>
-        <Key ID="STR_axr_set_axr_enableLayout_tip">
-            <Original>A click on a block title or on the header of the option panel folds it. Stored in your profile.</Original>
-            <English>A click on a block title or on the header of the option panel folds it. Stored in your profile.</English>
-            <German>Ein Klick auf einen Blocktitel oder den Kopf des Optionsfelds klappt ein. Wird im Profil gespeichert.</German>
-        </Key>
         <Key ID="STR_axr_set_axr_enableLoadouts">
             <Original>Loadout screen with categories</Original>
             <English>Loadout screen with categories</English>
@@ -331,26 +306,6 @@
             <English>Optics, rail, muzzle and bipod variants become one row with buttons below the list.</English>
             <German>Varianten von Optik, Schiene, Mündung und Zweibein werden eine Zeile mit Knöpfen unter der Liste.</German>
         </Key>
-        <Key ID="STR_axr_set_axr_pictureScale">
-            <Original>Picture size</Original>
-            <English>Picture size</English>
-            <German>Bildgröße</German>
-        </Key>
-        <Key ID="STR_axr_set_axr_pictureScale_tip">
-            <Original>Size of the pictures in the lists and in the option panels. The lists change the next time the Arsenal opens.</Original>
-            <English>Size of the pictures in the lists and in the option panels. The lists change the next time the Arsenal opens.</English>
-            <German>Größe der Bilder in den Listen und in den Optionsfeldern. Die Listen ändern sich beim nächsten Öffnen des Arsenals.</German>
-        </Key>
-        <Key ID="STR_axr_set_axr_rememberVariant">
-            <Original>Remember the last variant per family</Original>
-            <English>Remember the last variant per family</English>
-            <German>Letzte Variante pro Familie merken</German>
-        </Key>
-        <Key ID="STR_axr_set_axr_rememberVariant_tip">
-            <Original>The list shows the variant you picked last time instead of the first one.</Original>
-            <English>The list shows the variant you picked last time instead of the first one.</English>
-            <German>Die Liste zeigt die zuletzt gewählte Variante statt der ersten.</German>
-        </Key>
         <Key ID="STR_axr_set_axr_rowIcon">
             <Original>Mark on items with options</Original>
             <English>Mark on items with options</English>
@@ -370,16 +325,6 @@
             <Original>Shows the label of the model in grey to the right of every row that has variants, as Arsenal Extended does.</Original>
             <English>Shows the label of the model in grey to the right of every row that has variants, as Arsenal Extended does.</English>
             <German>Zeigt rechts in jeder Zeile mit Varianten grau das Label des Modells, wie Arsenal Extended.</German>
-        </Key>
-        <Key ID="STR_axr_set_axr_textScale">
-            <Original>Font size</Original>
-            <English>Font size</English>
-            <German>Schriftgröße</German>
-        </Key>
-        <Key ID="STR_axr_set_axr_textScale_tip">
-            <Original>Font size of the lists and the option panels, on top of ACE's own font setting.</Original>
-            <English>Font size of the lists and the option panels, on top of ACE's own font setting.</English>
-            <German>Schriftgröße der Listen und der Optionsfelder, zusätzlich zu ACEs eigener Schrifteinstellung.</German>
         </Key>
         <Key ID="STR_axr_set_broad">
             <Original>Not applied: this pattern takes about %1 classes out of their groups, each would get a row of its own and the game can freeze for a long time. Press Enter in the box again to apply it anyway.</Original>

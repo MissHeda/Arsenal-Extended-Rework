@@ -6,7 +6,7 @@
  * is then in force again.
  * Arguments: 0: setting to leave pending <STRING> (optional)
  */
-params [["_keep", ""]];
+params [["_keep", "", [""]]];
 if (isNil "axr_setPending" || {isNil "cba_settings_fnc_set"}) exitWith {};
 private _pending = axr_setPending;
 axr_setPending = createHashMap;

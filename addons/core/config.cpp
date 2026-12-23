@@ -77,10 +77,8 @@ class CfgFunctions {
             class cargoGrey {};
             class listView {};
             class reveal {};
-            class applyScale {};
             class searchVariants {};
             class listMetrics {};
-            class layoutReset {};
             class blocker {};
             // loadout screen
             class loOpen {};
@@ -332,7 +330,7 @@ class axr_ui_mark: RscPicture {
     y = 0;
     w = GWS(3.5);
     h = GHS(3.5);
-    colorText[] = {1, 1, 1, 1};
+    colorText[] = {1, 1, 1, 0.55};
 };
 
 // gear button: at the end of the left search bar, as big as ACE's magnifier, which stands left of it

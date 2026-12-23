@@ -24,8 +24,8 @@ if (is3DEN && {!isNil "ace_arsenal_center"} && {!isNil "aceax_arsenal_edenEntity
     };
 };
 
-call axr_fnc_setFlush;   // the settings window closes with the Arsenal: CBA gets its changes
-// the layout goes to the profile once, not on every step of a drag
+[] call axr_fnc_setFlush;   // the settings window closes with the Arsenal: CBA gets its changes
+// folded options go to the profile once
 if (_ars getOrDefault ["layoutDirty", false]) then {
     profileNamespace setVariable ["axr_layout", axr_layout];
     saveProfileNamespace;

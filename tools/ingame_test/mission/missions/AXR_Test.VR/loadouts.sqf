@@ -120,6 +120,9 @@ sleep 0.3;
 ["delete"] call axr_fnc_loEdit;
 ["Foot" in (axr_lo get "cats"), "first click on delete only asks"] call axrtest_check;
 "82_lo_sure" call axrtest_shot;
+// the picture may take longer than the four seconds the question stands: ask again
+(axr_lo) set ["sure", -1];
+["delete"] call axr_fnc_loEdit;
 ["delete"] call axr_fnc_loEdit;
 sleep 0.5;
 [!("Foot" in (axr_lo get "cats")) && {"Medic" call _fnc_of == ""} && {"Medic" in (call _fnc_shown)}, "second click deletes it, the loadouts stay", str (call _fnc_shown)] call axrtest_check;

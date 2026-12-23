@@ -30,18 +30,15 @@ mod), multiplayer, other ACEX data mods. See the test list below.
   `CfgAxrTokens`, and item type, armour, capacity, magazines and muzzles must be equal (model file and mass may
   differ: most mods ship one p3d per colour).
 - Mod checklist and "sort by mod" (moved here from BWSK Gear).
-- Fold (setting "Fold options"): click a block title to fold that option away (remembered by option name, for every
-  model), click the panel header to fold the whole panel. Stored in the profile; "Unfold everything" in the gear
-  window opens all of it again.
+- Fold: click a block title to fold that option away (remembered by option name, for every
+  model), click the panel header to fold the whole panel. Stored in the profile.
 - Both sides of the Arsenal end at the same height; the load bar of a container stands above the option panel
   with the space used in per cent.
 - A small white corner on the picture shows which items have options, also in uniforms, vests and backpacks (setting "Mark on
   items with options"); Arsenal Extended's grey model label is a setting, off by default. The search finds grouped variants.
 - Loadout screen with categories of your own on the left and the loadouts on the right (setting "Loadout screen with categories"): new, rename, delete, a
   category field per loadout, search at the top. ACE's saved loadouts are not changed.
-- Font size and picture size of lists and panels (settings).
-- The option panel behaves like Arsenal Extended's. Under the hood: last variant remembered
-  per family, deterministic weak match (closest variant).
+- The option panel behaves like Arsenal Extended's. Under the hood: deterministic weak match (closest variant).
 - Intended differences in behaviour, with names: [docs/compat.md](docs/compat.md). Design: [docs/design.md](docs/design.md).
 
 ## Settings (CBA, "Arsenal Extended Rework")
@@ -50,8 +47,8 @@ The same settings are behind the gear button at the end of the left search bar. 
 at once and is handed to CBA (and stored in the profile) when the window or the Arsenal closes; what the server, the
 mission or `userconfig` dictates is shown locked with the reason.
 
-Every feature has a switch: option panel, right panel, container groups, mod checklist, remember variant,
-fold options, loadout screen, auto-detection, in-game menu, debug timings. Two blacklists take class names with wildcards
+Every feature has a switch: option panel, right panel, container groups, mod checklist,
+loadout screen, auto-detection, in-game menu, debug timings. Two blacklists take class names with wildcards
 (`*` any text, `?` one character, comma separated):
 
 - **exclude from auto-detection**: `ACE_Flag_*, *_tna_F`

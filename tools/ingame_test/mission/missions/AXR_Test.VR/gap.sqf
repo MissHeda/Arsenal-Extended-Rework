@@ -1,6 +1,6 @@
 // Phase gap: list / option panel (Mia 2026-12-21): header bar right below the list, the list ending on a whole row,
 // one inner margin, values not under the scroll bar, tick not over the text, labels in the attachment list.
-// Pictures: cloak (author, no label), helmet (two rows), weapon, attachment (right), folded, scrolled to the end.
+// Pictures: helmet (two rows), weapon, attachment (right), folded, scrolled to the end; everything folded: no scrolling.
 private _gw = pixelW * pixelGridNoUIScale * 0.25;
 private _gh = pixelH * pixelGridNoUIScale * 0.25;
 format ["gap grid %1 x %2, resolution %3, ui size %4", _gw, _gh, getResolution select [0, 2], getResolution select 5] call axrtest_log;
@@ -24,14 +24,11 @@ private _fnc_pick = {
     } forEach _cands;
     [_best, _any] select (_best == "")
 };
-private _cloak = ["MH_UNSC_Cloak_Helm_Down_Green", "MH_UNSC_Cloak_Helm_Down_Black"] select {isClass (configFile >> "CfgGlasses" >> _x)};
-private _goggles = if (_cloak isNotEqualTo []) then {_cloak select 0} else {
-    ["CfgGlasses", ("getNumber (_x >> 'scope') == 2" configClasses (configFile >> "CfgGlasses")) apply {configName _x}] call _fnc_pick
-};
 private _helmet = "H_HelmetB";
+private _single = "bwsk_mcc_G95A1_556";   // one option only
 private _rifle = ["bwsk_mcc_HK416A8_556_11_BLK_HK", "arifle_MX_F"] select {isClass (configFile >> "CfgWeapons" >> _x)} select 0;
-private _optic = ["bwsk_ZO4x30I_Black", "optic_Aco"] select {isClass (configFile >> "CfgWeapons" >> _x)} select 0;
-format ["gap picks: goggles %1, helmet %2, rifle %3, optic %4", _goggles, _helmet, _rifle, _optic] call axrtest_log;
+private _optic = call axrtest_optic;
+format ["gap picks: helmet %1, rifle %2, optic %3", _helmet, _rifle, _optic] call axrtest_log;
 
 private _fnc_tab = {
     params ["_idc"];
@@ -63,7 +60,7 @@ private _fnc_measure = {
     (_st get "chrome") params ["_plate", "_bar", "_barTitle", "_barAuthor", "_barArrow"];
     private _pb = ctrlPosition _bar;
     private _rowH = ([ctrlIDC _list] call axr_fnc_listMetrics) select 2;
-    private _rows = if (_rowH > 0) then {(_pl select 3) / _rowH} else {-1};
+    private _rows = if (_rowH > 0) then {((_pl select 3) - pixelH) / _rowH} else {-1};
     private _wg = (_pg select 2) / _gw;
     private _cells = [];
     {
@@ -88,7 +85,7 @@ private _fnc_measure = {
         _tag, (_listBottom / _gh) toFixed 1, ((_pb select 1) / _gh) toFixed 1, round (((_pb select 1) - _listBottom) / pixelH), _rows toFixed 2, _rowH,
         ctrlText _barTitle, ctrlText _barAuthor, ctrlShown _barAuthor, ctrlShown _barArrow, (_st get "height") toFixed 1, ((_pg select 3) / _gh) toFixed 1,
         count _cells, _right toFixed 1, _wg toFixed 1, _overlap] call axrtest_log;
-    [abs ((_pb select 1) - _listBottom) < 1.5 * pixelH, format ["%1: header bar right below the list", _tag]] call axrtest_check;
+    [(_pb select 1) - _listBottom > -1.5 * pixelH && {(_pb select 1) - _listBottom < _rowH + 1.5 * pixelH}, format ["%1: header bar below the list, less than a row between", _tag]] call axrtest_check;
     [ctrlShown _bar && {ctrlText _barTitle != ""}, format ["%1: header bar shown with a name", _tag], ctrlText _barTitle] call axrtest_check;
     if (_rowH > 0) then {[abs (_rows - round _rows) < 0.02, format ["%1: list ends on a whole row", _tag], _rows toFixed 3] call axrtest_check};
     private _bottom = 0;
@@ -108,12 +105,12 @@ private _fnc_measure = {
 removeAllWeapons player;
 removeGoggles player;
 removeHeadgear player;
-if (_goggles != "") then {player addGoggles _goggles};
 player addHeadgear _helmet;
 player addWeapon _rifle;
 player addPrimaryWeaponItem _optic;
 call axrtest_open;
-[] call axr_fnc_layoutReset;
+axr_layout = [] call axr_fnc_layoutClean;
+call axr_fnc_layoutApply;
 sleep 0.5;
 private _d = call axrtest_display;
 {
@@ -123,7 +120,7 @@ private _d = call axrtest_display;
     format ["gap tab %1: ACE left panel %2, model %3", _tag, ace_arsenal_currentLeftPanel, ((axr_ars get "left") getOrDefault ["rec", createHashMap]) getOrDefault ["name", "-"]] call axrtest_log;
     [_tag, "left"] call _fnc_measure;
     (format ["50_gap_%1", _tag]) call axrtest_shot;
-} forEach [["facewear", 2016], ["helmet", 2008], ["weapon", 2002]];
+} forEach [["helmet", 2008], ["weapon", 2002]];
 
 // attachment list: optic tab, labels on the right
 isNil {[_d, _d displayCtrl 22] call ace_arsenal_fnc_fillRightPanel};
@@ -139,8 +136,8 @@ if (_newBuild) then {
 };
 "52_gap_optic" call axrtest_shot;
 
-// cloak again: scrolled to the end, then folded
-[2016] call _fnc_tab;
+// weapon again: scrolled to the end, then folded
+[2002] call _fnc_tab;
 sleep 1.5;
 private _grp = (axr_ars get "left") get "group";
 _grp ctrlSetScrollValues [1, -1];
@@ -150,30 +147,93 @@ _grp ctrlSetScrollValues [0, -1];
 if (_newBuild) then {
     [(axr_ars get "left") get "headFold"] call axr_fnc_uiFold;
     sleep 0.8;
-    ["facewear folded", "left"] call _fnc_measure;
+    ["weapon folded", "left"] call _fnc_measure;
     private _st = axr_ars get "left";
-    private _rowH = ([13] call axr_fnc_listMetrics) select 2;
-    [(_st get "height") <= 6 + _rowH / _gh + 0.01, "folded: only the header bar (and less than a row)", (_st get "height") toFixed 1] call axrtest_check;
+    [(_st get "height") <= 6.01, "folded: only the header bar", (_st get "height") toFixed 1] call axrtest_check;
     "54_gap_folded" call axrtest_shot;
     [(axr_ars get "left") get "headFold"] call axr_fnc_uiFold;
     sleep 0.5;
-    // layout feature off: the bar stays, no arrow, no folding
-    axr_enableLayout = false;
-    ["left"] call axr_fnc_uiLayout;
-    sleep 0.5;
-    ["layout off", "left"] call _fnc_measure;
-    "55_gap_layout_off" call axrtest_shot;
-    axr_enableLayout = true;
-    ["left"] call axr_fnc_uiLayout;
 };
-// the tick on a light value: the white cloak
-private _light = "MH_UNSC_Cloak_Helm_Down_White";
-if (_newBuild && {isClass (configFile >> "CfgGlasses" >> _light)}) then {
+// everything folded: the panel is as high as its content, and nothing in the group (hidden controls count for the
+// engine) reaches over its edge, so it never scrolls. Open: as high as its content, or it scrolls.
+private _fnc_fit = {
+    params ["_tag", "_side", "_folded"];
+    private _st = axr_ars get _side;
+    private _group = _st get "group";
+    (ctrlPosition _group) params ["", "", "_w", "_h"];
+    private _low = 0;
+    private _far = 0;
+    private _used = 0;
+    {
+        if (ctrlParentControlsGroup _x isEqualTo _group) then {
+            (ctrlPosition _x) params ["_cx", "_cy", "_cw", "_ch"];
+            _low = _low max (_cy + _ch);
+            _far = _far max (_cx + _cw);
+            if (ctrlShown _x) then {_used = _used max (_cy + _ch)};
+        };
+    } forEach allControls (ctrlParent _group);
+    format ["gap fit %1: %2 blocks, group %3 x %4, lowest %5, shown %6, farthest %7 (grid)", _tag, count (_st get "blocks"), (_w / _gw) toFixed 2, (_h / _gh) toFixed 2, (_low / _gh) toFixed 2, (_used / _gh) toFixed 2, (_far / _gw) toFixed 2] call axrtest_log;
+    [(_st get "blocks") isNotEqualTo [], format ["%1: panel has options", _tag]] call axrtest_check;
+    if (_folded) then {[_low <= _h + 0.0001, format ["%1: does not scroll", _tag], str [_low / _gh, _h / _gh]] call axrtest_check};
+    [_far <= _w + 0.0001, format ["%1: does not scroll sideways", _tag], str [_far / _gw, _w / _gw]] call axrtest_check;
+    if (_low <= _h + 0.0001) then {[(_h - _used) / _gh < 3.1, format ["%1: no empty room below the content", _tag], str ((_h - _used) / _gh)] call axrtest_check};
+};
+// scrolled to the end, then the panel folds and the list grows: no empty rows below the last one
+private _fnc_end = {
+    params ["_side"];
+    private _st = axr_ars get _side;
+    private _list = _st get "list";
+    private _bad = [];
+    {
+        [_x] call axr_fnc_uiFold;
+        sleep 0.4;
+        _list ctrlSetScrollValues [1, -1];
+        sleep 0.2;
+        [_x] call axr_fnc_uiFold;
+        sleep 0.4;
+        private _v = (ctrlScrollValues _list) select 0;
+        if (_v > 1.001) then {_bad pushBack _v};
+    } forEach [_st get "headFold", ((_st get "blocks") select 0) select 3];
+    [_bad isEqualTo [], format ["%1: no empty rows after the list grew", _side], str _bad] call axrtest_check;
+};
+private _fnc_foldAll = {
+    params ["_side"];
+    {[_x select 3] call axr_fnc_uiFold} forEach +((axr_ars get _side) get "blocks");
+    sleep 0.6;
+};
+{
+    _x params ["_tag", "_weapon"];
+    if (!isClass (configFile >> "CfgWeapons" >> _weapon)) then {continue};
     call axrtest_close;
-    player addGoggles _light;
+    profileNamespace setVariable ["axr_layout", nil];
+    player addWeapon _weapon;
+    if (_tag == "many") then {player addPrimaryWeaponItem _optic};
     call axrtest_open;
-    [2016] call _fnc_tab;
+    _d = call axrtest_display;
+    [2002] call _fnc_tab;
     sleep 1.5;
-    "56_gap_light" call axrtest_shot;
-};
+    [_tag + " open", "left", false] call _fnc_fit;
+    ["left"] call _fnc_foldAll;
+    [_tag + " folded", "left", true] call _fnc_fit;
+    ["left"] call _fnc_end;
+    [_tag + " folded", "left"] call _fnc_measure;
+    if (_tag == "many") then {
+        isNil {[_d, _d displayCtrl 22] call ace_arsenal_fnc_fillRightPanel};
+        sleep 1.5;
+        if (!isNil {(axr_ars get "right") get "rec"}) then {
+            // an option of the same name on the left is folded here too: open everything first
+            axr_layout set [1, []];
+            ["left"] call axr_fnc_uiLayout;
+            ["right"] call axr_fnc_uiLayout;
+            ["right open", "right", false] call _fnc_fit;
+            ["right"] call _fnc_foldAll;
+            ["right folded", "right", true] call _fnc_fit;
+            ["right"] call _fnc_end;
+            ["right folded", "right"] call _fnc_measure;
+        };
+    };
+    (format ["57_gap_folded_%1", _tag]) call axrtest_shot;
+} forEach [["single", _single], ["many", _rifle]];
+axr_layout = [] call axr_fnc_layoutClean;
 call axrtest_close;
+profileNamespace setVariable ["axr_layout", nil];

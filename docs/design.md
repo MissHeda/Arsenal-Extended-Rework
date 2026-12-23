@@ -225,10 +225,14 @@ Dump: `[] call axr_fnc_dumpAuto` writes every family to the RPT and the clipboar
 
 `axr_enableArsenal` (left option panel), `axr_enableRightPanel`, `axr_enableContainerGroups`,
 `axr_enableAuto`, `axr_enableChecklist`, `axr_enableIngame`, `axr_blacklistAuto` (wildcards, excluded from
-detection), `axr_blacklistGroup` (wildcards, never grouped at all), `axr_rememberVariant`, `axr_rowLabel` (grey model label in the list rows, as ACEX),
+detection), `axr_blacklistGroup` (wildcards, never grouped at all), `axr_rowLabel` (grey model label in the list rows, as ACEX),
 `axr_debug`. Wildcards: `*` and `?`, comma or space separated, case-insensitive.
 
-`axr_enableLayout` (folding, see "Layout" below), `axr_enableLoadouts` (loadout screen, see below).
+`axr_enableLoadouts` (loadout screen, see below).
+
+Removed 2026-12-23 (Mia): `axr_rememberVariant`, `axr_textScale`, `axr_pictureScale`, `axr_enableLayout` and the button
+"Unfold everything". Folding is always there, pictures are 120 %, text 100 %, nothing is remembered; values CBA still
+holds for them, and `profileNamespace "axr_lastVariant"`, are ignored.
 
 ACEX has no CBA settings (checked in its source), so there are none to keep.
 
@@ -247,18 +251,19 @@ hides and lays out, nothing is rebuilt. Folded options are keyed by option name 
 Panel (rework 2026-12-22, Mia: "schöner und ordentlich"): a header bar, a shade darker than the panel, right
 below the list, on the display, so it does not scroll: the model's label on the left (else its author, else
 "Options"), the author small and grey on the right when the label is there and room is left, the fold arrow (down /
-right) when the layout feature is on; the whole bar folds (no height grip any more, the height follows the content). Below it a darker surface
+right); the whole bar folds (no height grip any more, the height follows the content). Below it a darker surface
 (`axr_ui_plate`) down to the weight bar. One spacing: margins 2 left / 2.5 right (6.5 when it scrolls, clear of the scroll bar) / 2 top and bottom,
-block title 5 (font 4.5, grey, a line below, the header's arrow on the right) + 1.5, values 10 high with 1 between, 3 between blocks; as many columns of at least
-16.5 grid as fit. The tick (white on a dark square, for light values) is a small mark in a value's top left corner, above the letters of a centred text. Each value has a thin outline (`axr_ui_frame`), bright around the chosen one. The
+block title 5 (font 4.5, grey, a line below, the header's arrow on the right) + 1.5, values 12 high with 1 between, 3 between blocks; as many columns of at least
+19.8 grid as fit. The tick (white on a dark square, for light values) is a small mark in a value's top left corner, above the letters of a centred text. Each value has a thin outline (`axr_ui_frame`), bright around the chosen one. The
 value's text is its own control (`axr_ui_cellText`); the button keeps the text for scripts but draws it invisibly.
 A value without picture (or with a missing one) gets a plain dark texture. The list ends on a whole row: a row is
-the config's sizeEx high (7 grid; `fn_listMetrics`), whatever font size ACE's setting gives the list at opening
-(4.5 grid by default, `ctrlFontHeight`; used to measure whether name and label fit). The rest of the room (less than
-a row) goes to the panel, or to the bar when it is folded. Label and author keep their IDCs in the group, hidden.
-Sizes: `axr_textScale` (fonts, at once) and `axr_pictureScale` (values at once; the lists' pictures fill the row, and
-no command sets a row height, so `axr_checklist` gives ACE's lists a `rowHeight` that reads the setting when the
-display is created: next opening). Marks (`fn_rowIcons`): a listbox draws nothing
+8.4 grid high in whole pixels (`rowHeight` from `axr_checklist`, ACE's own is 7; `fn_listMetrics`). The engine rounds a
+row to pixels, so other values let marks and scroll position drift; the list gets one pixel more than its rows, else the
+engine counts one row less. This holds, whatever font size ACE's setting gives the list at opening
+(4.5 grid by default, `ctrlFontHeight`; used to measure whether name and label fit). The panel is
+exactly as high as its content; the rest (less than a row) stays empty between list and bar. With only folded titles it
+never scrolls. The engine counts hidden controls when it decides about scrolling. Label and author keep their IDCs in the group, hidden.
+Marks (`fn_rowIcons`): a listbox draws nothing
 over its pictures, so they are a pool of disabled pictures in the top right corner of each item picture (as wide as its
 texture: `getTextureInfo`), placed again when list, rows or scroll position change. No tooltip, no mouse.
 Search (`fn_searchVariants`): ACE deletes rows that do not match; a grouped model without a matching row gets one for
@@ -293,7 +298,7 @@ than 10,000 grouped classes of a tab of `ace_arsenal_configItems` (estimate from
 for a second Enter (`fn_setText`, `fn_setBroad`); switching the left grouping or auto-grouping off asks for a second
 click on the same measure. Texture options: one search for an item that has every value `requires[]` names.
 What is filled again: the left list (and with it the right one) only when its grouping is or was on and grouping,
-remembered variant, auto-detection or a blacklist changed; the checklist switch fills only ACE's sort menus; the
+auto-detection or a blacklist changed; the checklist switch fills only ACE's sort menus; the
 right-list switches only the right list. Switching the left grouping off asks for a second click above 10,000
 classes in a tab. The hint search also takes other values of the hovered option as steps on the way, and a jump
 to a near variant counts as many lookups as `axr_fnc_find` tries (every value of every other option).

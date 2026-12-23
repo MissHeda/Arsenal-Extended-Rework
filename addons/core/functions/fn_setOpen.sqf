@@ -17,20 +17,18 @@ private _gh = pixelH * pixelGridNoUIScale * 0.25;
 // free width between the lists (each 93 grid wide); narrow screens: at least 130, over the lists if need be
 private _w = ((safeZoneW / _gw - 190) min 170) max 130;
 
-// [section], [setting, text box] or ["#reset"] (button, not a setting); order and sections as in CBA's menu (fn_settings)
+// [section] or [setting, text box]; order and sections as in CBA's menu (fn_settings)
 private _plan = [
     ["STR_axr_sub_arsenal"],
     ["axr_enableArsenal", false], ["axr_enableRightPanel", false], ["axr_enableContainerGroups", false],
-    ["axr_rememberVariant", false], ["axr_rowIcon", false], ["axr_rowLabel", false],
-    ["axr_textScale", false, 0.7, 1.5], ["axr_pictureScale", false, 0.7, 2], ["axr_enableChecklist", false],
-    ["axr_enableLayout", false], ["#reset"], ["axr_enableLoadouts", false],
+    ["axr_rowIcon", false], ["axr_rowLabel", false], ["axr_enableChecklist", false], ["axr_enableLoadouts", false],
     ["STR_axr_sub_auto"],
     ["axr_enableAuto", false], ["axr_blacklistAuto", true], ["axr_blacklistGroup", true],
     ["STR_axr_sub_other"],
     ["axr_enableIngame", false], ["axr_debug", false]
 ];
 private _content = 1;
-{_content = _content + (if (count _x == 1) then {8} else {[7, 14] select (_x select 1)})} forEach _plan;   // "#reset": 8
+{_content = _content + (if (count _x == 1) then {8} else {[7, 14] select (_x select 1)})} forEach _plan;
 private _h = (_content + 26) min (safeZoneH / _gh - 4);
 private _x0 = 0.5 - _w * _gw / 2;
 private _y0 = safeZoneY + (safeZoneH - _h * _gh) / 2;
@@ -58,21 +56,7 @@ _group ctrlCommit 0;
 private _rows = [];
 private _y = 1;
 {
-    _x params ["_name", ["_isText", false], ["_min", 0], ["_max", 0]];
-    if (_name == "#reset") then {
-        // unfolds everything (axr_fnc_layoutReset); not in axr_rows (fn_setRefresh)
-        private _reset = ["axr_ui_setClose", [10 * _gw, (_y + 0.5) * _gh, (_w - 16) min 60, 6.5], _group] call _fnc_ctrl;
-        _reset ctrlSetText localize "STR_axr_layout_reset";
-        _reset ctrlSetTooltip localize "STR_axr_layout_reset_tip";
-        _reset ctrlAddEventHandler ["ButtonClick", {
-            params ["_reset"];
-            call axr_fnc_layoutReset;
-            private _note = (ctrlParent _reset) getVariable ["axr_note", controlNull];
-            _note ctrlSetText localize "STR_axr_layout_done";
-        }];
-        _y = _y + 8;
-        continue;
-    };
+    _x params ["_name", ["_isText", false]];
     if (count _x == 1) then {
         private _title = ["axr_ui_setTitle", [2 * _gw, _y * _gh, _w - 8, 7], _group] call _fnc_ctrl;
         _title ctrlSetText localize _name;
@@ -86,25 +70,6 @@ private _y = 1;
             _group
         ] call _fnc_ctrl;
         _label setVariable ["axr_name", _name];
-        if (_max > 0) then {
-            // a size in steps of 10 %; the label shows the value (axr_fnc_setRefresh)
-            _label ctrlEnable false;
-            _label ctrlSetPosition [18 * _gw, _y * _gh, (_w - 24) * _gw, 6.5 * _gh];
-            _label ctrlCommit 0;
-            {
-                _x params ["_sign", "_step", "_bx"];
-                private _b = ["axr_ui_setClose", [_bx * _gw, (_y + 0.25) * _gh, 6, 6], _group] call _fnc_ctrl;
-                _b ctrlSetText _sign;
-                _b setVariable ["axr_step", [_name, _step, _min, _max]];
-                _b ctrlAddEventHandler ["ButtonClick", {
-                    params ["_b"];
-                    (_b getVariable "axr_step") params ["_name", "_step", "_min", "_max"];
-                    private _new = (round (10 * ((missionNamespace getVariable _name) + _step))) / 10;
-                    [_name, (_new max _min) min _max] call axr_fnc_setWrite;
-                    [ctrlParent _b] call axr_fnc_setRefresh;
-                }];
-            } forEach [["-", -0.1, 3], ["+", 0.1, 10]];
-        } else {
         if (_isText) then {
             _edit = ["axr_ui_setEdit", [3 * _gw, (_y + 6.5) * _gh, _w - 10, 6], _group] call _fnc_ctrl;
             _edit setVariable ["axr_name", _name];
@@ -138,7 +103,6 @@ private _y = 1;
                 [ctrlParent _label, _name, !(missionNamespace getVariable [_name, false])] call axr_fnc_setToggle;
             }];
         };
-        };
         _rows pushBack [_name, _check, _edit, _label];
         _y = _y + ([7, 14] select _isText);
     };
@@ -164,7 +128,7 @@ _display displayAddEventHandler ["Unload", {
         _x params ["_name", "", "_edit"];
         if (!isNull _edit && {_edit getVariable ["axr_focus", false]}) then {[_display, _name, ctrlText _edit, "close"] call axr_fnc_setText};
     } forEach (_display getVariable ["axr_rows", []]);
-    call axr_fnc_setFlush;
+    [] call axr_fnc_setFlush;   // [] : a call without arguments would hand on the display
 }];
 [_display] call axr_fnc_setRefresh;
 ctrlSetFocus _close;

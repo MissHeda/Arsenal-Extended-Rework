@@ -47,12 +47,6 @@ if ((_st get "mode") == "att") exitWith {
     _list lbSetPicture [_i, _picture];
     [_list, _i] call ace_arsenal_fnc_onSelChangedRight;
     _st set ["sig", ""];
-    if (axr_rememberVariant) then {
-        private _last = profileNamespace getVariable ["axr_lastVariant", createHashMap];
-        if !(_last isEqualType createHashMap) then {_last = createHashMap};
-        _last set [_key, _target];
-        profileNamespace setVariable ["axr_lastVariant", _last];
-    };
     ["axr_variantChanged", [_unit, _root, _rec get "name", _target, "attachment"]] call CBA_fnc_localEvent;
 };
 

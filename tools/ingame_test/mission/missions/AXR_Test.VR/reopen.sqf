@@ -7,6 +7,12 @@ private _slice = uiNamespace getVariable ["axrtest_slice", [0, 1000]];
 if ((_slice select 0) == 0) then {
 private _expect = profileNamespace getVariable "axrtest_expect";
 [!isNil "_expect", "phase main left a layout to compare with"] call axrtest_check;
+private _label = profileNamespace getVariable "axrtest_label";
+[!isNil "_label" && {axr_rowLabel isEqualTo _label}, "a changed setting survives the restart (window closed)", str [axr_rowLabel]] call axrtest_check;
+[axr_enableContainerGroups isEqualTo false, "a changed setting survives the restart (Arsenal closed)"] call axrtest_check;
+[isNil "axr_textScale" && {isNil "axr_enableLayout"}, "stored values of removed settings do nothing"] call axrtest_check;
+["axr_rowLabel", false, 0, (["axr_rowLabel"] call axr_fnc_setSource) select 0, true] call cba_settings_fnc_set;
+["axr_enableContainerGroups", true, 0, (["axr_rowLabel"] call axr_fnc_setSource) select 0, true] call cba_settings_fnc_set;
 [call axrtest_open, "arsenal opens"] call axrtest_check;
 private _d = call axrtest_display;
 if (!isNil "_expect") then {
@@ -41,7 +47,7 @@ private _att = _infos select {(toLowerANSI getText (_x >> "model")) find "bwsk_a
 private _models = createHashMap;
 {(_models getOrDefault [toLowerANSI getText (_x >> "model"), [], true]) pushBack configName _x} forEach _att;
 format ["attachment entries %1 in %2 models", count _att, count _models] call axrtest_log;
-[[count _att, count _models] in [[416, 100], [419, 100], [397, 81]], "BWSK has 419 (1.5.7) / 416 (1.5.8) attachment entries in 100 models, or 397 in 81 (since 2026-12-22, models with one variant left out)", format ["%1 / %2", count _att, count _models]] call axrtest_check;
+[[count _att, count _models] in [[416, 100], [419, 100], [397, 81], [190, 47]], "BWSK has 419 (1.5.7) / 416 (1.5.8) attachment entries in 100 models, or 397 in 81 (since 2026-12-22, models with one variant left out), or 190 in 47 (1.6.0)", format ["%1 / %2", count _att, count _models]] call axrtest_check;
 
 private _wrong = [];
 {

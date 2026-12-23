@@ -108,12 +108,12 @@ private _titleBase = _st get "titleBase";
 private _valueBase = _st get "valueBase";
 private _overflow = _st get "overflowBase";
 private _focusVar = ["ace_arsenal_rightSearchbarFocus", "ace_arsenal_leftSearchbarFocus"] select _isLeft;
-// a label wider than the narrowest value (axr_fnc_uiLayout: at least 16.5 grid) is set in a smaller font instead of
+// a label wider than the narrowest value (axr_fnc_uiLayout: at least 19.8 grid) is set in a smaller font instead of
 // running into the next value
 private _font = getText (configFile >> "axr_ui_cellText" >> "font");
 if (_font == "") then {_font = getText (configFile >> "RscText" >> "font")};
-private _fontSize = 5 * axr_textScale * pixelH * pixelGridNoUIScale * 0.25;
-private _fitWidth = 15.5 * axr_pictureScale * pixelW * pixelGridNoUIScale * 0.25;
+private _fontSize = 5 * pixelH * pixelGridNoUIScale * 0.25;
+private _fitWidth = 18.8 * pixelW * pixelGridNoUIScale * 0.25;
 private _autoPicture = _rec get "auto";
 {
     (_all select _x) params ["_kind", "_oi", "_option"];
