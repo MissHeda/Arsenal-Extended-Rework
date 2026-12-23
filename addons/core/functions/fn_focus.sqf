@@ -1,18 +1,34 @@
 /*
- * axr_fnc_focus - keeps the keyboard in the item lists (called every frame by axr_fnc_tick). A click on one of our
- * buttons (option, fold bar, symbol in a row) leaves the focus on it, and a panel that is built anew deletes the
- * button that had it. The arrow keys then went to the nearest control, often in the other list, or nowhere (Mia
- * 2026-12-23). So the focus goes back to the list the button belongs to once the mouse button is up. Text boxes keep it.
+ * axr_fnc_focus - keeps the keyboard in the item list that was used last (called every frame by axr_fnc_tick and before
+ * every step of axr_fnc_key). Two things took it away (Mia 2026-12-23):
+ *  - the engine hands the focus to the next control when a controls group is hidden, also when the group did not have
+ *    it: our option panel at an item without options, ACE's load bar at "Empty". The keys then moved in the other
+ *    list, or ACE swallowed them (in-game test 2026-12-23)
+ *  - a click on one of our buttons (option, fold bar, symbol in a row) leaves it there.
+ * Whatever the player does with the mouse or another key (Tab, Ctrl+F) counts; text boxes keep the focus.
  */
 private _ars = axr_ars;
 private _display = _ars getOrDefault ["display", displayNull];
-if (isNull _display || {_ars getOrDefault ["loadouts", false]} || {!isNull (_ars getOrDefault ["settings", displayNull])}) exitWith {};
-if ((missionNamespace getVariable ["axr_cl_listSide", -1]) != -1) exitWith {};   // the open checklist has it
+if (isNull _display) exitWith {};
+if (_ars getOrDefault ["loadouts", false] || {!isNull (_ars getOrDefault ["settings", displayNull])}
+    || {(missionNamespace getVariable ["axr_cl_listSide", -1]) != -1}) exitWith {_ars deleteAt "keyList"};
+private _mouse = (inputMouse 0) != 0 || {(inputMouse 1) != 0};
+if (_mouse) then {_ars set ["userAt", diag_tickTime]};
 private _now = focusedCtrl _display;
+if (ctrlIDC _now in [13, 14, 15] && {_now isEqualTo (_ars getOrDefault ["keyList", controlNull])}) exitWith {};
+private _user = diag_tickTime - (_ars getOrDefault ["userAt", -1]) < 0.25;
+private _before = _ars getOrDefault ["keyList", controlNull];
+private _shown = {!isNull _this && {ctrlShown _this} && {ctrlFade _this < 0.5}};
+// moved without the player
+if (!_user && {!isNull _before}) exitWith {
+    if (_before call _shown) then {ctrlSetFocus _before} else {_ars deleteAt "keyList"};
+};
 private _side = [_now] call axr_fnc_focusSide;
-if (isNull _now) then {_side = _ars getOrDefault ["keySide", ""]};   // the control that had it is gone
-if (_side == "") exitWith {_ars deleteAt "keySide"};
-_ars set ["keySide", _side];
-if (ctrlIDC _now in [13, 14, 15] || {(inputMouse 0) != 0}) exitWith {};
-private _list = (_ars get _side) get "list";
-if (ctrlShown _list && {ctrlFade _list < 0.5}) then {ctrlSetFocus _list};
+if (_side == "") exitWith {if (_user) then {_ars deleteAt "keyList"}};
+private _list = _now;
+if !(ctrlIDC _now in [13, 14, 15]) then {
+    if (_mouse) exitWith {_list = controlNull};   // the click is not over yet
+    _list = (_ars get _side) get "list";
+    if (_list call _shown) then {ctrlSetFocus _list} else {_list = controlNull};
+};
+if (!isNull _list) then {_ars set ["keyList", _list]};

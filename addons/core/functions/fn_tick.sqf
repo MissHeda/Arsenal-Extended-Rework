@@ -7,8 +7,7 @@ private _display = _ars getOrDefault ["display", displayNull];
 if (isNull _display) exitWith {removeMissionEventHandler ["Draw3D", _thisEventHandler]};
 call axr_fnc_dragIcon;
 call axr_fnc_rowIcons;
-call axr_fnc_focus;
-if (_ars getOrDefault ["loadouts", false]) exitWith {};
+if (_ars getOrDefault ["loadouts", false]) exitWith {_ars deleteAt "keyList"};
 private _left = _ars get "left";
 private _right = _ars get "right";
 if (isNil "_left" || {isNil "_right"}) exitWith {};
@@ -101,15 +100,8 @@ if (axr_enableArsenal) then {
         _ars set ["decorate", false];
         _ars set ["rowGen", (_ars getOrDefault ["rowGen", 0]) + 1];
         call axr_fnc_rowCargo;
-        if (axr_rowLabel) then {
-            private _jobs = [];
-            if (!isNil "_tab") then {_jobs pushBack [_list, _tab select 0]};
-            if ((_right get "mode") == "att" && {ctrlShown _list14}) then {_jobs pushBack [_list14, "CfgWeapons"]};
-            {
-                _x params ["_lb", "_root"];
-                [_lb, _root] call axr_fnc_rowLabels;
-            } forEach _jobs;
-        };
+        if (!isNil "_tab") then {[_list, _tab select 0] call axr_fnc_rowLabels};
+        if ((_right get "mode") == "att" && {ctrlShown _list14}) then {[_list14, "CfgWeapons"] call axr_fnc_rowLabels};
     };
 };
 
@@ -143,3 +135,5 @@ if (_mode != "") then {
         {if (ctrlShown _x) then {_x ctrlShow false}} forEach ((_x getOrDefault ["chrome", []]) + [_x getOrDefault ["headFold", controlNull]]);
     };
 } forEach [_left, _right];
+{[_x] call axr_fnc_reveal} forEach [_left, _right];
+call axr_fnc_focus;   // last: what happened above may have moved the keyboard focus

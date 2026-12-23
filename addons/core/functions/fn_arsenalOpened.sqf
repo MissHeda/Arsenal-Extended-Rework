@@ -94,6 +94,8 @@ axr_ars set ["base", _base];
 private _gear = _display ctrlCreate ["axr_ui_gear", 9990100];
 _gear ctrlSetTooltip localize "STR_axr_set_open";
 _gear ctrlAddEventHandler ["ButtonClick", {call axr_fnc_setOpen}];
+_gear ctrlAddEventHandler ["MouseEnter", {(_this select 0) ctrlSetTextColor [1, 1, 1, 1]}];
+_gear ctrlAddEventHandler ["MouseExit", {(_this select 0) ctrlSetTextColor [0.65, 0.65, 0.65, 1]}];
 axr_ars set ["gear", _gear];
 {
     _x params ["_side", "_name"];

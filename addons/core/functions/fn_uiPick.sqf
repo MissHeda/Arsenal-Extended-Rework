@@ -74,21 +74,9 @@ if (_found < 0) then {
     _list lnbSetData [[_found, 0], _target];
     _list lnbSetPicture [[_found, 0], _picture];
     _list lnbSetTooltip [[_found, 0], format ["%1\n%2", _name, _target]];
-    if (!isNull _unit) then {
-        private _panel = missionNamespace getVariable ["ace_arsenal_currentLeftPanel", -1];
-        private _container = switch (_panel) do {
-            case 2010: {uniformContainer _unit};
-            case 2012: {vestContainer _unit};
-            default {backpackContainer _unit};
-        };
-        private _items = switch (_panel) do {
-            case 2010: {uniformItems _unit};
-            case 2012: {vestItems _unit};
-            default {backpackItems _unit};
-        };
-        [_list, _container, _items isNotEqualTo []] call ace_arsenal_fnc_updateRightPanel;
-    };
+    [_list] call axr_fnc_cargoGrey;
 };
+_ars set ["decorate", true];   // the symbol of a new row
 _list lnbSetCurSelRow _found;
 _st set ["sig", ""];
 ["axr_variantChanged", [_unit, _root, _rec get "name", _target, "container"]] call CBA_fnc_localEvent;

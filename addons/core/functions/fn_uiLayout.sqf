@@ -166,8 +166,15 @@ if (_side == "left") then {aceax_arsenal_adjustedHeight = _height};
 
 private _x0 = _orig select 0;
 private _barY = (_orig select 1) + _listPx;
+// a selected row that was in view stays there when the panel opens and the list gets shorter: axr_fnc_reveal, over the
+// next frames, because the engine still works on the scroll position itself after a selection
+private _sel = if (ctrlIDC _list == 15) then {lnbCurSelRow _list} else {lbCurSel _list};
+([_list] call axr_fnc_listView) params ["_first", "_fits"];
+private _seen = _sel >= 0 && {_sel > _first - 0.5} && {_sel < _first + _fits - 0.5};
 _list ctrlSetPosition [_x0, _orig select 1, _w, _listPx];
 _list ctrlCommit 0;
+if (_seen) then {_st set ["reveal", [_sel, 4]]};
+[_st] call axr_fnc_reveal;
 // folded: no group height, and the bar takes the rest below it as well (less than a row): only the bar is left
 if (_panelFolded) then {_barH = _height};
 // (folded it stands off screen: an empty group still draws a scroll arrow)

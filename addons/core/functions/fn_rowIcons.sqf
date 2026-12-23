@@ -1,6 +1,6 @@
 /*
- * axr_fnc_rowIcons - a small symbol (sliders) in every visible row that has variants, left of the mod icon (called every frame by
- * axr_fnc_tick, works only when list, rows or scroll position changed). A listbox row has one picture on each side and
+ * axr_fnc_rowIcons - a small symbol (sliders) in every visible row that has variants, left of the mod
+ * icon (called every frame by axr_fnc_tick, works only when list, rows or scroll position changed). A listbox row has one picture on each side and
  * both are taken, so the symbols are buttons on top: the tooltip says what can be changed, a click selects the row and
  * opens a folded option panel.
  */
@@ -29,11 +29,10 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
         continue;
     };
     _pos params ["_lx", "_ly", "_lw", "_lh"];
-    ([_idc] call axr_fnc_listMetrics) params ["_font", "", "_rowH"];
+    private _font = ([_idc] call axr_fnc_listMetrics) select 0;
+    ([_list] call axr_fnc_listView) params ["_first", "_fits", "_rowH", "", "_more"];
     if (_rowH <= 0) then {continue};
-    private _fits = _lh / _rowH;
-    private _scrolls = _count > _fits + 0.01;
-    private _first = if (_scrolls) then {(((ctrlScrollValues _list) select 0) max 0) * (_count - _fits)} else {0};
+    private _scrolls = _more > 0;
     private _s = (0.72 * _rowH / _gh) min 7;
     // the mod icon is a row high; the engine keeps 2 grid to the edge, 5.1 with a scroll bar
     private _edge = _lx + _lw - ([2, 5.1] select _scrolls) * _gw;
@@ -43,16 +42,10 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
         private _y = _ly + (_i - _first) * _rowH;
         // a row cut at the top or bottom has none
         if (_y < _ly - 0.2 * _rowH || {_y + _rowH > _ly + _lh + 0.2 * _rowH}) then {continue};
-        private _cls = _list lbData _i;
-        if (_cls == "") then {continue};
-        private _m = [_root, _cls, false] call axr_fnc_modelOf;
-        if (isNil "_m") then {continue};
-        // attachments: only with a second variant that fits this weapon, or there is no panel to open
-        if (_idc == 14 && {count (((_right getOrDefault ["attAllowed", createHashMap]) getOrDefault [(_m select 0) get "key", [0, []]]) select 1) < 2}) then {continue};
-        private _tip = [_m select 0] call axr_fnc_rowTip;
+        private _tip = [_side == 1, _root, _list lbData _i] call axr_fnc_rowSymbol;
         if (_tip == "") then {continue};
         private _x1 = _edge - _iconW - 1 * _gw;
-        private _label = _list lbTextRight _i;
+        private _label = trim (_list lbTextRight _i);   // blanks keep the name off the symbol (axr_fnc_rowLabels)
         if (_label != "" && {_font != ""}) then {
             private _end = if ((_list lbPictureRight _i) == "") then {_edge} else {_edge - _iconW - 1.5 * _gw};
             _x1 = _end - (_label getTextWidth [_font, ctrlFontHeight _list]) - 3 * _gw;
@@ -78,8 +71,7 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
             _new ctrlAddEventHandler ["MouseZChanged", {
                 params ["_brush", "_z"];
                 private _list = _brush getVariable ["axr_list", controlNull];
-                private _h = ([ctrlIDC _list] call axr_fnc_listMetrics) select 2;
-                private _more = lbSize _list - (((ctrlPosition _list) select 3) / (_h max 0.001));
+                private _more = ([_list] call axr_fnc_listView) select 4;
                 if (_more > 0) then {
                     _list ctrlSetScrollValues [((((ctrlScrollValues _list) select 0) - ([-3, 3] select (_z > 0)) / _more) max 0) min 1, -1];
                 };

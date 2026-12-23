@@ -77,6 +77,10 @@ class CfgFunctions {
             class rowIcons {};
             class rowTip {};
             class rowCargo {};
+            class rowSymbol {};
+            class cargoGrey {};
+            class listView {};
+            class reveal {};
             class applyScale {};
             class searchVariants {};
             class listMetrics {};
@@ -368,7 +372,7 @@ class axr_ui_adjust: axr_ui_button {
 };
 
 // gear button: at the end of the left search bar, as big as ACE's magnifier, which stands left of it
-// (axr_fnc_arsenalOpened makes the room, axr_fnc_layoutWidth moves both along)
+// (axr_fnc_arsenalOpened makes the room, axr_fnc_layoutWidth moves both along). Small and grey, white under the mouse
 class axr_ui_gear: RscButton {
     style = 2098;   // ST_CENTER + ST_PICTURE + ST_KEEP_ASPECT_RATIO
     text = "\axr_core\ui\gear_ca.paa";
@@ -377,7 +381,7 @@ class axr_ui_gear: RscButton {
     y = QQ(safeZoneY + 1.8 * (pixelH * pixelGridNoUIScale * 0.25));
     w = GWS(6);
     h = GHS(6);
-    colorText[] = {1, 1, 1, 1};
+    colorText[] = {0.65, 0.65, 0.65, 1};
     colorBackground[] = {0, 0, 0, 0.5};
     colorFocused[] = {0, 0, 0, 0.5};
     colorShadow[] = {0, 0, 0, 0};
