@@ -228,21 +228,19 @@ Dump: `[] call axr_fnc_dumpAuto` writes every family to the RPT and the clipboar
 detection), `axr_blacklistGroup` (wildcards, never grouped at all), `axr_rememberVariant`, `axr_rowLabel` (grey model label in the list rows, as ACEX),
 `axr_debug`. Wildcards: `*` and `?`, comma or space separated, case-insensitive.
 
-`axr_enableLayout` (resize and fold, see "Layout" below).
+`axr_enableLayout` (folding, see "Layout" below), `axr_enableLoadouts` (loadout screen, see below).
 
 ACEX has no CBA settings (checked in its source), so there are none to keep.
 
 Layout (2026-12-18, Mia's wish): per player in `profileNamespace "axr_layout"` =
-`[1, folded keys, panel folded [l, r], panel height [l, r], list width [l, r]]`, grid units, -1 = default.
+`[1, folded keys, panel folded [l, r], panel height [l, r], list width [l, r]]`, sizes always -1: they could be dragged until
+2026-12-23 (Mia had it removed), the format is kept.
 `fn_layoutClean` checks whatever is stored (type, finite, range, size) and falls back per part; the self-test runs
-broken values through it. Saved once when the Arsenal closes. Widths: only wider than ACE's 80 grid (ACE's sort,
-search and weight controls have fixed inner layouts); `fn_layoutLimits` fits both lists so that 86 grid stay in the
-middle, a stored width that does not fit this screen is kept for another. `fn_layoutWidth` moves from the positions ACE
-had at opening: frames / backgrounds 3-6, lists 13-15, sort / direction 16 / 161 / 17 / 171, search 18 / 41 / 19 / 42,
-the stats page buttons 52-54 (not the bottom row: weight 8, and info box 11
-stay; the load bar 7 below the right list grows with it, frame and background 5 and 6 are kept at the list's width every frame by `fn_layoutBack` because ACE sets them back to 80 grid whenever the right side changes between attachments and container, ACE's button bar fills the room between them and a wider box covered its buttons, in-game test 2026-12-19), the panels' list snapshots and the checklist's `axr_cl_dirPos` / "Mods" fields. ACE puts
-its stats (51) and actions box (90) back at a fixed x on every selection, `fn_tick` moves them along (only a box at
-ACE's x or at ours). Heights could be dragged until 2026-12-22 (Mia had it removed): the two places stay in the format, always -1. Folding:
+broken values through it. Saved once when the Arsenal closes. `fn_layoutApply` places ACE's controls around the lists:
+search 18 / 41 and the gear in one line; both list areas end 14.5 grid above the bottom, because the weight field (8)
+gets the 12 grid of the item info (11) opposite, so both sides are alike (Mia 2026-12-23). In the container view ACE's
+load bar (7) stands between list and panel (`fn_uiLayout` leaves 6.5 grid). `fn_layoutBack` keeps 5, 6 and 7 there every
+frame: ACE sets 5 and 6 back whenever the right side changes between attachments and container. Folding:
 an invisible button over each title / the header (`axr_ui_fold`), title controls and IDCs unchanged; a toggle only
 hides and lays out, nothing is rebuilt. Folded options are keyed by option name ("o:" / "t:"), for every model.
 Panel (rework 2026-12-22, Mia: "schöner und ordentlich"): a header bar, a shade darker than the panel, right
@@ -259,26 +257,27 @@ the config's sizeEx high (7 grid; `fn_listMetrics`), whatever font size ACE's se
 a row) goes to the panel, or to the bar when it is folded. Label and author keep their IDCs in the group, hidden.
 Sizes: `axr_textScale` (fonts, at once) and `axr_pictureScale` (values at once; the lists' pictures fill the row, and
 no command sets a row height, so `axr_checklist` gives ACE's lists a `rowHeight` that reads the setting when the
-display is created: next opening). Symbols (`fn_rowIcons`): a listbox row has one picture on each side and both are
-taken, so they are a pool of buttons over the visible rows, placed again when list, rows or scroll position change.
+display is created: next opening). Marks (`fn_rowIcons`): a listbox draws nothing
+over its pictures, so they are a pool of disabled pictures in the top right corner of each item picture (as wide as its
+texture: `getTextureInfo`), placed again when list, rows or scroll position change. No tooltip, no mouse.
 Search (`fn_searchVariants`): ACE deletes rows that do not match; a grouped model without a matching row gets one for
 its first variant that matches.
-Row text: blanks as right-hand text (`fn_rowLabels`) make the engine cut a long name off before the symbol. The lists'
-margins (`fn_rowIcons`) are in interface units, not grid: they depend on the player's interface size.
+The lists' margins (`fn_rowIcons`) are in interface units, not grid: they depend on the player's interface size.
 Keyboard: hiding a controls group makes the engine hand the focus to the next control, so an item without options sent
 the arrow keys to the other list. `fn_key` makes the step itself, `fn_focus` gives the focus back to the list used
 last unless the player moved it, `fn_reveal` keeps the selected row in view when the panel shortens the list. The
 engine scrolls in whole rows (`fn_listView`).
-Grips (`axr_ui_gripW`) are see-through map controls: only a map control's pointer can be changed (`ctrlMapCursor`), it
-becomes `axr_resize` (the Eden Editor's double arrow in white) over the grip and, with the grip covering the screen, while dragging
-(`fn_dragIcon`, every frame, by mouse position). A left MouseButtonDown starts the drag, size = size at the press + the
-mouse's way, nothing changes before one grid step. `fn_tick` follows `getMousePosition` and ends at MouseButtonUp or
-`inputMouse 0` going to 0 after it was seen down; ACE's camera press is cleared while dragging. A double click
-(MouseButtonDblClick: the game reports a fast second press only so) or two presses within 0.4 s: default size. Wider lists
-give the option panel more value columns (20 grid each). Hidden (folded) controls stand at
-the top of the panel so they do not stretch its scroll range. Not resizable: the tab icon columns, the stats and
-actions boxes (they only move), ACE's loadout screen. The fold button lies over each title: a tooltip or mouse
+Hidden (folded) controls stand at
+the top of the panel so they do not stretch its scroll range. The fold button lies over each title: a tooltip or mouse
 handler another mod puts on a title control no longer gets the mouse.
+
+Loadout screen (`fn_lo*`, 2026-12-23): `ace_arsenal_loadoutsDisplayOpened` runs before ACE fills its list. ACE's controls
+are only moved and recoloured, its functions do the saving, loading, sharing; new are the category column and field.
+Store: `profileNamespace "axr_loadouts"` = `[1, categories, [[loadout name, category], ...]]`, checked by `fn_loClean`,
+saved when the screen closes. ACE knows a loadout only by its name and raises no event for a rename, so `fn_loSync`
+compares the names after every selection and button: one gone and one new = renamed, gone = deleted, new = saved into
+the category in the field. `fn_loFilled` deletes the rows of other categories after ACE's fill (ten per frame);
+`fn_loFill` never starts a second fill while one runs. Behind the screen `fn_hideAll` hides all of ours every frame.
 
 Gear button (`fn_arsenalOpened`) and window (`fn_setOpen`, a display of its own over the Arsenal): reads and writes
 CBA's values, no copy. Source as in CBA's menu: "server" in single player / as host, else "client" (`fn_setSource`).

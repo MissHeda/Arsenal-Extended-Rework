@@ -10,7 +10,8 @@ A faster, fuller replacement for [b]ACE3 Arsenal Extended - Core[/b]. Gear that 
 [*][b]Automatic grouping[/b] - colour variants without Arsenal Extended data are grouped by themselves (can be switched off).
 [*][b]Grouped containers[/b] - variants in your uniform, vest and backpack inventory are grouped as well.
 [*][b]Mod checklist[/b] - sort by mod and tick whole mods on or off in the item lists.
-[*][b]Your layout[/b] - drag the list edges wider, set the height of the option panel, fold options you never use. Remembered per player.
+[*][b]Loadout categories[/b] - sort your saved loadouts into categories of your own. Your loadouts stay as they are.
+[*][b]Tidy panel[/b] - fold options you never use. Remembered per player.
 [*][b]Settings in the Arsenal[/b] - the gear button at the end of the search bar: every feature has its own switch.
 [/list]
 [h1] Requirements [/h1]
