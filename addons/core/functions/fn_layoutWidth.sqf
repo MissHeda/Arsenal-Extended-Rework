@@ -34,6 +34,7 @@ private _fnc_move = {
     _x params ["_idc", "_fx", "_fw"];
     [_display displayCtrl _idc, _base get _idc, _dl, _fx, _fw] call _fnc_move;
 } forEach [[3, 0, 1], [4, 0, 1], [16, 0, 0.5], [18, 0, 1], [41, 1, 0], [52, 1, 0], [53, 1, 0], [54, 1, 0]];
+[_ars getOrDefault ["gear", controlNull], _base get "gear", _dl, 1, 0] call _fnc_move;
 {
     _x params ["_idc", "_fx", "_fw"];
     [_display displayCtrl _idc, _base get _idc, _dr, _fx, _fw] call _fnc_move;

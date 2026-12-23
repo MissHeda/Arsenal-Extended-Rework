@@ -80,7 +80,21 @@ private _base = createHashMap;
     private _p = _base get _sort;
     if (!isNil "_p") then {_base set [_dir, [(_p select 0) + (_p select 2), _p select 1, _p select 2, _p select 3]]};
 } forEach [[161, 16], [171, 17]];
+// the gear button takes the end of the left search bar: the bar gets shorter, ACE's magnifier moves left
+private _search = _base get 41;
+private _searchBar = _base get 18;
+if (!isNil "_search" && {!isNil "_searchBar"}) then {
+    _search params ["_sx", "_sy", "_sw", "_sh"];
+    _base set ["gear", [_sx, _sy, _sw, _sh]];
+    _base set [41, [_sx - _sw, _sy, _sw, _sh]];
+    _base set [18, [_searchBar select 0, _searchBar select 1, (_searchBar select 2) - _sw, _searchBar select 3]];
+};
 axr_ars set ["base", _base];
+// opens our settings. Also there when the grouping is off, or it could not be switched on again from here
+private _gear = _display ctrlCreate ["axr_ui_gear", 9990100];
+_gear ctrlSetTooltip localize "STR_axr_set_open";
+_gear ctrlAddEventHandler ["ButtonClick", {call axr_fnc_setOpen}];
+axr_ars set ["gear", _gear];
 {
     _x params ["_side", "_name"];
     private _grip = _display ctrlCreate ["axr_ui_gripW", -1];
@@ -109,12 +123,8 @@ axr_listMetrics = nil;
 call axr_fnc_applyScale;
 call axr_fnc_layoutWidth;
 
-// gear button below the left tab column: opens our settings. Also there when the grouping is
-// off, or it could not be switched on again from here
-private _gear = _display ctrlCreate ["axr_ui_gear", 9990100];
-_gear ctrlSetTooltip localize "STR_axr_set_open";
-_gear ctrlAddEventHandler ["ButtonClick", {call axr_fnc_setOpen}];
-axr_ars set ["gear", _gear];
+// arrow keys: always in the list that was used last
+_display displayAddEventHandler ["KeyDown", {[_this select 0, _this select 1] call axr_fnc_key}];
 
 // CBA's per-frame handlers do not run in 3DEN; Draw3D does (ACE uses it for the Arsenal camera)
 axr_ars set ["tick", addMissionEventHandler ["Draw3D", {call axr_fnc_tick}]];

@@ -1,5 +1,5 @@
 /*
- * axr_fnc_rowTip - what can be changed on an item: "Customize: Colour, Sight" (tooltip of the brush in its row).
+ * axr_fnc_rowTip - what can be changed on an item: "Customize: Colour, Sight" (tooltip of the symbol in its row).
  * Arguments: 0: record <HASHMAP>
  * Return: <STRING>, "" when the model has no options
  */

@@ -1,7 +1,7 @@
 /*
- * axr_fnc_rowIcons - a brush in every visible row that has variants, left of the mod icon (called every frame by
+ * axr_fnc_rowIcons - a small symbol (sliders) in every visible row that has variants, left of the mod icon (called every frame by
  * axr_fnc_tick, works only when list, rows or scroll position changed). A listbox row has one picture on each side and
- * both are taken, so the brushes are buttons on top: the tooltip says what can be changed, a click selects the row and
+ * both are taken, so the symbols are buttons on top: the tooltip says what can be changed, a click selects the row and
  * opens a folded option panel.
  */
 private _ars = axr_ars;
@@ -47,6 +47,8 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
         if (_cls == "") then {continue};
         private _m = [_root, _cls, false] call axr_fnc_modelOf;
         if (isNil "_m") then {continue};
+        // attachments: only with a second variant that fits this weapon, or there is no panel to open
+        if (_idc == 14 && {count (((_right getOrDefault ["attAllowed", createHashMap]) getOrDefault [(_m select 0) get "key", [0, []]]) select 1) < 2}) then {continue};
         private _tip = [_m select 0] call axr_fnc_rowTip;
         if (_tip == "") then {continue};
         private _x1 = _edge - _iconW - 1 * _gw;
@@ -56,7 +58,7 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
             _x1 = _end - (_label getTextWidth [_font, ctrlFontHeight _list]) - 3 * _gw;
         };
         if (_used >= count _pool) then {
-            private _new = _display ctrlCreate ["axr_ui_brush", -1];
+            private _new = _display ctrlCreate ["axr_ui_adjust", -1];
             _new setVariable ["axr_list", _list];
             _new setVariable ["axr_side", _side];
             _new ctrlAddEventHandler ["ButtonClick", {
@@ -70,6 +72,8 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
                     [(axr_ars get (["left", "right"] select _i)) get "headFold"] call axr_fnc_uiFold;
                 };
             }];
+            _new ctrlAddEventHandler ["MouseEnter", {(_this select 0) ctrlSetTextColor [0.96, 0.65, 0.14, 1]}];
+            _new ctrlAddEventHandler ["MouseExit", {(_this select 0) ctrlSetTextColor [1, 1, 1, 1]}];
             // the wheel keeps scrolling the list below
             _new ctrlAddEventHandler ["MouseZChanged", {
                 params ["_brush", "_z"];

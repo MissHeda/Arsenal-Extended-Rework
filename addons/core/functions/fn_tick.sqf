@@ -7,6 +7,7 @@ private _display = _ars getOrDefault ["display", displayNull];
 if (isNull _display) exitWith {removeMissionEventHandler ["Draw3D", _thisEventHandler]};
 call axr_fnc_dragIcon;
 call axr_fnc_rowIcons;
+call axr_fnc_focus;
 if (_ars getOrDefault ["loadouts", false]) exitWith {};
 private _left = _ars get "left";
 private _right = _ars get "right";
@@ -91,7 +92,7 @@ if (axr_enableArsenal) then {
     // list and in the attachment list (ACE draws the right-hand text of a row invisibly and empties it when it sorts;
     // a refill - search, tab, sorting - shows as another row count or first row)
     private _list14 = _right getOrDefault ["list14", controlNull];
-    private _decoSig = format ["%1|%2|%3|%4|%5", lbSize _list, _list lbData 0, lbSize _list14, _list14 lbData 0, _right get "mode"];
+    private _decoSig = format ["%1|%2|%3|%4|%5", lbSize _list, _list lbData 0, lbSize _list14, _list14 lbData 0, format ["%1|%2|%3", _right get "mode", _right get "gen", (lnbSize (_display displayCtrl 15)) select 0]];
     if (_decoSig isNotEqualTo (_ars getOrDefault ["decoSig", ""])) then {
         _ars set ["decoSig", _decoSig];
         _ars set ["decorate", true];
@@ -99,6 +100,7 @@ if (axr_enableArsenal) then {
     if (_ars getOrDefault ["decorate", false]) then {
         _ars set ["decorate", false];
         _ars set ["rowGen", (_ars getOrDefault ["rowGen", 0]) + 1];
+        call axr_fnc_rowCargo;
         if (axr_rowLabel) then {
             private _jobs = [];
             if (!isNil "_tab") then {_jobs pushBack [_list, _tab select 0]};

@@ -1,6 +1,6 @@
 /*
  * axr_fnc_dragIcon - one frame of the mouse pointer over a width grip (called by axr_fnc_tick): the pointer turns into
- * the Eden Editor's double arrow while it is over a grip and while one is dragged, and the grip gets a light strip.
+ * a double arrow (CfgWrapperUI, axr_resize) while it is over a grip and while one is dragged, and the grip gets a light strip.
  * Only a map control's pointer can be changed by a script, so the grips are see-through map controls; while dragging
  * the grip covers the whole screen, or the pointer would turn back beside it.
  */
@@ -35,7 +35,7 @@ private _hot = controlNull;
     if (_over) then {_hot = _grip};
     if (_over isNotEqualTo (_grip getVariable ["axr_over", false])) then {
         _grip setVariable ["axr_over", _over];
-        _grip ctrlMapCursor ["", ["Arrow", "3DENTransformScale90"] select _over];
+        _grip ctrlMapCursor ["", ["Arrow", "axr_resize"] select _over];
     };
 } forEach ["gripWleft", "gripWright"];
 _ars set ["hover", _hot];

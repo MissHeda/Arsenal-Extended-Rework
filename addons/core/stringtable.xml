@@ -282,14 +282,14 @@
             <German>Die Liste zeigt die zuletzt gewählte Variante statt der ersten.</German>
         </Key>
         <Key ID="STR_axr_set_axr_rowIcon">
-            <Original>Brush in rows with variants</Original>
-            <English>Brush in rows with variants</English>
-            <German>Pinsel in Zeilen mit Varianten</German>
+            <Original>Symbol in rows with options</Original>
+            <English>Symbol in rows with options</English>
+            <German>Symbol in Zeilen mit Optionen</German>
         </Key>
         <Key ID="STR_axr_set_axr_rowIcon_tip">
-            <Original>Shows a small brush beside the mod icon of every item that has options. Its tooltip names them, a click selects the item.</Original>
-            <English>Shows a small brush beside the mod icon of every item that has options. Its tooltip names them, a click selects the item.</English>
-            <German>Zeigt neben dem Mod-Symbol einen kleinen Pinsel bei jedem Gegenstand mit Optionen. Der Tooltip nennt sie, ein Klick wählt den Gegenstand aus.</German>
+            <Original>Shows a small symbol (sliders) beside the mod icon of every item that has options. Its tooltip names them, a click selects the item.</Original>
+            <English>Shows a small symbol (sliders) beside the mod icon of every item that has options. Its tooltip names them, a click selects the item.</English>
+            <German>Zeigt neben dem Mod-Symbol ein kleines Symbol (Regler) bei jedem Gegenstand mit Optionen. Der Tooltip nennt sie, ein Klick wählt den Gegenstand aus.</German>
         </Key>
         <Key ID="STR_axr_set_axr_rowLabel">
             <Original>Model label in the item list</Original>

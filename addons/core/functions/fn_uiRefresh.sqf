@@ -32,7 +32,8 @@ private _fnc_state = {
 private _fnc_grey = {
     params ["_button", "_enabled", ["_checked", false]];
     (_button getVariable ["axr_text", controlNull]) ctrlSetBackgroundColor ([[0.45, 0.45, 0.45, 0.35], [0, 0, 0, 0]] select _enabled);
-    (_button getVariable ["axr_frame", controlNull]) ctrlSetTextColor ([[1, 1, 1, 0.22], [1, 1, 1, 0.9]] select _checked);
+    private _frame = _button getVariable ["axr_frame", controlNull];
+    {_x ctrlSetTextColor ([[1, 1, 1, 0.3], [1, 1, 1, 0.9]] select _checked)} forEach [_frame, _frame getVariable ["axr_inner", controlNull]];
     (_button getVariable ["axr_pic", controlNull]) ctrlSetTextColor ([[1, 1, 1, 0.45], [1, 1, 1, 1]] select _enabled);
 };
 {
