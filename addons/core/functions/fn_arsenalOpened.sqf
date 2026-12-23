@@ -58,6 +58,13 @@ if (axr_enableArsenal) then {[false] call axr_fnc_filterVirtual};
 {
     (_display displayCtrl _x) ctrlAddEventHandler ["LBSelChanged", {axr_ars set ["decorate", true]}];
 } forEach [16, 161, 17, 171];
+// a click on a row belongs to its list, also when the selection hides a panel and the engine moves the focus at once
+{
+    (_display displayCtrl _x) ctrlAddEventHandler ["MouseButtonDown", {
+        axr_ars set ["keyList", _this select 0];
+        axr_ars set ["listAt", diag_tickTime];
+    }];
+} forEach [13, 14, 15];
 private _right = axr_ars get "right";
 _right set ["list14", _display displayCtrl 14];
 _right set ["list15", _display displayCtrl 15];

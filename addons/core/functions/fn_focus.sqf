@@ -16,7 +16,9 @@ private _mouse = (inputMouse 0) != 0 || {(inputMouse 1) != 0};
 if (_mouse) then {_ars set ["userAt", diag_tickTime]};
 private _now = focusedCtrl _display;
 if (ctrlIDC _now in [13, 14, 15] && {_now isEqualTo (_ars getOrDefault ["keyList", controlNull])}) exitWith {};
-private _user = diag_tickTime - (_ars getOrDefault ["userAt", -1]) < 0.25;
+// a press on a row has named its list already (axr_fnc_arsenalOpened); a text box always keeps the focus
+private _user = diag_tickTime - (_ars getOrDefault ["userAt", -1]) < 0.25
+    && {diag_tickTime - (_ars getOrDefault ["listAt", -1]) > 0.3 || {ctrlType _now == 2}};
 private _before = _ars getOrDefault ["keyList", controlNull];
 private _shown = {!isNull _this && {ctrlShown _this} && {ctrlFade _this < 0.5}};
 // moved without the player
