@@ -47,7 +47,7 @@ private _att = _infos select {(toLowerANSI getText (_x >> "model")) find "bwsk_a
 private _models = createHashMap;
 {(_models getOrDefault [toLowerANSI getText (_x >> "model"), [], true]) pushBack configName _x} forEach _att;
 format ["attachment entries %1 in %2 models", count _att, count _models] call axrtest_log;
-[[count _att, count _models] in [[416, 100], [419, 100], [397, 81]], "BWSK has 419 (1.5.7) / 416 (1.5.8) attachment entries in 100 models, or 397 in 81 (since 2026-12-22, models with one variant left out)", format ["%1 / %2", count _att, count _models]] call axrtest_check;
+[[count _att, count _models] in [[416, 100], [419, 100], [397, 81], [190, 47]], "BWSK has 419 (1.5.7) / 416 (1.5.8) attachment entries in 100 models, or 397 in 81 (since 2026-12-22, models with one variant left out), or 190 in 47 (1.6.0)", format ["%1 / %2", count _att, count _models]] call axrtest_check;
 
 private _wrong = [];
 {
