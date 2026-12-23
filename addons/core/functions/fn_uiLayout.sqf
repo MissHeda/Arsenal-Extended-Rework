@@ -184,7 +184,8 @@ private _sel = if (_table) then {lnbCurSelRow _list} else {lbCurSel _list};
 ([_list] call axr_fnc_listView) params ["_first", "_fits"];
 private _seen = _sel >= 0 && {_sel > _first - 0.5} && {_sel < _first + _fits - 0.5};
 private _rowsPx = _listPx - _load;
-if (_rowH > 0.002 && {_rowsPx > _rowH}) then {_rowsPx = (floor (_rowsPx / _rowH + 0.01)) * _rowH};
+// a pixel more than whole rows: the engine rounds down, and one row less would shift what it scrolls to
+if (_rowH > 0.002 && {_rowsPx > _rowH}) then {_rowsPx = (floor ((_rowsPx - pixelH) / _rowH + 0.01)) * _rowH + pixelH};
 _list ctrlSetPosition [_x0, _orig select 1, _w, _rowsPx];
 _list ctrlCommit 0;
 if (_seen) then {_st set ["reveal", [_sel, 4]]};
