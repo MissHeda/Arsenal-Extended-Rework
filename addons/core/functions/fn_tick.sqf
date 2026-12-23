@@ -99,7 +99,6 @@ if (axr_enableArsenal) then {
     if (_ars getOrDefault ["decorate", false]) then {
         _ars set ["decorate", false];
         _ars set ["rowGen", (_ars getOrDefault ["rowGen", 0]) + 1];
-        call axr_fnc_rowCargo;
         if (!isNil "_tab") then {[_list, _tab select 0] call axr_fnc_rowLabels};
         if ((_right get "mode") == "att" && {ctrlShown _list14}) then {[_list14, "CfgWeapons"] call axr_fnc_rowLabels};
     };

@@ -21,5 +21,7 @@ private _row = if (_table) then {lnbCurSelRow _list} else {lbCurSel _list};
 private _next = ((_row + _step) max 0) min (_count - 1);
 if (_count > 0 && {_next != _row}) then {
     if (_table) then {_list lnbSetCurSelRow _next} else {_list lbSetCurSel _next};
+    // stays in view, whatever the option panel does to the list's height (axr_fnc_reveal)
+    (_ars get (["right", "left"] select (ctrlIDC _list == 13))) set ["reveal", [_next, 4]];
 };
 true

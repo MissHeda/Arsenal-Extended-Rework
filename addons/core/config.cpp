@@ -76,7 +76,6 @@ class CfgFunctions {
             class rowLabels {};
             class rowIcons {};
             class rowTip {};
-            class rowCargo {};
             class rowSymbol {};
             class cargoGrey {};
             class listView {};
