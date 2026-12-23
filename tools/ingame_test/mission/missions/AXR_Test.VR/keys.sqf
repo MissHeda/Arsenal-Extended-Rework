@@ -62,9 +62,11 @@ private _fnc_walk = {
     [_unseen isEqualTo [], format ["arrow keys in %1: selected row in view", _name], str (_unseen select [0, 5])] call axrtest_check;
 };
 [2002] call _fnc_tab;
+private _row = lbCurSel _l;   // the walk ends at <Empty>, where the right side is hidden
 [_l, "weapons", 35] call _fnc_walk;
-for "_i" from 0 to (lbSize _l) - 1 do {if ((_l lbData _i) == _rifle || {(_l lbData _i) == primaryWeapon player}) exitWith {_l lbSetCurSel _i}};
+_l lbSetCurSel _row;
 sleep 1;
+[_row > 0 && {ctrlShown (_d displayCtrl 14)}, "right list shown for the optics", str _row] call axrtest_check;
 [_d displayCtrl 14, "optics", 30] call _fnc_walk;
 [2010] call _fnc_tab;
 [_l, "uniforms", 30] call _fnc_walk;
