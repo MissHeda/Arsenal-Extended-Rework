@@ -13,13 +13,12 @@ Stand-alone replacement for ACE3 Arsenal Extended - Core 0.10.0. Reads the same 
   model label can be switched on instead or as well.
 - The search also finds variants that are grouped into one row, by name or class.
 - Arrow keys up and down stay in the list used last and keep the selected row in view.
-- Settings for the font size and the picture size of lists and option panels.
 - Values have a thin outline, bright around the chosen one; values without a picture are plain dark instead of see-through.
 - Right panel: optics, rail, muzzle and bipod variants as one row with buttons.
 - Grouped variants in the uniform, vest and backpack inventory lists.
 - Auto-detection of colour / camouflage variants without XtdGear data (setting, blacklist).
 - Mod checklist and "sort by mod".
-- Fold options and panels; stored per player, "Unfold everything" in the settings window.
+- Fold options and panels; stored per player. The panel is exactly as high as its content.
 - Both sides end at the same height; the load bar of a container stands above the option panel, with the space
   used in per cent.
 - Loadout screen with categories of your own, larger pictures and the search at the top. ACE's saved loadouts are not

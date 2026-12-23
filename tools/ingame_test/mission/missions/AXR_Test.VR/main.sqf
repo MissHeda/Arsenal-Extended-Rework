@@ -1,5 +1,5 @@
 // Phase "main": first start on a clean test profile. Self-test, fold, resize (real mouse), the setting, the gear
-// window with "reset layout", and a layout that is left stored for phase "reopen".
+// window, and settings and a layout that is left stored for phase "reopen".
 profileNamespace setVariable ["axr_layout", nil];
 profileNamespace setVariable ["axrtest_expect", nil];
 saveProfileNamespace;
@@ -90,16 +90,7 @@ axr_layout set [2, _was];
 call axr_fnc_layoutApply;
 sleep 0.5;
 
-// ----- the setting off and on -----
-["axr_enableLayout", false, 0, "client"] call CBA_settings_fnc_set;
-sleep 1;
-private _st = axr_ars get "left";
-[!ctrlShown (_st get "headFold"), "setting off: nothing to fold"] call axrtest_check;
-"10_setting_off" call axrtest_shot;
-["axr_enableLayout", true, 0, "client"] call CBA_settings_fnc_set;
-sleep 1;
-
-// ----- gear window: reset layout -----
+// ----- gear window: change settings, they are stored (phase "reopen" checks them after the restart) -----
 (axr_ars get "gear") call axrtest_click;
 sleep 1;
 private _set = axr_ars getOrDefault ["settings", displayNull];
@@ -110,16 +101,23 @@ format ["with the settings window open: list 13 shown %1 fade %2, bar 10 shown %
 [ctrlShown (_d displayCtrl 13) && {ctrlFade (_d displayCtrl 13) < 0.5}, "the lists stay visible beside the settings window"] call axrtest_check;
 "11_gear_window" call axrtest_shot;
 if (!isNull _set) then {
-    private _reset = (allControls _set) select {ctrlText _x == localize "STR_axr_layout_reset"};
-    [count _reset == 1, "settings window has the reset button"] call axrtest_check;
-    if (_reset isNotEqualTo []) then {
-        (_reset select 0) call axrtest_click;
-        sleep 1;
-        [axr_layout isEqualTo axrtest_default, "reset layout: default again", str axr_layout] call axrtest_check;
-        "12_after_reset" call axrtest_shot;
-    };
+    [count (_set getVariable ["axr_rows", []]) == 12, "settings window: 12 settings, none of the removed ones", str ((_set getVariable ["axr_rows", []]) apply {_x select 0})] call axrtest_check;
+    [_set, "axr_rowLabel", !axr_rowLabel] call axr_fnc_setToggle;
+    private _src = (["axr_rowLabel"] call axr_fnc_setSource) select 0;
+    profileNamespace setVariable ["axrtest_label", axr_rowLabel];
     _set closeDisplay 2;
     sleep 0.5;
+    [isNil "axr_setPending" && {(["axr_rowLabel", _src] call cba_settings_fnc_get) isEqualTo axr_rowLabel}, "closing the settings window hands the change to CBA"] call axrtest_check;
+    // the Arsenal closes with the window still open
+    call axr_fnc_setOpen;
+    sleep 0.5;
+    [axr_ars get "settings", "axr_enableContainerGroups", false] call axr_fnc_setToggle;
+    call axrtest_close;
+    sleep 0.5;
+    [isNil "axr_setPending" && {(["axr_enableContainerGroups", _src] call cba_settings_fnc_get) isEqualTo false}, "closing the Arsenal hands the change to CBA"] call axrtest_check;
+    if (!isNull (findDisplay 1127001)) then {(findDisplay 1127001) closeDisplay 2; sleep 1};
+    call axrtest_open;
+    _d = call axrtest_display;
 };
 
 call axrtest_back;
@@ -137,3 +135,15 @@ sleep 1;
 profileNamespace setVariable ["axrtest_expect", _expect];
 call axrtest_close;
 [(profileNamespace getVariable ["axr_layout", []]) isEqualTo _expect, "closing the Arsenal stores the layout in the profile", str (profileNamespace getVariable ["axr_layout", []])] call axrtest_check;
+// what earlier versions stored: values of removed settings, the remembered variants. Phase "reopen" starts with them.
+private _hash = profileNamespace getVariable ["cba_settings_hash", []];
+if (_hash isEqualType [] && {count _hash >= 3}) then {
+    {
+        if !((_x select 0) in (_hash select 1)) then {
+            (_hash select 1) pushBack (_x select 0);
+            (_hash select 2) pushBack [_x select 1, 0];
+        };
+    } forEach [["axr_textScale", 1.4], ["axr_pictureScale", 0.8], ["axr_enableLayout", false], ["axr_rememberVariant", true]];
+};
+profileNamespace setVariable ["axr_lastVariant", createHashMapFromArray [["CfgWeapons/acebi_mx", "arifle_MX_Black_F"], ["CfgWeapons/x", 5]]];
+saveProfileNamespace;

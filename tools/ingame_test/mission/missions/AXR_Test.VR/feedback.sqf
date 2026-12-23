@@ -177,16 +177,6 @@ if (!isNil "axr_fnc_rowIcons") then {
     private _w = axr_ars getOrDefault ["settings", displayNull];
     if (!isNull _w) then {_w closeDisplay 2};
     call axrtest_close;
-    axr_textScale = 1.3;
-    axr_pictureScale = 1.5;
-    call axrtest_open;
-    _d = call axrtest_display;
-    [2010] call _fnc_tab;
-    "68_fb_big" call axrtest_shot;
-    [2002] call _fnc_tab;
-    "69_fb_big_weapon" call axrtest_shot;
-    axr_textScale = 1;
-    axr_pictureScale = 1;
 };
 call axrtest_close;
 profileNamespace setVariable ["axr_layout", nil];

@@ -141,18 +141,13 @@ axrtest_input = {
 };
 // a real click on a control (ctrlActivate does not run handlers added with ctrlAddEventHandler)
 // a click without the mouse: what the control's ButtonClick handler runs (ctrlActivate does not run handlers added
-// with ctrlAddEventHandler); fold buttons, the gear button and the settings window's reset button
+// with ctrlAddEventHandler); fold buttons, the gear button
 axrtest_click = {
     private _c = _this;
     switch (true) do {
         case (isNull _c): {false};
         case (!isNil {_c getVariable "axr_fold"}): {isNil {[_c] call axr_fnc_uiFold}; true};
         case (_c isEqualTo (axr_ars getOrDefault ["gear", controlNull])): {isNil {call axr_fnc_setOpen}; true};
-        case (ctrlText _c == localize "STR_axr_layout_reset"): {
-            isNil {call axr_fnc_layoutReset};
-            ((ctrlParent _c) getVariable ["axr_note", controlNull]) ctrlSetText localize "STR_axr_layout_done";
-            true
-        };
         default {ctrlActivate _c; true};
     }
 };
