@@ -146,7 +146,7 @@ class RscEdit;
 class RscCheckBox;
 class RscButton;
 class RscCombo;
-class ctrlListbox;
+class RscListBox;
 
 class axr_ui_label: RscText {
     shadow = 0;
@@ -423,7 +423,7 @@ class axr_ui_loWord: axr_ui_barTitle {
     sizeEx = GHS(4.5);
     colorText[] = {0.8, 0.8, 0.8, 1};
 };
-class axr_ui_loList: ctrlListbox {
+class axr_ui_loList: RscListBox {
     colorBackground[] = {0, 0, 0, 0};
     colorSelect[] = {1, 1, 1, 1};
     colorSelect2[] = {1, 1, 1, 1};
