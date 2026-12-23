@@ -51,77 +51,53 @@ if (count _blocks >= 1) then {
     [!((axr_layout select 2) select 0), "unfold the panel"] call axrtest_check;
 };
 
-// ----- grips driven by script (no real mouse, Mia 2026-12-19): press, drag, plain click, double click -----
-format ["grips: left %1 shown %2, right %3 shown %4, height %5 shown %6", ctrlPosition (axr_ars get "gripWleft"), ctrlShown (axr_ars get "gripWleft"),
-    ctrlPosition (axr_ars get "gripWright"), ctrlShown (axr_ars get "gripWright"), "-", "-"] call axrtest_log;
-// mouse pointer: the grip covers the screen with the Eden Editor's double arrow while it is dragged (the hover case
-// needs the real pointer over a grip: by hand)
-private _gl = axr_ars get "gripWleft";
-private _strip = ctrlPosition _gl;
-[isClass (configFile >> "CfgWrapperUI" >> "Cursors" >> "3DENTransformScale90"), "the double arrow pointer exists"] call axrtest_check;
-axr_ars set ["drag", ["w", "left", false, getMousePosition select 0, 80, false]];
-sleep 0.3;
-private _pg = ctrlPosition _gl;
-[(_pg select 2) > 0.99 * safeZoneW && {_gl getVariable ["axr_over", false]} && {ctrlShown (axr_ars get "gripMark")}, "pointer changed on the whole screen during a drag", str _pg] call axrtest_check;
-"03a_pointer_width" call axrtest_shot;
-axr_ars set ["drag", []];
-sleep 0.3;
-[abs (((ctrlPosition _gl) select 2) - (_strip select 2)) < 0.001 && {!(_gl getVariable ["axr_over", false])}, "pointer and grip back after the drag", str ctrlPosition _gl] call axrtest_check;
-
-private _grip = axr_ars get "gripWleft";
-private _seen = [_grip, 200, 0] call axrtest_drag;
-private _w = (axr_layout select 4) select 0;
-[_seen isNotEqualTo [] && {_w > 80}, "drag the left list's edge: wider", format ["width %1, drag %2", _w, _seen]] call axrtest_check;
-private _list13 = (ctrlPosition (_d displayCtrl 13)) select 2;
+// ----- nothing to drag any more; both sides end at the same height above two boxes of the same size -----
+[{!isNull (axr_ars getOrDefault [_x, controlNull])} count ["gripWleft", "gripWright", "gripMark"] == 0, "no grips"] call axrtest_check;
 private _gw = pixelW * pixelGridNoUIScale * 0.25;
-[_w <= 80 || {abs (_list13 / _gw - _w) < 0.6}, "left list really has the stored width", format ["%1 grid", _list13 / _gw]] call axrtest_check;
-sleep 0.5;
-"04_drag_left" call axrtest_shot;
-
-sleep 0.5;   // a press more than 0.4 s after the last one is not a double click
-[_grip, 0, 0] call axrtest_drag;
-[((axr_layout select 4) select 0) == _w, "plain click on the grip changes nothing", str (axr_layout select 4)] call axrtest_check;
-
-isNil {([_grip, 0] + (_grip call axrtest_center) + [true]) call axr_fnc_layoutGrip};
-[((axr_layout select 4) select 0) == -1 && {(axr_ars get "drag") isEqualTo []}, "double click on the grip: default width", str (axr_layout select 4)] call axrtest_check;
-sleep 0.5;
-"05_dbl_reset" call axrtest_shot;
-
-_grip = axr_ars get "gripWright";
-if (ctrlShown _grip) then {
-    [_grip, -200, 0] call axrtest_drag;
-    [((axr_layout select 4) select 1) > 80, "drag the right list's edge: wider", str (axr_layout select 4)] call axrtest_check;
-    sleep 0.5;
-    "06_drag_right" call axrtest_shot;
-} else {
-    [false, "right width grip is shown", "hidden"] call axrtest_check;
+private _fnc_ends = {
+    params ["_name"];
+    private _low = [4, 6] apply {private _p = ctrlPosition (_d displayCtrl _x); (_p select 1) + (_p select 3)};
+    private _box = [8, 11] apply {private _p = ctrlPosition (_d displayCtrl _x); [_p select 1, _p select 3]};
+    [abs ((_low select 0) - (_low select 1)) < pixelH && {abs (((_box select 0) select 0) - ((_box select 1) select 0)) < pixelH}
+        && {abs (((_box select 0) select 1) - ((_box select 1) select 1)) < pixelH}, _name + ": both sides end alike", str [_low, _box]] call axrtest_check;
 };
-
-// ----- wide lists set by script, another tab (ACE moves the stats box on every selection) -----
-axr_layout set [4, [140, 130]];
-call axr_fnc_layoutWidth;
-sleep 0.5;
-private _gw = pixelW * pixelGridNoUIScale * 0.25;
-private _lim = [] call axr_fnc_layoutLimits;
-[abs (((ctrlPosition (_d displayCtrl 13)) select 2) / _gw - (_lim select 0)) < 0.6, "left list width follows the layout", format ["%1 vs %2", ((ctrlPosition (_d displayCtrl 13)) select 2) / _gw, _lim]] call axrtest_check;
-"08_wide" call axrtest_shot;
-ctrlActivate (_d displayCtrl 2008);
+["weapon tab"] call _fnc_ends;
+2010 call axrtest_tab;
 sleep 1.5;
-"09_wide_headgear" call axrtest_shot;
-private _stats = _d displayCtrl 51;
-private _p13 = ctrlPosition (_d displayCtrl 13);
-format ["stats box x %1, left list right edge %2", (ctrlPosition _stats) select 0, (_p13 select 0) + (_p13 select 2)] call axrtest_log;
-[((ctrlPosition _stats) select 0) >= (_p13 select 0) + (_p13 select 2) - 0.001, "stats box stays right of the wide left list"] call axrtest_check;
+["uniform tab"] call _fnc_ends;
+// both panels folded: the same height and place; the load bar right above the right one
+private _was = +(axr_layout select 2);
+axr_layout set [2, [true, true]];
+call axr_fnc_layoutApply;
+sleep 0.5;
+private _bars = ["left", "right"] apply {private _st = axr_ars get _x; if (isNil {_st get "rec"}) then {[]} else {ctrlPosition ((_st get "chrome") select 1)}};
+if !([] in _bars) then {
+    (_bars select 0) params ["", "_y1", "", "_h1"];
+    (_bars select 1) params ["", "_y2", "", "_h2"];
+    [abs (_y1 - _y2) < pixelH && {abs (_h1 - _h2) < pixelH}, "folded panels of the same size", str _bars] call axrtest_check;
+};
+[ctrlShown (_d displayCtrl 15) && {ctrlFade (_d displayCtrl 15) < 0.5}, "container list is shown"] call axrtest_check;
+private _p7 = ctrlPosition (_d displayCtrl 7);
+private _p15 = ctrlPosition (_d displayCtrl 15);
+private _under = if ((_bars select 1) isEqualTo []) then {axr_ars get "bottom"} else {(_bars select 1) select 1};
+[(_p7 select 1) + (_p7 select 3) <= _under + pixelH && {(_p15 select 1) + (_p15 select 3) <= (_p7 select 1) + pixelH}, "load bar between list and panel", str [_p15, _p7, _under]] call axrtest_check;
+private _words = axr_ars getOrDefault ["loadWords", []];
+[count _words == 2 && {ctrlText (_words select 1) == format ["%1 %2", round (100 * loadUniform player), "%"]}, "load bar says how full the uniform is", str [_words apply {ctrlText _x}, loadUniform player]] call axrtest_check;
+private _w801 = _d displayCtrl 801;
+[(ctrlPosition _w801) select 0 == 0 && {(ctrlPosition _w801) select 2 >= (ctrlTextWidth _w801) - 0.001}, "weight stands on the left, not cut", str [ctrlPosition _w801, ctrlTextWidth _w801, ctrlText _w801]] call axrtest_check;
+"08_folded_both" call axrtest_shot;
+axr_layout set [2, _was];
+call axr_fnc_layoutApply;
+sleep 0.5;
 
 // ----- the setting off and on -----
 ["axr_enableLayout", false, 0, "client"] call CBA_settings_fnc_set;
 sleep 1;
-private _base13 = ((axr_ars get "base") get 13) select 2;
-[abs (((ctrlPosition (_d displayCtrl 13)) select 2) - _base13) < 0.001 && {!ctrlShown (axr_ars get "gripWleft")}, "setting off: ACE's widths, no grips"] call axrtest_check;
+private _st = axr_ars get "left";
+[!ctrlShown (_st get "headFold"), "setting off: nothing to fold"] call axrtest_check;
 "10_setting_off" call axrtest_shot;
 ["axr_enableLayout", true, 0, "client"] call CBA_settings_fnc_set;
 sleep 1;
-[abs (((ctrlPosition (_d displayCtrl 13)) select 2) / _gw - (_lim select 0)) < 0.6, "setting on: the layout is back"] call axrtest_check;
 
 // ----- gear window: reset layout -----
 (axr_ars get "gear") call axrtest_click;
@@ -140,7 +116,6 @@ if (!isNull _set) then {
         (_reset select 0) call axrtest_click;
         sleep 1;
         [axr_layout isEqualTo axrtest_default, "reset layout: default again", str axr_layout] call axrtest_check;
-        [abs (((ctrlPosition (_d displayCtrl 13)) select 2) - _base13) < 0.001, "reset layout: ACE's width at once"] call axrtest_check;
         "12_after_reset" call axrtest_shot;
     };
     _set closeDisplay 2;
@@ -152,11 +127,11 @@ call axrtest_back;
 // ----- leave a layout stored for phase "reopen" -----
 ctrlActivate (_d displayCtrl 2002);
 sleep 1.5;
-private _expect = [1, [], [false, false], [-1, -1], [120, 110]];
+private _expect = [1, [], [false, false], [-1, -1], [-1, -1]];
 if (_foldKey != "") then {(_expect select 1) pushBack _foldKey};
 axr_layout = +_expect;
 axr_ars set ["layoutDirty", true];
-call axr_fnc_layoutWidth;
+call axr_fnc_layoutApply;
 sleep 1;
 "13_stored_layout" call axrtest_shot;
 profileNamespace setVariable ["axrtest_expect", _expect];

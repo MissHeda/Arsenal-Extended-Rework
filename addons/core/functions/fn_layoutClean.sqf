@@ -2,16 +2,16 @@
  * axr_fnc_layoutClean - checks a stored layout and returns a valid one. Pure: reads and writes nothing else.
  * Whatever is wrong (not an array, other version, wrong type, not finite, out of range, too long) falls back to the
  * default of that part, the rest is kept.
- * Layout (profileNamespace "axr_layout", grid units of the ACE Arsenal, -1 = ACE's / Arsenal Extended's size):
+ * Layout (profileNamespace "axr_layout", the format of earlier versions is kept):
  *   [1, folded option keys <ARRAY of STRING>, panel folded [left, right] <BOOL>,
- *    panel height [left, right] <NUMBER>, list width [left, right] <NUMBER>]
+ *    [-1, -1], [-1, -1]]   panel heights and list widths: could be dragged until 2026-12-23, always the default now
  * Arguments: 0: stored value <ANY>
  * Return: layout <ARRAY>
  */
 params [["_raw", []]];
 private _default = [1, [], [false, false], [-1, -1], [-1, -1]];
 if !(_raw isEqualType [] && {count _raw == 5} && {(_raw param [0, 0]) isEqualTo 1}) exitWith {_default};
-_raw params ["", ["_folded", []], ["_panel", []], ["_height", []], ["_width", []]];
+_raw params ["", ["_folded", []], ["_panel", []], "", ""];
 
 private _keys = [];
 if (_folded isEqualType []) then {
@@ -27,13 +27,11 @@ private _fnc_pair = {
     _value apply {if (isNil "_x") then {_fallback} else {[_fallback, _x] select (_x call _check)}}
 };
 private _isBool = {_this isEqualType false};
-// -1 or a width in range (ACE's 80 and more)
-private _isWidth = {_this isEqualType 0 && {finite _this} && {_this == -1 || {_this >= 80 && {_this <= 2000}}}};
 
 [
     1,
     _keys,
     [_panel, _isBool, false] call _fnc_pair,
-    [-1, -1],   // panel heights: could be dragged once, always the default since 2026-12-22
-    [_width, _isWidth, -1] call _fnc_pair
+    [-1, -1],
+    [-1, -1]
 ]

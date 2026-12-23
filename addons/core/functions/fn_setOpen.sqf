@@ -1,5 +1,5 @@
 /*
- * axr_fnc_setOpen - the settings window behind the gear button (top right in the Arsenal).
+ * axr_fnc_setOpen - the settings window behind the gear button (end of the left search bar).
  * A small display of its own on top of the Arsenal: Esc closes only the window, ACE's keys (Backspace hides the
  * interface, Ctrl+V imports a loadout) stay out of the text boxes. A change acts on the Arsenal at once, but the game
  * does not draw the Arsenal while a display of its own is open over it (measured in the in-game test 2026-12-19):
@@ -23,7 +23,7 @@ private _plan = [
     ["axr_enableArsenal", false], ["axr_enableRightPanel", false], ["axr_enableContainerGroups", false],
     ["axr_rememberVariant", false], ["axr_rowIcon", false], ["axr_rowLabel", false],
     ["axr_textScale", false, 0.7, 1.5], ["axr_pictureScale", false, 0.7, 2], ["axr_enableChecklist", false],
-    ["axr_enableLayout", false], ["#reset"],
+    ["axr_enableLayout", false], ["#reset"], ["axr_enableLoadouts", false],
     ["STR_axr_sub_auto"],
     ["axr_enableAuto", false], ["axr_blacklistAuto", true], ["axr_blacklistGroup", true],
     ["STR_axr_sub_other"],
@@ -60,7 +60,7 @@ private _y = 1;
 {
     _x params ["_name", ["_isText", false], ["_min", 0], ["_max", 0]];
     if (_name == "#reset") then {
-        // puts list widths, panel heights and folded blocks back (axr_fnc_layoutReset); not in axr_rows (fn_setRefresh)
+        // unfolds everything (axr_fnc_layoutReset); not in axr_rows (fn_setRefresh)
         private _reset = ["axr_ui_setClose", [10 * _gw, (_y + 0.5) * _gh, (_w - 16) min 60, 6.5], _group] call _fnc_ctrl;
         _reset ctrlSetText localize "STR_axr_layout_reset";
         _reset ctrlSetTooltip localize "STR_axr_layout_reset_tip";

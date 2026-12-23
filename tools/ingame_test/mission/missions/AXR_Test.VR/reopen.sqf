@@ -11,9 +11,6 @@ private _expect = profileNamespace getVariable "axrtest_expect";
 private _d = call axrtest_display;
 if (!isNil "_expect") then {
     [axr_layout isEqualTo _expect, "after a restart the stored layout is back", format ["%1 vs %2", axr_layout, _expect]] call axrtest_check;
-    private _gw = pixelW * pixelGridNoUIScale * 0.25;
-    private _lim = [] call axr_fnc_layoutLimits;
-    [abs (((ctrlPosition (_d displayCtrl 13)) select 2) / _gw - (_lim select 0)) < 0.6, "left list has the stored width", str _lim] call axrtest_check;
 };
 "21_reopened" call axrtest_shot;
 call axrtest_close;
@@ -31,19 +28,8 @@ call axrtest_close;
     [42, axrtest_default, "number"],
     [[], axrtest_default, "empty array"],
     [[1, [1, 2, "o:" + (toString [65, 66, 67])], [0, "x"], [1e30, -7], [-1, 99999]], [1, ["o:abc"], [false, false], [-1, -1], [-1, -1]], "array of wrong parts"],
-    [[1, [], [true, true], [5000, 12], [300, 2500]], [1, [], [true, true], [-1, -1], [300, -1]], "out-of-range sizes"]
+    [[1, [], [true, true], [5000, 12], [300, 2500]], [1, [], [true, true], [-1, -1], [-1, -1]], "sizes of an earlier version"]
 ];
-// widths beyond the screen are cut to the room there is
-profileNamespace setVariable ["axr_layout", [1, [], [false, false], [-1, -1], [2000, 2000]]];
-call axrtest_open;
-_d = call axrtest_display;
-private _gw = pixelW * pixelGridNoUIScale * 0.25;
-private _l = ctrlPosition (_d displayCtrl 13);
-private _r = ctrlPosition (_d displayCtrl 5);
-format ["huge widths: left %1..%2, right frame %3..%4, safeZone %5..%6", _l select 0, (_l select 0) + (_l select 2), _r select 0, (_r select 0) + (_r select 2), safeZoneX, safeZoneX + safeZoneW] call axrtest_log;
-[(_l select 0) + (_l select 2) < (_r select 0) && {(_r select 0) + (_r select 2) <= safeZoneX + safeZoneW + 0.001}, "huge stored widths stay on the screen, lists do not overlap"] call axrtest_check;
-"23_huge_widths" call axrtest_shot;
-call axrtest_close;
 profileNamespace setVariable ["axr_layout", nil];
 };
 

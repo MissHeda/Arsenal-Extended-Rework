@@ -5,9 +5,11 @@
 private _ars = axr_ars;
 private _display = _ars getOrDefault ["display", displayNull];
 if (isNull _display) exitWith {removeMissionEventHandler ["Draw3D", _thisEventHandler]};
-call axr_fnc_dragIcon;
 call axr_fnc_rowIcons;
-if (_ars getOrDefault ["loadouts", false]) exitWith {_ars deleteAt "keyList"};
+if (_ars getOrDefault ["loadouts", false]) exitWith {
+    _ars deleteAt "keyList";
+    call axr_fnc_hideAll;
+};
 private _left = _ars get "left";
 private _right = _ars get "right";
 if (isNil "_left" || {isNil "_right"}) exitWith {};
@@ -32,45 +34,12 @@ private _gear = _ars getOrDefault ["gear", controlNull];
 private _bar = ctrlShown (_display displayCtrl 10);
 if (ctrlShown _gear isNotEqualTo _bar) then {_gear ctrlShow _bar};
 
-// layout: switched on or off from anywhere; a grip being dragged; ACE's stats and actions boxes beside a wider list
+// folding: switched on or off from anywhere
 if (axr_enableLayout isNotEqualTo (_ars getOrDefault ["layoutOn", axr_enableLayout])) then {
     _ars set ["layoutOn", axr_enableLayout];
-    _ars set ["drag", []];
-    call axr_fnc_layoutWidth;
+    call axr_fnc_layoutApply;
 };
-if ((_ars getOrDefault ["drag", []]) isNotEqualTo []) then {call axr_fnc_layoutDrag};
 call axr_fnc_layoutBack;
-private _dl = _ars getOrDefault ["dL", 0];
-private _dlBox = _ars getOrDefault ["dLBox", 0];
-if (_dl != 0 || {_dlBox != 0}) then {
-    private _gw = pixelW * pixelGridNoUIScale * 0.25;
-    // ACE's x for both boxes (defines.hpp: (0.5 - WIDTH_TOTAL / 2) + WIDTH_GAP): ACE puts them back there on every
-    // selection. Moved is a box at ACE's x or where we put it last; a box another mod moved stays
-    private _total = safeZoneW - 186 * _gw;
-    private _aceX = 0.5 - _total / 2 + _total / 100;
-    {
-        private _box = _display displayCtrl _x;
-        private _pos = ctrlPosition _box;
-        private _x0 = _pos param [0, -1];
-        if (
-            !isNull _box && {abs (_x0 - (_aceX + _dl)) > 0.0001}
-            && {abs (_x0 - _aceX) < 0.0001 || {abs (_x0 - (_aceX + _dlBox)) < 0.0001}}
-        ) then {
-            _pos set [0, _aceX + _dl];
-            _box ctrlSetPosition _pos;
-            _box ctrlCommit 0;
-        };
-    } forEach [51, 90];
-    _ars set ["dLBox", _dl];
-};
-// the width grips follow their lists (hidden interface, loadout screen, tabs without a right list)
-{
-    _x params ["_name", "_idc"];
-    private _grip = _ars getOrDefault [_name, controlNull];
-    private _ref = _display displayCtrl _idc;
-    private _show = axr_enableLayout && {_bar} && {ctrlShown _ref} && {ctrlFade _ref < 0.5};
-    if (ctrlShown _grip isNotEqualTo _show) then {_grip ctrlShow _show};
-} forEach [["gripWleft", 13], ["gripWright", 5]];
 
 call axr_fnc_searchVariants;
 if (axr_enableArsenal) then {

@@ -77,7 +77,7 @@ sleep 1;
 private _n15 = _d displayCtrl 15;
 if (((axr_ars get "right") get "mode") == "cargo") then {
     [_n15, "container", 40] call _fnc_walk;
-    private _pool = ((axr_ars get "brushes") getOrDefault [15, []]) select {ctrlShown _x};
+    private _pool = ((axr_ars get "marks") getOrDefault [15, []]) select {ctrlShown _x};
     [_pool isNotEqualTo [], "symbols in the container list", str count _pool] call axrtest_check;
     "70_fb_cargo" call axrtest_shot;
     if (_pool isNotEqualTo []) then {

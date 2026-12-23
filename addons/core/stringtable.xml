@@ -11,11 +11,6 @@
             <English>Arsenal Extended Rework: the original 'ACE3 Arsenal Extended - Core' is loaded as well. Unload it - this mod replaces it. Arsenal Extended Rework is switched off for now.</English>
             <German>Arsenal Extended Rework: das originale 'ACE3 Arsenal Extended - Core' ist ebenfalls geladen. Bitte entladen - dieser Mod ersetzt es. Arsenal Extended Rework ist solange abgeschaltet.</German>
         </Key>
-        <Key ID="STR_axr_customize">
-            <Original>Customize: %1</Original>
-            <English>Customize: %1</English>
-            <German>Anpassen: %1</German>
-        </Key>
         <Key ID="STR_axr_fold_panel_tip">
             <Original>Click: fold / unfold the option panel</Original>
             <English>Click: fold / unfold the option panel</English>
@@ -25,11 +20,6 @@
             <Original>Click: fold / unfold this option</Original>
             <English>Click: fold / unfold this option</English>
             <German>Klick: diese Option ein- / ausklappen</German>
-        </Key>
-        <Key ID="STR_axr_grip_w_tip">
-            <Original>Drag: list width. Double-click: default width.</Original>
-            <English>Drag: list width. Double-click: default width.</English>
-            <German>Ziehen: Listenbreite. Doppelklick: Standardbreite.</German>
         </Key>
         <Key ID="STR_axr_hint_absent">
             <Original>This Arsenal has no item with this option</Original>
@@ -112,19 +102,89 @@
             <German>Kein hier erreichbarer Gegenstand hat %1 zusammen</German>
         </Key>
         <Key ID="STR_axr_layout_done">
-            <Original>Layout reset.</Original>
-            <English>Layout reset.</English>
-            <German>Layout zurückgesetzt.</German>
+            <Original>Everything is unfolded.</Original>
+            <English>Everything is unfolded.</English>
+            <German>Alles ist ausgeklappt.</German>
         </Key>
         <Key ID="STR_axr_layout_reset">
-            <Original>Reset layout</Original>
-            <English>Reset layout</English>
-            <German>Layout zurücksetzen</German>
+            <Original>Unfold everything</Original>
+            <English>Unfold everything</English>
+            <German>Alles ausklappen</German>
         </Key>
         <Key ID="STR_axr_layout_reset_tip">
-            <Original>List widths and panel heights back to the default, every block unfolded.</Original>
-            <English>List widths and panel heights back to the default, every block unfolded.</English>
-            <German>Listenbreiten und Feldhöhen zurück auf Standard, alle Blöcke ausgeklappt.</German>
+            <Original>Unfolds every option block and both option panels.</Original>
+            <English>Unfolds every option block and both option panels.</English>
+            <German>Klappt alle Optionsblöcke und beide Optionsfelder aus.</German>
+        </Key>
+        <Key ID="STR_axr_lo_all">
+            <Original>All loadouts</Original>
+            <English>All loadouts</English>
+            <German>Alle Loadouts</German>
+        </Key>
+        <Key ID="STR_axr_lo_categories">
+            <Original>Categories</Original>
+            <English>Categories</English>
+            <German>Kategorien</German>
+        </Key>
+        <Key ID="STR_axr_load">
+            <Original>Space used</Original>
+            <English>Space used</English>
+            <German>Belegt</German>
+        </Key>
+        <Key ID="STR_axr_lo_category">
+            <Original>Category:</Original>
+            <English>Category:</English>
+            <German>Kategorie:</German>
+        </Key>
+        <Key ID="STR_axr_lo_category_tip">
+            <Original>Category of the selected loadout, or of the one you save next.</Original>
+            <English>Category of the selected loadout, or of the one you save next.</English>
+            <German>Kategorie des ausgewählten Loadouts oder des nächsten, das du speicherst.</German>
+        </Key>
+        <Key ID="STR_axr_lo_delete">
+            <Original>Delete the selected category (its loadouts stay)</Original>
+            <English>Delete the selected category (its loadouts stay)</English>
+            <German>Ausgewählte Kategorie löschen (ihre Loadouts bleiben)</German>
+        </Key>
+        <Key ID="STR_axr_lo_exists">
+            <Original>Name already exists</Original>
+            <English>Name already exists</English>
+            <German>Name gibt es schon</German>
+        </Key>
+        <Key ID="STR_axr_lo_full">
+            <Original>No more than 100</Original>
+            <English>No more than 100</English>
+            <German>Höchstens 100</German>
+        </Key>
+        <Key ID="STR_axr_lo_name_tip">
+            <Original>Name for a new category, or the new name of the selected one.</Original>
+            <English>Name for a new category, or the new name of the selected one.</English>
+            <German>Name für eine neue Kategorie oder der neue Name der ausgewählten.</German>
+        </Key>
+        <Key ID="STR_axr_lo_new">
+            <Original>New category</Original>
+            <English>New category</English>
+            <German>Neue Kategorie</German>
+        </Key>
+        <Key ID="STR_axr_lo_noname">
+            <Original>Type a name first</Original>
+            <English>Type a name first</English>
+            <German>Erst Namen eingeben</German>
+        </Key>
+        <Key ID="STR_axr_lo_none">
+            <Original>No category</Original>
+            <English>No category</English>
+            <German>Ohne Kategorie</German>
+        </Key>
+        <Key ID="STR_axr_lo_rename">
+            <Original>Rename the selected category</Original>
+            <English>Rename the selected category</English>
+            <German>Ausgewählte Kategorie umbenennen</German>
+        </Key>
+        <Key ID="STR_axr_lo_sure">
+            <Original>Click again to delete</Original>
+            <English>Click again to delete</English>
+            <German>Nochmal klicken: löschen</German>
         </Key>
         <Key ID="STR_axr_lock_checklist">
             <Original>no effect here: another mod brings its own checklist</Original>
@@ -242,14 +302,24 @@
             <German>ACE-Selbstinteraktion, um Ausrüstung im Feld umzustellen (Ärmel, Visier...), wo die Daten des Gegenstands es erlauben.</German>
         </Key>
         <Key ID="STR_axr_set_axr_enableLayout">
-            <Original>Resize and fold</Original>
-            <English>Resize and fold</English>
-            <German>Größe ändern und einklappen</German>
+            <Original>Fold options</Original>
+            <English>Fold options</English>
+            <German>Optionen einklappen</German>
         </Key>
         <Key ID="STR_axr_set_axr_enableLayout_tip">
-            <Original>Drag the inner edge of a list to change its width, click a block title or the panel header to fold it. Stored in your profile. Double-click a grip: back to the default size.</Original>
-            <English>Drag the inner edge of a list to change its width, click a block title or the panel header to fold it. Stored in your profile. Double-click a grip: back to the default size.</English>
-            <German>Den inneren Rand einer Liste ziehen ändert ihre Breite, Klick auf einen Blocktitel oder den Kopf des Felds klappt ein. Wird im Profil gespeichert. Doppelklick auf einen Griff: zurück zur Standardgröße.</German>
+            <Original>A click on a block title or on the header of the option panel folds it. Stored in your profile.</Original>
+            <English>A click on a block title or on the header of the option panel folds it. Stored in your profile.</English>
+            <German>Ein Klick auf einen Blocktitel oder den Kopf des Optionsfelds klappt ein. Wird im Profil gespeichert.</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_enableLoadouts">
+            <Original>Loadout screen with categories</Original>
+            <English>Loadout screen with categories</English>
+            <German>Loadout-Ansicht mit Kategorien</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_enableLoadouts_tip">
+            <Original>New layout for the loadout screen, with categories of your own for your loadouts. Your saved loadouts stay as they are. Shows the next time you open it.</Original>
+            <English>New layout for the loadout screen, with categories of your own for your loadouts. Your saved loadouts stay as they are. Shows the next time you open it.</English>
+            <German>Neuer Aufbau der Loadout-Ansicht mit eigenen Kategorien für deine Loadouts. Deine gespeicherten Loadouts bleiben, wie sie sind. Wirkt beim nächsten Öffnen.</German>
         </Key>
         <Key ID="STR_axr_set_axr_enableRightPanel">
             <Original>Right list: group weapon attachments</Original>
@@ -282,14 +352,14 @@
             <German>Die Liste zeigt die zuletzt gewählte Variante statt der ersten.</German>
         </Key>
         <Key ID="STR_axr_set_axr_rowIcon">
-            <Original>Symbol in rows with options</Original>
-            <English>Symbol in rows with options</English>
-            <German>Symbol in Zeilen mit Optionen</German>
+            <Original>Mark on items with options</Original>
+            <English>Mark on items with options</English>
+            <German>Marke auf Gegenständen mit Optionen</German>
         </Key>
         <Key ID="STR_axr_set_axr_rowIcon_tip">
-            <Original>Shows a small symbol (sliders) beside the mod icon of every item that has options. Its tooltip names them, a click selects the item.</Original>
-            <English>Shows a small symbol (sliders) beside the mod icon of every item that has options. Its tooltip names them, a click selects the item.</English>
-            <German>Zeigt neben dem Mod-Symbol ein kleines Symbol (Regler) bei jedem Gegenstand mit Optionen. Der Tooltip nennt sie, ein Klick wählt den Gegenstand aus.</German>
+            <Original>Shows a small mark on the picture of every item that has options.</Original>
+            <English>Shows a small mark on the picture of every item that has options.</English>
+            <German>Zeigt eine kleine Marke auf dem Bild jedes Gegenstands mit Optionen.</German>
         </Key>
         <Key ID="STR_axr_set_axr_rowLabel">
             <Original>Model label in the item list</Original>

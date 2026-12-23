@@ -49,6 +49,22 @@ axrtest_close = {
     };
     sleep 1;
 };
+// a click on a tab: runs the code of its onButtonClick (ctrlActivate does not reach ACE's tabs reliably)
+axrtest_tab = {
+    private _idc = _this;
+    private _code = "";
+    private _walk = {
+        params ["_cfg"];
+        {
+            if (getNumber (_x >> "idc") == _idc && {isText (_x >> "onButtonClick")}) exitWith {_code = getText (_x >> "onButtonClick")};
+            if (isClass (_x >> "controls")) then {[_x >> "controls"] call _walk};
+            if (_code != "") exitWith {};
+        } forEach ("true" configClasses _cfg);
+    };
+    [configFile >> "ace_arsenal_display" >> "controls"] call _walk;
+    private _ctrl = (call axrtest_display) displayCtrl _idc;
+    isNil {[_ctrl] call compile _code};
+};
 axrtest_default = [1, [], [false, false], [-1, -1], [-1, -1]];
 
 // presses of the real left mouse button, counted every frame (the runner's clicks last about 100 ms)
@@ -85,7 +101,7 @@ axrtest_foreign = 0;
 };
 axrtest_front = false;
 // no real input at all (Mia 2026-12-19: scripts in the background, never take over the mouse): the UI is driven
-// through its handlers (axrtest_click, axrtest_drag); what only a real pointer shows is listed in the README
+// through its handlers (axrtest_click); what only a real pointer shows is listed in the README
 axrtest_toFront = {
     axrtest_front = false;
     "no real input: clicks and drags are scripted through the handlers" call axrtest_log;
@@ -139,21 +155,6 @@ axrtest_click = {
         };
         default {ctrlActivate _c; true};
     }
-};
-// a drag without the mouse: press on the grip (axr_fnc_layoutGrip), the size for the mouse moved by [dx, dy] pixels
-// (axr_fnc_layoutDragTo, what the frame handler runs while dragging), let go; all in one frame. Returns the drag state
-// seen while pressed. A double click: [grip, 0, x, y, true] call axr_fnc_layoutGrip
-axrtest_drag = {
-    params ["_grip", "_dx", "_dy"];
-    private _c = _grip call axrtest_center;
-    private _seen = [];
-    isNil {
-        [_grip, 0, _c select 0, _c select 1] call axr_fnc_layoutGrip;
-        _seen = +(axr_ars getOrDefault ["drag", []]);
-        [(_c select 0) + _dx * pixelW, (_c select 1) + _dy * pixelH] call axr_fnc_layoutDragTo;
-        axr_ars set ["drag", []];
-    };
-    _seen
 };
 // what is still shown in a side's option panel (after a fold): idc, class, text, position
 axrtest_shown = {
@@ -241,6 +242,7 @@ axrtest_findClass = {
         case "gap": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\gap.sqf"};
         case "audit": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\audit.sqf"};
         case "feedback": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\feedback.sqf"};
+        case "loadouts": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\loadouts.sqf"};
         case "keys": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\keys.sqf"};
         case "probe2": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\probe2.sqf"};
         case "probe": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\probe.sqf"};

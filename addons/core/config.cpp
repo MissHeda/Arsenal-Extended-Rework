@@ -64,28 +64,41 @@ class CfgFunctions {
             class uiHint {};
             class uiFold {};
             class layoutClean {};
-            class layoutLimits {};
-            class layoutWidth {};
+            class layoutApply {};
+            class hideAll {};
             class layoutBack {};
-            class layoutGrip {};
-            class layoutDragTo {};
-            class dragIcon {};
+            class layoutBars {};
             class focus {};
             class focusSide {};
             class key {};
             class rowLabels {};
             class rowIcons {};
-            class rowTip {};
-            class rowSymbol {};
+            class hasOptions {};
             class cargoGrey {};
             class listView {};
             class reveal {};
             class applyScale {};
             class searchVariants {};
             class listMetrics {};
-            class layoutDrag {};
             class layoutReset {};
             class blocker {};
+            // loadout screen
+            class loOpen {};
+            class loClose {};
+            class loClean {};
+            class loCatName {};
+            class loNames {};
+            class loCats {};
+            class loCombo {};
+            class loSelected {};
+            class loAssign {};
+            class loSet {};
+            class loSync {};
+            class loSaved {};
+            class loFill {};
+            class loFilled {};
+            class loTab {};
+            class loEdit {};
             // settings window in the Arsenal
             class setOpen {};
             class setRefresh {};
@@ -125,30 +138,17 @@ class Extended_PostInit_EventHandlers {
 };
 
 // ---------------------------------------------------------------------------------------------
-// white mouse pointer over the edge of a list (the Eden Editor's one is cyan): axr_fnc_dragIcon
-class CfgWrapperUI {
-    class Cursors {
-        class axr_resize {
-            texture = "\a3\3DEN\Data\CfgWrapperUI\Cursors\3DENTransformScale90_ca.paa";
-            width = 32;
-            height = 32;
-            hotspotX = 0.5;
-            hotspotY = 0.5;
-            color[] = {1, 1, 1, 1};
-        };
-    };
-};
-
-// ---------------------------------------------------------------------------------------------
 // Controls created at run time inside the ACE Arsenal display (nothing of ace_arsenal_display is patched)
 class RscText;
 class RscPicture;
 class RscPictureKeepAspect;
 class RscFrame;
-class RscMapControl;
 class RscEdit;
 class RscCheckBox;
 class RscButton;
+class RscCombo;
+class RscListBox;
+class RscControlsGroupNoScrollbars;
 
 class axr_ui_label: RscText {
     shadow = 0;
@@ -325,53 +325,18 @@ class axr_ui_fold: axr_ui_button {
     colorText[] = {0.8, 0.8, 0.8, 1};
     colorBackgroundActive[] = {1, 1, 1, 0.06};
 };
-// grips of the list widths. A map control is the only control whose mouse pointer a script can change
-// (ctrlMapCursor, axr_fnc_dragIcon): a see-through one, looking at a place far outside the map (axr_fnc_arsenalOpened)
-class axr_ui_gripW: RscMapControl {
+// mark on the picture of an item that has options (axr_fnc_rowIcons), takes no mouse
+class axr_ui_mark: RscPicture {
+    text = "\axr_core\ui\corner_ca.paa";
     x = 0;
     y = 0;
-    w = GWS(1.8);
-    h = GHS(10);
-    maxSatelliteAlpha = 0;
-    showCountourInterval = 0;
-    drawObjects = 0;
-    colorBackground[] = {0, 0, 0, 0};
-    colorOutside[] = {0, 0, 0, 0};
-    colorSea[] = {0, 0, 0, 0};
-    colorForest[] = {0, 0, 0, 0};
-    colorForestBorder[] = {0, 0, 0, 0};
-    colorRocks[] = {0, 0, 0, 0};
-    colorRocksBorder[] = {0, 0, 0, 0};
-    colorLevels[] = {0, 0, 0, 0};
-    colorMainCountlines[] = {0, 0, 0, 0};
-    colorCountlines[] = {0, 0, 0, 0};
-    colorMainCountlinesWater[] = {0, 0, 0, 0};
-    colorCountlinesWater[] = {0, 0, 0, 0};
-    colorGrid[] = {0, 0, 0, 0};
-    colorGridMap[] = {0, 0, 0, 0};
-    colorText[] = {0, 0, 0, 0};
-};
-// light strip over the grip under the mouse
-class axr_ui_gripMark: RscText {
-    text = "";
-    colorBackground[] = {1, 1, 1, 0.3};
-};
-// symbol in a row that has variants (axr_fnc_rowIcons): three sliders, no surface, orange under the mouse
-class axr_ui_adjust: axr_ui_button {
-    style = 2098;   // ST_CENTER + ST_PICTURE + ST_KEEP_ASPECT_RATIO
-    text = "\axr_core\ui\adjust_ca.paa";
-    w = GWS(5);
-    h = GHS(5);
+    w = GWS(3.5);
+    h = GHS(3.5);
     colorText[] = {1, 1, 1, 1};
-    colorBackgroundActive[] = {0, 0, 0, 0};
-    offsetX = 0;
-    offsetY = 0;
-    offsetPressedX = 0;
-    offsetPressedY = 0;
 };
 
 // gear button: at the end of the left search bar, as big as ACE's magnifier, which stands left of it
-// (axr_fnc_arsenalOpened makes the room, axr_fnc_layoutWidth moves both along). Small and grey, white under the mouse
+// (axr_fnc_arsenalOpened makes the room, axr_fnc_layoutApply places both)
 class axr_ui_gear: RscButton {
     style = 2098;   // ST_CENTER + ST_PICTURE + ST_KEEP_ASPECT_RATIO
     text = "\axr_core\ui\gear_ca.paa";
@@ -380,7 +345,7 @@ class axr_ui_gear: RscButton {
     y = QQ(safeZoneY + 1.8 * (pixelH * pixelGridNoUIScale * 0.25));
     w = GWS(6);
     h = GHS(6);
-    colorText[] = {0.65, 0.65, 0.65, 1};
+    colorText[] = {1, 1, 1, 1};
     colorBackground[] = {0, 0, 0, 0.5};
     colorFocused[] = {0, 0, 0, 0.5};
     colorShadow[] = {0, 0, 0, 0};
@@ -446,6 +411,66 @@ class axr_ui_setClose: axr_ui_button {
     colorBackground[] = {0, 0, 0, 0.8};
     colorFocused[] = {0, 0, 0, 0.8};
     colorBackgroundActive[] = {0.5, 0.5, 0.5, 0.5};
+};
+
+// load bar of a container (axr_fnc_layoutBars): words above the bar
+class axr_ui_loadWord: axr_ui_barTitle {
+    h = GHS(4.4);
+    sizeEx = GHS(4);
+    colorText[] = {0.72, 0.72, 0.72, 1};
+};
+class axr_ui_loadValue: axr_ui_loadWord {
+    style = 1;   // ST_RIGHT
+    colorText[] = {1, 1, 1, 1};
+};
+
+// loadout screen (axr_fnc_loOpen)
+class axr_ui_loGroup: RscControlsGroupNoScrollbars {
+    x = 0;
+    y = 0;
+    w = GWS(62);
+    h = GHS(100);
+    class controls {};
+};
+class axr_ui_loBack: axr_ui_plate {
+    colorBackground[] = {0.1, 0.1, 0.1, 0.8};
+};
+class axr_ui_loHead: axr_ui_barTitle {
+    h = GHS(8);
+    colorBackground[] = {0, 0, 0, 0.45};
+};
+class axr_ui_loWord: axr_ui_barTitle {
+    sizeEx = GHS(4.5);
+    colorText[] = {0.8, 0.8, 0.8, 1};
+};
+class axr_ui_loList: RscListBox {
+    colorBackground[] = {0, 0, 0, 0};
+    colorSelect[] = {1, 1, 1, 1};
+    colorSelect2[] = {1, 1, 1, 1};
+    colorSelectBackground[] = {1, 1, 1, 0.18};
+    colorSelectBackground2[] = {1, 1, 1, 0.18};
+    font = "RobotoCondensed";
+    shadow = 0;
+    sizeEx = GHS(4.5);
+    rowHeight = GHS(8);
+};
+class axr_ui_loCombo: RscCombo {
+    sizeEx = GHS(4.5);
+    font = "RobotoCondensed";
+    colorBackground[] = {0, 0, 0, 1};
+    wholeHeight = GHS(60);
+};
+class axr_ui_loButton: axr_ui_button {
+    style = 2098;   // ST_CENTER + ST_PICTURE + ST_KEEP_ASPECT_RATIO
+    colorBackground[] = {0, 0, 0, 0.8};
+    colorFocused[] = {0, 0, 0, 0.8};
+    colorBackgroundActive[] = {0.5, 0.5, 0.5, 0.5};
+    colorDisabled[] = {1, 1, 1, 0.2};
+    colorBackgroundDisabled[] = {0, 0, 0, 0.5};
+    offsetX = 0;
+    offsetY = 0;
+    offsetPressedX = 0;
+    offsetPressedY = 0;
 };
 
 // ---------------------------------------------------------------------------------------------

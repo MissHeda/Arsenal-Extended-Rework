@@ -1,6 +1,6 @@
 /*
  * axr_fnc_focusSide - which item list a control belongs to: the list itself, or one of our buttons (option panel,
- * header bar, symbol in a row).
+ * header bar).
  * Arguments: 0: control <CONTROL>
  * Return: "left" / "right", "" for anything else (ACE's other controls, text boxes)
  */
@@ -9,9 +9,6 @@ if (isNull _ctrl || {ctrlType _ctrl == 2}) exitWith {""};   // CT_EDIT
 private _idc = ctrlIDC _ctrl;
 if (_idc == 13) exitWith {"left"};
 if (_idc in [14, 15]) exitWith {"right"};
-private _side = _ctrl getVariable ["axr_side", -1];
-if (_side isEqualTo 0) exitWith {"left"};
-if (_side isEqualTo 1) exitWith {"right"};
 private _group = ctrlParentControlsGroup _ctrl;
 private _found = "";
 {

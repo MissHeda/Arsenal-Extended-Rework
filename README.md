@@ -30,13 +30,15 @@ mod), multiplayer, other ACEX data mods. See the test list below.
   `CfgAxrTokens`, and item type, armour, capacity, magazines and muzzles must be equal (model file and mass may
   differ: most mods ship one p3d per colour).
 - Mod checklist and "sort by mod" (moved here from BWSK Gear).
-- Resize and fold (setting "Resize and fold", on by default, nothing visible until the mouse is over it): drag the
-  inner edge of the left or right list to widen it (ACE's width is the narrowest), click a block title to fold that option away (remembered by option name, for every
-  model), click the panel header to fold the whole panel. Stored in the profile, double-click a grip for its default
-  width, "Reset layout" in the gear window puts everything back. Over the edge and while dragging, the mouse
-  pointer is a double arrow.
-- A symbol (three sliders) beside the mod icon marks items with options, also in uniforms, vests and backpacks; its
-  tooltip names them (setting "Symbol in rows with options"); Arsenal Extended's grey model label is a setting, off by default. The search finds grouped variants.
+- Fold (setting "Fold options"): click a block title to fold that option away (remembered by option name, for every
+  model), click the panel header to fold the whole panel. Stored in the profile; "Unfold everything" in the gear
+  window opens all of it again.
+- Both sides of the Arsenal end at the same height; the load bar of a container stands above the option panel
+  with the space used in per cent.
+- A small white corner on the picture shows which items have options, also in uniforms, vests and backpacks (setting "Mark on
+  items with options"); Arsenal Extended's grey model label is a setting, off by default. The search finds grouped variants.
+- Loadout screen with categories of your own on the left and the loadouts on the right (setting "Loadout screen with categories"): new, rename, delete, a
+  category field per loadout, search at the top. ACE's saved loadouts are not changed.
 - Font size and picture size of lists and panels (settings).
 - The option panel behaves like Arsenal Extended's. Under the hood: last variant remembered
   per family, deterministic weak match (closest variant).
@@ -49,7 +51,7 @@ at once and is handed to CBA (and stored in the profile) when the window or the 
 mission or `userconfig` dictates is shown locked with the reason.
 
 Every feature has a switch: option panel, right panel, container groups, mod checklist, remember variant,
-resize and fold, auto-detection, in-game menu, debug timings. Two blacklists take class names with wildcards
+fold options, loadout screen, auto-detection, in-game menu, debug timings. Two blacklists take class names with wildcards
 (`*` any text, `?` one character, comma separated):
 
 - **exclude from auto-detection**: `ACE_Flag_*, *_tna_F`
@@ -146,27 +148,20 @@ Core is never loaded: this mod stands in for it.
 
 16. **Fold.** Click an option title: its values go, the title stays, its arrow turns; click again. Click the model
     label at the top of the panel: only the header stays. Pick another item with the same option: still folded.
-17. **Resize.** Mouse over the right edge of the left list: a light strip and the pointer becomes a double arrow
-    (<->); drag it right, then the left edge of the
-    right list to the left. Lists, sort / search bars move along (weight and info box in the bottom row stay
-    where ACE put them, beside its button bar), the stats box stays beside the left list (also after selecting other items). Double-click
-    each grip: default width. Container tab with the checklist sort ("by mod") chosen: the "Mods" field moves along.
-18. **Stored.** Close the Arsenal, open it again (also after a game restart): widths and folds are back.
-    Gear button > "Reset layout": everything back to ACE's / Arsenal Extended's look. Switch "Resize and fold" off:
-    default look at once, grips gone; on again: the stored layout returns. Change the interface size in the game
-    options: the lists fit the screen.
+17. **Stored.** Close the Arsenal, open it again (also after a game restart): folds are back. Gear button > "Unfold
+    everything". Switch "Fold options" off: everything open at once; on again: the stored folds return.
+18. **Loadouts.** New category, put a loadout into it with the category field, save one while the category is open,
+    rename and delete loadouts and categories, restart the game: everything is where it was. Names typed on the
+    keyboard, Enter in the category box.
 
 ### Only by hand (the test rig sends no real mouse input)
 
-The scripted test drives clicks and drags through the same handlers the mouse runs (`axr_fnc_uiFold`,
-`axr_fnc_layoutGrip`, `axr_fnc_layoutDragTo`, `axr_fnc_setOpen`), so these need a real pointer once:
+The scripted test drives clicks through the same handlers the mouse runs (`axr_fnc_uiFold`, `axr_fnc_setOpen`,
+`axr_fnc_loEdit`), so these need a real pointer and keyboard once:
 
-- the pointer as a double arrow while it rests on a list edge and during a drag (the test only sees that the control
-  is set, not the pointer);
-- a real drag: the grip follows the mouse, the drag ends when the button is let go, ACE's camera does not turn;
-- a real double click on a grip (the game reports the second press of a fast double click only as a double click);
-- clicks on a block title, the panel header, the gear button and "Reset layout" landing on the right control;
-- the tooltip of the symbols in the rows and a click on one;
+- clicks on a block title, the panel header and the gear button landing on the right control;
+- a click and the wheel on a picture with a mark (they belong to the list below);
+- typing, Backspace and Enter in the loadout screen's boxes;
 - the arrow keys up and down in every list, held down as well (the tests call the function behind them).
 
 ## Offline verification
