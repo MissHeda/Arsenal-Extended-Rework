@@ -18,8 +18,8 @@ if (isNil "_left" || {isNil "_right"}) exitWith {};
 // A change of the settings window that CBA reset meanwhile is put back first (no double refill).
 if (!isNil "axr_setPending") then {call axr_fnc_setKeep};
 private _set = [
-    axr_enableArsenal, axr_rememberVariant, axr_enableChecklist, axr_enableAuto, axr_blacklistAuto, axr_blacklistGroup,
-    axr_enableRightPanel, axr_enableContainerGroups, axr_rowLabel, axr_rowIcon, axr_textScale, axr_pictureScale
+    axr_enableArsenal, axr_enableChecklist, axr_enableAuto, axr_blacklistAuto, axr_blacklistGroup,
+    axr_enableRightPanel, axr_enableContainerGroups, axr_rowLabel, axr_rowIcon
 ];
 if (isNil {_ars get "setSig"}) then {_ars set ["setSig", _set]};
 // (not while the interface is hidden: ACE's fills would show the right list again)
@@ -34,11 +34,6 @@ private _gear = _ars getOrDefault ["gear", controlNull];
 private _bar = ctrlShown (_display displayCtrl 10);
 if (ctrlShown _gear isNotEqualTo _bar) then {_gear ctrlShow _bar};
 
-// folding: switched on or off from anywhere
-if (axr_enableLayout isNotEqualTo (_ars getOrDefault ["layoutOn", axr_enableLayout])) then {
-    _ars set ["layoutOn", axr_enableLayout];
-    call axr_fnc_layoutApply;
-};
 call axr_fnc_layoutBack;
 
 call axr_fnc_searchVariants;

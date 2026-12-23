@@ -11,25 +11,14 @@ private _old = _ars getOrDefault ["setSig", _new];
 private _tabIdc = missionNamespace getVariable ["ace_arsenal_currentLeftPanel", -1];
 if (_tabIdc < 0) exitWith {};   // ACE has not filled the lists yet: next frame
 _ars set ["setSig", _new];
-_old params ["_left0", "_remember0", "_checklist0", "_auto0", "_blackA0", "_blackG0", "_attachments0", "_container0", "_label0", "_icon0", "_text0", "_pic0"];
-_new params ["_left1", "_remember1", "_checklist1", "_auto1", "_blackA1", "_blackG1", "_attachments1", "_container1", "_label1", "_icon1", "_text1", "_pic1"];
+_old params ["_left0", "_checklist0", "_auto0", "_blackA0", "_blackG0", "_attachments0", "_container0", "_label0", "_icon0"];
+_new params ["_left1", "_checklist1", "_auto1", "_blackA1", "_blackG1", "_attachments1", "_container1", "_label1", "_icon1"];
 
 // in 3DEN CBA does not run the settings' own scripts (fn_settings)
 if (axr_cacheStamp isNotEqualTo format ["%1|%2|%3", _auto1, _blackA1, _blackG1]) then {call axr_fnc_autoApply};
 
 private _list = _display displayCtrl 13;
 if ([_label0, _icon0] isNotEqualTo [_label1, _icon1]) then {_ars set ["decorate", true]};
-
-if ([_text0, _pic0] isNotEqualTo [_text1, _pic1]) then {
-    call axr_fnc_applyScale;
-    {
-        if (!isNil {(_ars get _x) get "rec"}) then {
-            [_x] call axr_fnc_uiBuild;
-            [_x] call axr_fnc_uiRefresh;
-        };
-    } forEach ["left", "right"];
-    _ars set ["decorate", true];
-};
 
 private _items = missionNamespace getVariable ["ace_arsenal_currentItems", []];
 private _fnc_search = {
@@ -41,7 +30,7 @@ private _fnc_search = {
     };
 };
 
-private _grouping = [_left0, _remember0, _auto0, _blackA0, _blackG0] isNotEqualTo [_left1, _remember1, _auto1, _blackA1, _blackG1];
+private _grouping = [_left0, _auto0, _blackA0, _blackG0] isNotEqualTo [_left1, _auto1, _blackA1, _blackG1];
 // the left list is filled again only when its grouping is or was on: without it every class has a row, and with a
 // large mod filling the list again would block the game for a long time
 if (_grouping && {_left0 || _left1}) exitWith {

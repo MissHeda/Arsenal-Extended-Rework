@@ -6,7 +6,7 @@
  * Arguments: 0: fold button <CONTROL>
  */
 params [["_ctrl", controlNull, [controlNull]]];
-if (isNull _ctrl || {!axr_enableLayout}) exitWith {};
+if (isNull _ctrl) exitWith {};
 _ctrl getVariable ["axr_fold", []] params [["_side", ""], ["_key", ""]];
 private _i = ["left", "right"] find _side;
 if (_i < 0) exitWith {};

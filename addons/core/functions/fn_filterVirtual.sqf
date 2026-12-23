@@ -30,8 +30,6 @@ if (!_warm) then {
     {_weapons set [_x, _y]} forEach (_initial getOrDefault [0, createHashMap]);
     _filtered set [0, _weapons];
 };
-private _last = profileNamespace getVariable ["axr_lastVariant", createHashMap];
-if !(_last isEqualType createHashMap) then {_last = createHashMap};
 private _empty = createHashMap;
 
 {
@@ -102,11 +100,6 @@ private _empty = createHashMap;
             if (isNil "_value") then {_collapsed set [_class, nil]} else {_collapsed set [_class, _value]};
             _rep set [_key, _class];
         };
-    };
-    if (axr_rememberVariant) then {
-        {
-            if (_y isEqualType "" && {_x in _rep}) then {[_x, _y] call _fnc_show};
-        } forEach _last;
     };
     private _worn = (missionNamespace getVariable ["ace_arsenal_currentItems", []]) param [_cur, ""];
     if (_worn isEqualType "" && {_worn != ""}) then {

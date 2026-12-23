@@ -74,7 +74,6 @@ _right set ["orig15", ctrlPosition (_display displayCtrl 15)];
 // folded blocks and panels of the player; ACE's positions as they are now are the base
 axr_layout = [profileNamespace getVariable ["axr_layout", []]] call axr_fnc_layoutClean;
 axr_ars set ["layoutDirty", false];
-axr_ars set ["layoutOn", axr_enableLayout];
 private _base = createHashMap;
 {
     private _ctrl = _display displayCtrl _x;
@@ -98,7 +97,6 @@ axr_ars set ["gear", _gear];
 // font size and row height of the lists: the rows are as high as they were when the display was created
 axr_listMetrics = nil;
 {[_x] call axr_fnc_listMetrics} forEach [13, 14, 15];
-call axr_fnc_applyScale;
 call axr_fnc_layoutApply;
 
 // arrow keys: always in the list that was used last

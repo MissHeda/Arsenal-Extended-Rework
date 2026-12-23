@@ -65,8 +65,6 @@ if (_isAtt) then {
         default {backpackItems _unit};
     });
 };
-private _last = profileNamespace getVariable ["axr_lastVariant", createHashMap];
-if !(_last isEqualType createHashMap) then {_last = createHashMap};
 
 private _allowed = createHashMap;
 private _delete = [];
@@ -82,12 +80,6 @@ private _delete = [];
         if (_mounted != "") then {_keep = _rows select {(_x select 1) == _mounted}};
     } else {
         _keep = _rows select {(toLowerANSI (_x select 1)) in _amounts || {(_x select 1) == _previousClass}};
-    };
-    if (_keep isEqualTo []) then {
-        private _remembered = _last getOrDefault [_x, ""];
-        if (axr_rememberVariant && {_remembered isEqualType ""} && {_remembered != ""}) then {
-            _keep = _rows select {(_x select 1) == _remembered};
-        };
     };
     if (_keep isEqualTo []) then {
         private _best = _rows select 0;

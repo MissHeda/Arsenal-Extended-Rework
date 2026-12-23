@@ -112,9 +112,8 @@ class axr_checklist_list: ctrlListbox {
     rowHeight = "6 * (pixelH * pixelGridNoUIScale * 0.25)";
 };
 
-// Row height of ACE's item lists: the pictures fill the row (setting axr_pictureScale). No command changes it at run
-// time, so it is read here when the display is created; without the setting it is ACE's own (its sizeEx, 7 grid).
-#define AXR_ROW "7 * (missionNamespace getVariable ['axr_pictureScale', 1]) * (pixelH * pixelGridNoUIScale * 0.25)"
+// Row height of ACE's item lists: the pictures fill the row; ACE's own is 7 grid (its sizeEx).
+#define AXR_ROW "8.4 * (pixelH * pixelGridNoUIScale * 0.25)"
 class RscListBox;
 class RscListNBox;
 class ace_arsenal_display {
