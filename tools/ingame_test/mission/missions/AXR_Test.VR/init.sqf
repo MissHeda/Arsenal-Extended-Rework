@@ -49,6 +49,22 @@ axrtest_close = {
     };
     sleep 1;
 };
+// a click on a tab: runs the code of its onButtonClick (ctrlActivate does not reach ACE's tabs reliably)
+axrtest_tab = {
+    private _idc = _this;
+    private _code = "";
+    private _walk = {
+        params ["_cfg"];
+        {
+            if (getNumber (_x >> "idc") == _idc && {isText (_x >> "onButtonClick")}) exitWith {_code = getText (_x >> "onButtonClick")};
+            if (isClass (_x >> "controls")) then {[_x >> "controls"] call _walk};
+            if (_code != "") exitWith {};
+        } forEach ("true" configClasses _cfg);
+    };
+    [configFile >> "ace_arsenal_display" >> "controls"] call _walk;
+    private _ctrl = (call axrtest_display) displayCtrl _idc;
+    isNil {[_ctrl] call compile _code};
+};
 axrtest_default = [1, [], [false, false], [-1, -1], [-1, -1]];
 
 // presses of the real left mouse button, counted every frame (the runner's clicks last about 100 ms)

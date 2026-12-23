@@ -62,7 +62,7 @@ private _fnc_ends = {
         && {abs (((_box select 0) select 1) - ((_box select 1) select 1)) < pixelH}, _name + ": both sides end alike", str [_low, _box]] call axrtest_check;
 };
 ["weapon tab"] call _fnc_ends;
-ctrlActivate (_d displayCtrl 2010);
+2010 call axrtest_tab;
 sleep 1.5;
 ["uniform tab"] call _fnc_ends;
 // both panels folded: the same height and place; the load bar right above the right one
@@ -76,6 +76,7 @@ if !([] in _bars) then {
     (_bars select 1) params ["", "_y2", "", "_h2"];
     [abs (_y1 - _y2) < pixelH && {abs (_h1 - _h2) < pixelH}, "folded panels of the same size", str _bars] call axrtest_check;
 };
+[ctrlShown (_d displayCtrl 15) && {ctrlFade (_d displayCtrl 15) < 0.5}, "container list is shown"] call axrtest_check;
 private _p7 = ctrlPosition (_d displayCtrl 7);
 private _p15 = ctrlPosition (_d displayCtrl 15);
 private _under = if ((_bars select 1) isEqualTo []) then {axr_ars get "bottom"} else {(_bars select 1) select 1};

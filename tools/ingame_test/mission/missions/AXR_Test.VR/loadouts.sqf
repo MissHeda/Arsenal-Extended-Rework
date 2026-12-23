@@ -17,7 +17,7 @@ profileNamespace setVariable ["axr_loadouts", [1, ["Infantry", "Air"], [["Riflem
 profileNamespace setVariable ["axr_layout", [1, [], [true, false], [-1, -1], [-1, -1]]];
 call axrtest_open;
 private _d = call axrtest_display;
-ctrlActivate (_d displayCtrl 2010);
+2010 call axrtest_tab;
 sleep 1.5;
 private _fnc_ours = {
     private _all = [axr_ars get "gear"];
@@ -40,7 +40,14 @@ private _fnc_view = {
     for "_i" from 0 to (lbSize _c) - 1 do {if ((_c lbData _i) isEqualTo _this) exitWith {_c lbSetCurSel _i}};
     sleep 0.6;
 };
-private _fnc_select = {{if (_x == _this) then {_list lnbSetCurSelRow _forEachIndex}} forEach (call _fnc_shown); sleep 0.1};
+// lnbSetCurSelRow raises no LBSelChanged (2026-12-23: ACE's buttons stayed off), a click does: call its two handlers
+private _fnc_select = {
+    private _row = (call _fnc_shown) find _this;
+    _list lnbSetCurSelRow _row;
+    [_o, _list, _row] call ace_arsenal_fnc_onSelChangedLoadouts;
+    [] call axr_fnc_loSync;
+    sleep 0.1;
+};
 private _fnc_of = {((axr_lo get "of") getOrDefault [toLower _this, ["", ""]]) select 1};
 call _fnc_open;
 [!isNull _o && {axr_lo isNotEqualTo createHashMap}, "loadout screen opens"] call axrtest_check;
