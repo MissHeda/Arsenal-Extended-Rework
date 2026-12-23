@@ -36,7 +36,7 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
     // not grid (measured 2026-12-23). In the container list it starts at the first column, which the scroll bar narrows
     private _x0 = _lx + 0.0078;
     if (_table) then {_x0 = _x0 + ((lnbGetColumnsPosition _list) select 0) * (_lw - ([0, 0.0205] select (_more > 0)))};
-    private _s = (0.5 * _rowH / _gh) min 5;
+    private _s = (0.43 * _rowH / _gh) min 5;
     private _used = 0;
     for "_i" from floor _first to ((ceil (_first + _fits)) min _count) - 1 do {
         private _y = _ly + (_i - _first) * _rowH;
