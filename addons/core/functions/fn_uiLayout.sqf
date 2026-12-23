@@ -186,8 +186,12 @@ private _seen = _sel >= 0 && {_sel > _first - 0.5} && {_sel < _first + _fits - 0
 private _rowsPx = _listPx - _load;
 // a pixel more than whole rows: the engine rounds down, and one row less would shift what it scrolls to
 if (_rowH > 0.002 && {_rowsPx > _rowH}) then {_rowsPx = (floor ((_rowsPx - pixelH) / _rowH + 0.01)) * _rowH + pixelH};
-_list ctrlSetPosition [_x0, _orig select 1, _w, _rowsPx];
-_list ctrlCommit 0;
+// twice: a list that held all its rows works out its scroll range with the old height at the first commit and would get
+// no scroll bar, the rows below its edge could not be reached (measured 2026-12-23, ListNBox 15)
+for "_i" from 1 to 2 do {
+    _list ctrlSetPosition [_x0, _orig select 1, _w, _rowsPx];
+    _list ctrlCommit 0;
+};
 if (_seen) then {_st set ["reveal", [_sel, 4]]};
 [_st] call axr_fnc_reveal;
 // (folded it stands off screen: an empty group still draws a scroll arrow)

@@ -108,14 +108,16 @@ if (!isNull _set) then {
     _set closeDisplay 2;
     sleep 0.5;
     [isNil "axr_setPending" && {(["axr_rowLabel", _src] call cba_settings_fnc_get) isEqualTo axr_rowLabel}, "closing the settings window hands the change to CBA"] call axrtest_check;
-    // the Arsenal closes with the window still open
+    // the Arsenal is told to close with the window still open: the engine keeps it until the window is gone
     call axr_fnc_setOpen;
     sleep 0.5;
     [axr_ars get "settings", "axr_enableContainerGroups", false] call axr_fnc_setToggle;
+    (call axrtest_display) closeDisplay 2;
+    sleep 0.5;
+    if (!isNull (axr_ars getOrDefault ["settings", displayNull])) then {(axr_ars get "settings") closeDisplay 2};
     call axrtest_close;
     sleep 0.5;
     [isNil "axr_setPending" && {(["axr_enableContainerGroups", _src] call cba_settings_fnc_get) isEqualTo false}, "closing the Arsenal hands the change to CBA"] call axrtest_check;
-    if (!isNull (findDisplay 1127001)) then {(findDisplay 1127001) closeDisplay 2; sleep 1};
     call axrtest_open;
     _d = call axrtest_display;
 };

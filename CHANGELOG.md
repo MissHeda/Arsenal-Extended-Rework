@@ -18,6 +18,7 @@ Stand-alone replacement for ACE3 Arsenal Extended - Core 0.10.0. Reads the same 
 - Grouped variants in the uniform, vest and backpack inventory lists.
 - Auto-detection of colour / camouflage variants without XtdGear data (setting, blacklist).
 - Mod checklist and "sort by mod".
+- A list that no longer fits when the option panel opens gets its scroll bar.
 - Fold options and panels; stored per player. The panel is exactly as high as its content.
 - Both sides end at the same height; the load bar of a container stands above the option panel, with the space
   used in per cent.
