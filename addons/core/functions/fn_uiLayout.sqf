@@ -3,8 +3,9 @@
  * The panel sits right below its list: a header bar with the model's name on
  * the left, its author small and grey on the right and the fold arrow, then a darker surface with the option blocks.
  * One spacing for all of it (grid units): inner margin 2 left / 2.5 right (6.5 when the panel scrolls: its bar is 5.5 wide), 2 above the first
- * and below the last block, block title 5 + 1 to its values, values 12 high with 1 between them, 3 between blocks.
- * Values fill the width: as many columns of at least 19.8 grid as fit (three in ACE's list width).
+ * and below the last block, block title 5 + 1 to its values, values 10 high with 1 between them, 3 between blocks.
+ * Values fill the width: as many columns of at least 16.5 grid as fit (four in ACE's list width).
+ * Height and least width of the values grow with the setting axr_imageScale.
  * The list ends on a whole row (ACE's rowHeight), the panel is exactly as high as its content.
  * The panel is at most 120 grid (and at most half the list) high, the rest scrolls. Folded blocks show their title, a
  * folded panel only its header bar.
@@ -21,13 +22,15 @@ private _gw = pixelW * pixelGridNoUIScale * 0.25;
 private _gh = pixelH * pixelGridNoUIScale * 0.25;
 if (!finite _gw || {!finite _gh} || {_gh <= 0} || {_gw <= 0}) exitWith {};
 
-// the list of a container keeps room for ACE's load bar between itself and the panel (axr_fnc_layoutBack places it)
+// container view: ACE's load bar stands at the bottom, below list and panel, as in ACE (axr_fnc_layoutBack places it)
 private _table = ctrlIDC _list == 15;
-private _load = [0, 6.5 * _gh] select _table;
-_st set ["below", 0];
+if (_table) then {
+    _orig = +_orig;
+    _orig set [3, (_orig select 3) - 6.5 * _gh];
+};
 
 if (isNil {_st get "rec"}) exitWith {
-    _list ctrlSetPosition [_orig select 0, _orig select 1, _orig select 2, (_orig select 3) - _load];
+    _list ctrlSetPosition [_orig select 0, _orig select 1, _orig select 2, _orig select 3];
     _list ctrlCommit 0;
     _group ctrlShow false;
     _group ctrlSetPosition [_orig select 0, (_orig select 1) + (_orig select 3), _orig select 2, 0];
@@ -60,11 +63,11 @@ private _padR = [2.5, 6.5] select _scroll;
 private _padV = 2;
 private _titleH = 5;
 private _titleGap = 1.5;
-private _cellH = 12;
+private _cellH = (10 * axr_imageScale) max 6;
 private _gap = 1;
 private _blockGap = 3;
 private _avail = (_wg - _padL - _padR) max 10;
-private _cols = (floor ((_avail + _gap) / (19.8 + _gap) + 0.001)) max 1;
+private _cols = (floor ((_avail + _gap) / (16.5 * axr_imageScale + _gap) + 0.001)) max 1;
 private _cellW = (_avail - (_cols - 1) * _gap) / _cols;
 
 // label and author stay hidden in the group (their IDCs are kept for scripts); the header bar shows them
@@ -173,7 +176,6 @@ private _listPx = (_orig select 3) - _height * _gh;
 // more than fits: once more with room for the scroll bar, which would cover the last column
 if (!_scroll && {!_panelFolded} && {_content > _height - _barH + 0.01}) exitWith {[_side, true] call axr_fnc_uiLayout};
 _st set ["height", _height];
-_st set ["below", _height * _gh];
 if (_side == "left") then {aceax_arsenal_adjustedHeight = _height};
 
 private _x0 = _orig select 0;
@@ -183,7 +185,7 @@ private _barY = (_orig select 1) + _listPx;   // the bar of the panel
 private _sel = if (_table) then {lnbCurSelRow _list} else {lbCurSel _list};
 ([_list] call axr_fnc_listView) params ["_first", "_fits"];
 private _seen = _sel >= 0 && {_sel > _first - 0.5} && {_sel < _first + _fits - 0.5};
-private _rowsPx = _listPx - _load;
+private _rowsPx = _listPx;
 // a pixel more than whole rows: the engine rounds down, and one row less would shift what it scrolls to
 if (_rowH > 0.002 && {_rowsPx > _rowH}) then {_rowsPx = (floor ((_rowsPx - pixelH) / _rowH + 0.01)) * _rowH + pixelH};
 // twice: a list that held all its rows works out its scroll range with the old height at the first commit and would get

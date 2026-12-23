@@ -306,6 +306,26 @@
             <English>Optics, rail, muzzle and bipod variants become one row with buttons below the list.</English>
             <German>Varianten von Optik, Schiene, Mündung und Zweibein werden eine Zeile mit Knöpfen unter der Liste.</German>
         </Key>
+        <Key ID="STR_axr_set_axr_imageScale">
+            <Original>Picture size</Original>
+            <English>Picture size</English>
+            <German>Bildgröße</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_imageScale_tip">
+            <Original>Size of the pictures in the lists and of the values in the option panels. The lists change the next time the Arsenal opens.</Original>
+            <English>Size of the pictures in the lists and of the values in the option panels. The lists change the next time the Arsenal opens.</English>
+            <German>Größe der Bilder in den Listen und der Felder in den Optionspanels. Die Listen ändern sich beim nächsten Öffnen des Arsenals.</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_rememberSort">
+            <Original>Remember the last sorting</Original>
+            <English>Remember the last sorting</English>
+            <German>Letzte Sortierung merken</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_rememberSort_tip">
+            <Original>Off: both lists are sorted alphabetically each time the Arsenal opens. On: a list left in 'by mod (checklist)' opens that way again. The ticked mods are always remembered.</Original>
+            <English>Off: both lists are sorted alphabetically each time the Arsenal opens. On: a list left in 'by mod (checklist)' opens that way again. The ticked mods are always remembered.</English>
+            <German>Aus: Beide Listen sind bei jedem Öffnen alphabetisch sortiert. An: Eine Liste, die zuletzt 'nach Mod (Checkliste)' sortiert war, öffnet wieder so. Die abgehakten Mods bleiben immer gespeichert.</German>
+        </Key>
         <Key ID="STR_axr_set_axr_rowIcon">
             <Original>Mark on items with options</Original>
             <English>Mark on items with options</English>
