@@ -1,5 +1,5 @@
 // Phase keys: arrow keys through the item lists, symbols and search in a container (Mia 2026-12-23).
-private _opt = ["bwsk_ZO4x30I_Black", "optic_Aco"] select {isClass (configFile >> "CfgWeapons" >> _x)} select 0;
+private _opt = call axrtest_optic;
 private _rifle = ["bwsk_mcc_HK416A8_556_11_BLK_HK", "arifle_MX_F"] select {isClass (configFile >> "CfgWeapons" >> _x)} select 0;
 removeAllWeapons player;
 removeBackpack player;

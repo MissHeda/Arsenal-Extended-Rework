@@ -1,9 +1,13 @@
 /*
  * axr_fnc_reveal - brings the selected row back into view after the list changed its height (axr_fnc_uiLayout asks for
  * it, axr_fnc_tick repeats it for a few frames). Ends when the player selects another row.
+ * Every frame: a list never stands scrolled beyond its end.
  * Arguments: 0: side state <HASHMAP>
  */
 params ["_st"];
+// a list scrolled to its end that gets higher (panel folded or gone) stays where it was: empty rows below its last one
+private _own = _st getOrDefault ["list", controlNull];
+if (!isNull _own && {((ctrlScrollValues _own) select 0) > 1.0001}) then {_own ctrlSetScrollValues [1, -1]};
 private _job = _st get "reveal";
 if (isNil "_job") exitWith {};
 _job params ["_row", "_frames"];

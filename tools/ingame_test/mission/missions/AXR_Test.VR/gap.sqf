@@ -27,7 +27,7 @@ private _fnc_pick = {
 private _helmet = "H_HelmetB";
 private _single = "bwsk_mcc_G95A1_556";   // one option only
 private _rifle = ["bwsk_mcc_HK416A8_556_11_BLK_HK", "arifle_MX_F"] select {isClass (configFile >> "CfgWeapons" >> _x)} select 0;
-private _optic = ["bwsk_ZO4x30I_Black", "optic_Aco"] select {isClass (configFile >> "CfgWeapons" >> _x)} select 0;
+private _optic = call axrtest_optic;
 format ["gap picks: helmet %1, rifle %2, optic %3", _helmet, _rifle, _optic] call axrtest_log;
 
 private _fnc_tab = {
@@ -178,6 +178,24 @@ private _fnc_fit = {
     [_far <= _w + 0.0001, format ["%1: does not scroll sideways", _tag], str [_far / _gw, _w / _gw]] call axrtest_check;
     if (_low <= _h + 0.0001) then {[(_h - _used) / _gh < 3.1, format ["%1: no empty room below the content", _tag], str ((_h - _used) / _gh)] call axrtest_check};
 };
+// scrolled to the end, then the panel folds and the list grows: no empty rows below the last one
+private _fnc_end = {
+    params ["_side"];
+    private _st = axr_ars get _side;
+    private _list = _st get "list";
+    private _bad = [];
+    {
+        [_x] call axr_fnc_uiFold;
+        sleep 0.4;
+        _list ctrlSetScrollValues [1, -1];
+        sleep 0.2;
+        [_x] call axr_fnc_uiFold;
+        sleep 0.4;
+        private _v = (ctrlScrollValues _list) select 0;
+        if (_v > 1.001) then {_bad pushBack _v};
+    } forEach [_st get "headFold", ((_st get "blocks") select 0) select 3];
+    [_bad isEqualTo [], format ["%1: no empty rows after the list grew", _side], str _bad] call axrtest_check;
+};
 private _fnc_foldAll = {
     params ["_side"];
     {[_x select 3] call axr_fnc_uiFold} forEach +((axr_ars get _side) get "blocks");
@@ -197,6 +215,7 @@ private _fnc_foldAll = {
     [_tag + " open", "left", false] call _fnc_fit;
     ["left"] call _fnc_foldAll;
     [_tag + " folded", "left", true] call _fnc_fit;
+    ["left"] call _fnc_end;
     [_tag + " folded", "left"] call _fnc_measure;
     if (_tag == "many") then {
         isNil {[_d, _d displayCtrl 22] call ace_arsenal_fnc_fillRightPanel};
@@ -209,6 +228,7 @@ private _fnc_foldAll = {
             ["right open", "right", false] call _fnc_fit;
             ["right"] call _fnc_foldAll;
             ["right folded", "right", true] call _fnc_fit;
+            ["right"] call _fnc_end;
             ["right folded", "right"] call _fnc_measure;
         };
     };

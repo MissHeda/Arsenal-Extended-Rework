@@ -1,6 +1,6 @@
 // Phase feedback: Mia's report 2026-12-22. Sort choice that jumps back to the checklist, right side beside a wide
 // list, search for a variant that has no row of its own.
-private _opt = ["bwsk_ZO4x30I_Black", "optic_Aco"] select {isClass (configFile >> "CfgWeapons" >> _x)} select 0;
+private _opt = call axrtest_optic;
 private _rifle = ["bwsk_mcc_HK416A8_556_11_BLK_HK", "arifle_MX_F"] select {isClass (configFile >> "CfgWeapons" >> _x)} select 0;
 removeAllWeapons player;
 removeBackpack player;
