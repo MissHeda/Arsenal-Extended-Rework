@@ -5,6 +5,7 @@
 private _ars = axr_ars;
 private _display = _ars getOrDefault ["display", displayNull];
 if (isNull _display) exitWith {removeMissionEventHandler ["Draw3D", _thisEventHandler]};
+call axr_fnc_cameraBack;
 call axr_fnc_rowIcons;
 if (_ars getOrDefault ["loadouts", false]) exitWith {
     _ars deleteAt "keyList";
@@ -19,7 +20,7 @@ if (isNil "_left" || {isNil "_right"}) exitWith {};
 if (!isNil "axr_setPending") then {call axr_fnc_setKeep};
 private _set = [
     axr_enableArsenal, axr_enableChecklist, axr_enableAuto, axr_blacklistAuto, axr_blacklistGroup,
-    axr_enableRightPanel, axr_enableContainerGroups, axr_rowLabel, axr_rowIcon
+    axr_enableRightPanel, axr_enableContainerGroups, axr_rowLabel, axr_rowIcon, axr_imageScale
 ];
 if (isNil {_ars get "setSig"}) then {_ars set ["setSig", _set]};
 // (not while the interface is hidden: ACE's fills would show the right list again)

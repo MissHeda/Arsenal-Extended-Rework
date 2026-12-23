@@ -48,6 +48,7 @@ class CfgFunctions {
             class dumpAuto {};
             // Arsenal
             class arsenalOpened {};
+            class cameraBack {};
             class arsenalClosed {};
             class filterVirtual {};
             class leftFilled {};
