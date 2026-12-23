@@ -32,9 +32,11 @@ mod), multiplayer, other ACEX data mods. See the test list below.
 - Mod checklist and "sort by mod" (moved here from BWSK Gear).
 - Fold: click a block title to fold that option away (remembered by option name, for every
   model), click the panel header to fold the whole panel. Stored in the profile.
-- Both sides of the Arsenal end at the same height; the load bar of a container stands above the option panel
+- Both sides of the Arsenal end at the same height; the load bar of a container stands at the bottom, as in ACE,
   with the space used in per cent.
-- A small white corner on the picture shows which items have options, also in uniforms, vests and backpacks (setting "Mark on
+- Picture size from 70 to 200 % for rows and values; "remember the last sorting" (off: always alphabetical first).
+- The Arsenal keeps its camera when another mod's picture-in-picture scope takes it (first person after TRY and back).
+- A narrow light bar at the left edge of the row shows which items have options, also in uniforms, vests and backpacks (setting "Mark on
   items with options"); Arsenal Extended's grey model label is a setting, off by default. The search finds grouped variants.
 - Loadout screen with categories of your own on the left and the loadouts on the right (setting "Loadout screen with categories"): new, rename, delete, a
   category field per loadout, search at the top. ACE's saved loadouts are not changed.

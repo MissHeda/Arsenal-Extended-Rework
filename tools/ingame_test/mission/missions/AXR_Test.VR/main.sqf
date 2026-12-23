@@ -65,7 +65,7 @@ private _fnc_ends = {
 2010 call axrtest_tab;
 sleep 1.5;
 ["uniform tab"] call _fnc_ends;
-// both panels folded: the same height and place; the load bar right above the right one
+// both panels folded: the same height and place; the load bar below the right one, at the bottom
 private _was = +(axr_layout select 2);
 axr_layout set [2, [true, true]];
 call axr_fnc_layoutApply;
@@ -79,8 +79,9 @@ if !([] in _bars) then {
 [ctrlShown (_d displayCtrl 15) && {ctrlFade (_d displayCtrl 15) < 0.5}, "container list is shown"] call axrtest_check;
 private _p7 = ctrlPosition (_d displayCtrl 7);
 private _p15 = ctrlPosition (_d displayCtrl 15);
-private _under = if ((_bars select 1) isEqualTo []) then {axr_ars get "bottom"} else {(_bars select 1) select 1};
-[(_p7 select 1) + (_p7 select 3) <= _under + pixelH && {(_p15 select 1) + (_p15 select 3) <= (_p7 select 1) + pixelH}, "load bar between list and panel", str [_p15, _p7, _under]] call axrtest_check;
+private _over = if ((_bars select 1) isEqualTo []) then {(_p15 select 1) + (_p15 select 3)} else {((_bars select 1) select 1) + ((_bars select 1) select 3)};
+private _p11 = ctrlPosition (_d displayCtrl 11);
+[(_p7 select 1) >= _over - pixelH && {(_p7 select 1) + (_p7 select 3) <= (_p11 select 1) + pixelH}, "load bar at the bottom, below the panel", str [_p15, _p7, _over, _p11]] call axrtest_check;
 private _words = axr_ars getOrDefault ["loadWords", []];
 [count _words == 2 && {ctrlText (_words select 1) == format ["%1 %2", round (100 * loadUniform player), "%"]}, "load bar says how full the uniform is", str [_words apply {ctrlText _x}, loadUniform player]] call axrtest_check;
 private _w801 = _d displayCtrl 801;
@@ -101,7 +102,7 @@ format ["with the settings window open: list 13 shown %1 fade %2, bar 10 shown %
 [ctrlShown (_d displayCtrl 13) && {ctrlFade (_d displayCtrl 13) < 0.5}, "the lists stay visible beside the settings window"] call axrtest_check;
 "11_gear_window" call axrtest_shot;
 if (!isNull _set) then {
-    [count (_set getVariable ["axr_rows", []]) == 12, "settings window: 12 settings, none of the removed ones", str ((_set getVariable ["axr_rows", []]) apply {_x select 0})] call axrtest_check;
+    [count (_set getVariable ["axr_rows", []]) == 14, "settings window: 14 settings, none of the removed ones", str ((_set getVariable ["axr_rows", []]) apply {_x select 0})] call axrtest_check;
     [_set, "axr_rowLabel", !axr_rowLabel] call axr_fnc_setToggle;
     private _src = (["axr_rowLabel"] call axr_fnc_setSource) select 0;
     profileNamespace setVariable ["axrtest_label", axr_rowLabel];
