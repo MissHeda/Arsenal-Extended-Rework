@@ -32,7 +32,7 @@ private _fnc_state = {
 // A value that cannot be picked: picture dimmed, a grey veil over the value (the tick is too small to carry it)
 private _fnc_grey = {
     params ["_button", "_enabled", "_check"];
-    (_button getVariable ["axr_border", controlNull]) ctrlSetTextColor [1, 1, 1, parseNumber (axr_showBorder && {cbChecked _check})];
+    [_button, cbChecked _check] call axr_fnc_uiBorder;
     // faded, not hidden: the layout shows and hides it with its block
     private _fade = parseNumber !axr_showTick;
     if (ctrlFade _check != _fade) then {

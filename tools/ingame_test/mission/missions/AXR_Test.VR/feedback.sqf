@@ -203,7 +203,7 @@ if (!isNil "axr_fnc_rowIcons") then {
     private _strip = (axr_ars get "strips") getOrDefault [13, controlNull];
     ([_l] call axr_fnc_listView) params ["_first", "", "_rowH"];
     private _want = ((ctrlPosition _l) select 1) + ((lbCurSel _l) - _first) * _rowH;
-    [ctrlShown _strip && {abs (((ctrlPosition _strip) select 1) - _want) < 1.5 * pixelH} && {abs (((ctrlPosition _strip) select 0) + ((ctrlPosition _strip) select 2) - ((ctrlPosition _l) select 0)) < 0.5 * pixelW},
+    [ctrlShown _strip && {abs (((ctrlPosition _strip) select 1) - _want) < 1.5 * pixelH} && {abs (((ctrlPosition _strip) select 0) + ((ctrlPosition _strip) select 2) - ((ctrlPosition _l) select 0) - 2 * pixelW) < 0.5 * pixelW},
         "bar of the selected row reaches the edge", str [ctrlShown _strip, ctrlPosition _strip, _want, _first, lbCurSel _l]] call axrtest_check;
     axr_showIcon = false;
     sleep 0.3;
@@ -341,12 +341,13 @@ if (isClass (configFile >> "XtdGearModels" >> "CfgWeapons" >> "acebi_combat_helm
         private _chosen = 0;
         {
             _x params ["", "", "", "", "_value", "_check", "_button"];
-            private _border = _button getVariable ["axr_border", controlNull];
-            if (!isNull _border) then {
+            if (!isNull (_button getVariable ["axr_pic", controlNull])) then {
                 private _on = cbChecked _check;
                 if (_on) then {_chosen = _chosen + 1};
-                private _alpha = (ctrlTextColor _border) select 3;
-                if ((_alpha > 0.99) isNotEqualTo (_on && axr_showBorder) || {_alpha > 0.01 && {!_on}} || {(ctrlFade _check < 0.01) isNotEqualTo axr_showTick} || {ctrlPosition _border isNotEqualTo ctrlPosition _button}) then {_bad pushBack [_value, _on, _alpha, ctrlFade _check]};
+                private _border = (_button getVariable ["axr_border", []]) select {(ctrlPosition _x) select 2 > 0};
+                (ctrlPosition _button) params ["_bx", "_by", "_bw", "_bh"];
+                private _out = _border findIf {(ctrlPosition _x) params ["_sx", "_sy", "_sw", "_sh"]; _sx < _bx - 0.0001 || {_sy < _by - 0.0001} || {_sx + _sw > _bx + _bw + 0.0001} || {_sy + _sh > _by + _bh + 0.0001}} != -1;
+                if ((count _border) != ([0, 4] select (_on && axr_showBorder)) || {_out} || {(ctrlFade _check < 0.01) isNotEqualTo axr_showTick}) then {_bad pushBack [_value, _on, count _border, ctrlFade _check]};
             };
         } forEach ((axr_ars get "left") getOrDefault ["cells", []]);
         [_bad isEqualTo [] && {_chosen == 1}, format ["chosen value, %1: tick %2, border %3", _name, axr_showTick, axr_showBorder], str _bad] call axrtest_check;

@@ -61,7 +61,8 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
         private _seen = lbCurSel _list >= 0 && {_shift > 0} && {_bottom - _top > pixelH};
         if (_seen) then {
             _strip ctrlSetBackgroundColor (([_idc] call axr_fnc_listMetrics) select 3);
-            _strip ctrlSetPosition [_lx - _shift, _top, _shift, _bottom - _top];
+            // the engine starts the bar two pixels inside the list, at every resolution measured
+            _strip ctrlSetPosition [_lx - _shift + 2 * pixelW, _top, _shift, _bottom - _top];
             _strip ctrlCommit 0;
         };
         _strip ctrlShow _seen;

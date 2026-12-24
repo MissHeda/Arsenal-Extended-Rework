@@ -200,7 +200,6 @@ private _autoPicture = _rec get "auto";
             };
             private _picture = _display ctrlCreate [_class, _base, _group];
             _picture ctrlSetText _image;
-            private _border = _display ctrlCreate ["axr_ui_border", -1, _group];
             private _text = _display ctrlCreate [["axr_ui_cellText", "axr_ui_cellTextDark"] select _light, -1, _group];
             _text setVariable ["axr_light", _light];
             _text ctrlSetText _valueLabel;
@@ -211,7 +210,7 @@ private _autoPicture = _rec get "auto";
             _button ctrlSetTextColor [0, 0, 0, 0];
             _button setVariable ["axr_text", _text];
             _button setVariable ["axr_pic", _picture];
-            _button setVariable ["axr_border", _border];
+            _button setVariable ["axr_ctrls", _ctrls];
             // the description of the value, as in Arsenal Extended; a greyed value adds what blocks it (fn_uiHint)
             _button ctrlSetTooltip _desc;
             _button setVariable ["axr_desc", _desc];
@@ -230,9 +229,9 @@ private _autoPicture = _rec get "auto";
             // its width in grid (in-game test)
             _text setVariable ["axr_width", _width / (pixelW * pixelGridNoUIScale * 0.25)];
             _button ctrlAddEventHandler ["ButtonClick", {[_this select 0] call axr_fnc_uiClick}];
-            _ctrls append [_tile, _picture, _border, _text, _check, _button];
+            _ctrls append [_tile, _picture, _text, _check, _button];
             _cfgOf set [_base, [_oi, _optionName, _forEachIndex, _valueName, _kindName]];
-            (_block select 1) pushBack [_picture, _check, _button, _text, _tile, _border];
+            (_block select 1) pushBack [_picture, _check, _button, _text, _tile];
             _cells pushBack [_base, _kind, _oi, _forEachIndex, _valueName, _check, _button, controlNull];
             if (_isLeft) then {aceax_arsenal_valuesIdc append [_base, _base + 1, _base + 2]};
         } forEach _values;
