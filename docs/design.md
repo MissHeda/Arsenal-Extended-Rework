@@ -225,7 +225,7 @@ Dump: `[] call axr_fnc_dumpAuto` writes every family to the RPT and the clipboar
 
 `axr_enableArsenal` (left option panel), `axr_enableRightPanel`, `axr_enableContainerGroups`,
 `axr_enableAuto`, `axr_enableChecklist`, `axr_enableIngame`, `axr_blacklistAuto` (wildcards, excluded from
-detection), `axr_blacklistGroup` (wildcards, never grouped at all), `axr_rowLabel` (grey model label in the list rows, as ACEX),
+detection), `axr_blacklistGroup` (wildcards, never grouped at all), `axr_rowMark` (sign of rows with options: "icon" dots, "text" grey model label as ACEX, "both", "off"; dots stand in where a row has no label or no room),
 `axr_debug`. Wildcards: `*` and `?`, comma or space separated, case-insensitive.
 
 `axr_enableLoadouts` (loadout screen, see below).

@@ -326,25 +326,35 @@
             <English>Off: both lists are sorted alphabetically each time the Arsenal opens. On: a list left in 'by mod (checklist)' opens that way again. The ticked mods are always remembered.</English>
             <German>Aus: Beide Listen sind bei jedem Öffnen alphabetisch sortiert. An: Eine Liste, die zuletzt 'nach Mod (Checkliste)' sortiert war, öffnet wieder so. Die abgehakten Mods bleiben immer gespeichert.</German>
         </Key>
-        <Key ID="STR_axr_set_axr_rowIcon">
-            <Original>Mark on items with options</Original>
-            <English>Mark on items with options</English>
-            <German>Marke auf Gegenständen mit Optionen</German>
+        <Key ID="STR_axr_mark_icon">
+            <Original>icon</Original>
+            <English>icon</English>
+            <German>Symbol</German>
         </Key>
-        <Key ID="STR_axr_set_axr_rowIcon_tip">
-            <Original>Shows three small dots at the end of the row of every item that has options.</Original>
-            <English>Shows three small dots at the end of the row of every item that has options.</English>
-            <German>Zeigt drei kleine Punkte am Zeilenende jedes Gegenstands mit Optionen.</German>
+        <Key ID="STR_axr_mark_text">
+            <Original>text</Original>
+            <English>text</English>
+            <German>Text</German>
         </Key>
-        <Key ID="STR_axr_set_axr_rowLabel">
-            <Original>Model label in the item list</Original>
-            <English>Model label in the item list</English>
-            <German>Modell-Label in der Gegenstandsliste</German>
+        <Key ID="STR_axr_mark_both">
+            <Original>icon and text</Original>
+            <English>icon and text</English>
+            <German>Symbol und Text</German>
         </Key>
-        <Key ID="STR_axr_set_axr_rowLabel_tip">
-            <Original>Shows the label of the model in grey to the right of every row that has variants, as Arsenal Extended does.</Original>
-            <English>Shows the label of the model in grey to the right of every row that has variants, as Arsenal Extended does.</English>
-            <German>Zeigt rechts in jeder Zeile mit Varianten grau das Label des Modells, wie Arsenal Extended.</German>
+        <Key ID="STR_axr_mark_off">
+            <Original>off</Original>
+            <English>off</English>
+            <German>aus</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_rowMark">
+            <Original>Items with options</Original>
+            <English>Items with options</English>
+            <German>Gegenstände mit Optionen</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_rowMark_tip">
+            <Original>How the lists show that an item has options. Icon: three small dots at the end of the row. Text: the grey name of the model, as in Arsenal Extended; where there is none or no room for it, the dots stay.</Original>
+            <English>How the lists show that an item has options. Icon: three small dots at the end of the row. Text: the grey name of the model, as in Arsenal Extended; where there is none or no room for it, the dots stay.</English>
+            <German>Woran man in den Listen erkennt, dass ein Gegenstand Optionen hat. Symbol: drei kleine Punkte am Zeilenende. Text: der graue Name des Modells wie in Arsenal Extended; wo es keinen gibt oder der Platz fehlt, bleiben die Punkte.</German>
         </Key>
         <Key ID="STR_axr_set_broad">
             <Original>Not applied: this pattern takes about %1 classes out of their groups, each would get a row of its own and the game can freeze for a long time. Press Enter in the box again to apply it anyway.</Original>

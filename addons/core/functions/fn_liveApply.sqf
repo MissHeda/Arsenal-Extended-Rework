@@ -11,14 +11,14 @@ private _old = _ars getOrDefault ["setSig", _new];
 private _tabIdc = missionNamespace getVariable ["ace_arsenal_currentLeftPanel", -1];
 if (_tabIdc < 0) exitWith {};   // ACE has not filled the lists yet: next frame
 _ars set ["setSig", _new];
-_old params ["_left0", "_checklist0", "_auto0", "_blackA0", "_blackG0", "_attachments0", "_container0", "_label0", "_icon0", "_size0"];
-_new params ["_left1", "_checklist1", "_auto1", "_blackA1", "_blackG1", "_attachments1", "_container1", "_label1", "_icon1", "_size1"];
+_old params ["_left0", "_checklist0", "_auto0", "_blackA0", "_blackG0", "_attachments0", "_container0", "_mark0", "_size0"];
+_new params ["_left1", "_checklist1", "_auto1", "_blackA1", "_blackG1", "_attachments1", "_container1", "_mark1", "_size1"];
 
 // in 3DEN CBA does not run the settings' own scripts (fn_settings)
 if (axr_cacheStamp isNotEqualTo format ["%1|%2|%3", _auto1, _blackA1, _blackG1]) then {call axr_fnc_autoApply};
 
 private _list = _display displayCtrl 13;
-if ([_label0, _icon0] isNotEqualTo [_label1, _icon1]) then {_ars set ["decorate", true]};
+if (_mark0 != _mark1) then {_ars set ["decorate", true]};
 
 if (_size0 != _size1) then {
     // the values of the panels at once; the lists' rows have the height they got when the Arsenal opened

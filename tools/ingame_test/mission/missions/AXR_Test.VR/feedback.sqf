@@ -161,6 +161,36 @@ if (!isNil "axr_fnc_rowIcons") then {
         } == -1, format ["marks lie at the end of their rows at scroll %1", _x]] call axrtest_check;
         (format ["65_fb_brush_%1", _forEachIndex]) call axrtest_shot;
     } forEach [0, 0.13, 0.5, 1];
+    // icon, text, both, off, changed in the open Arsenal: every row with options has its sign
+    [2008] call _fnc_tab;
+    {
+        axr_rowMark = _x;
+        sleep 0.6;
+        private _dots = (((axr_ars get "marks") getOrDefault [13, []]) select {ctrlShown _x}) apply {_x getVariable "axr_row"};
+        ([_l] call axr_fnc_listView) params ["_first", "_fits"];
+        private _bad = [];
+        private _texts = 0;
+        for "_i" from ceil _first to ((floor (_first + _fits)) min (lbSize _l)) - 2 do {
+            private _has = false;
+            private _mode = _x;
+            isNil {   // in one frame: the lists must not see the other value
+                axr_rowMark = "icon";
+                _has = [false, "CfgWeapons", _l lbData _i] call axr_fnc_hasOptions;
+                axr_rowMark = _mode;
+            };
+            private _text = (_l lbTextRight _i) != "";
+            if (_text) then {_texts = _texts + 1};
+            private _ok = switch (_x) do {
+                case "icon": {(_i in _dots) isEqualTo _has && {!_text}};
+                case "text": {((_i in _dots) || _text) isEqualTo _has && {!((_i in _dots) && _text)}};
+                case "both": {(_i in _dots) isEqualTo _has && {!_text || _has}};
+                default {!(_i in _dots) && {!_text}};
+            };
+            if (!_ok) then {_bad pushBack [_i, _l lbText _i, _has, _text]};
+        };
+        [_bad isEqualTo [], format ["sign in the list: %1 (%2 dots, %3 texts)", _x, count _dots, _texts], str _bad] call axrtest_check;
+        (format ["68_fb_mark_%1", _x]) call axrtest_shot;
+    } forEach ["text", "both", "off", "icon"];
     // block folded: arrow and line
     [2002] call _fnc_tab;
     private _bl = (axr_ars get "right") get "blocks";

@@ -5,7 +5,7 @@
  * Return: <BOOL>
  */
 params ["_isRight", "_root", "_cls"];
-if (!axr_rowIcon || {_cls == ""} || {_root == ""}) exitWith {false};
+if (axr_rowMark == "off" || {_cls == ""} || {_root == ""}) exitWith {false};
 private _m = [_root, _cls, false] call axr_fnc_modelOf;
 if (isNil "_m") exitWith {false};
 private _rec = _m select 0;

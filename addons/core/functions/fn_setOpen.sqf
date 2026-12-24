@@ -17,11 +17,11 @@ private _gh = pixelH * pixelGridNoUIScale * 0.25;
 // free width between the lists (each 93 grid wide); narrow screens: at least 130, over the lists if need be
 private _w = ((safeZoneW / _gw - 190) min 170) max 130;
 
-// [section], [setting, text box] or [size, false, least, most]; order and sections as in CBA's menu (fn_settings)
+// [section], [setting, text box], [size, false, least, most] or [choice, false, 0, 0, values]; order and sections as in CBA's menu (fn_settings)
 private _plan = [
     ["STR_axr_sub_arsenal"],
     ["axr_enableArsenal", false], ["axr_enableRightPanel", false], ["axr_enableContainerGroups", false],
-    ["axr_rowIcon", false], ["axr_rowLabel", false], ["axr_imageScale", false, 0.7, 2],
+    ["axr_rowMark", false, 0, 0, ["icon", "text", "both", "off"]], ["axr_imageScale", false, 0.7, 2],
     ["axr_enableChecklist", false], ["axr_rememberSort", false], ["axr_enableLoadouts", false],
     ["STR_axr_sub_auto"],
     ["axr_enableAuto", false], ["axr_blacklistAuto", true], ["axr_blacklistGroup", true],
@@ -57,7 +57,7 @@ _group ctrlCommit 0;
 private _rows = [];
 private _y = 1;
 {
-    _x params ["_name", ["_isText", false], ["_min", 0], ["_max", 0]];
+    _x params ["_name", ["_isText", false], ["_min", 0], ["_max", 0], ["_choices", []]];
     if (count _x == 1) then {
         private _title = ["axr_ui_setTitle", [2 * _gw, _y * _gh, _w - 8, 7], _group] call _fnc_ctrl;
         _title ctrlSetText localize _name;
@@ -71,6 +71,23 @@ private _y = 1;
             _group
         ] call _fnc_ctrl;
         _label setVariable ["axr_name", _name];
+        if (_choices isNotEqualTo []) then {
+            // one of several values: a click on the arrow or the text takes the next one, the label shows it
+            _label ctrlSetPosition [10 * _gw, _y * _gh, (_w - 16) * _gw, 6.5 * _gh];
+            _label ctrlCommit 0;
+            private _b = ["axr_ui_setClose", [3 * _gw, (_y + 0.25) * _gh, 6, 6], _group] call _fnc_ctrl;
+            _b ctrlSetText ">";
+            {
+                _x setVariable ["axr_choice", [_name, _choices]];
+                _x ctrlAddEventHandler ["ButtonClick", {
+                    params ["_b"];
+                    (_b getVariable "axr_choice") params ["_name", "_choices"];
+                    private _next = ((_choices find (missionNamespace getVariable _name)) + 1) mod count _choices;
+                    [_name, _choices select _next] call axr_fnc_setWrite;
+                    [ctrlParent _b] call axr_fnc_setRefresh;
+                }];
+            } forEach [_b, _label];
+        };
         if (_max > 0) then {
             // a size in steps of 10 %; the label shows the value (axr_fnc_setRefresh)
             _label ctrlEnable false;
@@ -107,7 +124,7 @@ private _y = 1;
                 false
             }];
         };
-        if (!_isText && {_max == 0}) then {
+        if (!_isText && {_max == 0} && {_choices isEqualTo []}) then {
             _check = ["axr_ui_setCheck", [3 * _gw, (_y + 0.25) * _gh, 6, 6], _group] call _fnc_ctrl;
             _check setVariable ["axr_name", _name];
             _check ctrlAddEventHandler ["CheckedChanged", {

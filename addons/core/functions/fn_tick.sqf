@@ -20,7 +20,7 @@ if (isNil "_left" || {isNil "_right"}) exitWith {};
 if (!isNil "axr_setPending") then {call axr_fnc_setKeep};
 private _set = [
     axr_enableArsenal, axr_enableChecklist, axr_enableAuto, axr_blacklistAuto, axr_blacklistGroup,
-    axr_enableRightPanel, axr_enableContainerGroups, axr_rowLabel, axr_rowIcon, axr_imageScale
+    axr_enableRightPanel, axr_enableContainerGroups, axr_rowMark, axr_imageScale
 ];
 if (isNil {_ars get "setSig"}) then {_ars set ["setSig", _set]};
 // (not while the interface is hidden: ACE's fills would show the right list again)

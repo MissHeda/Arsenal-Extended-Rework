@@ -1,6 +1,6 @@
 /*
  * axr_fnc_rowLabels - the text on the right of every row of a list:
- *  - the grey model label (setting, as Arsenal Extended shows it in the item list; also in the attachment list). A label
+ *  - the grey model label of a row with options (setting; as in Arsenal Extended, also in the attachment list). A label
  *    that would run into the row's name is left out.
  * Arguments: 0: list <CONTROL>  1: root <STRING> "CfgWeapons" / "CfgVehicles" / "CfgGlasses"
  */
@@ -18,7 +18,7 @@ private _base = (((ctrlPosition _list) select 2) / _gw) - 0.0295 / _gw - 0.4 - (
 for "_i" from 0 to (lbSize _list) - 1 do {
     private _cls = _list lbData _i;
     private _text = "";
-    private _m = if (axr_rowLabel && {_cls != ""}) then {[_root, _cls, false] call axr_fnc_modelOf} else {nil};
+    private _m = if (axr_rowMark in ["text", "both"] && {[_isRight, _root, _cls] call axr_fnc_hasOptions}) then {[_root, _cls, false] call axr_fnc_modelOf} else {nil};
     if (!isNil "_m" && {!((_m select 0) getOrDefault ["auto", false])}) then {
         _text = (_m select 0) getOrDefaultCall ["label", {
             getText (configFile >> "XtdGearModels" >> ((_m select 0) get "root") >> ((_m select 0) get "name") >> "label")

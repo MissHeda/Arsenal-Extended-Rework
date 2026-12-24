@@ -12,7 +12,7 @@ call axr_fnc_setKeep;   // changes of the window that CBA has not got yet stay i
     private _value = missionNamespace getVariable [_name, [false, ""] select (isNull _check)];
     ([_name] call axr_fnc_setSource) params ["", "_lock"];
     private _free = _lock == "";
-    // a size has neither box nor text field: its value stands in the label
+    // a size or choice has neither box nor text field: its value stands in the label
     if (isNull _check && {!isNull _edit}) then {
         // not while it is typed in, nor while a broad pattern waits for its second Enter (fn_setText)
         if (
@@ -34,6 +34,7 @@ call axr_fnc_setKeep;   // changes of the window that CBA has not got yet stay i
         // the reason stands in the row itself: a disabled box shows no tooltip
         private _text = localize ("STR_axr_set_" + _name);
         private _tip = localize ("STR_axr_set_" + _name + "_tip");
+        if (isNull _check && {isNull _edit} && {_value isEqualType ""}) then {_text = format ["%1: %2", _text, localize ("STR_axr_mark_" + _value)]};
         if (_value isEqualType 0) then {_text = format ["%1: %2 %3", _text, round (100 * _value), "%"]};
         if (_why != "") then {
             // short in the row (narrow screens), in full in the tooltip

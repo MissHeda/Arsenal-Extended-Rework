@@ -17,13 +17,13 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
     _x params ["_idc", "_root", "_side"];
     private _list = _display displayCtrl _idc;
     private _pool = _pools getOrDefault [_idc, [], true];
-    private _show = axr_rowIcon && {axr_enableArsenal} && {_bar} && {_root != ""} && {ctrlShown _list} && {ctrlFade _list < 0.5}
+    private _show = axr_rowMark != "off" && {axr_enableArsenal} && {_bar} && {_root != ""} && {ctrlShown _list} && {ctrlFade _list < 0.5}
         && {(missionNamespace getVariable ["axr_cl_listSide", -1]) != _side};   // the open checklist covers the list
     private _pos = ctrlPosition _list;
     private _table = _idc == 15;
     private _fnc_data = {if (_table) then {_list lnbData [_this, 0]} else {_list lbData _this}};
     private _count = if (_table) then {(lnbSize _list) select 0} else {lbSize _list};
-    private _sig = [_show, _pos, _count, 0 call _fnc_data, (_count - 1) call _fnc_data, (ctrlScrollValues _list) select 0, _ars getOrDefault ["rowGen", 0], _root];
+    private _sig = [_show, _pos, _count, 0 call _fnc_data, (_count - 1) call _fnc_data, (ctrlScrollValues _list) select 0, _ars getOrDefault ["rowGen", 0], _root, axr_rowMark];
     if (_sig isEqualTo (_ars getOrDefault ["markSig" + str _idc, []])) then {continue};
     _ars set ["markSig" + str _idc, _sig];
     if (!_show) then {
@@ -47,6 +47,8 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
         // a row cut at the top or bottom has none
         if (_y < _ly - 0.1 * _rowH || {_y + 0.9 * _rowH > _ly + _lh}) then {continue};
         if !([_side == 1, _root, _i call _fnc_data] call axr_fnc_hasOptions) then {continue};
+        // text instead of dots: only a row without a text (no label, no room, container list) keeps the dots
+        if (axr_rowMark == "text" && {!_table} && {(_list lbTextRight _i) != ""}) then {continue};
         if (_used >= count _pool) then {
             private _new = _display ctrlCreate ["axr_ui_mark", -1];
             _new ctrlEnable false;

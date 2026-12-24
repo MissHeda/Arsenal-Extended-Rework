@@ -8,11 +8,11 @@ if ((_slice select 0) == 0) then {
 private _expect = profileNamespace getVariable "axrtest_expect";
 [!isNil "_expect", "phase main left a layout to compare with"] call axrtest_check;
 private _label = profileNamespace getVariable "axrtest_label";
-[!isNil "_label" && {axr_rowLabel isEqualTo _label}, "a changed setting survives the restart (window closed)", str [axr_rowLabel]] call axrtest_check;
+[!isNil "_label" && {axr_rowMark isEqualTo _label} && {_label isEqualTo "both"}, "a changed setting survives the restart (window closed)", str [axr_rowMark]] call axrtest_check;
 [axr_enableContainerGroups isEqualTo false, "a changed setting survives the restart (Arsenal closed)"] call axrtest_check;
 [isNil "axr_textScale" && {isNil "axr_enableLayout"}, "stored values of removed settings do nothing"] call axrtest_check;
-["axr_rowLabel", false, 0, (["axr_rowLabel"] call axr_fnc_setSource) select 0, true] call cba_settings_fnc_set;
-["axr_enableContainerGroups", true, 0, (["axr_rowLabel"] call axr_fnc_setSource) select 0, true] call cba_settings_fnc_set;
+["axr_rowMark", "icon", 0, (["axr_rowMark"] call axr_fnc_setSource) select 0, true] call cba_settings_fnc_set;
+["axr_enableContainerGroups", true, 0, (["axr_rowMark"] call axr_fnc_setSource) select 0, true] call cba_settings_fnc_set;
 [call axrtest_open, "arsenal opens"] call axrtest_check;
 private _d = call axrtest_display;
 if (!isNil "_expect") then {
