@@ -1,11 +1,10 @@
 /*
- * axr_fnc_hasOptions - whether a row gets the "has options" mark: not when the setting is off, the item has no
- * options, or (right side) no second variant fits here, so there is no panel to open.
+ * axr_fnc_hasOptions - whether a row has options (squares, model name): not when the item has no options, or (right side) no second variant fits here, so there is no panel to open.
  * Arguments: 0: right side <BOOL>  1: root <STRING>  2: class <STRING>
  * Return: <BOOL>
  */
 params ["_isRight", "_root", "_cls"];
-if (!axr_rowIcon || {_cls == ""} || {_root == ""}) exitWith {false};
+if (_cls == "" || {_root == ""}) exitWith {false};
 private _m = [_root, _cls, false] call axr_fnc_modelOf;
 if (isNil "_m") exitWith {false};
 private _rec = _m select 0;

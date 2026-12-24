@@ -49,6 +49,8 @@ class CfgFunctions {
             // Arsenal
             class arsenalOpened {};
             class cameraBack {};
+            class iconInset {};
+            class uiBorder {};
             class arsenalClosed {};
             class filterVirtual {};
             class leftFilled {};
@@ -219,12 +221,11 @@ class axr_ui_plate: RscText {
 class axr_ui_tile: axr_ui_plate {
     colorBackground[] = {0.3, 0.3, 0.3, 1};
 };
-// outline of a value, brighter around the chosen one (axr_fnc_uiRefresh); two of them, one inside the other: the
-// engine's frame is one pixel
-class axr_ui_frame: RscFrame {
-    text = "";
-    colorText[] = {1, 1, 1, 0.3};
-    colorBackground[] = {0, 0, 0, 0};
+// one side of the border of the chosen value (axr_fnc_uiBorder)
+class axr_ui_border: axr_ui_plate {
+    w = 0;
+    h = 0;
+    colorBackground[] = {1, 1, 1, 1};
 };
 // line below a block title
 class axr_ui_line: axr_ui_plate {
@@ -244,6 +245,11 @@ class axr_ui_cellText: RscText {
     colorText[] = {1, 1, 1, 1};
     colorBackground[] = {0, 0, 0, 0};
 };
+// on a light picture (axr_fnc_uiBuild): dark letters without an outline
+class axr_ui_cellTextDark: axr_ui_cellText {
+    shadow = 0;
+    colorText[] = {0.06, 0.06, 0.06, 1};
+};
 class axr_ui_image: RscPicture {
     text = "";
     x = 0;
@@ -254,6 +260,15 @@ class axr_ui_image: RscPicture {
     style = 144;
     tileH = 0.5128;
     tileW = 1;
+};
+// a whole picture about as wide as the value: fills it, else the surface behind would show as a grey edge
+class axr_ui_imageFill: RscPicture {
+    style = 48;   // ST_PICTURE
+    text = "";
+    x = 0;
+    y = 0;
+    w = GWS(19.5);
+    h = GHS(10);
 };
 class axr_ui_imageSquare: RscPictureKeepAspect {
     text = "";
@@ -324,14 +339,14 @@ class axr_ui_fold: axr_ui_button {
     colorText[] = {0.8, 0.8, 0.8, 1};
     colorBackgroundActive[] = {1, 1, 1, 0.06};
 };
-// bar at the left edge of a row that has options (axr_fnc_rowIcons), takes no mouse
+// one of the three squares at the left edge of a row that has options (axr_fnc_rowIcons), takes no mouse
 class axr_ui_mark: RscPicture {
     text = "#(argb,8,8,3)color(1,1,1,1)";
     x = 0;
     y = 0;
-    w = GWS(0.8);
-    h = GHS(5);
-    colorText[] = {1, 1, 1, 0.55};
+    w = GWS(1);
+    h = GHS(1);
+    colorText[] = {1, 1, 1, 0.7};
 };
 
 // gear button: at the end of the left search bar, as big as ACE's magnifier, which stands left of it

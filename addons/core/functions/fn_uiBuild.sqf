@@ -179,14 +179,29 @@ private _autoPicture = _rec get "auto";
                 _image = getText (configFile >> (_rec get "root") >> ((_rec get "classOf") getOrDefault [_valueName, ""]) >> "picture");
             };
             // no picture, or one that is not there: a plain dark value instead of a see-through one
-            if (_image == "" || {(_image select [0, 1]) != "#" && {!fileExists _image} && {!fileExists (_image + ".paa")}}) then {_image = "#(argb,8,8,3)color(0.13,0.13,0.13,1)"};
+            if (_image == "" || {(_image select [0, 1]) != "#" && {!fileExists _image} && {!fileExists (_image + ".paa")}}) then {_image = "#(argb,8,8,3)color(0.25,0.25,0.25,1)"};
+            // how light the picture is: dark letters on snow and sand, white ones with an outline on the rest
+            private _colour = [];
+            private _at = (toLowerANSI _image) find "color(";
+            if ((_image select [0, 1]) == "#") then {
+                if (_at >= 0) then {_colour = ((((_image select [_at + 6]) splitString ")") param [0, ""]) splitString ", ") apply {parseNumber _x}};
+            } else {
+                _colour = (getTextureInfo _image) param [2, []];
+            };
+            _colour params [["_red", 0], ["_green", 0], ["_blue", 0], ["_alpha", 1]];
+            private _light = _alpha > 0.9 && {0.3 * _red + 0.59 * _green + 0.11 * _blue > 0.65};
             private _tile = _display ctrlCreate ["axr_ui_tile", -1, _group];   // behind see-through pictures
-            private _picture = _display ctrlCreate [["axr_ui_image", "axr_ui_imageSquare"] select (_center > 0 || {_autoPicture}), _base, _group];
+            private _class = "axr_ui_image";
+            if (_center > 0 || {_autoPicture}) then {
+                // values are 1.6 to 2.1 times as wide as high (axr_fnc_uiLayout); 2:1 pictures and plain colours fill them
+                (getTextureInfo _image) params [["_tw", 1], ["_th", 1]];
+                private _fills = (_image select [0, 1]) == "#" || {_th > 0 && {_tw / _th >= 1.6} && {_tw / _th <= 2.4}};
+                _class = ["axr_ui_imageSquare", "axr_ui_imageFill"] select (_fills && {!_autoPicture});
+            };
+            private _picture = _display ctrlCreate [_class, _base, _group];
             _picture ctrlSetText _image;
-            private _frame = _display ctrlCreate ["axr_ui_frame", -1, _group];
-            private _inner = _display ctrlCreate ["axr_ui_frame", -1, _group];
-            _frame setVariable ["axr_inner", _inner];
-            private _text = _display ctrlCreate ["axr_ui_cellText", -1, _group];
+            private _text = _display ctrlCreate [["axr_ui_cellText", "axr_ui_cellTextDark"] select _light, -1, _group];
+            _text setVariable ["axr_light", _light];
             _text ctrlSetText _valueLabel;
             private _check = _display ctrlCreate ["axr_ui_check", _base + 1, _group];
             private _button = _display ctrlCreate ["axr_ui_button", _base + 2, _group];
@@ -195,7 +210,7 @@ private _autoPicture = _rec get "auto";
             _button ctrlSetTextColor [0, 0, 0, 0];
             _button setVariable ["axr_text", _text];
             _button setVariable ["axr_pic", _picture];
-            _button setVariable ["axr_frame", _frame];
+            _button setVariable ["axr_ctrls", _ctrls];
             // the description of the value, as in Arsenal Extended; a greyed value adds what blocks it (fn_uiHint)
             _button ctrlSetTooltip _desc;
             _button setVariable ["axr_desc", _desc];
@@ -214,9 +229,9 @@ private _autoPicture = _rec get "auto";
             // its width in grid (in-game test)
             _text setVariable ["axr_width", _width / (pixelW * pixelGridNoUIScale * 0.25)];
             _button ctrlAddEventHandler ["ButtonClick", {[_this select 0] call axr_fnc_uiClick}];
-            _ctrls append [_tile, _picture, _frame, _inner, _text, _check, _button];
+            _ctrls append [_tile, _picture, _text, _check, _button];
             _cfgOf set [_base, [_oi, _optionName, _forEachIndex, _valueName, _kindName]];
-            (_block select 1) pushBack [_picture, _check, _button, _text, _tile, _frame];
+            (_block select 1) pushBack [_picture, _check, _button, _text, _tile];
             _cells pushBack [_base, _kind, _oi, _forEachIndex, _valueName, _check, _button, controlNull];
             if (_isLeft) then {aceax_arsenal_valuesIdc append [_base, _base + 1, _base + 2]};
         } forEach _values;

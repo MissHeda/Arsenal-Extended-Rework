@@ -131,7 +131,7 @@ if (_newBuild) then {
     private _withLabel = 0;
     for "_i" from 0 to (lbSize _l14) - 1 do {if ((_l14 lbTextRight _i) != "") then {_withLabel = _withLabel + 1}};
     format ["gap right list: %1 rows, %2 with a label (row 1: '%3' / '%4')", lbSize _l14, _withLabel, _l14 lbText 1, _l14 lbTextRight 1] call axrtest_log;
-    [_withLabel > 0 || {!axr_rowLabel}, "labels in the attachment list", str _withLabel] call axrtest_check;
+    [_withLabel > 0 || {!axr_showLabel}, "labels in the attachment list", str _withLabel] call axrtest_check;
     format ["gap list font height %1 grid (config row %2 grid)", (ctrlFontHeight _l14) / _gh, (([14] call axr_fnc_listMetrics) select 2) / _gh] call axrtest_log;
 };
 "52_gap_optic" call axrtest_shot;

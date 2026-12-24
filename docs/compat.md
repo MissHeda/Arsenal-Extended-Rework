@@ -108,7 +108,7 @@ start and registers no Arsenal handlers (see docs/design.md section 10).
 | `refreshCheckboxes [display]`, `generateOptionsUI [display, root, model]`, `toggleUI [show]`, `leftPanelConfig` | shim |
 | `changeCurrentConfig [display, [optionIndex, optionName, valueIndex, valueName, kind]]`, `onValueButton [display, control]`, `onTextChange [control]` | shim |
 | `onSelChangedLeft [control, index]` | shim: calls ACE's handler, then this mod's |
-| `sortPanel [control]` | shim: calls ACE's, then the grey model label is written to the right of every row that has a model, as ACEX does after every fill and sort (per-row colours instead of ACEX's patch of the list class; setting `axr_rowLabel`) |
+| `sortPanel [control]` | shim: calls ACE's, then the grey model label is written to the right of every row with options, as ACEX does after every fill and sort (per-row colours instead of ACEX's patch of the list class; setting `axr_showLabel`) |
 | `onLeftPanelFilled`, `filterVirtualItems`, `onArsenalClose` | shim |
 
 `aceax_ingame_fnc_*`

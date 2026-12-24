@@ -326,25 +326,45 @@
             <English>Off: both lists are sorted alphabetically each time the Arsenal opens. On: a list left in 'by mod (checklist)' opens that way again. The ticked mods are always remembered.</English>
             <German>Aus: Beide Listen sind bei jedem Öffnen alphabetisch sortiert. An: Eine Liste, die zuletzt 'nach Mod (Checkliste)' sortiert war, öffnet wieder so. Die abgehakten Mods bleiben immer gespeichert.</German>
         </Key>
-        <Key ID="STR_axr_set_axr_rowIcon">
-            <Original>Mark on items with options</Original>
-            <English>Mark on items with options</English>
-            <German>Marke auf Gegenständen mit Optionen</German>
+        <Key ID="STR_axr_set_axr_showIcon">
+            <Original>Squares on items with options</Original>
+            <English>Squares on items with options</English>
+            <German>Quadrate an Gegenständen mit Optionen</German>
         </Key>
-        <Key ID="STR_axr_set_axr_rowIcon_tip">
-            <Original>Shows a narrow light bar at the left edge of every item that has options.</Original>
-            <English>Shows a narrow light bar at the left edge of every item that has options.</English>
-            <German>Zeigt eine schmale helle Leiste am linken Rand jedes Gegenstands mit Optionen.</German>
+        <Key ID="STR_axr_set_axr_showIcon_tip">
+            <Original>Shows three small squares left of the picture of every item that has options. Pictures and names move a little to the right.</Original>
+            <English>Shows three small squares left of the picture of every item that has options. Pictures and names move a little to the right.</English>
+            <German>Zeigt drei kleine Quadrate links vom Bild jedes Gegenstands mit Optionen. Bilder und Namen rücken dafür etwas nach rechts.</German>
         </Key>
-        <Key ID="STR_axr_set_axr_rowLabel">
-            <Original>Model label in the item list</Original>
-            <English>Model label in the item list</English>
-            <German>Modell-Label in der Gegenstandsliste</German>
+        <Key ID="STR_axr_set_axr_showLabel">
+            <Original>Model name in the item lists</Original>
+            <English>Model name in the item lists</English>
+            <German>Modellname in den Gegenstandslisten</German>
         </Key>
-        <Key ID="STR_axr_set_axr_rowLabel_tip">
-            <Original>Shows the label of the model in grey to the right of every row that has variants, as Arsenal Extended does.</Original>
-            <English>Shows the label of the model in grey to the right of every row that has variants, as Arsenal Extended does.</English>
-            <German>Zeigt rechts in jeder Zeile mit Varianten grau das Label des Modells, wie Arsenal Extended.</German>
+        <Key ID="STR_axr_set_axr_showLabel_tip">
+            <Original>Shows the name a mod gave the model in grey at the end of the row, for items with options. Items of the game and ACE have none.</Original>
+            <English>Shows the name a mod gave the model in grey at the end of the row, for items with options. Items of the game and ACE have none.</English>
+            <German>Zeigt bei Gegenständen mit Optionen am Zeilenende grau den Namen, den ein Mod dem Modell gegeben hat. Gegenstände des Spiels und von ACE haben keinen.</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_showTick">
+            <Original>Show checkmark box</Original>
+            <English>Show checkmark box</English>
+            <German>Häkchen anzeigen</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_showTick_tip">
+            <Original>Shows a checkmark on a dark square in the corner of the chosen option. With this and the highlight border both off, nothing shows which option is chosen.</Original>
+            <English>Shows a checkmark on a dark square in the corner of the chosen option. With this and the highlight border both off, nothing shows which option is chosen.</English>
+            <German>Zeigt in der Ecke der gewählten Option ein Häkchen auf dunklem Quadrat. Sind dies und der helle Rand beide aus, sieht man nicht, welche Option gewählt ist.</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_showBorder">
+            <Original>Show highlight border</Original>
+            <English>Show highlight border</English>
+            <German>Hellen Rand anzeigen</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_showBorder_tip">
+            <Original>Draws a white border around the chosen option, as Arsenal Extended does. With this and the checkmark box both off, nothing shows which option is chosen.</Original>
+            <English>Draws a white border around the chosen option, as Arsenal Extended does. With this and the checkmark box both off, nothing shows which option is chosen.</English>
+            <German>Zeichnet einen weißen Rand um die gewählte Option, wie Arsenal Extended. Sind dies und das Häkchen beide aus, sieht man nicht, welche Option gewählt ist.</German>
         </Key>
         <Key ID="STR_axr_set_broad">
             <Original>Not applied: this pattern takes about %1 classes out of their groups, each would get a row of its own and the game can freeze for a long time. Press Enter in the box again to apply it anyway.</Original>

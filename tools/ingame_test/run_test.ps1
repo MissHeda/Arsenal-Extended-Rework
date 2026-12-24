@@ -97,6 +97,25 @@ public static class W {
   }
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
   [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint f);
+  public delegate bool EnumProc(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc e, IntPtr l);
+  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);
+  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+  // the largest visible window of the process: MainWindowHandle is now and then Windows' language indicator (50x50)
+  public static IntPtr GameWindow(int pid) {
+    IntPtr best = IntPtr.Zero; long size = 0;
+    EnumWindows(delegate(IntPtr h, IntPtr l) {
+      uint q; GetWindowThreadProcessId(h, out q);
+      if (q == (uint)pid && IsWindowVisible(h)) {
+        RECT r; GetClientRect(h, out r);
+        long a = (long)(r.R - r.L) * (r.B - r.T);
+        if (IsIconic(h)) a = 1;
+        if (a > size) { size = a; best = h; }
+      }
+      return true;
+    }, IntPtr.Zero);
+    return best;
+  }
   [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out RECT r);
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
@@ -227,7 +246,7 @@ $front = $false
 function Park {
   if ($script:front) { return }
   $p.Refresh()
-  $h = $p.MainWindowHandle
+  $h = [W]::GameWindow($p.Id)
   if ($h -eq [IntPtr]::Zero) { return }
   if ([W]::GetForegroundWindow() -eq $h) {
     if ($script:handedBack -or $before -eq [IntPtr]::Zero -or $before -eq $h) { return }
@@ -241,7 +260,7 @@ function Park {
 function Grab {
   $p.Refresh()
   if (-not $p.Responding) { return $null }
-  $h = $p.MainWindowHandle
+  $h = [W]::GameWindow($p.Id)
   $r = New-Object W+RECT
   [W]::GetClientRect($h, [ref]$r) | Out-Null
   $w = $r.R - $r.L; $hh = $r.B - $r.T
@@ -253,9 +272,20 @@ function Grab {
   $g.ReleaseHdc($dc); $g.Dispose()
   return $bmp
 }
+# on a desktop of its own (arma_par.py) PrintWindow can give a black picture
+function MostlyBlack($bmp) {
+  $dark = 0
+  for ($i = 0; $i -lt 400; $i++) {
+    $c = $bmp.GetPixel([int](($i % 20 + 0.5) * $bmp.Width / 20), [int](([math]::Floor($i / 20) + 0.5) * $bmp.Height / 20))
+    if ($c.R + $c.G + $c.B -lt 15) { $dark++ }
+  }
+  return $dark -gt 240
+}
 function Shot($name) {
   $bmp = Grab
+  for ($try = 0; $try -lt 8 -and $bmp -and (MostlyBlack $bmp); $try++) { $bmp.Dispose(); Start-Sleep -Milliseconds 60; $bmp = Grab }
   if (-not $bmp) { "no window for $name"; return }
+  if (MostlyBlack $bmp) { "shot $name is black" }
   $bmp.Save((Join-Path $shots "$name.png"), [System.Drawing.Imaging.ImageFormat]::Png)
   "shot $name $($bmp.Width)x$($bmp.Height)"
   $bmp.Dispose()
@@ -305,7 +335,7 @@ function GoFront {
   [W]::GetCursorPos([ref]$script:cursor) | Out-Null
   $script:prevFront = [W]::GetForegroundWindow()
   $p.Refresh()
-  $script:front = [W]::Front($p.MainWindowHandle)
+  $script:front = [W]::Front([W]::GameWindow($p.Id))
   "FRONT taken: $($script:front)"
 }
 function GoBack {
@@ -317,9 +347,9 @@ function GoBack {
 }
 function DoInput($op, [int]$dx, [int]$dy) {
   $p.Refresh()
-  if ([W]::GetForegroundWindow() -ne $p.MainWindowHandle) { [W]::Front($p.MainWindowHandle) | Out-Null }
+  if ([W]::GetForegroundWindow() -ne [W]::GameWindow($p.Id)) { [W]::Front([W]::GameWindow($p.Id)) | Out-Null }
   # input only ever goes to this run's own Arma (PID $($p.Id)): if its window is not in front, send nothing
-  if ($p.HasExited -or $p.MainWindowHandle -eq [IntPtr]::Zero -or [W]::GetForegroundWindow() -ne $p.MainWindowHandle) {
+  if ($p.HasExited -or [W]::GameWindow($p.Id) -eq [IntPtr]::Zero -or [W]::GetForegroundWindow() -ne [W]::GameWindow($p.Id)) {
     "INPUT skipped ($op): own Arma window not in front"; return
   }
   switch ($op) {
@@ -344,7 +374,7 @@ $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
 while ((Get-Date) -lt $deadline -and -not $p.HasExited) {
   Start-Sleep -Milliseconds 150
   $age = ((Get-Date) - $started).TotalSeconds
-  if (-not $tWindow) { $p.Refresh(); if ($p.MainWindowHandle -ne [IntPtr]::Zero) { $tWindow = $age } }
+  if (-not $tWindow) { $p.Refresh(); if ([W]::GameWindow($p.Id) -ne [IntPtr]::Zero) { $tWindow = $age } }
   if ($age -lt 90) { Park }
   if (-not $missionSeen -and $age -gt $nextStatus) {
     $p.Refresh()

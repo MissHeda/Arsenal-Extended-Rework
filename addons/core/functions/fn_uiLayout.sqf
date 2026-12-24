@@ -29,8 +29,11 @@ if (_table) then {
     _orig set [3, (_orig select 3) - 6.5 * _gh];
 };
 
+// room for the squares left of the pictures (setting)
+private _listInset = ([ctrlIDC _list] call axr_fnc_iconInset) select 0;
+
 if (isNil {_st get "rec"}) exitWith {
-    _list ctrlSetPosition [_orig select 0, _orig select 1, _orig select 2, _orig select 3];
+    _list ctrlSetPosition [(_orig select 0) + _listInset, _orig select 1, (_orig select 2) - _listInset, _orig select 3];
     _list ctrlCommit 0;
     _group ctrlShow false;
     _group ctrlSetPosition [_orig select 0, (_orig select 1) + (_orig select 3), _orig select 2, 0];
@@ -124,20 +127,16 @@ private _inset = 0.008;
     } else {
         private _col = 0;
         {
-            _x params ["_picture", "_check", "_button", ["_text", controlNull], ["_tile", controlNull], ["_frame", controlNull]];
-            private _inner = _frame getVariable ["axr_inner", controlNull];
+            _x params ["_picture", "_check", "_button", ["_text", controlNull], ["_tile", controlNull]];
             if (_showValues) then {
                 private _cx = _padL + _col * (_cellW + _gap);
                 {
                     _x ctrlShow true;
                     _x ctrlSetPosition [_cx * _gw, _y * _gh, _cellW * _gw, _cellH * _gh];
                     _x ctrlCommit 0;
-                } forEach [_tile, _picture, _frame, _text, _button];
-                _inner ctrlShow true;
-                _inner ctrlSetPosition [_cx * _gw + pixelW, _y * _gh + pixelH, _cellW * _gw - 2 * pixelW, _cellH * _gh - 2 * pixelH];
-                _inner ctrlCommit 0;
+                } forEach [_tile, _picture, _text, _button];
                 _check ctrlShow true;
-                _check ctrlSetPosition [(_cx + 0.4) * _gw, (_y + 0.4) * _gh, 3 * _gw, 3 * _gh];
+                _check ctrlSetPosition [_cx * _gw, _y * _gh, 4 * _gw, 4 * _gh];   // tick of the chosen value
                 _check ctrlCommit 0;
                 _col = _col + 1;
                 if (_col == _cols) then {
@@ -149,8 +148,9 @@ private _inset = 0.008;
                     _x ctrlShow false;
                     _x ctrlSetPosition [0, 0, _gw, _gh];
                     _x ctrlCommit 0;
-                } forEach [_tile, _picture, _frame, _inner, _check, _button, _text];
+                } forEach [_tile, _picture, _check, _button, _text];
             };
+            [_button, nil, _showValues] call axr_fnc_uiBorder;
         } forEach _cells;
         if (_col != 0) then {_y = _y + _cellH + _gap};
         if (_showValues && {_cells isNotEqualTo []}) then {_y = _y - _gap};
@@ -191,7 +191,7 @@ if (_rowH > 0.002 && {_rowsPx > _rowH}) then {_rowsPx = (floor ((_rowsPx - pixel
 // twice: a list that held all its rows works out its scroll range with the old height at the first commit and would get
 // no scroll bar, the rows below its edge could not be reached (measured 2026-12-23, ListNBox 15)
 for "_i" from 1 to 2 do {
-    _list ctrlSetPosition [_x0, _orig select 1, _w, _rowsPx];
+    _list ctrlSetPosition [_x0 + _listInset, _orig select 1, _w - _listInset, _rowsPx];
     _list ctrlCommit 0;
 };
 if (_seen) then {_st set ["reveal", [_sel, 4]]};

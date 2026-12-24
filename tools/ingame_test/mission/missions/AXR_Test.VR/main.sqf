@@ -102,13 +102,13 @@ format ["with the settings window open: list 13 shown %1 fade %2, bar 10 shown %
 [ctrlShown (_d displayCtrl 13) && {ctrlFade (_d displayCtrl 13) < 0.5}, "the lists stay visible beside the settings window"] call axrtest_check;
 "11_gear_window" call axrtest_shot;
 if (!isNull _set) then {
-    [count (_set getVariable ["axr_rows", []]) == 14, "settings window: 14 settings, none of the removed ones", str ((_set getVariable ["axr_rows", []]) apply {_x select 0})] call axrtest_check;
-    [_set, "axr_rowLabel", !axr_rowLabel] call axr_fnc_setToggle;
-    private _src = (["axr_rowLabel"] call axr_fnc_setSource) select 0;
-    profileNamespace setVariable ["axrtest_label", axr_rowLabel];
+    [count (_set getVariable ["axr_rows", []]) == 16, "settings window: 16 settings, none of the removed ones", str ((_set getVariable ["axr_rows", []]) apply {_x select 0})] call axrtest_check;
+    [_set, "axr_showLabel", false] call axr_fnc_setToggle;
+    private _src = (["axr_showLabel"] call axr_fnc_setSource) select 0;
+    profileNamespace setVariable ["axrtest_label", axr_showLabel];
     _set closeDisplay 2;
     sleep 0.5;
-    [isNil "axr_setPending" && {(["axr_rowLabel", _src] call cba_settings_fnc_get) isEqualTo axr_rowLabel}, "closing the settings window hands the change to CBA"] call axrtest_check;
+    [isNil "axr_setPending" && {(["axr_showLabel", _src] call cba_settings_fnc_get) isEqualTo false}, "closing the settings window hands the change to CBA"] call axrtest_check;
     // the Arsenal is told to close with the window still open: the engine keeps it until the window is gone
     call axr_fnc_setOpen;
     sleep 0.5;
