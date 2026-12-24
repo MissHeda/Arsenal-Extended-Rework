@@ -1,8 +1,8 @@
 /*
- * axr_fnc_rowIcons - a narrow light bar at the left edge of every visible row that has options (Mia 2026-12-23, chosen
- * from four: clear of long names, mod logos and amounts, the same in all lists). Called every frame by axr_fnc_tick,
- * works only when list, rows or scroll position changed. A listbox draws nothing over its rows, so the bars are
- * pictures on top; disabled, so mouse and wheel reach the list.
+ * axr_fnc_rowIcons - three small dots before the mod logo of every visible row that has options (Mia 2026-12-24, chosen
+ * from four). Where a long name or the model label reaches them they stand lower, below the text. Called every frame by
+ * axr_fnc_tick, works only when list, rows or scroll position changed. A listbox draws nothing over its rows, so the
+ * dots are texts on top; disabled, so mouse and wheel reach the list.
  */
 private _ars = axr_ars;
 private _display = _ars getOrDefault ["display", displayNull];
@@ -31,14 +31,21 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
         continue;
     };
     _pos params ["_lx", "_ly", "_lw", "_lh"];
-    ([_list] call axr_fnc_listView) params ["_first", "_fits", "_rowH"];
+    ([_list] call axr_fnc_listView) params ["_first", "_fits", "_rowH", "", "_more"];
     if (_rowH <= 0) then {continue};
-    private _top = (round (0.18 * _rowH / pixelH)) * pixelH;
+    // the column of the dots: before the logo (a row wide), in the container list before the amount
+    private _inner = _lw - ([0, 0.0205] select (_more > 0));
+    private _side1 = _rowH * _gw / _gh;   // a row's height as a width
+    private _dotsW = 9 * _gw;
+    private _dotsX = _lx + (if (_table) then {0.72 * _lw - 7 * _gw} else {_inner - _side1 - 0.006 - 7 * _gw});
+    private _font = (([_idc] call axr_fnc_listMetrics) select 0);
+    private _size = ctrlFontHeight _list;
+    private _columns = if (_table) then {lnbGetColumnsPosition _list} else {[]};
     private _used = 0;
     for "_i" from floor _first to ((ceil (_first + _fits)) min _count) - 1 do {
         private _y = _ly + (_i - _first) * _rowH;
         // a row cut at the top or bottom has none
-        if (_y < _ly - 0.1 * _rowH || {_y + _rowH - _top > _ly + _lh}) then {continue};
+        if (_y < _ly - 0.1 * _rowH || {_y + 0.9 * _rowH > _ly + _lh}) then {continue};
         if !([_side == 1, _root, _i call _fnc_data] call axr_fnc_hasOptions) then {continue};
         if (_used >= count _pool) then {
             private _new = _display ctrlCreate ["axr_ui_mark", -1];
@@ -48,7 +55,20 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
         private _mark = _pool select _used;
         _used = _used + 1;
         _mark setVariable ["axr_row", _i];
-        _mark ctrlSetPosition [_lx + pixelW, _y + _top, ((round (0.8 * _gw / pixelW)) max 2) * pixelW, _rowH - 2 * _top];
+        // where the name ends: a picture is as wide as its texture, 0.0078 before it (measured 2026-12-23)
+        private _name = if (_table) then {_list lnbText [_i, 1]} else {_list lbText _i};
+        private _start = if (_table) then {0.0078 + (_columns param [1, 0]) * _inner} else {
+            private _picture = _list lbPicture _i;
+            0.0117 + _side1 * (axr_pictureAspect getOrDefaultCall [_picture, {
+                if (_picture == "") exitWith {1};
+                (getTextureInfo _picture) params [["_tw", 1], ["_th", 1]];
+                if (_tw > 0 && {_th > 0}) then {(_tw / _th) min 4} else {1}
+            }, true])
+        };
+        private _nameW = if (_font == "" || {_size <= 0}) then {0} else {_name getTextWidth [_font, _size]};
+        private _low = _lx + _start + _nameW > _dotsX + 2 * _gw || {!_table && {(_list lbTextRight _i) != ""}};
+        _mark setVariable ["axr_low", _low];
+        _mark ctrlSetPosition [_dotsX, _y + ([0, 0.36] select _low) * _rowH, _dotsW, _rowH];
         _mark ctrlCommit 0;
         if (!ctrlShown _mark) then {_mark ctrlShow true};
     };

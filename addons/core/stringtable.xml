@@ -332,9 +332,9 @@
             <German>Marke auf Gegenständen mit Optionen</German>
         </Key>
         <Key ID="STR_axr_set_axr_rowIcon_tip">
-            <Original>Shows a narrow light bar at the left edge of every item that has options.</Original>
-            <English>Shows a narrow light bar at the left edge of every item that has options.</English>
-            <German>Zeigt eine schmale helle Leiste am linken Rand jedes Gegenstands mit Optionen.</German>
+            <Original>Shows three small dots at the end of the row of every item that has options.</Original>
+            <English>Shows three small dots at the end of the row of every item that has options.</English>
+            <German>Zeigt drei kleine Punkte am Zeilenende jedes Gegenstands mit Optionen.</German>
         </Key>
         <Key ID="STR_axr_set_axr_rowLabel">
             <Original>Model label in the item list</Original>

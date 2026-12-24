@@ -141,7 +141,7 @@ _bar ctrlSetText "";
 [_d, _bar, false] call ace_arsenal_fnc_handleSearchbar;
 sleep 0.5;
 [backpack player == _pack, "worn after the search is empty again", format ["%1, %2 rows", backpack player, lbSize _l]] call axrtest_check;
-// marks at the left edge, at the top, in between and at the end of the list
+// marks (dots) at the end of the rows, at the top, in between and at the end of the list
 if (!isNil "axr_fnc_rowIcons") then {
     [2010] call _fnc_tab;
     {
@@ -151,20 +151,31 @@ if (!isNil "axr_fnc_rowIcons") then {
         format ["feedback brushes at scroll %1 (%2): %3, first '%4' mouse %5", _x, (ctrlScrollValues _l) select 0, count _pool,
             _l lbText ((_pool param [0, _l]) getVariable ["axr_row", -1]), ctrlEnabled (_pool param [0, _l])] call axrtest_log;
         [_pool isNotEqualTo [], format ["marks shown at scroll %1", _x]] call axrtest_check;
-        // at the left edge, inside the row, without mouse and tooltip
+        // before the logo, in their row (lower where the name reaches them), without mouse and tooltip
         ([_l] call axr_fnc_listView) params ["_first", "", "_rowH"];
         private _pl = ctrlPosition _l;
         [_pool findIf {
             (ctrlPosition _x) params ["_mx", "_my", "_mw", "_mh"];
             private _ry = (_pl select 1) + ((_x getVariable "axr_row") - _first) * _rowH;
-            ctrlEnabled _x || {ctrlTooltip _x != ""} || {_mx < _pl select 0} || {_mx + _mw > (_pl select 0) + 0.0078} || {_my < _ry - pixelH} || {_my + _mh > _ry + _rowH + pixelH}
-        } == -1, format ["marks lie at the left edge of their rows at scroll %1", _x]] call axrtest_check;
+            ctrlEnabled _x || {ctrlTooltip _x != ""} || {_mx < (_pl select 0) + 0.5 * (_pl select 2)} || {_mx + _mw > (_pl select 0) + (_pl select 2)} || {abs (_my - _ry - ([0, 0.36] select (_x getVariable "axr_low")) * _rowH) > pixelH} || {_mh > _rowH + pixelH}
+        } == -1, format ["marks lie at the end of their rows at scroll %1", _x]] call axrtest_check;
         (format ["65_fb_brush_%1", _forEachIndex]) call axrtest_shot;
     } forEach [0, 0.13, 0.5, 1];
     // block folded: arrow and line
     [2002] call _fnc_tab;
     private _bl = (axr_ars get "right") get "blocks";
     if (_bl isNotEqualTo []) then {[(_bl select 0) select 3] call axr_fnc_uiFold; sleep 0.4; "66_fb_fold" call axrtest_shot; [(_bl select 0) select 3] call axr_fnc_uiFold};
+    // outline of the values: with a picture only the chosen one, without a picture always
+    private _frames = [];
+    {
+        private _button = _x select 6;
+        if (!isNull _button && {!isNull (_button getVariable ["axr_frame", controlNull])}) then {
+            private _alpha = (ctrlTextColor (_button getVariable "axr_frame")) select 3;
+            private _want = if (cbChecked (_x select 5)) then {0.9} else {[0, 0.3] select (_button getVariable "axr_plain")};
+            _frames pushBack [ctrlText _button, _alpha, _want];
+        };
+    } forEach (((axr_ars get "left") getOrDefault ["cells", []]) + ((axr_ars get "right") getOrDefault ["cells", []]));
+    [_frames isNotEqualTo [] && {_frames findIf {abs ((_x select 1) - (_x select 2)) > 0.02} == -1}, "outline only around the chosen picture", str _frames] call axrtest_check;
     // gear and magnifier at the end of the search bar
     private _pG = ctrlPosition (axr_ars get "gear");
     private _pM = ctrlPosition (_d displayCtrl 41);

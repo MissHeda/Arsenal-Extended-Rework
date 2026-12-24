@@ -254,7 +254,7 @@ below the list, on the display, so it does not scroll: the model's label on the 
 right); the whole bar folds (no height grip any more, the height follows the content). Below it a darker surface
 (`axr_ui_plate`) down to the weight bar. One spacing: margins 2 left / 2.5 right (6.5 when it scrolls, clear of the scroll bar) / 2 top and bottom,
 block title 5 (font 4.5, grey, a line below, the header's arrow on the right) + 1.5, values 12 high with 1 between, 3 between blocks; as many columns of at least
-19.8 grid as fit. The tick (white on a dark square, for light values) is a small mark in a value's top left corner, above the letters of a centred text. Each value has a thin outline (`axr_ui_frame`), bright around the chosen one. The
+19.8 grid as fit. The tick (white on a dark square, for light values) is a small mark in a value's top left corner, above the letters of a centred text. A value without a picture has a thin outline (`axr_ui_frame`), one with a picture none; the chosen one has a bright outline. The
 value's text is its own control (`axr_ui_cellText`); the button keeps the text for scripts but draws it invisibly.
 A value without picture (or with a missing one) gets a plain dark texture. The list ends on a whole row: a row is
 7 grid times the picture size high in whole pixels (`rowHeight` from `axr_checklist`, as ACE's at 100 %; `fn_listMetrics`). The engine rounds a
@@ -263,9 +263,9 @@ engine counts one row less. This holds, whatever font size ACE's setting gives t
 (4.5 grid by default, `ctrlFontHeight`; used to measure whether name and label fit). The panel is
 exactly as high as its content; the rest (less than a row) stays empty between list and bar. With only folded titles it
 never scrolls. The engine counts hidden controls when it decides about scrolling. Label and author keep their IDCs in the group, hidden.
-Marks (`fn_rowIcons`): a listbox draws nothing over its rows, so they are a pool of disabled pictures, a narrow bar at
-the left edge of each row with options (tried and dropped: brush, sliders, corner, arrow, dots, number of variants),
-placed again when list, rows or scroll position change. No tooltip, no mouse.
+Marks (`fn_rowIcons`): a listbox draws nothing over its rows, so they are a pool of disabled texts, three dots before
+the mod logo of each row with options (Mia 2026-12-24; dropped: brush, sliders, corner, bar, arrow, number of variants); lower
+where a long name or the model label reaches them, placed again when list, rows or scroll position change. No tooltip, no mouse.
 Picture size (`axr_imageScale`, 0.7 to 2): tiles follow at once, rows at the next opening (`rowHeight` is read when the
 display is created).
 Sorting (`axr_rememberSort`, default off): every opening starts alphabetically on both sides; ticked mods stay stored.

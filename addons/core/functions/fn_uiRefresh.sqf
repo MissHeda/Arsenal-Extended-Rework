@@ -28,12 +28,12 @@ private _fnc_state = {
         _ctrl ctrlSetTooltip (_ctrl getVariable ["axr_desc", ""]);
     };
 };
-// the outline of the chosen value is bright; a value that cannot be picked: picture dimmed, a grey veil over the value (the tick is too small to carry it)
+// the outline of the chosen value is bright, the others have one only without a picture (Mia 2026-12-24); a value that cannot be picked: picture dimmed, a grey veil over the value (the tick is too small to carry it)
 private _fnc_grey = {
     params ["_button", "_enabled", ["_checked", false]];
     (_button getVariable ["axr_text", controlNull]) ctrlSetBackgroundColor ([[0.45, 0.45, 0.45, 0.35], [0, 0, 0, 0]] select _enabled);
     private _frame = _button getVariable ["axr_frame", controlNull];
-    {_x ctrlSetTextColor ([[1, 1, 1, 0.3], [1, 1, 1, 0.9]] select _checked)} forEach [_frame, _frame getVariable ["axr_inner", controlNull]];
+    {_x ctrlSetTextColor [1, 1, 1, if (_checked) then {0.9} else {[0, 0.3] select (_button getVariable ["axr_plain", true])}]} forEach [_frame, _frame getVariable ["axr_inner", controlNull]];
     (_button getVariable ["axr_pic", controlNull]) ctrlSetTextColor ([[1, 1, 1, 0.45], [1, 1, 1, 1]] select _enabled);
 };
 {

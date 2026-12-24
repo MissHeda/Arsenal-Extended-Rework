@@ -180,6 +180,7 @@ private _autoPicture = _rec get "auto";
             };
             // no picture, or one that is not there: a plain dark value instead of a see-through one
             if (_image == "" || {(_image select [0, 1]) != "#" && {!fileExists _image} && {!fileExists (_image + ".paa")}}) then {_image = "#(argb,8,8,3)color(0.13,0.13,0.13,1)"};
+            private _plain = _image == "#(argb,8,8,3)color(0.13,0.13,0.13,1)";
             private _tile = _display ctrlCreate ["axr_ui_tile", -1, _group];   // behind see-through pictures
             private _picture = _display ctrlCreate [["axr_ui_image", "axr_ui_imageSquare"] select (_center > 0 || {_autoPicture}), _base, _group];
             _picture ctrlSetText _image;
@@ -196,6 +197,7 @@ private _autoPicture = _rec get "auto";
             _button setVariable ["axr_text", _text];
             _button setVariable ["axr_pic", _picture];
             _button setVariable ["axr_frame", _frame];
+            _button setVariable ["axr_plain", _plain];
             // the description of the value, as in Arsenal Extended; a greyed value adds what blocks it (fn_uiHint)
             _button ctrlSetTooltip _desc;
             _button setVariable ["axr_desc", _desc];

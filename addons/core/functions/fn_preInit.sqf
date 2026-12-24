@@ -29,6 +29,7 @@ axr_groupRx = "";
 axr_cacheStamp = "";
 axr_ars = createHashMap;          // state of the open Arsenal
 axr_lo = createHashMap;           // state of the open loadout screen
+axr_pictureAspect = createHashMap;
 axr_layout = [profileNamespace getVariable ["axr_layout", []]] call axr_fnc_layoutClean;   // fn_layoutClean
 axr_hasAce = isClass (configFile >> "CfgPatches" >> "ace_arsenal");
 
