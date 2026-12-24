@@ -254,7 +254,8 @@ below the list, on the display, so it does not scroll: the model's label on the 
 right); the whole bar folds (no height grip any more, the height follows the content). Below it a darker surface
 (`axr_ui_plate`) down to the weight bar. One spacing: margins 2 left / 2.5 right (6.5 when it scrolls, clear of the scroll bar) / 2 top and bottom,
 block title 5 (font 4.5, grey, a line below, the header's arrow on the right) + 1.5, values 12 high with 1 between, 3 between blocks; as many columns of at least
-19.8 grid as fit. The tick (white on a dark square, for light values) is a small mark in a value's top left corner, above the letters of a centred text. The chosen value has a tick (`axr_showTick`, on) and, if wanted, a white border of one pixel as in ACEX (`axr_showBorder`, off); the others never have an outline (Mia 2026-12-24). Light pictures (average colour from `getTextureInfo`) get dark letters without an outline. The
+19.8 grid as fit. The tick (white on a dark square, for light values) is a small mark in a value's top left corner, above the letters of a centred text. The chosen value has a tick (`axr_showTick`, on) and, if wanted, a white border of one pixel as in ACEX (`axr_showBorder`, off); the others never have an outline (Mia 2026-12-24).
+A value that cannot be picked is dark with slanted stripes (`axr_showStripes`, on; `fn_uiStripes`): one picture shown pixel for pixel and cut off by a group, so the stripes never stretch. Direction: the picture in class `axr_ui_stripes`. Light pictures (average colour from `getTextureInfo`) get dark letters without an outline. The
 value's text is its own control (`axr_ui_cellText`); the button keeps the text for scripts but draws it invisibly.
 A value without picture (or with a missing one) gets a plain dark texture. The list ends on a whole row: a row is
 7 grid times the picture size high in whole pixels (`rowHeight` from `axr_checklist`, as ACE's at 100 %; `fn_listMetrics`). The engine rounds a

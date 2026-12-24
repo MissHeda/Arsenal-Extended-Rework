@@ -151,6 +151,7 @@ private _inset = 0.008;
                 } forEach [_tile, _picture, _check, _button, _text];
             };
             [_button, nil, _showValues] call axr_fnc_uiBorder;
+            [_button] call axr_fnc_uiStripes;
         } forEach _cells;
         if (_col != 0) then {_y = _y + _cellH + _gap};
         if (_showValues && {_cells isNotEqualTo []}) then {_y = _y - _gap};

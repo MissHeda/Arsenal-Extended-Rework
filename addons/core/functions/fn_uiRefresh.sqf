@@ -29,7 +29,7 @@ private _fnc_state = {
     };
 };
 // the chosen value: a tick (on by default) and a white border (off), each a setting; both off: no sign (Mia 2026-12-24).
-// A value that cannot be picked: picture dimmed, a grey veil over the value (the tick is too small to carry it)
+// A value that cannot be picked: dark with stripes (setting, on), else picture dimmed under a grey veil
 private _fnc_grey = {
     params ["_button", "_enabled", "_check"];
     [_button, cbChecked _check] call axr_fnc_uiBorder;
@@ -39,8 +39,20 @@ private _fnc_grey = {
         _check ctrlSetFade _fade;
         _check ctrlCommit 0;
     };
-    (_button getVariable ["axr_text", controlNull]) ctrlSetBackgroundColor ([[0.45, 0.45, 0.45, 0.35], [0, 0, 0, 0]] select _enabled);
-    (_button getVariable ["axr_pic", controlNull]) ctrlSetTextColor ([[1, 1, 1, 0.45], [1, 1, 1, 1]] select _enabled);
+    // stripes (setting) darken by themselves; never on the chosen value
+    private _striped = axr_showStripes && {!_enabled} && {!cbChecked _check};
+    [_button, _striped] call axr_fnc_uiStripes;
+    private _plain = _enabled || _striped;
+    private _text = _button getVariable ["axr_text", controlNull];
+    _text ctrlSetBackgroundColor ([[0.45, 0.45, 0.45, 0.35], [0, 0, 0, 0]] select _plain);
+    (_button getVariable ["axr_pic", controlNull]) ctrlSetTextColor ([[1, 1, 1, 0.45], [1, 1, 1, 1]] select _plain);
+    // dark letters of a light value are lost on the darkened one: white with an outline there
+    if (_text getVariable ["axr_light", false]) then {
+        _text ctrlSetShadow ([0, 2] select _striped);
+        if (_striped) then {_text ctrlSetTextColor [1, 1, 1, 0.85]} else {
+            if ((ctrlTextColor _text) select 0 > 0.5) then {_text ctrlSetTextColor [0.06, 0.06, 0.06, 1]};
+        };
+    };
 };
 {
     _x params ["_base", "_kind", "_oi", "_vi", "_value", "_check", "_button", "_edit"];
