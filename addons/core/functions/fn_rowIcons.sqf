@@ -32,10 +32,14 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
     private _table = _idc == 15;
     private _fnc_data = {if (_table) then {_list lnbData [_this, 0]} else {_list lbData _this}};
     private _count = if (_table) then {(lnbSize _list) select 0} else {lbSize _list};
-    private _sig = [_show, _pos, _count, 0 call _fnc_data, (_count - 1) call _fnc_data, (ctrlScrollValues _list) select 0, _ars getOrDefault ["rowGen", 0], _root];
+    private _sig = [_show, _pos, _count, 0 call _fnc_data, (_count - 1) call _fnc_data, (ctrlScrollValues _list) select 0, _ars getOrDefault ["rowGen", 0], _root, if (_table) then {-1} else {lbCurSel _list}];
     if (_sig isEqualTo (_ars getOrDefault ["markSig" + str _idc, []])) then {continue};
     _ars set ["markSig" + str _idc, _sig];
+    // the bright bar of the selected row reaches to the edge, behind the squares
+    private _strips = _ars getOrDefault ["strips", createHashMap, true];
+    private _strip = _strips getOrDefault [_idc, controlNull];
     if (!_show) then {
+        _strip ctrlShow false;
         {if (ctrlShown _x) then {{_x ctrlShow false} forEach (_x getVariable "axr_squares")}} forEach _pool;
         continue;
     };
@@ -45,6 +49,23 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
     // whole pixels, so that they stay sharp squares
     private _step = _sq + ((round (0.6 * _sq)) max 2);
     private _px = round ((_lx - _shift - safeZoneX) / pixelW) + _left;
+    if (!_table) then {
+        if (isNull _strip) then {
+            _strip = _display ctrlCreate ["axr_ui_plate", -1];
+            _strip ctrlEnable false;
+            _strips set [_idc, _strip];
+        };
+        private _top = _ly + ((lbCurSel _list) - _first) * _rowH;
+        private _bottom = (_top + _rowH) min (_ly + _lh);
+        _top = _top max _ly;
+        private _seen = lbCurSel _list >= 0 && {_shift > 0} && {_bottom - _top > pixelH};
+        if (_seen) then {
+            _strip ctrlSetBackgroundColor (([_idc] call axr_fnc_listMetrics) select 3);
+            _strip ctrlSetPosition [_lx - _shift, _top, _shift, _bottom - _top];
+            _strip ctrlCommit 0;
+        };
+        _strip ctrlShow _seen;
+    };
     private _used = 0;
     for "_i" from floor _first to ((ceil (_first + _fits)) min _count) - 1 do {
         private _y = _ly + (_i - _first) * _rowH;

@@ -199,6 +199,17 @@ if (!isNil "axr_fnc_rowIcons") then {
             format ["list moved for the squares: %1", _icon], str [_pNow, _o, _d0 / pixelW]] call axrtest_check;
         (format ["68_fb_mark_%1%2", parseNumber _icon, parseNumber _label]) call axrtest_shot;
     } forEach [[false, false], [true, false], [false, true], [true, true]];
+    // the bar of the selected row goes on behind the squares, gone with them
+    private _strip = (axr_ars get "strips") getOrDefault [13, controlNull];
+    ([_l] call axr_fnc_listView) params ["_first", "", "_rowH"];
+    private _want = ((ctrlPosition _l) select 1) + ((lbCurSel _l) - _first) * _rowH;
+    [ctrlShown _strip && {abs (((ctrlPosition _strip) select 1) - _want) < 1.5 * pixelH} && {abs (((ctrlPosition _strip) select 0) + ((ctrlPosition _strip) select 2) - ((ctrlPosition _l) select 0)) < 0.5 * pixelW},
+        "bar of the selected row reaches the edge", str [ctrlShown _strip, ctrlPosition _strip, _want, _first, lbCurSel _l]] call axrtest_check;
+    axr_showIcon = false;
+    sleep 0.3;
+    [!ctrlShown _strip, "no strip without the squares"] call axrtest_check;
+    axr_showIcon = true;
+    sleep 0.3;
     // model names: ready-made data has none (helmets of the game), BWSK's own weapons have theirs
     private _names = [];
     for "_i" from 0 to (lbSize _l) - 1 do {if ((_l lbTextRight _i) != "") then {_names pushBack [_l lbText _i, _l lbTextRight _i]}};
