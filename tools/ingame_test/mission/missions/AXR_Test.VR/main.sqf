@@ -103,12 +103,12 @@ format ["with the settings window open: list 13 shown %1 fade %2, bar 10 shown %
 "11_gear_window" call axrtest_shot;
 if (!isNull _set) then {
     [count (_set getVariable ["axr_rows", []]) == 13, "settings window: 13 settings, none of the removed ones", str ((_set getVariable ["axr_rows", []]) apply {_x select 0})] call axrtest_check;
-    ["axr_rowMark", "both"] call axr_fnc_setWrite;
+    ["axr_rowMark", "text"] call axr_fnc_setWrite;
     private _src = (["axr_rowMark"] call axr_fnc_setSource) select 0;
     profileNamespace setVariable ["axrtest_label", axr_rowMark];
     _set closeDisplay 2;
     sleep 0.5;
-    [isNil "axr_setPending" && {(["axr_rowMark", _src] call cba_settings_fnc_get) isEqualTo "both"}, "closing the settings window hands the change to CBA"] call axrtest_check;
+    [isNil "axr_setPending" && {(["axr_rowMark", _src] call cba_settings_fnc_get) isEqualTo "text"}, "closing the settings window hands the change to CBA"] call axrtest_check;
     // the Arsenal is told to close with the window still open: the engine keeps it until the window is gone
     call axr_fnc_setOpen;
     sleep 0.5;

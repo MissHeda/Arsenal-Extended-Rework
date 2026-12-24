@@ -28,12 +28,12 @@ private _fnc_state = {
         _ctrl ctrlSetTooltip (_ctrl getVariable ["axr_desc", ""]);
     };
 };
-// the outline of the chosen value is bright, the others have one only without a picture (Mia 2026-12-24); a value that cannot be picked: picture dimmed, a grey veil over the value (the tick is too small to carry it)
+// the outline of the chosen value is bright, the others have none (Mia 2026-12-24); a value that cannot be picked: picture dimmed, a grey veil over the value (the tick is too small to carry it)
 private _fnc_grey = {
     params ["_button", "_enabled", ["_checked", false]];
     (_button getVariable ["axr_text", controlNull]) ctrlSetBackgroundColor ([[0.45, 0.45, 0.45, 0.35], [0, 0, 0, 0]] select _enabled);
     private _frame = _button getVariable ["axr_frame", controlNull];
-    {_x ctrlSetTextColor [1, 1, 1, if (_checked) then {0.9} else {[0, 0.3] select (_button getVariable ["axr_plain", true])}]} forEach [_frame, _frame getVariable ["axr_inner", controlNull]];
+    {_x ctrlSetTextColor [1, 1, 1, [0, 0.9] select _checked]} forEach [_frame, _frame getVariable ["axr_inner", controlNull]];
     (_button getVariable ["axr_pic", controlNull]) ctrlSetTextColor ([[1, 1, 1, 0.45], [1, 1, 1, 1]] select _enabled);
 };
 {
@@ -48,7 +48,9 @@ private _fnc_grey = {
         _check cbSetChecked _checked;
         _check ctrlEnable _enabled;
         if (_always) then {_button ctrlSetBackgroundColor ([[0.4, 0.4, 0.4, 0.4], [0, 0, 0, 0]] select _exact)};
-        (_button getVariable ["axr_text", _button]) ctrlSetTextColor (if (_exact) then {[1, 1, 1, 1]} else {[[0.8, 0.8, 0.8, 0.8], [0.9, 0.9, 0.9, 0.9]] select _enabled});
+        private _text = _button getVariable ["axr_text", _button];
+        private _shade = [1, 0.06] select (_text getVariable ["axr_light", false]);
+        _text ctrlSetTextColor [_shade, _shade, _shade, if (_exact) then {1} else {[0.7, 0.85] select _enabled}];
         [_button, _enabled, _checked] call _fnc_grey;
         [_button, if (_exact) then {0} else {[1, 2] select _enabled}] call _fnc_state;
     } else {

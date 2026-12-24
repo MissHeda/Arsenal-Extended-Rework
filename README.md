@@ -34,7 +34,7 @@ mod), multiplayer, other ACEX data mods. See the test list below.
   model), click the panel header to fold the whole panel. Stored in the profile.
 - Both sides of the Arsenal end at the same height; the load bar of a container stands at the bottom, as in ACE,
   with the space used in per cent.
-- Picture size from 70 to 200 % for rows and values; "remember the last sorting" (off: always alphabetical first).
+- Picture size from 70 to 200 % (default 120) for rows and values; "remember the last sorting" (off: always alphabetical first).
 - The Arsenal keeps its camera when another mod's picture-in-picture scope takes it (first person after TRY and back).
 - Three small dots at the end of the row show which items have options, also in uniforms, vests and backpacks (setting "Items
   with options": icon, text, both or off; the text is Arsenal Extended's grey model label). The search finds grouped variants.

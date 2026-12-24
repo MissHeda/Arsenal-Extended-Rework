@@ -195,17 +195,17 @@ if (!isNil "axr_fnc_rowIcons") then {
     [2002] call _fnc_tab;
     private _bl = (axr_ars get "right") get "blocks";
     if (_bl isNotEqualTo []) then {[(_bl select 0) select 3] call axr_fnc_uiFold; sleep 0.4; "66_fb_fold" call axrtest_shot; [(_bl select 0) select 3] call axr_fnc_uiFold};
-    // outline of the values: with a picture only the chosen one, without a picture always
+    // outline: only around the chosen value
     private _frames = [];
     {
         private _button = _x select 6;
         if (!isNull _button && {!isNull (_button getVariable ["axr_frame", controlNull])}) then {
             private _alpha = (ctrlTextColor (_button getVariable "axr_frame")) select 3;
-            private _want = if (cbChecked (_x select 5)) then {0.9} else {[0, 0.3] select (_button getVariable "axr_plain")};
+            private _want = [0, 0.9] select (cbChecked (_x select 5));
             _frames pushBack [ctrlText _button, _alpha, _want];
         };
     } forEach (((axr_ars get "left") getOrDefault ["cells", []]) + ((axr_ars get "right") getOrDefault ["cells", []]));
-    [_frames isNotEqualTo [] && {_frames findIf {abs ((_x select 1) - (_x select 2)) > 0.02} == -1}, "outline only around the chosen picture", str _frames] call axrtest_check;
+    [_frames isNotEqualTo [] && {_frames findIf {abs ((_x select 1) - (_x select 2)) > 0.02} == -1}, "outline only around the chosen value", str _frames] call axrtest_check;
     // whole pictures fill their value: as big as its surface, no 2:1 picture with kept proportions
     private _strips = [];
     {
@@ -273,6 +273,27 @@ call axrtest_open;
     camDestroy _c;
     sleep 0.4;
 } forEach [["a picture-in-picture camera", false], ["one that ends again", true]];
+axr_imageScale = 1.2;
+// dark letters on light values only (helmets of the data mod have black, sand and camouflage)
+private _light = [];
+if (isClass (configFile >> "XtdGearModels" >> "CfgWeapons" >> "acebi_combat_helm") || {isClass (configFile >> "CfgWeapons" >> "H_HelmetB")}) then {
+    player addHeadgear "H_HelmetB";
+    call axrtest_close;
+    call axrtest_open;
+    _d = call axrtest_display;
+    [2008] call _fnc_tab;
+    {
+        private _text = (_x select 6) getVariable ["axr_text", controlNull];
+        if (!isNull _text) then {
+            private _isLight = _text getVariable ["axr_light", false];
+            _light pushBack [ctrlText _text, _isLight, (ctrlTextColor _text) select 0, ctrlText ((_x select 6) getVariable "axr_pic")];
+        };
+    } forEach ((axr_ars get "left") getOrDefault ["cells", []]);
+    "69_fb_letters" call axrtest_shot;
+    [_light isNotEqualTo [] && {_light findIf {((_x select 2) < 0.5) isNotEqualTo (_x select 1)} == -1}, "dark letters exactly on light values", str _light] call axrtest_check;
+    private _sand = _light select {(_x select 0) == "Sand"};
+    [_sand isEqualTo [] || {(_sand select 0) select 1}, "sand counts as light", str _sand] call axrtest_check;
+};
 call axrtest_close;
 profileNamespace setVariable ["axr_layout", nil];
 profileNamespace setVariable ["axr_cl_mode", nil];

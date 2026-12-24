@@ -115,7 +115,7 @@ class axr_checklist_list: ctrlListbox {
 // Row height of ACE's item lists: the pictures fill the row (setting axr_imageScale, 1 = ACE's own 7 grid).
 // No command changes it at run time: it is read here when the display is created.
 // In whole pixels: the engine rounds a row (33.6 to 34), marks and scroll position would drift away from the rows.
-#define AXR_ROW "(round (7 * (missionNamespace getVariable ['axr_imageScale', 1]) * pixelGridNoUIScale * 0.25)) * pixelH"
+#define AXR_ROW "(round (7 * (missionNamespace getVariable ['axr_imageScale', 1.2]) * pixelGridNoUIScale * 0.25)) * pixelH"
 class RscListBox;
 class RscListNBox;
 class ace_arsenal_display {

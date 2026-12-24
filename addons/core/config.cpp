@@ -244,6 +244,11 @@ class axr_ui_cellText: RscText {
     colorText[] = {1, 1, 1, 1};
     colorBackground[] = {0, 0, 0, 0};
 };
+// on a light picture (axr_fnc_uiBuild): dark letters without an outline
+class axr_ui_cellTextDark: axr_ui_cellText {
+    shadow = 0;
+    colorText[] = {0.06, 0.06, 0.06, 1};
+};
 class axr_ui_image: RscPicture {
     text = "";
     x = 0;

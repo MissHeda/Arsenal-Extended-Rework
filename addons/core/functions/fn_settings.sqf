@@ -12,7 +12,7 @@
     ["axr_enableArsenal", true], ["axr_enableRightPanel", true], ["axr_enableContainerGroups", true],
     ["axr_enableAuto", true], ["axr_enableChecklist", true], ["axr_enableIngame", true],
     ["axr_blacklistAuto", ""], ["axr_blacklistGroup", ""],
-    ["axr_rowMark", "icon"], ["axr_imageScale", 1], ["axr_rememberSort", false], ["axr_enableLoadouts", true], ["axr_debug", false]
+    ["axr_rowMark", "both"], ["axr_imageScale", 1.2], ["axr_rememberSort", false], ["axr_enableLoadouts", true], ["axr_debug", false]
 ];
 
 private _cat = localize "STR_axr_category";
@@ -34,9 +34,9 @@ private _subOther = localize "STR_axr_sub_other";
 ["axr_enableChecklist", "CHECKBOX", true, _subArsenal] call _fnc_add;
 ["axr_rememberSort", "CHECKBOX", false, _subArsenal] call _fnc_add;
 private _marks = ["icon", "text", "both", "off"];
-["axr_rowMark", "LIST", [_marks, _marks apply {localize ("STR_axr_mark_" + _x)}, 0], _subArsenal] call _fnc_add;
+["axr_rowMark", "LIST", [_marks, _marks apply {localize ("STR_axr_mark_" + _x)}, 2], _subArsenal] call _fnc_add;
 // a new name: values stored for the earlier axr_pictureScale (removed in between) do not count
-["axr_imageScale", "SLIDER", [0.7, 2, 1, 0, true], _subArsenal] call _fnc_add;
+["axr_imageScale", "SLIDER", [0.7, 2, 1.2, 0, true], _subArsenal] call _fnc_add;
 ["axr_enableLoadouts", "CHECKBOX", true, _subArsenal] call _fnc_add;
 ["axr_enableAuto", "CHECKBOX", true, _subAuto, {call axr_fnc_autoApply}] call _fnc_add;
 ["axr_blacklistAuto", "EDITBOX", "", _subAuto, {call axr_fnc_autoApply}] call _fnc_add;
