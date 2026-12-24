@@ -220,6 +220,12 @@ class axr_ui_plate: RscText {
 class axr_ui_tile: axr_ui_plate {
     colorBackground[] = {0.3, 0.3, 0.3, 1};
 };
+// border of the chosen value (setting): solid white, one pixel, as Arsenal Extended's checked.paa draws it
+class axr_ui_border: RscFrame {
+    text = "";
+    colorText[] = {1, 1, 1, 0};
+    colorBackground[] = {0, 0, 0, 0};
+};
 // line below a block title
 class axr_ui_line: axr_ui_plate {
     h = "pixelH";

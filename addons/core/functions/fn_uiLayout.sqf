@@ -127,16 +127,16 @@ private _inset = 0.008;
     } else {
         private _col = 0;
         {
-            _x params ["_picture", "_check", "_button", ["_text", controlNull], ["_tile", controlNull]];
+            _x params ["_picture", "_check", "_button", ["_text", controlNull], ["_tile", controlNull], ["_border", controlNull]];
             if (_showValues) then {
                 private _cx = _padL + _col * (_cellW + _gap);
                 {
                     _x ctrlShow true;
                     _x ctrlSetPosition [_cx * _gw, _y * _gh, _cellW * _gw, _cellH * _gh];
                     _x ctrlCommit 0;
-                } forEach [_tile, _picture, _text, _button];
+                } forEach [_tile, _picture, _border, _text, _button];
                 _check ctrlShow true;
-                _check ctrlSetPosition [_cx * _gw, _y * _gh, 4 * _gw, 4 * _gh];   // the only sign of the chosen value
+                _check ctrlSetPosition [_cx * _gw, _y * _gh, 4 * _gw, 4 * _gh];   // tick of the chosen value
                 _check ctrlCommit 0;
                 _col = _col + 1;
                 if (_col == _cols) then {
@@ -148,7 +148,7 @@ private _inset = 0.008;
                     _x ctrlShow false;
                     _x ctrlSetPosition [0, 0, _gw, _gh];
                     _x ctrlCommit 0;
-                } forEach [_tile, _picture, _check, _button, _text];
+                } forEach [_tile, _picture, _border, _check, _button, _text];
             };
         } forEach _cells;
         if (_col != 0) then {_y = _y + _cellH + _gap};

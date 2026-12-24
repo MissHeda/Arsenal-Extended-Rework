@@ -13,7 +13,7 @@ Stand-alone replacement for ACE3 Arsenal Extended - Core 0.10.0. Reads the same 
   at the end of the row, only where a mod gave its own items one (on by default).
 - The search also finds variants that are grouped into one row, by name or class.
 - Arrow keys up and down stay in the list used last and keep the selected row in view.
-- Values without outlines, a tick on the chosen one; dark letters on light values; values without a picture are plain dark instead of see-through.
+- The chosen value has a tick (setting, on) and a highlight border (setting, off); dark letters on light values; values without a picture are plain dark instead of see-through.
 - Right panel: optics, rail, muzzle and bipod variants as one row with buttons.
 - Grouped variants in the uniform, vest and backpack inventory lists.
 - Auto-detection of colour / camouflage variants without XtdGear data (setting, blacklist).

@@ -323,6 +323,44 @@ if (isClass (configFile >> "XtdGearModels" >> "CfgWeapons" >> "acebi_combat_helm
     axr_showIcon = false;
     sleep 0.6;
     "69_fb_letters" call axrtest_shot;
+    // tick and border, each switched in the open Arsenal; then another value is chosen and both move there
+    private _fnc_signs = {
+        params ["_name"];
+        private _bad = [];
+        private _chosen = 0;
+        {
+            _x params ["", "", "", "", "_value", "_check", "_button"];
+            private _border = _button getVariable ["axr_border", controlNull];
+            if (!isNull _border) then {
+                private _on = cbChecked _check;
+                if (_on) then {_chosen = _chosen + 1};
+                private _alpha = (ctrlTextColor _border) select 3;
+                if ((_alpha > 0.99) isNotEqualTo (_on && axr_showBorder) || {_alpha > 0.01 && {!_on}} || {(ctrlFade _check < 0.01) isNotEqualTo axr_showTick} || {ctrlPosition _border isNotEqualTo ctrlPosition _button}) then {_bad pushBack [_value, _on, _alpha, ctrlFade _check]};
+            };
+        } forEach ((axr_ars get "left") getOrDefault ["cells", []]);
+        [_bad isEqualTo [] && {_chosen == 1}, format ["chosen value, %1: tick %2, border %3", _name, axr_showTick, axr_showBorder], str _bad] call axrtest_check;
+    };
+    {
+        _x params ["_name"];
+        {
+            axr_showTick = _x select 0;
+            axr_showBorder = _x select 1;
+            sleep 0.5;
+            [_name] call _fnc_signs;
+            (format ["72_fb_%1_%2%3", _name, parseNumber axr_showTick, parseNumber axr_showBorder]) call axrtest_shot;
+            sleep 0.5;
+        } forEach [[true, false], [true, true], [false, true], [false, false]];
+        if (_name == "standard") then {
+            axr_showBorder = true;
+            private _cells = (axr_ars get "left") getOrDefault ["cells", []];
+            private _i = _cells findIf {ctrlText (_x select 6) == "Sand"};
+            if (_i >= 0) then {[(_cells select _i) select 6] call axr_fnc_uiClick};
+            sleep 0.8;
+        };
+    } forEach [["standard"], ["sand"]];
+    axr_showTick = true;
+    axr_showBorder = false;
+    sleep 0.4;
     [_light isNotEqualTo [] && {_light findIf {((_x select 2) < 0.5) isNotEqualTo (_x select 1)} == -1}, "dark letters exactly on light values", str _light] call axrtest_check;
     private _sand = _light select {(_x select 0) == "Sand"};
     [_sand isEqualTo [] || {(_sand select 0) select 1}, "sand counts as light", str _sand] call axrtest_check;

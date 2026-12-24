@@ -346,6 +346,26 @@
             <English>Shows the name a mod gave the model in grey at the end of the row, for items with options. Items of the game and ACE have none.</English>
             <German>Zeigt bei Gegenständen mit Optionen am Zeilenende grau den Namen, den ein Mod dem Modell gegeben hat. Gegenstände des Spiels und von ACE haben keinen.</German>
         </Key>
+        <Key ID="STR_axr_set_axr_showTick">
+            <Original>Show checkmark box</Original>
+            <English>Show checkmark box</English>
+            <German>Häkchen anzeigen</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_showTick_tip">
+            <Original>Shows a checkmark on a dark square in the corner of the chosen option. With this and the highlight border both off, nothing shows which option is chosen.</Original>
+            <English>Shows a checkmark on a dark square in the corner of the chosen option. With this and the highlight border both off, nothing shows which option is chosen.</English>
+            <German>Zeigt in der Ecke der gewählten Option ein Häkchen auf dunklem Quadrat. Sind dies und der helle Rand beide aus, sieht man nicht, welche Option gewählt ist.</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_showBorder">
+            <Original>Show highlight border</Original>
+            <English>Show highlight border</English>
+            <German>Hellen Rand anzeigen</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_showBorder_tip">
+            <Original>Draws a white border around the chosen option, as Arsenal Extended does. With this and the checkmark box both off, nothing shows which option is chosen.</Original>
+            <English>Draws a white border around the chosen option, as Arsenal Extended does. With this and the checkmark box both off, nothing shows which option is chosen.</English>
+            <German>Zeichnet einen weißen Rand um die gewählte Option, wie Arsenal Extended. Sind dies und das Häkchen beide aus, sieht man nicht, welche Option gewählt ist.</German>
+        </Key>
         <Key ID="STR_axr_set_broad">
             <Original>Not applied: this pattern takes about %1 classes out of their groups, each would get a row of its own and the game can freeze for a long time. Press Enter in the box again to apply it anyway.</Original>
             <English>Not applied: this pattern takes about %1 classes out of their groups, each would get a row of its own and the game can freeze for a long time. Press Enter in the box again to apply it anyway.</English>

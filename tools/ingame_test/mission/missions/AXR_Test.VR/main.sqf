@@ -102,7 +102,7 @@ format ["with the settings window open: list 13 shown %1 fade %2, bar 10 shown %
 [ctrlShown (_d displayCtrl 13) && {ctrlFade (_d displayCtrl 13) < 0.5}, "the lists stay visible beside the settings window"] call axrtest_check;
 "11_gear_window" call axrtest_shot;
 if (!isNull _set) then {
-    [count (_set getVariable ["axr_rows", []]) == 14, "settings window: 14 settings, none of the removed ones", str ((_set getVariable ["axr_rows", []]) apply {_x select 0})] call axrtest_check;
+    [count (_set getVariable ["axr_rows", []]) == 16, "settings window: 16 settings, none of the removed ones", str ((_set getVariable ["axr_rows", []]) apply {_x select 0})] call axrtest_check;
     [_set, "axr_showLabel", false] call axr_fnc_setToggle;
     private _src = (["axr_showLabel"] call axr_fnc_setSource) select 0;
     profileNamespace setVariable ["axrtest_label", axr_showLabel];
