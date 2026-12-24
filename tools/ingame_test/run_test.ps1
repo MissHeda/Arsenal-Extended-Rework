@@ -253,9 +253,20 @@ function Grab {
   $g.ReleaseHdc($dc); $g.Dispose()
   return $bmp
 }
+# on a desktop of its own (arma_par.py) PrintWindow now and then gives a black picture or that of another window
+function MostlyBlack($bmp) {
+  $dark = 0
+  for ($i = 0; $i -lt 400; $i++) {
+    $c = $bmp.GetPixel([int](($i % 20 + 0.5) * $bmp.Width / 20), [int](([math]::Floor($i / 20) + 0.5) * $bmp.Height / 20))
+    if ($c.R + $c.G + $c.B -lt 15) { $dark++ }
+  }
+  return $dark -gt 240
+}
 function Shot($name) {
   $bmp = Grab
+  for ($try = 0; $try -lt 8 -and $bmp -and (MostlyBlack $bmp); $try++) { $bmp.Dispose(); Start-Sleep -Milliseconds 60; $bmp = Grab }
   if (-not $bmp) { "no window for $name"; return }
+  if (MostlyBlack $bmp) { "shot $name is black" }
   $bmp.Save((Join-Path $shots "$name.png"), [System.Drawing.Imaging.ImageFormat]::Png)
   "shot $name $($bmp.Width)x$($bmp.Height)"
   $bmp.Dispose()
