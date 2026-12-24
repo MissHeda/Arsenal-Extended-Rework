@@ -29,8 +29,11 @@ if (_table) then {
     _orig set [3, (_orig select 3) - 6.5 * _gh];
 };
 
+// room for the squares left of the pictures (setting)
+private _listInset = ([ctrlIDC _list] call axr_fnc_iconInset) select 0;
+
 if (isNil {_st get "rec"}) exitWith {
-    _list ctrlSetPosition [_orig select 0, _orig select 1, _orig select 2, _orig select 3];
+    _list ctrlSetPosition [(_orig select 0) + _listInset, _orig select 1, (_orig select 2) - _listInset, _orig select 3];
     _list ctrlCommit 0;
     _group ctrlShow false;
     _group ctrlSetPosition [_orig select 0, (_orig select 1) + (_orig select 3), _orig select 2, 0];
@@ -187,7 +190,7 @@ if (_rowH > 0.002 && {_rowsPx > _rowH}) then {_rowsPx = (floor ((_rowsPx - pixel
 // twice: a list that held all its rows works out its scroll range with the old height at the first commit and would get
 // no scroll bar, the rows below its edge could not be reached (measured 2026-12-23, ListNBox 15)
 for "_i" from 1 to 2 do {
-    _list ctrlSetPosition [_x0, _orig select 1, _w, _rowsPx];
+    _list ctrlSetPosition [_x0 + _listInset, _orig select 1, _w - _listInset, _rowsPx];
     _list ctrlCommit 0;
 };
 if (_seen) then {_st set ["reveal", [_sel, 4]]};

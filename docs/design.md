@@ -225,7 +225,7 @@ Dump: `[] call axr_fnc_dumpAuto` writes every family to the RPT and the clipboar
 
 `axr_enableArsenal` (left option panel), `axr_enableRightPanel`, `axr_enableContainerGroups`,
 `axr_enableAuto`, `axr_enableChecklist`, `axr_enableIngame`, `axr_blacklistAuto` (wildcards, excluded from
-detection), `axr_blacklistGroup` (wildcards, never grouped at all), `axr_showIcon` (squares on rows with options), `axr_showLabel` (grey model name on them, as ACEX),
+detection), `axr_blacklistGroup` (wildcards, never grouped at all), `axr_showIcon` (squares on rows with options, off by default), `axr_showLabel` (grey model name, only where the entry comes from an addon other than `aceax_*` / `axr_*`),
 `axr_debug`. Wildcards: `*` and `?`, comma or space separated, case-insensitive.
 
 `axr_enableLoadouts` (loadout screen, see below).
@@ -264,7 +264,8 @@ engine counts one row less. This holds, whatever font size ACE's setting gives t
 exactly as high as its content; the rest (less than a row) stays empty between list and bar. With only folded titles it
 never scrolls. The engine counts hidden controls when it decides about scrolling. Label and author keep their IDCs in the group, hidden.
 Marks (`fn_rowIcons`): a listbox draws nothing over its rows, so they are a pool of disabled pictures, three squares
-in whole pixels one above the other at the left edge of each row with options, clear of the picture (Mia 2026-12-24;
+in whole pixels one above the other, as far from the edge as from the picture; `fn_iconInset` moves the list for that
+(Mia 2026-12-24;
 dropped: brush, sliders, corner, bar, arrow, dots at the end of the row, number of variants), placed again when list, rows or scroll position change. No tooltip, no mouse.
 Picture size (`axr_imageScale`, 0.7 to 2, default 1.2): tiles follow at once, rows at the next opening (`rowHeight` is read when the
 display is created).

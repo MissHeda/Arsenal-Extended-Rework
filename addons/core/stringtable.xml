@@ -332,9 +332,9 @@
             <German>Quadrate an Gegenständen mit Optionen</German>
         </Key>
         <Key ID="STR_axr_set_axr_showIcon_tip">
-            <Original>Shows three small squares at the left edge of every item that has options.</Original>
-            <English>Shows three small squares at the left edge of every item that has options.</English>
-            <German>Zeigt drei kleine Quadrate am linken Rand jedes Gegenstands mit Optionen.</German>
+            <Original>Shows three small squares left of the picture of every item that has options. Pictures and names move a little to the right.</Original>
+            <English>Shows three small squares left of the picture of every item that has options. Pictures and names move a little to the right.</English>
+            <German>Zeigt drei kleine Quadrate links vom Bild jedes Gegenstands mit Optionen. Bilder und Namen rücken dafür etwas nach rechts.</German>
         </Key>
         <Key ID="STR_axr_set_axr_showLabel">
             <Original>Model name in the item lists</Original>
@@ -342,9 +342,9 @@
             <German>Modellname in den Gegenstandslisten</German>
         </Key>
         <Key ID="STR_axr_set_axr_showLabel_tip">
-            <Original>Shows the name of the model in grey at the end of every row with options, as Arsenal Extended does. Left out where there is no room for it.</Original>
-            <English>Shows the name of the model in grey at the end of every row with options, as Arsenal Extended does. Left out where there is no room for it.</English>
-            <German>Zeigt am Zeilenende jedes Gegenstands mit Optionen grau den Namen des Modells, wie Arsenal Extended. Fehlt der Platz, bleibt er weg.</German>
+            <Original>Shows the name a mod gave the model in grey at the end of the row, for items with options. Items of the game and ACE have none.</Original>
+            <English>Shows the name a mod gave the model in grey at the end of the row, for items with options. Items of the game and ACE have none.</English>
+            <German>Zeigt bei Gegenständen mit Optionen am Zeilenende grau den Namen, den ein Mod dem Modell gegeben hat. Gegenstände des Spiels und von ACE haben keinen.</German>
         </Key>
         <Key ID="STR_axr_set_broad">
             <Original>Not applied: this pattern takes about %1 classes out of their groups, each would get a row of its own and the game can freeze for a long time. Press Enter in the box again to apply it anyway.</Original>

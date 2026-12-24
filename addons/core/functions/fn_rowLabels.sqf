@@ -23,6 +23,15 @@ for "_i" from 0 to (lbSize _list) - 1 do {
         _text = (_m select 0) getOrDefaultCall ["label", {
             getText (configFile >> "XtdGearModels" >> ((_m select 0) get "root") >> ((_m select 0) get "name") >> "label")
         }, true];
+        // only a name that a mod gave its own items: not the ready-made data for the game and ACE, which comes from this
+        // mod, Arsenal Extended or its data mods (Mia 2026-12-24)
+        private _own = (_m select 0) getOrDefaultCall ["ownLabel", {
+            (configSourceAddonList (configFile >> "XtdGearModels" >> ((_m select 0) get "root") >> ((_m select 0) get "name"))) findIf {
+                private _addon = toLowerANSI _x;
+                (_addon select [0, 6]) != "aceax_" && {(_addon select [0, 4]) != "axr_"}
+            } != -1
+        }, true];
+        if (!_own) then {_text = ""};
         if (_text != "" && {_measure} && {((_list lbText _i) getTextWidth [_font, _size]) + (_text getTextWidth [_font, _size]) > _gw * (_base - ([13, 3.5] select ((_list lbPictureRight _i) == "")))}) then {
             _text = "";
         };

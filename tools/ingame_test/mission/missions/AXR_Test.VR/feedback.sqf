@@ -12,6 +12,7 @@ private _pack = ["BWA3_TacticalPack_Fleck", "B_TacticalPack_oli"] select {isClas
 player addBackpack _pack;
 profileNamespace setVariable ["axr_cl_mode", [true, true]];
 axr_rememberSort = true;
+axr_showIcon = true;
 profileNamespace setVariable ["axr_layout", [1, [], [false, false], [-1, -1], [-1, -1]]];
 call axrtest_open;
 private _d = call axrtest_display;
@@ -81,6 +82,9 @@ private _fnc_back = {
     {
         _x params ["_ids", "_list"];
         private _want = ctrlPosition (_d displayCtrl _list);
+        private _shift = ([_list] call axr_fnc_iconInset) select 0;   // the list alone makes room for the squares
+        _want set [0, (_want select 0) - _shift];
+        _want set [2, (_want select 2) + _shift];
         {
             private _p = ctrlPosition (_d displayCtrl _x);
             if (abs ((_p select 0) - (_want select 0)) > 0.1 * _gw || {abs ((_p select 2) - (_want select 2)) > 0.1 * _gw}) then {
@@ -159,7 +163,11 @@ if (!isNil "axr_fnc_rowIcons") then {
             private _ry = (_pl select 1) + ((_x getVariable "axr_row") - _first) * _rowH;
             private _sq = _x getVariable "axr_squares";
             private _last = ctrlPosition (_sq select 2);
-            ctrlEnabled _x || {ctrlTooltip _x != ""} || {_mx < _pl select 0} || {_mx + _mw > (_pl select 0) + 0.0078 - 0.5 * pixelW}
+            // as far from the edge (the list without its shift) as from the picture, to a pixel
+            private _edge = (_pl select 0) - (([13] call axr_fnc_iconInset) select 0);
+            private _before = (_mx - _edge) / pixelW;
+            private _after = ((_pl select 0) + 0.0078 - _mx - _mw) / pixelW;
+            ctrlEnabled _x || {ctrlTooltip _x != ""} || {_before < 2.5} || {abs (_before - _after) > 1.6}
                 || {_my < _ry} || {(_last select 1) + (_last select 3) > _ry + _rowH} || {abs (_my + (_last select 1) + (_last select 3) - 2 * _ry - _rowH) > 3 * pixelH}
                 || {abs (_mw / pixelW - _mh / pixelH) > 0.1} || {_mh / pixelH < 1.9} || {count _sq != 3} || {_sq findIf {!ctrlShown _x} != -1}
         };
@@ -183,9 +191,35 @@ if (!isNil "axr_fnc_rowIcons") then {
             if (_text) then {_texts = _texts + 1};
             if ((_i in _marked) isNotEqualTo (_icon && _has) || {_text && {!_has || !_label}}) then {_bad pushBack [_i, _l lbText _i, _has, _text]};
         };
-        [_bad isEqualTo [] && {_label isEqualTo (_texts > 0)}, format ["squares %1, model name %2: %3 rows, %4 names", _icon, _label, count _marked, _texts], str _bad] call axrtest_check;
+        [_bad isEqualTo [], format ["squares %1, model name %2: %3 rows, %4 names", _icon, _label, count _marked, _texts], str _bad] call axrtest_check;
+        private _pNow = ctrlPosition _l;
+        private _o = (axr_ars get "left") get "orig";
+        private _d0 = ([13] call axr_fnc_iconInset) select 0;
+        [(_icon isEqualTo (_d0 > 0)) && {abs ((_pNow select 0) - (_o select 0) - _d0) < 0.5 * pixelW} && {abs ((_pNow select 0) + (_pNow select 2) - (_o select 0) - (_o select 2)) < 0.5 * pixelW},
+            format ["list moved for the squares: %1", _icon], str [_pNow, _o, _d0 / pixelW]] call axrtest_check;
         (format ["68_fb_mark_%1%2", parseNumber _icon, parseNumber _label]) call axrtest_shot;
     } forEach [[false, false], [true, false], [false, true], [true, true]];
+    // model names: ready-made data has none (helmets of the game), BWSK's own weapons have theirs
+    private _names = [];
+    for "_i" from 0 to (lbSize _l) - 1 do {if ((_l lbTextRight _i) != "") then {_names pushBack [_l lbText _i, _l lbTextRight _i]}};
+    [_names isEqualTo [], "no model names on helmets of the game", str _names] call axrtest_check;
+    [2002] call _fnc_tab;
+    _names = [];
+    private _wrong = [];
+    for "_i" from 0 to (lbSize _l) - 1 do {
+        if ((_l lbTextRight _i) != "") then {
+            _names pushBack [_l lbText _i, _l lbTextRight _i];
+            if !("bwsk" in toLowerANSI (_l lbData _i)) then {_wrong pushBack (_l lbData _i)};
+        };
+    };
+    [_wrong isEqualTo [] && {_names isNotEqualTo [] || {!isClass (configFile >> "CfgPatches" >> "bwsk_acex")}}, "model names only on items of a mod with its own", str [_wrong, count _names, _names select [0, 5]]] call axrtest_check;
+    format ["feedback name source: MX %1, BWSK %2", configSourceAddonList (configFile >> "XtdGearModels" >> "CfgWeapons" >> "acebi_combat_helm"), _names select [0, 3]] call axrtest_log;
+    {
+        axr_showIcon = _x;
+        sleep 0.8;
+        (format ["71_fb_weapons_%1", parseNumber _x]) call axrtest_shot;
+        sleep 0.6;
+    } forEach [false, true];
     // block folded: arrow and line
     [2002] call _fnc_tab;
     private _bl = (axr_ars get "right") get "blocks";
@@ -240,6 +274,12 @@ axr_rememberSort = false;
     private _rowPx = (([13] call axr_fnc_listMetrics) select 2) / pixelH;
     private _wantPx = round (7 * _x * pixelGridNoUIScale * 0.25);
     [abs (_rowPx - _wantPx) < 0.6, format ["picture size %1: row height", _x], str [_rowPx, _wantPx]] call axrtest_check;
+    private _pool = ((axr_ars get "marks") getOrDefault [13, []]) select {ctrlShown _x};
+    private _pl = ctrlPosition ((call axrtest_display) displayCtrl 13);
+    private _edge = (_pl select 0) - (([13] call axr_fnc_iconInset) select 0);
+    private _gaps = _pool apply {private _p = ctrlPosition _x; [((_p select 0) - _edge) / pixelW, ((_pl select 0) + 0.0078 - (_p select 0) - (_p select 2)) / pixelW]};
+    [_gaps findIf {abs ((_x select 0) - (_x select 1)) > 1.6 || {(_x select 0) < 2.5}} == -1, format ["picture size %1: squares in the middle", _x], str (_gaps select [0, 1])] call axrtest_check;
+    (format ["70_fb_size_%1", _x * 10]) call axrtest_shot;
     axr_imageScale = 1;
     sleep 0.6;
     private _h1 = (axr_ars get "left") getOrDefault ["height", 0];
@@ -280,6 +320,8 @@ if (isClass (configFile >> "XtdGearModels" >> "CfgWeapons" >> "acebi_combat_helm
             _light pushBack [ctrlText _text, _isLight, (ctrlTextColor _text) select 0, ctrlText ((_x select 6) getVariable "axr_pic")];
         };
     } forEach ((axr_ars get "left") getOrDefault ["cells", []]);
+    axr_showIcon = false;
+    sleep 0.6;
     "69_fb_letters" call axrtest_shot;
     [_light isNotEqualTo [] && {_light findIf {((_x select 2) < 0.5) isNotEqualTo (_x select 1)} == -1}, "dark letters exactly on light values", str _light] call axrtest_check;
     private _sand = _light select {(_x select 0) == "Sand"};

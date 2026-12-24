@@ -49,6 +49,7 @@ class CfgFunctions {
             // Arsenal
             class arsenalOpened {};
             class cameraBack {};
+            class iconInset {};
             class arsenalClosed {};
             class filterVirtual {};
             class leftFilled {};

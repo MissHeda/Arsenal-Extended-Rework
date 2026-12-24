@@ -10,6 +10,7 @@ player forceAddUniform "U_O_V_Soldier_Viper_F";
 private _pack = ["BWA3_TacticalPack_Fleck", "B_TacticalPack_oli"] select {isClass (configFile >> "CfgVehicles" >> _x)} select 0;
 player addBackpack _pack;
 profileNamespace setVariable ["axr_cl_mode", [false, false]];
+axr_showIcon = true;
 profileNamespace setVariable ["axr_layout", [1, [], [false, false], [-1, -1], [-1, -1]]];
 call axrtest_open;
 private _d = call axrtest_display;

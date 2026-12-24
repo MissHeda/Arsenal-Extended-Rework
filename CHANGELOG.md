@@ -9,8 +9,8 @@ Stand-alone replacement for ACE3 Arsenal Extended - Core 0.10.0. Reads the same 
   item and clicking a value stay fast with very large mods.
 - Option panel with a header bar right below the list (name, author, fold arrow) on a surface of its own,
   one even spacing, values clear of the scroll bar; the list ends on a whole row.
-- Three small squares at the left edge of every item that has options (item list, attachments, container contents) and the grey
-  model name at the end of the row; a setting for each, both on by default.
+- Setting: three small squares left of the picture of every item that has options (off by default). Setting: the grey model name
+  at the end of the row, only where a mod gave its own items one (on by default).
 - The search also finds variants that are grouped into one row, by name or class.
 - Arrow keys up and down stay in the list used last and keep the selected row in view.
 - Values without outlines, a tick on the chosen one; dark letters on light values; values without a picture are plain dark instead of see-through.

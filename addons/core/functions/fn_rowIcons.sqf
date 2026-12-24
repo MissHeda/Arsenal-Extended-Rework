@@ -1,6 +1,6 @@
 /*
- * axr_fnc_rowIcons - three small squares, one above the other, at the left edge of every visible row that has options,
- * clear of the picture (Mia 2026-12-24). Called every frame by axr_fnc_tick, works only when list, rows or scroll
+ * axr_fnc_rowIcons - three small squares, one above the other, left of the picture of every visible row that has
+ * options, as far from the edge as from the picture (setting, off by default; axr_fnc_iconInset makes the room). Called every frame by axr_fnc_tick, works only when list, rows or scroll
  * position changed. A listbox draws nothing over its rows, so the squares are pictures on top; disabled, so mouse and
  * wheel reach the list.
  */
@@ -19,7 +19,16 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
     private _pool = _pools getOrDefault [_idc, [], true];
     private _show = axr_showIcon && {axr_enableArsenal} && {_bar} && {_root != ""} && {ctrlShown _list} && {ctrlFade _list < 0.5}
         && {(missionNamespace getVariable ["axr_cl_listSide", -1]) != _side};   // the open checklist covers the list
+    ([_idc] call axr_fnc_iconInset) params ["_shift", "_sq", "_gap", "_left"];
+    // the setting changed, or ACE placed the list anew: move it to its place
+    private _orig = if (_side == 0) then {(_ars get "left") get "orig"} else {_right get ("orig" + str _idc)};
     private _pos = ctrlPosition _list;
+    if (_idc != 15 && {!isNil "_orig"} && {abs ((_pos select 0) - (_orig select 0) - _shift) > 0.5 * pixelW}) then {
+        _pos set [0, (_orig select 0) + _shift];
+        _pos set [2, (_orig select 2) - _shift];
+        _list ctrlSetPosition _pos;
+        _list ctrlCommit 0;
+    };
     private _table = _idc == 15;
     private _fnc_data = {if (_table) then {_list lnbData [_this, 0]} else {_list lbData _this}};
     private _count = if (_table) then {(lnbSize _list) select 0} else {lbSize _list};
@@ -33,10 +42,9 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
     _pos params ["_lx", "_ly", "_lw", "_lh"];
     ([_list] call axr_fnc_listView) params ["_first", "_fits", "_rowH"];
     if (_rowH <= 0) then {continue};
-    // whole pixels, so that they stay sharp squares; the picture starts 0.0078 (interface units) after the edge
-    private _sq = (((round (0.13 * _rowH / pixelH)) max 2) min (floor (0.0078 / pixelW) - 2)) max 2;
+    // whole pixels, so that they stay sharp squares
     private _step = _sq + ((round (0.6 * _sq)) max 2);
-    private _px = round ((_lx - safeZoneX) / pixelW) + 1;
+    private _px = round ((_lx - _shift - safeZoneX) / pixelW) + _left;
     private _used = 0;
     for "_i" from floor _first to ((ceil (_first + _fits)) min _count) - 1 do {
         private _y = _ly + (_i - _first) * _rowH;
