@@ -219,13 +219,6 @@ class axr_ui_plate: RscText {
 class axr_ui_tile: axr_ui_plate {
     colorBackground[] = {0.3, 0.3, 0.3, 1};
 };
-// outline of a value, brighter around the chosen one (axr_fnc_uiRefresh); two of them, one inside the other: the
-// engine's frame is one pixel
-class axr_ui_frame: RscFrame {
-    text = "";
-    colorText[] = {1, 1, 1, 0.3};
-    colorBackground[] = {0, 0, 0, 0};
-};
 // line below a block title
 class axr_ui_line: axr_ui_plate {
     h = "pixelH";
@@ -338,7 +331,7 @@ class axr_ui_fold: axr_ui_button {
     colorText[] = {0.8, 0.8, 0.8, 1};
     colorBackgroundActive[] = {1, 1, 1, 0.06};
 };
-// one of the three squares at the end of a row that has options (axr_fnc_rowIcons), takes no mouse
+// one of the three squares at the left edge of a row that has options (axr_fnc_rowIcons), takes no mouse
 class axr_ui_mark: RscPicture {
     text = "#(argb,8,8,3)color(1,1,1,1)";
     x = 0;

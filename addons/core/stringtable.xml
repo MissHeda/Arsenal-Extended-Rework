@@ -326,35 +326,25 @@
             <English>Off: both lists are sorted alphabetically each time the Arsenal opens. On: a list left in 'by mod (checklist)' opens that way again. The ticked mods are always remembered.</English>
             <German>Aus: Beide Listen sind bei jedem Öffnen alphabetisch sortiert. An: Eine Liste, die zuletzt 'nach Mod (Checkliste)' sortiert war, öffnet wieder so. Die abgehakten Mods bleiben immer gespeichert.</German>
         </Key>
-        <Key ID="STR_axr_mark_icon">
-            <Original>icon</Original>
-            <English>icon</English>
-            <German>Symbol</German>
+        <Key ID="STR_axr_set_axr_showIcon">
+            <Original>Squares on items with options</Original>
+            <English>Squares on items with options</English>
+            <German>Quadrate an Gegenständen mit Optionen</German>
         </Key>
-        <Key ID="STR_axr_mark_text">
-            <Original>text</Original>
-            <English>text</English>
-            <German>Text</German>
+        <Key ID="STR_axr_set_axr_showIcon_tip">
+            <Original>Shows three small squares at the left edge of every item that has options.</Original>
+            <English>Shows three small squares at the left edge of every item that has options.</English>
+            <German>Zeigt drei kleine Quadrate am linken Rand jedes Gegenstands mit Optionen.</German>
         </Key>
-        <Key ID="STR_axr_mark_both">
-            <Original>icon and text</Original>
-            <English>icon and text</English>
-            <German>Symbol und Text</German>
+        <Key ID="STR_axr_set_axr_showLabel">
+            <Original>Model name in the item lists</Original>
+            <English>Model name in the item lists</English>
+            <German>Modellname in den Gegenstandslisten</German>
         </Key>
-        <Key ID="STR_axr_mark_off">
-            <Original>off</Original>
-            <English>off</English>
-            <German>aus</German>
-        </Key>
-        <Key ID="STR_axr_set_axr_rowMark">
-            <Original>Items with options</Original>
-            <English>Items with options</English>
-            <German>Gegenstände mit Optionen</German>
-        </Key>
-        <Key ID="STR_axr_set_axr_rowMark_tip">
-            <Original>How the lists show that an item has options. Icon: three small squares at the end of the row. Text: the grey name of the model, as in Arsenal Extended; where there is none or no room for it, the squares stay.</Original>
-            <English>How the lists show that an item has options. Icon: three small squares at the end of the row. Text: the grey name of the model, as in Arsenal Extended; where there is none or no room for it, the squares stay.</English>
-            <German>Woran man in den Listen erkennt, dass ein Gegenstand Optionen hat. Symbol: drei kleine Quadrate am Zeilenende. Text: der graue Name des Modells wie in Arsenal Extended; wo es keinen gibt oder der Platz fehlt, bleiben die Quadrate.</German>
+        <Key ID="STR_axr_set_axr_showLabel_tip">
+            <Original>Shows the name of the model in grey at the end of every row with options, as Arsenal Extended does. Left out where there is no room for it.</Original>
+            <English>Shows the name of the model in grey at the end of every row with options, as Arsenal Extended does. Left out where there is no room for it.</English>
+            <German>Zeigt am Zeilenende jedes Gegenstands mit Optionen grau den Namen des Modells, wie Arsenal Extended. Fehlt der Platz, bleibt er weg.</German>
         </Key>
         <Key ID="STR_axr_set_broad">
             <Original>Not applied: this pattern takes about %1 classes out of their groups, each would get a row of its own and the game can freeze for a long time. Press Enter in the box again to apply it anyway.</Original>

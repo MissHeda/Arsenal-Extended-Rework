@@ -124,20 +124,16 @@ private _inset = 0.008;
     } else {
         private _col = 0;
         {
-            _x params ["_picture", "_check", "_button", ["_text", controlNull], ["_tile", controlNull], ["_frame", controlNull]];
-            private _inner = _frame getVariable ["axr_inner", controlNull];
+            _x params ["_picture", "_check", "_button", ["_text", controlNull], ["_tile", controlNull]];
             if (_showValues) then {
                 private _cx = _padL + _col * (_cellW + _gap);
                 {
                     _x ctrlShow true;
                     _x ctrlSetPosition [_cx * _gw, _y * _gh, _cellW * _gw, _cellH * _gh];
                     _x ctrlCommit 0;
-                } forEach [_tile, _picture, _frame, _text, _button];
-                _inner ctrlShow true;
-                _inner ctrlSetPosition [_cx * _gw + pixelW, _y * _gh + pixelH, _cellW * _gw - 2 * pixelW, _cellH * _gh - 2 * pixelH];
-                _inner ctrlCommit 0;
+                } forEach [_tile, _picture, _text, _button];
                 _check ctrlShow true;
-                _check ctrlSetPosition [(_cx + 0.4) * _gw, (_y + 0.4) * _gh, 3 * _gw, 3 * _gh];
+                _check ctrlSetPosition [_cx * _gw, _y * _gh, 4 * _gw, 4 * _gh];   // the only sign of the chosen value
                 _check ctrlCommit 0;
                 _col = _col + 1;
                 if (_col == _cols) then {
@@ -149,7 +145,7 @@ private _inset = 0.008;
                     _x ctrlShow false;
                     _x ctrlSetPosition [0, 0, _gw, _gh];
                     _x ctrlCommit 0;
-                } forEach [_tile, _picture, _frame, _inner, _check, _button, _text];
+                } forEach [_tile, _picture, _check, _button, _text];
             };
         } forEach _cells;
         if (_col != 0) then {_y = _y + _cellH + _gap};

@@ -141,7 +141,7 @@ _bar ctrlSetText "";
 [_d, _bar, false] call ace_arsenal_fnc_handleSearchbar;
 sleep 0.5;
 [backpack player == _pack, "worn after the search is empty again", format ["%1, %2 rows", backpack player, lbSize _l]] call axrtest_check;
-// marks (dots) at the end of the rows, at the top, in between and at the end of the list
+// squares at the left edge, at the top, in between and at the end of the list
 if (!isNil "axr_fnc_rowIcons") then {
     [2010] call _fnc_tab;
     {
@@ -151,62 +151,52 @@ if (!isNil "axr_fnc_rowIcons") then {
         format ["feedback brushes at scroll %1 (%2): %3, first '%4' mouse %5", _x, (ctrlScrollValues _l) select 0, count _pool,
             _l lbText ((_pool param [0, _l]) getVariable ["axr_row", -1]), ctrlEnabled (_pool param [0, _l])] call axrtest_log;
         [_pool isNotEqualTo [], format ["marks shown at scroll %1", _x]] call axrtest_check;
-        // before the logo, in their row (lower where the name reaches them), without mouse and tooltip
+        // left of the picture, one above the other in the middle of the row, without mouse and tooltip
         ([_l] call axr_fnc_listView) params ["_first", "", "_rowH"];
         private _pl = ctrlPosition _l;
         private _off = _pool select {
             (ctrlPosition _x) params ["_mx", "_my", "_mw", "_mh"];
             private _ry = (_pl select 1) + ((_x getVariable "axr_row") - _first) * _rowH;
-            ctrlEnabled _x || {ctrlTooltip _x != ""} || {_mx < (_pl select 0) + 0.25 * (_pl select 2)} || {_mx + _mw > (_pl select 0) + (_pl select 2)} || {abs (_my + _mh / 2 - _ry - ([0.5, 0.86] select (_x getVariable "axr_low")) * _rowH) > 1.5 * pixelH} || {abs (_mw / pixelW - _mh / pixelH) > 0.1} || {_mh / pixelH < 2.9} || {count (_x getVariable "axr_squares") != 3} || {(_x getVariable "axr_squares") findIf {!ctrlShown _x} != -1}
+            private _sq = _x getVariable "axr_squares";
+            private _last = ctrlPosition (_sq select 2);
+            ctrlEnabled _x || {ctrlTooltip _x != ""} || {_mx < _pl select 0} || {_mx + _mw > (_pl select 0) + 0.0078 - 0.5 * pixelW}
+                || {_my < _ry} || {(_last select 1) + (_last select 3) > _ry + _rowH} || {abs (_my + (_last select 1) + (_last select 3) - 2 * _ry - _rowH) > 3 * pixelH}
+                || {abs (_mw / pixelW - _mh / pixelH) > 0.1} || {_mh / pixelH < 1.9} || {count _sq != 3} || {_sq findIf {!ctrlShown _x} != -1}
         };
-        [_off isEqualTo [], format ["marks lie at the end of their rows at scroll %1", _x], str (_off apply {[_l lbText (_x getVariable "axr_row"), _x getVariable "axr_low", ctrlPosition _x]})] call axrtest_check;
+        [_off isEqualTo [], format ["squares lie left of the picture in their rows at scroll %1", _x], str (_off apply {[_l lbText (_x getVariable "axr_row"), ctrlPosition _x]})] call axrtest_check;
         (format ["65_fb_brush_%1", _forEachIndex]) call axrtest_shot;
     } forEach [0, 0.13, 0.5, 1];
-    // icon, text, both, off, changed in the open Arsenal: every row with options has its sign
+    // squares and model name, each switched in the open Arsenal: exactly the rows with options have them
     [2008] call _fnc_tab;
     {
-        axr_rowMark = _x;
+        _x params ["_icon", "_label"];
+        axr_showIcon = _icon;
+        axr_showLabel = _label;
         sleep 0.6;
-        private _dots = (((axr_ars get "marks") getOrDefault [13, []]) select {ctrlShown _x}) apply {_x getVariable "axr_row"};
+        private _marked = (((axr_ars get "marks") getOrDefault [13, []]) select {ctrlShown _x}) apply {_x getVariable "axr_row"};
         ([_l] call axr_fnc_listView) params ["_first", "_fits"];
         private _bad = [];
         private _texts = 0;
         for "_i" from ceil _first to ((floor (_first + _fits)) min (lbSize _l)) - 2 do {
-            private _has = false;
-            private _mode = _x;
-            isNil {   // in one frame: the lists must not see the other value
-                axr_rowMark = "icon";
-                _has = [false, "CfgWeapons", _l lbData _i] call axr_fnc_hasOptions;
-                axr_rowMark = _mode;
-            };
+            private _has = [false, "CfgWeapons", _l lbData _i] call axr_fnc_hasOptions;
             private _text = (_l lbTextRight _i) != "";
             if (_text) then {_texts = _texts + 1};
-            private _ok = switch (_x) do {
-                case "icon": {(_i in _dots) isEqualTo _has && {!_text}};
-                case "text": {((_i in _dots) || _text) isEqualTo _has && {!((_i in _dots) && _text)}};
-                case "both": {(_i in _dots) isEqualTo _has && {!_text || _has}};
-                default {!(_i in _dots) && {!_text}};
-            };
-            if (!_ok) then {_bad pushBack [_i, _l lbText _i, _has, _text]};
+            if ((_i in _marked) isNotEqualTo (_icon && _has) || {_text && {!_has || !_label}}) then {_bad pushBack [_i, _l lbText _i, _has, _text]};
         };
-        [_bad isEqualTo [], format ["sign in the list: %1 (%2 dots, %3 texts)", _x, count _dots, _texts], str _bad] call axrtest_check;
-        (format ["68_fb_mark_%1", _x]) call axrtest_shot;
-    } forEach ["text", "both", "off", "icon"];
+        [_bad isEqualTo [] && {_label isEqualTo (_texts > 0)}, format ["squares %1, model name %2: %3 rows, %4 names", _icon, _label, count _marked, _texts], str _bad] call axrtest_check;
+        (format ["68_fb_mark_%1%2", parseNumber _icon, parseNumber _label]) call axrtest_shot;
+    } forEach [[false, false], [true, false], [false, true], [true, true]];
     // block folded: arrow and line
     [2002] call _fnc_tab;
     private _bl = (axr_ars get "right") get "blocks";
     if (_bl isNotEqualTo []) then {[(_bl select 0) select 3] call axr_fnc_uiFold; sleep 0.4; "66_fb_fold" call axrtest_shot; [(_bl select 0) select 3] call axr_fnc_uiFold};
-    // outline: only around the chosen value
-    private _frames = [];
+    // the tick alone shows the chosen value: every block has exactly one
+    private _ticks = createHashMap;
     {
-        private _button = _x select 6;
-        if (!isNull _button && {!isNull (_button getVariable ["axr_frame", controlNull])}) then {
-            private _alpha = (ctrlTextColor (_button getVariable "axr_frame")) select 3;
-            private _want = [0, 0.9] select (cbChecked (_x select 5));
-            _frames pushBack [ctrlText _button, _alpha, _want];
-        };
-    } forEach (((axr_ars get "left") getOrDefault ["cells", []]) + ((axr_ars get "right") getOrDefault ["cells", []]));
-    [_frames isNotEqualTo [] && {_frames findIf {abs ((_x select 1) - (_x select 2)) > 0.02} == -1}, "outline only around the chosen value", str _frames] call axrtest_check;
+        _x params ["", "_kind", "_oi", "_vi", "", "_check"];
+        if (_kind == 0 && {_vi >= 0}) then {_ticks set [_oi, (_ticks getOrDefault [_oi, 0]) + parseNumber (cbChecked _check && {ctrlShown _check})]};
+    } forEach ((axr_ars get "left") getOrDefault ["cells", []]);
+    [count _ticks > 0 && {(values _ticks) findIf {_x != 1} == -1}, "one tick in every block", str _ticks] call axrtest_check;
     // whole pictures fill their value: as big as its surface, no 2:1 picture with kept proportions
     private _strips = [];
     {
