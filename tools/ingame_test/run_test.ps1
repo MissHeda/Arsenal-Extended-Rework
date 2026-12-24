@@ -15,7 +15,7 @@ param(
   [string]$Arma = 'C:\SteamLibrary\steamapps\common\Arma 3\arma3_x64.exe',
   [string]$Workshop = 'C:\SteamLibrary\steamapps\workshop\content\107410',
   [string]$Python = 'python',
-  [ValidateSet('main', 'reopen', 'shape', 'idle', 'probe', 'conflict', 'soak', 'probe2', 'vanilla', 'bwsk158', 'gap', 'audit', 'feedback', 'keys', 'loadouts', 'stripes')][string]$Phase = 'main',
+  [ValidateSet('main', 'reopen', 'shape', 'idle', 'probe', 'conflict', 'soak', 'probe2', 'vanilla', 'bwsk158', 'gap', 'audit', 'feedback', 'keys', 'loadouts', 'stripes', 'names')][string]$Phase = 'main',
   # the BWSK mods: weapons from the Workshop (see -BwskWeapons), gear and vehicles from their local release folders
   [switch]$Bwsk,
   # which BWSK mods with -Bwsk (weapons, gear, vehicles)
