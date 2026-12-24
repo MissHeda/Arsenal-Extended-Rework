@@ -97,6 +97,10 @@ call axrtest_close;
         call _fnc_force;
         "85_st_helmet_back" call axrtest_shot;
         axr_stripePicture = nil;
+        // snow: a white value under the stripes
+        private _snow = (call _fnc_cells) findIf {(ctrlText (_x select 6)) == "Desert"};
+        if (_snow >= 0) then {(((call _fnc_cells) select _snow) select 6 getVariable "axr_pic") ctrlSetText "#(argb,8,8,3)color(1,1,1,1)"};
+        "87_st_snow" call axrtest_shot;
         {
             axr_imageScale = _x;
             sleep 0.6;
