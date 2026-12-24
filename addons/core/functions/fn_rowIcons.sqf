@@ -75,10 +75,10 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
         private _x1 = _dotsX;
         private _label = if (_table) then {""} else {_list lbTextRight _i};
         if (_label != "") then {
-            private _logo = [_side1, 0] select ((_list lbPictureRight _i) == "");
+            private _logo = [_side1 + 0.005, 0] select ((_list lbPictureRight _i) == "");
             _x1 = _lx + _inner - _logo - 0.0117 - (_label getTextWidth [_font, _size]) - 7 * _gw;
         };
-        private _low = _lx + _start + _nameW > _x1 + 1 * _gw;
+        private _low = _lx + _start + _nameW > _x1 - 1.5 * _gw;
         _mark setVariable ["axr_low", _low];
         private _px = round ((_x1 - safeZoneX) / pixelW);
         private _py = round ((_y + ([0.5, 0.86] select _low) * _rowH - safeZoneY) / pixelH - 0.5 * _sq);
