@@ -1,6 +1,6 @@
 /*
  * axr_fnc_rowIcons - three small dots before the mod logo of every visible row that has options (Mia 2026-12-24, chosen
- * from four). Where a long name or the model label reaches them they stand lower, below the text. Called every frame by
+ * from four). Where a long name reaches them they stand lower, below the text; a model label stands behind them. Called every frame by
  * axr_fnc_tick, works only when list, rows or scroll position changed. A listbox draws nothing over its rows, so the
  * dots are texts on top; disabled, so mouse and wheel reach the list.
  */
@@ -68,9 +68,16 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
             }, true])
         };
         private _nameW = if (_font == "" || {_size <= 0}) then {0} else {_name getTextWidth [_font, _size]};
-        private _low = _lx + _start + _nameW > _dotsX + 2 * _gw || {!_table && {(_list lbTextRight _i) != ""}};
+        // icon and text: the dots stand before the text, which ends at the logo or at the end of the row
+        private _x1 = _dotsX;
+        private _label = if (_table) then {""} else {_list lbTextRight _i};
+        if (_label != "") then {
+            private _logo = [_side1, 0] select ((_list lbPictureRight _i) == "");
+            _x1 = _lx + _inner - _logo - 0.0117 - (_label getTextWidth [_font, _size]) - 7 * _gw;
+        };
+        private _low = _lx + _start + _nameW > _x1 + 1 * _gw;
         _mark setVariable ["axr_low", _low];
-        _mark ctrlSetPosition [_dotsX, _y + ([0, 0.36] select _low) * _rowH, _dotsW, _rowH];
+        _mark ctrlSetPosition [_x1, _y + ([0, 0.36] select _low) * _rowH, _dotsW, _rowH];
         _mark ctrlCommit 0;
         if (!ctrlShown _mark) then {_mark ctrlShow true};
     };

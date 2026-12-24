@@ -206,6 +206,16 @@ if (!isNil "axr_fnc_rowIcons") then {
         };
     } forEach (((axr_ars get "left") getOrDefault ["cells", []]) + ((axr_ars get "right") getOrDefault ["cells", []]));
     [_frames isNotEqualTo [] && {_frames findIf {abs ((_x select 1) - (_x select 2)) > 0.02} == -1}, "outline only around the chosen picture", str _frames] call axrtest_check;
+    // whole pictures fill their value: as big as its surface, no 2:1 picture with kept proportions
+    private _strips = [];
+    {
+        private _pic = if (isNull (_x select 6)) then {controlNull} else {(_x select 6) getVariable ["axr_pic", controlNull]};
+        if (!isNull _pic) then {
+            (getTextureInfo ctrlText _pic) params [["_tw", 1], ["_th", 1]];
+            if (_th > 0 && {_tw / _th >= 1.6} && {_tw / _th <= 2.4} && {ctrlClassName _pic == "axr_ui_imageSquare"} && {!(((axr_ars get "right") getOrDefault ["rec", createHashMap]) getOrDefault ["auto", false])}) then {_strips pushBack ctrlText _pic};
+        };
+    } forEach (((axr_ars get "left") getOrDefault ["cells", []]) + ((axr_ars get "right") getOrDefault ["cells", []]));
+    [_strips isEqualTo [], "whole pictures fill their value", str _strips] call axrtest_check;
     // gear and magnifier at the end of the search bar
     private _pG = ctrlPosition (axr_ars get "gear");
     private _pM = ctrlPosition (_d displayCtrl 41);

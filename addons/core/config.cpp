@@ -255,6 +255,15 @@ class axr_ui_image: RscPicture {
     tileH = 0.5128;
     tileW = 1;
 };
+// a whole picture about as wide as the value: fills it, else the surface behind would show as a grey edge
+class axr_ui_imageFill: RscPicture {
+    style = 48;   // ST_PICTURE
+    text = "";
+    x = 0;
+    y = 0;
+    w = GWS(19.5);
+    h = GHS(10);
+};
 class axr_ui_imageSquare: RscPictureKeepAspect {
     text = "";
     x = 0;

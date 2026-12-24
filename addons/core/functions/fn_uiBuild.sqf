@@ -182,7 +182,14 @@ private _autoPicture = _rec get "auto";
             if (_image == "" || {(_image select [0, 1]) != "#" && {!fileExists _image} && {!fileExists (_image + ".paa")}}) then {_image = "#(argb,8,8,3)color(0.13,0.13,0.13,1)"};
             private _plain = _image == "#(argb,8,8,3)color(0.13,0.13,0.13,1)";
             private _tile = _display ctrlCreate ["axr_ui_tile", -1, _group];   // behind see-through pictures
-            private _picture = _display ctrlCreate [["axr_ui_image", "axr_ui_imageSquare"] select (_center > 0 || {_autoPicture}), _base, _group];
+            private _class = "axr_ui_image";
+            if (_center > 0 || {_autoPicture}) then {
+                // values are 1.6 to 2.1 times as wide as high (axr_fnc_uiLayout); 2:1 pictures and plain colours fill them
+                (getTextureInfo _image) params [["_tw", 1], ["_th", 1]];
+                private _fills = (_image select [0, 1]) == "#" || {_th > 0 && {_tw / _th >= 1.6} && {_tw / _th <= 2.4}};
+                _class = ["axr_ui_imageSquare", "axr_ui_imageFill"] select (_fills && {!_autoPicture});
+            };
+            private _picture = _display ctrlCreate [_class, _base, _group];
             _picture ctrlSetText _image;
             private _frame = _display ctrlCreate ["axr_ui_frame", -1, _group];
             private _inner = _display ctrlCreate ["axr_ui_frame", -1, _group];
