@@ -6,15 +6,17 @@
  */
 params [["_list", controlNull, [controlNull]], ["_root", "", [""]]];
 if (isNull _list || {_root == ""}) exitWith {};
-([ctrlIDC _list] call axr_fnc_listMetrics) params ["_font"];
+([ctrlIDC _list] call axr_fnc_listMetrics) params ["_font", "", "_rowH"];
 private _size = ctrlFontHeight _list;   // ACE's setting, not the config's size
 private _measure = _font != "" && {_size > 0};
-private _gw = pixelW * pixelGridNoUIScale * 0.25;
-// room for name and label in grid, measured in pictures: the row less the scroll bar (axr_fnc_rowIcons), the picture on the left
-// (a weapon's or attachment's is up to two rows wide), a gap (2) and the mod icon on the right, if there is one
+// room for name and label, the name always comes first (measured in pictures at 1024x768 and 1920x1080): the engine puts
+// a margin of 0.0078 before and after the picture, between name and label and around the mod icon. Pictures are one row
+// high, a weapon's or attachment's up to two rows wide; the scroll bar takes 0.0217
 private _isRight = ctrlIDC _list == 14;
 private _wide = _isRight || {(missionNamespace getVariable ["ace_arsenal_currentLeftPanel", -1]) in [2002, 2004, 2006, 2020]};
-private _base = (((ctrlPosition _list) select 2) / _gw) - 0.0295 / _gw - 0.4 - ([10.5, 17.5] select _wide) - 2;
+private _margin = 0.0078;
+private _row = _rowH / pixelH * pixelW;
+private _base = ((ctrlPosition _list) select 2) - 0.0217 - 3 * _margin - ([1, 2] select _wide) * _row;
 for "_i" from 0 to (lbSize _list) - 1 do {
     private _cls = _list lbData _i;
     private _text = "";
@@ -32,7 +34,7 @@ for "_i" from 0 to (lbSize _list) - 1 do {
             } != -1
         }, true];
         if (!_own) then {_text = ""};
-        if (_text != "" && {_measure} && {((_list lbText _i) getTextWidth [_font, _size]) + (_text getTextWidth [_font, _size]) > _gw * (_base - ([13, 3.5] select ((_list lbPictureRight _i) == "")))}) then {
+        if (_text != "" && {_measure} && {((_list lbText _i) getTextWidth [_font, _size]) + (_text getTextWidth [_font, _size]) > _base - ([3 * _margin + _row, 2 * _margin] select ((_list lbPictureRight _i) == ""))}) then {
             _text = "";
         };
     };

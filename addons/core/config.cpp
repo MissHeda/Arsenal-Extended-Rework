@@ -51,6 +51,7 @@ class CfgFunctions {
             class cameraBack {};
             class iconInset {};
             class uiBorder {};
+            class uiStripes {};
             class arsenalClosed {};
             class filterVirtual {};
             class leftFilled {};
@@ -226,6 +227,21 @@ class axr_ui_border: axr_ui_plate {
     w = 0;
     h = 0;
     colorBackground[] = {1, 1, 1, 1};
+};
+// stripes over a value that cannot be picked (axr_fnc_uiStripes). Direction: stripes_ca.paa /, stripes_back_ca.paa \ (one of them here)
+class axr_ui_stripes: RscPicture {
+    style = 48;   // ST_PICTURE
+    text = "\axr_core\ui\stripes_ca.paa";
+    x = 0;
+    y = 0;
+    w = 0;
+    h = 0;
+};
+class axr_ui_stripesGroup: RscControlsGroupNoScrollbars {
+    x = 0;
+    y = 0;
+    w = 0;
+    h = 0;
 };
 // line below a block title
 class axr_ui_line: axr_ui_plate {

@@ -366,6 +366,16 @@
             <English>Draws a white border around the chosen option, as Arsenal Extended does. With this and the checkmark box both off, nothing shows which option is chosen.</English>
             <German>Zeichnet einen weißen Rand um die gewählte Option, wie Arsenal Extended. Sind dies und das Häkchen beide aus, sieht man nicht, welche Option gewählt ist.</German>
         </Key>
+        <Key ID="STR_axr_set_axr_showStripes">
+            <Original>Show stripes on unavailable options</Original>
+            <English>Show stripes on unavailable options</English>
+            <German>Striche auf gesperrten Optionen</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_showStripes_tip">
+            <Original>Darkens options that do not go with the current choice and draws slanted stripes over them. Off: they are only a little greyer.</Original>
+            <English>Darkens options that do not go with the current choice and draws slanted stripes over them. Off: they are only a little greyer.</English>
+            <German>Dunkelt Optionen ab, die zur jetzigen Auswahl nicht passen, und legt schräge Striche darüber. Aus: Sie sind nur etwas grauer.</German>
+        </Key>
         <Key ID="STR_axr_set_broad">
             <Original>Not applied: this pattern takes about %1 classes out of their groups, each would get a row of its own and the game can freeze for a long time. Press Enter in the box again to apply it anyway.</Original>
             <English>Not applied: this pattern takes about %1 classes out of their groups, each would get a row of its own and the game can freeze for a long time. Press Enter in the box again to apply it anyway.</English>

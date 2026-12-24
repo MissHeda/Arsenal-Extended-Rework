@@ -21,7 +21,7 @@ private _w = ((safeZoneW / _gw - 190) min 170) max 130;
 private _plan = [
     ["STR_axr_sub_arsenal"],
     ["axr_enableArsenal", false], ["axr_enableRightPanel", false], ["axr_enableContainerGroups", false],
-    ["axr_showIcon", false], ["axr_showLabel", false], ["axr_showTick", false], ["axr_showBorder", false], ["axr_imageScale", false, 0.7, 2],
+    ["axr_showIcon", false], ["axr_showLabel", false], ["axr_showTick", false], ["axr_showBorder", false], ["axr_showStripes", false], ["axr_imageScale", false, 0.7, 2],
     ["axr_enableChecklist", false], ["axr_rememberSort", false], ["axr_enableLoadouts", false],
     ["STR_axr_sub_auto"],
     ["axr_enableAuto", false], ["axr_blacklistAuto", true], ["axr_blacklistGroup", true],
