@@ -352,9 +352,9 @@
             <German>Gegenstände mit Optionen</German>
         </Key>
         <Key ID="STR_axr_set_axr_rowMark_tip">
-            <Original>How the lists show that an item has options. Icon: three small dots at the end of the row. Text: the grey name of the model, as in Arsenal Extended; where there is none or no room for it, the dots stay.</Original>
-            <English>How the lists show that an item has options. Icon: three small dots at the end of the row. Text: the grey name of the model, as in Arsenal Extended; where there is none or no room for it, the dots stay.</English>
-            <German>Woran man in den Listen erkennt, dass ein Gegenstand Optionen hat. Symbol: drei kleine Punkte am Zeilenende. Text: der graue Name des Modells wie in Arsenal Extended; wo es keinen gibt oder der Platz fehlt, bleiben die Punkte.</German>
+            <Original>How the lists show that an item has options. Icon: three small squares at the end of the row. Text: the grey name of the model, as in Arsenal Extended; where there is none or no room for it, the squares stay.</Original>
+            <English>How the lists show that an item has options. Icon: three small squares at the end of the row. Text: the grey name of the model, as in Arsenal Extended; where there is none or no room for it, the squares stay.</English>
+            <German>Woran man in den Listen erkennt, dass ein Gegenstand Optionen hat. Symbol: drei kleine Quadrate am Zeilenende. Text: der graue Name des Modells wie in Arsenal Extended; wo es keinen gibt oder der Platz fehlt, bleiben die Quadrate.</German>
         </Key>
         <Key ID="STR_axr_set_broad">
             <Original>Not applied: this pattern takes about %1 classes out of their groups, each would get a row of its own and the game can freeze for a long time. Press Enter in the box again to apply it anyway.</Original>

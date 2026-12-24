@@ -157,7 +157,7 @@ if (!isNil "axr_fnc_rowIcons") then {
         [_pool findIf {
             (ctrlPosition _x) params ["_mx", "_my", "_mw", "_mh"];
             private _ry = (_pl select 1) + ((_x getVariable "axr_row") - _first) * _rowH;
-            ctrlEnabled _x || {ctrlTooltip _x != ""} || {_mx < (_pl select 0) + 0.5 * (_pl select 2)} || {_mx + _mw > (_pl select 0) + (_pl select 2)} || {abs (_my - _ry - ([0, 0.36] select (_x getVariable "axr_low")) * _rowH) > pixelH} || {_mh > _rowH + pixelH}
+            ctrlEnabled _x || {ctrlTooltip _x != ""} || {_mx < (_pl select 0) + 0.5 * (_pl select 2)} || {_mx + _mw > (_pl select 0) + (_pl select 2)} || {abs (_my + _mh / 2 - _ry - ([0.5, 0.86] select (_x getVariable "axr_low")) * _rowH) > 1.5 * pixelH} || {abs (_mw / pixelW - _mh / pixelH) > 0.1} || {_mh / pixelH < 2.9} || {count (_x getVariable "axr_squares") != 3} || {(_x getVariable "axr_squares") findIf {!ctrlShown _x} != -1}
         } == -1, format ["marks lie at the end of their rows at scroll %1", _x]] call axrtest_check;
         (format ["65_fb_brush_%1", _forEachIndex]) call axrtest_shot;
     } forEach [0, 0.13, 0.5, 1];

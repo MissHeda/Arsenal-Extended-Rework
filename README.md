@@ -36,7 +36,7 @@ mod), multiplayer, other ACEX data mods. See the test list below.
   with the space used in per cent.
 - Picture size from 70 to 200 % (default 120) for rows and values; "remember the last sorting" (off: always alphabetical first).
 - The Arsenal keeps its camera when another mod's picture-in-picture scope takes it (first person after TRY and back).
-- Three small dots at the end of the row show which items have options, also in uniforms, vests and backpacks (setting "Items
+- Three small squares at the end of the row show which items have options, also in uniforms, vests and backpacks (setting "Items
   with options": icon, text, both or off; the text is Arsenal Extended's grey model label). The search finds grouped variants.
 - Loadout screen with categories of your own on the left and the loadouts on the right (setting "Loadout screen with categories"): new, rename, delete, a
   category field per loadout, search at the top. ACE's saved loadouts are not changed.

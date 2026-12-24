@@ -338,18 +338,14 @@ class axr_ui_fold: axr_ui_button {
     colorText[] = {0.8, 0.8, 0.8, 1};
     colorBackgroundActive[] = {1, 1, 1, 0.06};
 };
-// dots at the end of a row that has options (axr_fnc_rowIcons), takes no mouse
-class axr_ui_mark: RscText {
-    style = 0;   // ST_LEFT
-    shadow = 0;
-    text = "•••";
+// one of the three squares at the end of a row that has options (axr_fnc_rowIcons), takes no mouse
+class axr_ui_mark: RscPicture {
+    text = "#(argb,8,8,3)color(1,1,1,1)";
     x = 0;
     y = 0;
-    w = GWS(9);
-    h = GHS(7);
-    sizeEx = GHS(3);
-    colorText[] = {1, 1, 1, 0.6};
-    colorBackground[] = {0, 0, 0, 0};
+    w = GWS(1);
+    h = GHS(1);
+    colorText[] = {1, 1, 1, 0.7};
 };
 
 // gear button: at the end of the left search bar, as big as ACE's magnifier, which stands left of it

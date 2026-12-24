@@ -1,8 +1,8 @@
 /*
- * axr_fnc_rowIcons - three small dots before the mod logo of every visible row that has options (Mia 2026-12-24, chosen
+ * axr_fnc_rowIcons - three small squares before the mod logo of every visible row that has options (Mia 2026-12-24, chosen
  * from four). Where a long name reaches them they stand lower, below the text; a model label stands behind them. Called every frame by
  * axr_fnc_tick, works only when list, rows or scroll position changed. A listbox draws nothing over its rows, so the
- * dots are texts on top; disabled, so mouse and wheel reach the list.
+ * squares are pictures on top; disabled, so mouse and wheel reach the list.
  */
 private _ars = axr_ars;
 private _display = _ars getOrDefault ["display", displayNull];
@@ -27,7 +27,7 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
     if (_sig isEqualTo (_ars getOrDefault ["markSig" + str _idc, []])) then {continue};
     _ars set ["markSig" + str _idc, _sig];
     if (!_show) then {
-        {if (ctrlShown _x) then {_x ctrlShow false}} forEach _pool;
+        {if (ctrlShown _x) then {{_x ctrlShow false} forEach (_x getVariable "axr_squares")}} forEach _pool;
         continue;
     };
     _pos params ["_lx", "_ly", "_lw", "_lh"];
@@ -36,7 +36,9 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
     // the column of the dots: before the logo (a row wide), in the container list before the amount
     private _inner = _lw - ([0, 0.0205] select (_more > 0));
     private _side1 = _rowH * _gw / _gh;   // a row's height as a width
-    private _dotsW = 9 * _gw;
+    // whole pixels, so that they stay sharp squares: an eighth of the row, a gap of about half a square
+    private _sq = (round (0.125 * _rowH / pixelH)) max 3;
+    private _step = _sq + ((round (0.55 * _sq)) max 2);
     private _dotsX = _lx + (if (_table) then {0.72 * _lw - 7 * _gw} else {_inner - _side1 - 0.006 - 7 * _gw});
     private _font = (([_idc] call axr_fnc_listMetrics) select 0);
     private _size = ctrlFontHeight _list;
@@ -50,9 +52,10 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
         // text instead of dots: only a row without a text (no label, no room, container list) keeps the dots
         if (axr_rowMark == "text" && {!_table} && {(_list lbTextRight _i) != ""}) then {continue};
         if (_used >= count _pool) then {
-            private _new = _display ctrlCreate ["axr_ui_mark", -1];
-            _new ctrlEnable false;
-            _pool pushBack _new;
+            private _squares = [0, 0, 0] apply {_display ctrlCreate ["axr_ui_mark", -1]};
+            {_x ctrlEnable false} forEach _squares;
+            (_squares select 0) setVariable ["axr_squares", _squares];
+            _pool pushBack (_squares select 0);
         };
         private _mark = _pool select _used;
         _used = _used + 1;
@@ -77,12 +80,16 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
         };
         private _low = _lx + _start + _nameW > _x1 + 1 * _gw;
         _mark setVariable ["axr_low", _low];
-        _mark ctrlSetPosition [_x1, _y + ([0, 0.36] select _low) * _rowH, _dotsW, _rowH];
-        _mark ctrlCommit 0;
-        if (!ctrlShown _mark) then {_mark ctrlShow true};
+        private _px = round ((_x1 - safeZoneX) / pixelW);
+        private _py = round ((_y + ([0.5, 0.86] select _low) * _rowH - safeZoneY) / pixelH - 0.5 * _sq);
+        {
+            _x ctrlSetPosition [safeZoneX + (_px + _forEachIndex * _step) * pixelW, safeZoneY + _py * pixelH, _sq * pixelW, _sq * pixelH];
+            _x ctrlCommit 0;
+            if (!ctrlShown _x) then {_x ctrlShow true};
+        } forEach (_mark getVariable "axr_squares");
     };
     for "_i" from _used to (count _pool) - 1 do {
-        if (ctrlShown (_pool select _i)) then {(_pool select _i) ctrlShow false};
+        if (ctrlShown (_pool select _i)) then {{_x ctrlShow false} forEach ((_pool select _i) getVariable "axr_squares")};
     };
 } forEach [
     [13, (_ars getOrDefault ["tab" + str (missionNamespace getVariable ["ace_arsenal_currentLeftPanel", -1]), [""]]) select 0, 0],

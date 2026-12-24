@@ -263,7 +263,7 @@ engine counts one row less. This holds, whatever font size ACE's setting gives t
 (4.5 grid by default, `ctrlFontHeight`; used to measure whether name and label fit). The panel is
 exactly as high as its content; the rest (less than a row) stays empty between list and bar. With only folded titles it
 never scrolls. The engine counts hidden controls when it decides about scrolling. Label and author keep their IDCs in the group, hidden.
-Marks (`fn_rowIcons`): a listbox draws nothing over its rows, so they are a pool of disabled texts, three dots before
+Marks (`fn_rowIcons`): a listbox draws nothing over its rows, so they are a pool of disabled pictures, three squares in whole pixels before
 the mod logo of each row with options (Mia 2026-12-24; dropped: brush, sliders, corner, bar, arrow, number of variants); lower
 where a long name reaches them, before the model label if both are shown, placed again when list, rows or scroll position change. No tooltip, no mouse.
 Picture size (`axr_imageScale`, 0.7 to 2, default 1.2): tiles follow at once, rows at the next opening (`rowHeight` is read when the

@@ -9,7 +9,7 @@ Stand-alone replacement for ACE3 Arsenal Extended - Core 0.10.0. Reads the same 
   item and clicking a value stay fast with very large mods.
 - Option panel with a header bar right below the list (name, author, fold arrow) on a surface of its own,
   one even spacing, values clear of the scroll bar; the list ends on a whole row.
-- Three small dots at the end of the row of every item that has options (item list, attachments, container contents). One setting
+- Three small squares at the end of the row of every item that has options (item list, attachments, container contents). One setting
   chooses icon, text (the grey model label), both (default) or off.
 - The search also finds variants that are grouped into one row, by name or class.
 - Arrow keys up and down stay in the list used last and keep the selected row in view.
