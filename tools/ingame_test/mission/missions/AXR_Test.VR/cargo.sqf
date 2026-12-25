@@ -45,10 +45,13 @@ private _fnc_tips = {
             private _tip = ctrlTooltip _button;
             private _lines = _tip splitString toString [10];
             private _state = _button getVariable ["axr_state", 0];
-            private _warn = _lines select {(_x select [0, 2]) == "! " && {(_x select [count _x - 2]) == " !"}};
             _tips pushBack [_state, _lines];
-            if (_lines isEqualTo [] || {!(": " in (_lines select 0))} || {(count _warn) != ([0, 1] select (_state == 1))} || {_lines findIf {trim _x != _x || {_x == ""}} != -1}
-                || {(toString [10, 10]) in _tip} || {(toString [10, 32]) in _tip}) then {_bad pushBack [_value, _state, _lines]};
+            // free: the name alone; blocked: why, a blank line, the name
+            private _name = _lines param [count _lines - 1, ""];
+            private _good = _name != "" && {_name == trim _name} && {!(": " in _name)} && {if (_state == 1) then {
+                count _lines >= 3 && {(_lines select (count _lines - 2)) == " "} && {((_lines select 0) select [0, 2]) == "! "}
+            } else {count _lines == 1}};
+            if (!_good) then {_bad pushBack [_value, _state, _lines]};
         };
     } forEach ((axr_ars get _side) getOrDefault ["cells", []]);
     [_tips isNotEqualTo [] && {_bad isEqualTo []}, format ["tooltips built alike: %1 (%2, blocked %3)", _name, count _tips, {(_x select 0) == 1} count _tips], str _bad] call axrtest_check;

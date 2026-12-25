@@ -39,6 +39,7 @@ if (isNull _display || {!axr_enableArsenal} || {_ars getOrDefault ["loadouts", f
         } forEach (_tab select 5);
     } else {
         if !(((_ars get "right") get "mode") in ["att", "cargo"]) exitWith {};
+        _root = (_ars get "right") getOrDefault ["root", "CfgWeapons"];
         {_models pushBack (_y select 1)} forEach ((_ars get "right") getOrDefault ["attAllowed", createHashMap]);
     };
     if (_models isEqualTo []) then {continue};
@@ -74,7 +75,7 @@ if (isNull _display || {!axr_enableArsenal} || {_ars getOrDefault ["loadouts", f
             _list lnbSetValue [[_row, 2], 0];
             _list lnbSetData [[_row, 0], _x];
             _list lnbSetPicture [[_row, 0], getText (_cfg >> "picture")];
-            [_list, _row] call axr_fnc_rowTip;
+            _list lnbSetTooltip [[_row, 0], format ["%1\n%2", _name, _x]];
         } forEach _add;
         [_list] call axr_fnc_cargoGrey;
     } else {

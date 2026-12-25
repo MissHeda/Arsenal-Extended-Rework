@@ -29,7 +29,8 @@ axr_groupRx = "";
 axr_cacheStamp = "";
 axr_ars = createHashMap;          // state of the open Arsenal
 axr_lo = createHashMap;           // state of the open loadout screen
-axr_layout = [[]] call axr_fnc_layoutClean;   // fn_layoutClean
+axr_layout = [[]] call axr_fnc_layoutClean;
+axr_sortSeen = [2, 2];   // axr_fnc_sortFix   // fn_layoutClean
 axr_hasAce = isClass (configFile >> "CfgPatches" >> "ace_arsenal");
 
 // [tab button IDC, key in ace_arsenal_virtualItems, sub key, index in ace_arsenal_currentItems, root, name]

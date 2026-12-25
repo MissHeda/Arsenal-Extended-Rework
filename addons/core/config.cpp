@@ -53,8 +53,10 @@ class CfgFunctions {
             class uiBorder {};
             class uiStripes {};
             class itemMass {};
-            class rowTip {};
             class tableFit {};
+            class sortName {};
+            class sortNames {};
+            class sortFix {};
             class arsenalClosed {};
             class filterVirtual {};
             class leftFilled {};
@@ -344,7 +346,7 @@ class axr_ui_button: RscButton {
     colorFocused[] = {0, 0, 0, 0};
     colorShadow[] = {0, 0, 0, 0};
     colorBorder[] = {0, 0, 0, 0};
-    colorBackgroundActive[] = {0.5, 0.5, 0.5, 0.2};
+    colorBackgroundActive[] = {1, 1, 1, 0.22};
     colorDisabled[] = {0.8, 0.8, 0.8, 0.8};
     colorBackgroundDisabled[] = {0, 0, 0, 0};
 };

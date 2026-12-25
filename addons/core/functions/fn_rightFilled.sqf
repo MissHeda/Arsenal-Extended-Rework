@@ -10,19 +10,20 @@
 params [["_display", displayNull, [displayNull]], ["_leftIDC", -1, [0]], ["_rightIDC", -1, [0]]];
 if (!axr_active) exitWith {};
 private _ars = axr_ars;
+axr_sortSeen set [1, 0];   // axr_fnc_sortFix
 private _st = _ars get "right";
 if (isNil "_st") exitWith {};
 private _unit = missionNamespace getVariable ["ace_arsenal_center", objNull];
 if (!isNull _unit) then {[_unit] call aceax_gearinfo_fnc_applyTextureOptions};
 
-if (_leftIDC in [2010, 2012, 2014]) then {[_display displayCtrl 15] call axr_fnc_rowTip};
-
 private _mode = "";
 if (_leftIDC in [2002, 2004, 2006, 2020] && {_rightIDC in [22, 24, 26, 28]} && {axr_enableRightPanel}) then {_mode = "att"};
-if (_leftIDC in [2010, 2012, 2014] && {_rightIDC in [22, 24, 26, 28, 38]} && {axr_enableContainerGroups}) then {_mode = "cargo"};
+if (_leftIDC in [2010, 2012, 2014] && {_rightIDC in [22, 24, 26, 28, 30, 32, 34, 36, 38]} && {axr_enableContainerGroups}) then {_mode = "cargo"};
 private _previousClass = _st getOrDefault ["cls", ""];
 if (_mode isNotEqualTo (_st get "mode")) then {["right"] call axr_fnc_uiShow};
 _st set ["mode", _mode];
+private _root = ["CfgWeapons", "CfgMagazines"] select (_mode == "cargo" && {_rightIDC in [30, 32, 34, 36]});   // magazines, throwables, explosives
+_st set ["root", _root];
 _st set ["gen", (_st get "gen") + 1];
 axr_ars deleteAt "firstA2";   // the weak-match cache of the old list (fn_find)
 _st set ["attAllowed", createHashMap];
@@ -39,7 +40,7 @@ private _count = if (_isAtt) then {lbSize _list} else {(lnbSize _list) select 0}
 for "_i" from 0 to _count - 1 do {
     private _cls = if (_isAtt) then {_list lbData _i} else {_list lnbData [_i, 0]};
     if (_cls != "") then {
-        private _m = ["CfgWeapons", _cls, false] call axr_fnc_modelOf;
+        private _m = [_root, _cls, false] call axr_fnc_modelOf;
         if (!isNil "_m" && {((_m select 0) get "options") isNotEqualTo []}) then {
             ((_groups getOrDefault [(_m select 0) get "key", [_m select 0, []], true]) select 1) pushBack [_i, _cls, _m select 1];
         };

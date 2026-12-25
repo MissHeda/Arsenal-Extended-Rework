@@ -58,6 +58,13 @@ if (axr_enableArsenal) then {[false] call axr_fnc_filterVirtual};
 {
     (_display displayCtrl _x) ctrlAddEventHandler ["LBSelChanged", {axr_ars set ["decorate", true]}];
 } forEach [16, 161, 17, 171];
+{
+    (_display displayCtrl _x) ctrlAddEventHandler ["LBSelChanged", {axr_sortSeen set [0, (axr_sortSeen select 0) + 1]}];
+} forEach [16, 161];
+{
+    (_display displayCtrl _x) ctrlAddEventHandler ["LBSelChanged", {axr_sortSeen set [1, (axr_sortSeen select 1) + 1]}];
+} forEach [17, 171];
+axr_sortSeen = [0, 0];   // the lists were filled before these handlers were there (axr_fnc_sortFix)
 // a click on a row belongs to its list, also when the selection hides a panel and the engine moves the focus at once
 {
     (_display displayCtrl _x) ctrlAddEventHandler ["MouseButtonDown", {

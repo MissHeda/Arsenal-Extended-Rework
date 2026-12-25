@@ -21,8 +21,11 @@ if (_scrolls && {lnbCurSelRow _list >= 0} && {abs ((_pos select 2) - _whole) < 0
 };
 private _w = _whole - ([missionNamespace getVariable ["axr_plusOff", 0.0404], 0] select _scrolls);
 private _client = [_w, _whole - 0.0202] select _scrolls;
-if (abs ((_pos select 2) - _w) > 0.25 * pixelW) then {
+// whole rows (and a pixel, the engine rounds down): on a last row that stood there only in part the engine draws no + and -
+private _h = (floor (((_pos select 3) - pixelH) / _rowH + 0.01)) * _rowH + pixelH;
+if (abs ((_pos select 2) - _w) > 0.25 * pixelW || {(_pos select 3) - _h > 0.25 * pixelH && {_h > _rowH}}) then {
     _pos set [2, _w];
+    if (_h > _rowH) then {_pos set [3, _h]};
     _list ctrlSetPosition _pos;
     _list ctrlCommit 0;
 };

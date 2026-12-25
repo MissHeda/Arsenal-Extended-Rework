@@ -44,6 +44,14 @@ private _fnc_identity = {
         ];
     };
     if (_root == "CfgVehicles") then {_parts append [getNumber (_cfg >> "maximumLoad"), getText (_cfg >> "vehicleClass")]};
+    if (_root == "CfgMagazines") then {
+        // the same rounds, the same weight, the same ammunition: only the magazine's colour differs. Smoke and flares have
+        // an ammunition of their own per colour: there its kind counts
+        private _ammo = getText (_cfg >> "ammo");
+        private _kind = toLowerANSI getText (configFile >> "CfgAmmo" >> _ammo >> "simulation");
+        if (["smoke", "illum"] findIf {_x in _kind} != -1) then {_ammo = _kind};
+        _parts append [getNumber (_cfg >> "count"), getNumber (_cfg >> "mass"), _ammo];
+    };
     toLowerANSI str _parts
 };
 
@@ -159,7 +167,13 @@ private _families = [];
             } forEach (configSourceAddonList _cfg);
             private _name = getText (_cfg >> "displayName");
             _names pushBack _name;
-            _members pushBack [_cls, _token, [_tokens getOrDefault [_token, _token], _baseLabel] select (_token == ""), _name];
+            private _tokenLabel = [_tokens getOrDefault [_token, _token], _baseLabel] select (_token == "");
+            // "1Rnd_Smoke_Grenade_shell" is called "Smoke Round (White)": the colour stands in the name
+            if (_token == "" && {_root == "CfgMagazines"}) then {
+                private _bracket = _name regexFind ["\(([^()]+)\)\s*$"];
+                if (_bracket isNotEqualTo []) then {_tokenLabel = ((_bracket select 0) select 1) select 0};
+            };
+            _members pushBack [_cls, _token, _tokenLabel, _name];
         } forEach _free;
         if (_out) then {continue};
         {_taken set [_x select 0, true]} forEach _free;
@@ -187,7 +201,7 @@ private _families = [];
         forceUnicode -1;
         _families pushBack [_root, _root + "/~" + _key, _label, _members];
     } forEach _found;
-} forEach ["CfgWeapons", "CfgVehicles", "CfgGlasses"];
+} forEach ["CfgWeapons", "CfgVehicles", "CfgGlasses", "CfgMagazines"];
 
 uiNamespace setVariable ["axr_auto", _families];
 private _classes = 0;

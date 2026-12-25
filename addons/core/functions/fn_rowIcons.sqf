@@ -98,5 +98,5 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
 } forEach [
     [13, (_ars getOrDefault ["tab" + str (missionNamespace getVariable ["ace_arsenal_currentLeftPanel", -1]), [""]]) select 0, 0],
     [14, ["", "CfgWeapons"] select (axr_enableRightPanel && {(_right get "mode") == "att"}), 1],
-    [15, ["", "CfgWeapons"] select ((_right get "mode") == "cargo"), 1]
+    [15, ["", _right getOrDefault ["root", "CfgWeapons"]] select ((_right get "mode") == "cargo"), 1]
 ];

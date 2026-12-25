@@ -9,6 +9,7 @@ params [["_display", displayNull, [displayNull]]];
 if (!axr_active) exitWith {};
 private _ars = axr_ars;
 if (isNil {_ars get "display"}) exitWith {};
+axr_sortSeen set [0, 0];   // axr_fnc_sortFix
 
 if (is3DEN && {!isNil "aceax_arsenal_textureOptions"} && {aceax_arsenal_textureOptions isNotEqualTo ""}) then {
     [ace_arsenal_center, aceax_arsenal_textureOptions, false] call aceax_gearinfo_fnc_setTextureOptions;

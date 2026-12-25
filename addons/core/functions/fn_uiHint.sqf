@@ -1,8 +1,9 @@
 /*
- * axr_fnc_uiHint - the mouse entered a value of an option panel. Every tooltip is built the same way (Mia 2026-12-25):
- *   Option: Value
- *   ! Select Option: Value first !      only for a value that cannot be picked, in amber
- *   description of the value, when it says more than the name
+ * axr_fnc_uiHint - the mouse entered a value of an option panel. The tooltip is the name of the value, nothing else. Only
+ * a value that cannot be picked says why, above the name, with a blank line between, in amber (Mia 2026-12-25):
+ *   ! Select Top: Standard first !
+ *
+ *   1/2
  * Computed once per state of the panel (axr_fnc_uiRefresh resets it).
  *   axr_state 0: can be picked as it is   1: blocked   2: can be picked, but changes other options as well
  *   (alwaysSelectable)
@@ -120,30 +121,14 @@ private _fnc_only = {   // "! Only with Camo: Tan, Size: M !"
 };
 
 private _lines = [];
-// a text box has no value of its own
-private _title = if (_value == "") then {
-    if (_kind == 0) then {[_oi] call _fnc_option} else {trim (((_st get "textures") select _oi) select 1)}
+// a text box has no value of its own: the option's name
+private _title = "";
+if (_value == "") then {
+    _title = if (_kind == 0) then {[_oi] call _fnc_option} else {trim (((_st get "textures") select _oi) select 1)};
 } else {
-    if (_kind == 0) then {[[_oi, _value]] call _fnc_pairs} else {
-        private _texture = (_st get "textures") select _oi;
-        private _at = (_texture select 4) findIf {(_x select 0) == _value};
-        private _label = trim (_texture select 1);
-        format ["%1: %2", [_label, _texture select 0] select (_label == ""), if (_at < 0) then {_value} else {[(_texture select 4) select _at] call _fnc_visible}]
-    }
-};
-if (_title != "") then {_lines pushBack _title};
-if (_state == 2) then {
-    // the click is possible: name what else it changes
-    private _cls = ([_rec, _st get "ids", _oi, _value, 2, _st get "allowed"] call axr_fnc_find) select 0;
-    if (_cls != "") then {
-        private _new = ([_rec, _cls] call axr_fnc_tupleOf) select 0;
-        private _differ = [];
-        {
-            if (_forEachIndex != _oi && {_x != (_values param [_forEachIndex, ""])}) then {_differ pushBack [_forEachIndex, _x]};
-        } forEach _new;
-        private _text = _differ call _fnc_pairs;
-        if (_text != "") then {_lines pushBack format [localize "STR_axr_hint_changes", _text]};
-    };
+    private _all = if (_kind == 0) then {(_options select _oi) select 4} else {((_st get "textures") select _oi) select 4};
+    private _at = _all findIf {(_x select 0) == _value};
+    _title = if (_at < 0) then {_value} else {[_all select _at] call _fnc_visible};
 };
 if (_state == 1) then {
     if (_kind == 1) then {
@@ -170,10 +155,9 @@ if (_state == 1) then {
     };
 };
 _button setVariable ["axr_hinted", true];
-// what the description says beyond the name
-private _desc = trim (_button getVariable ["axr_desc", ""]);
-if (_desc != "" && {!(_desc in _title)}) then {_lines pushBack _desc};
 private _colour = [[1, 1, 1, 1], [1, 0.72, 0.2, 1]] select (_state == 1);
 _button ctrlSetTooltipColorText _colour;
 _button ctrlSetTooltipColorBox _colour;
+if (_lines isNotEqualTo []) then {_lines pushBack " "};   // the engine leaves out a line without any character
+_lines pushBack _title;
 _button ctrlSetTooltip (_lines joinString "\n");

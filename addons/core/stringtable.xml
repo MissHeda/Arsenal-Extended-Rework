@@ -26,11 +26,6 @@
             <English>! Not in this Arsenal !</English>
             <German>! Nicht in diesem Arsenal !</German>
         </Key>
-        <Key ID="STR_axr_hint_changes">
-            <Original>Also changes %1</Original>
-            <English>Also changes %1</English>
-            <German>Ändert auch %1</German>
-        </Key>
         <Key ID="STR_axr_hint_first">
             <Original>! Select %1 first !</Original>
             <English>! Select %1 first !</English>
