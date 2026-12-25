@@ -27,7 +27,7 @@ if (_name != "") then {
     _say = localize ("STR_axr_set_" + _name + "_tip");
     // locked by the server or mission, or without effect here
     private _why = (_display getVariable ["axr_whys", createHashMap]) getOrDefault [_name, ""];
-    if (_why != "") then {_say = _say + "\n\n" + localize _why};
+    if (_why != "") then {_say = _say + endl + endl + localize _why};
 };
 _text ctrlSetText _say;
 _text ctrlSetPosition (_places select parseNumber _seen);   // below the pictures, or in their place

@@ -454,6 +454,10 @@ class axr_ui_setLabel: axr_ui_button {
     h = GHS(6.5);
     colorBackgroundActive[] = {0.5, 0.5, 0.5, 0.15};
 };
+// beside a text box or a size: a click does nothing, so it does not light up
+class axr_ui_setLabelText: axr_ui_setLabel {
+    colorBackgroundActive[] = {0, 0, 0, 0};
+};
 class axr_ui_setClose: axr_ui_button {
     shadow = 0;
     h = GHS(7);

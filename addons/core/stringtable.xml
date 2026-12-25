@@ -182,9 +182,9 @@
             <German>Blacklist: nie gruppieren</German>
         </Key>
         <Key ID="STR_axr_set_axr_blacklistGroup_tip">
-            <Original>Matching classes always keep their own list row and get no option panel, even when a mod ships Arsenal Extended data for them. Same wildcards.</Original>
-            <English>Matching classes always keep their own list row and get no option panel, even when a mod ships Arsenal Extended data for them. Same wildcards.</English>
-            <German>Passende Klassen behalten immer ihre eigene Zeile und bekommen kein Options-Panel, auch wenn ein Mod Arsenal-Extended-Daten dafür mitbringt. Gleiche Platzhalter.</German>
+            <Original>Matching classes always keep their own list row and get no option panel, even when a mod ships Arsenal Extended data for them. * and ? are wildcards here too.</Original>
+            <English>Matching classes always keep their own list row and get no option panel, even when a mod ships Arsenal Extended data for them. * and ? are wildcards here too.</English>
+            <German>Passende Klassen behalten immer ihre eigene Zeile und bekommen kein Options-Panel, auch wenn ein Mod Arsenal-Extended-Daten dafür mitbringt. * und ? sind auch hier Platzhalter.</German>
         </Key>
         <Key ID="STR_axr_set_axr_debug">
             <Original>Write timings to the RPT</Original>

@@ -80,12 +80,23 @@ _display setVariable ["axr_previewCtrls", [_boxTitle, _pictures, _words, _boxTex
 private _fnc_hover = {
     params ["_ctrl", "_name"];
     _ctrl setVariable ["axr_hover", _name];
-    _ctrl ctrlAddEventHandler ["MouseEnter", {params ["_c"]; [ctrlParent _c, _c getVariable "axr_hover"] call axr_fnc_setPreview}];
+    _ctrl ctrlAddEventHandler ["MouseEnter", {
+        params ["_c"];
+        private _display = ctrlParent _c;
+        _display setVariable ["axr_hoverCtrl", _c];
+        [_display, _c getVariable "axr_hover"] call axr_fnc_setPreview;
+    }];
     _ctrl ctrlAddEventHandler ["MouseExit", {
         params ["_c"];
         private _display = ctrlParent _c;
-        // not when the mouse went on to another setting at once
-        if ((_display getVariable ["axr_preview", ""]) == (_c getVariable "axr_hover")) then {[_display, ""] call axr_fnc_setPreview};
+        if ((_display getVariable ["axr_hoverCtrl", controlNull]) isNotEqualTo _c) exitWith {};   // already on another one
+        _display setVariable ["axr_hoverCtrl", controlNull];
+        // between two rows are a few pixels: the box stays until the mouse is really gone
+        _display spawn {
+            disableSerialization;
+            uiSleep 0.2;
+            if (!isNull _this && {isNull (_this getVariable ["axr_hoverCtrl", controlNull])}) then {[_this, ""] call axr_fnc_setPreview};
+        };
     }];
 };
 _w = _w - _wBox - 4;   // the settings' part from here on
@@ -110,7 +121,7 @@ private _y = 1;
         private _check = controlNull;
         private _edit = controlNull;
         private _label = [
-            "axr_ui_setLabel",
+            ["axr_ui_setLabel", "axr_ui_setLabelText"] select (_isText || {_max > 0}),
             [([10, 2] select _isText) * _gw, _y * _gh, _w - ([16, 8] select _isText), 6.5],
             _group
         ] call _fnc_ctrl;
@@ -175,7 +186,7 @@ private _y = 1;
 } forEach _plan;
 _display setVariable ["axr_rows", _rows];
 
-private _note = ["axr_ui_setNote", [_x0 + 2 * _gw, _y0 + (_h - 17.5) * _gh, _w - 34, 16]] call _fnc_ctrl;
+private _note = ["axr_ui_setNote", [_x0 + 2 * _gw, _y0 + (_h - 17.5) * _gh, _w - 4, 16]] call _fnc_ctrl;
 _display setVariable ["axr_note", _note];
 private _close = ["axr_ui_setClose", [_x0 + (_wAll - 30) * _gw, _y0 + (_h - 9) * _gh, 28, 7]] call _fnc_ctrl;
 _close ctrlSetText localize "STR_axr_set_close";
