@@ -4,8 +4,8 @@
  *    without a row of its own takes over the row of its model first, as in axr_fnc_uiPick. What is worn already stays
  *    untouched, an attachment in a hidden switch state (CBA accessory switching) too.
  *  - contents of a uniform, vest or backpack: ACE's + and - button, one piece, five from an amount of 5 on. "Greyed"
- *    and "amount" of the entries axr_fnc_catRead returned last are brought up to date. A variant without a row gets one:
- *    read the entries again then.
+ *    and "amount" of its entry in the array axr_fnc_catRead returned last are brought up to date at once, "greyed" of the
+ *    others by axr_fnc_catGrey in the next frame. A variant without a row gets one: read the entries again then.
  * Arguments: 0: side <STRING> "left" / "right"  1: class <STRING> ("" = take off)  2: amount <NUMBER> (contents only)
  * Return: whether it is on / the amount changed <BOOL>
  */
@@ -78,6 +78,14 @@ if (_table) exitWith {
         default {backpackContainer _unit};
     };
     if (_add && {!(_container canAdd _class)}) exitWith {false};
+    private _fnc_load = {
+        switch (_left) do {
+            case 2010: {loadUniform _unit};
+            case 2012: {loadVest _unit};
+            default {loadBackpack _unit};
+        }
+    };
+    private _load = call _fnc_load;
     if (!_exact) then {
         // a row with an amount keeps its class, the variant gets one of its own
         if (parseNumber (_list lnbText [_row, 2]) > 0) then {
@@ -99,15 +107,19 @@ if (_table) exitWith {
 
     private _data = _ars get "catDataright";
     if (!isNil "_data") then {
-        private _state = createHashMap;
-        for "_i" from 0 to ((lnbSize _list) select 0) - 1 do {
-            _state set [_list lnbData [_i, 0], [((_list lnbColor [_i, 1]) param [3, 1]) < 0.5, parseNumber (_list lnbText [_i, 2])]];
+        private _places = _data get "places";   // class -> index
+        if (isNil "_places") then {
+            _places = createHashMap;
+            {_places set [_x select 0, _forEachIndex]} forEach (_data get "entries");
+            _data set ["places", _places];
         };
-        {
-            (_state getOrDefault [_x select 0, []]) params [["_grey", _x select 8], ["_have", _x select 9]];
-            _x set [8, _grey];
-            _x set [9, _have];
-        } forEach (_data get "entries");
+        private _at = _places getOrDefault [_class, -1];
+        if (_at >= 0) then {
+            private _entry = (_data get "entries") select _at;
+            _entry set [8, !(_container canAdd _class)];
+            _entry set [9, parseNumber (_list lnbText [_row, 2])];
+        };
+        if ((call _fnc_load) != _load) then {_data set ["grey", true]};
     };
     private _after = call _fnc_count;
     [_after < _before, _after > _before] select _add
@@ -147,7 +159,13 @@ if (_isRight) exitWith {
 };
 
 // ----- left list -----
-if ((["left", true] call axr_fnc_catCurrent) == _class) exitWith {true};
+// weapons and binoculars: ACE's note as it is. axr_fnc_catCurrent gives the base class there, a variant would never match
+private _fnc_on = {
+    if (_left in [2002, 2004, 2006, 2020]) then {
+        ace_arsenal_currentItems param [ace_arsenal_idxMap getOrDefault [_left, -1], ""]
+    } else {["left", true] call axr_fnc_catCurrent}
+};
+if ((call _fnc_on) == _class) exitWith {true};
 if (!_exact) then {
     private _previous = _list lbData _row;
     private _tab = _ars get ("tab" + str _left);
@@ -157,6 +175,6 @@ if (!_exact) then {
     call _fnc_rewrite;
 };
 if (lbCurSel _list != _row) then {_list lbSetCurSel _row};
-if ((["left", true] call axr_fnc_catCurrent) != _class) then {[_list, _row] call ace_arsenal_fnc_onSelChangedLeft};
+if ((call _fnc_on) != _class) then {[_list, _row] call ace_arsenal_fnc_onSelChangedLeft};
 if (!_exact) then {"left" call _fnc_variant};
-(["left", true] call axr_fnc_catCurrent) == _class
+(call _fnc_on) == _class

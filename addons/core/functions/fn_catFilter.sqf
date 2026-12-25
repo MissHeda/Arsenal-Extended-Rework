@@ -6,9 +6,11 @@
  * "Ascending" is what ACE's field calls so: Z to A. The order stays while amounts change, until the next catRead.
  * Arguments: 0: entries <ARRAY>  1: mod key <STRING> ("" = all)  2: search text <STRING>  3: only with options <BOOL>
  *            4: sort id <STRING> (axr_fnc_catSorts; unknown or "": order of the list)  5: ascending <BOOL>
+ *            6: read the names of all variants now <BOOL> (default true). false: search what is read so far
  * Return: indices into the entries <ARRAY>
  */
-params [["_entries", [], [[]]], ["_mod", "", [""]], ["_text", "", [""]], ["_onlyOptions", false, [false]], ["_sortName", "", [""]], ["_ascending", false, [false]]];
+params [["_entries", [], [[]]], ["_mod", "", [""]], ["_text", "", [""]], ["_onlyOptions", false, [false]], ["_sortName", "", [""]], ["_ascending", false, [false]],
+    ["_wait", true, [false]]];
 if (_entries isEqualTo []) exitWith {[]};
 private _ars = axr_ars;
 private _side = ["left", "right"] findIf {
@@ -89,56 +91,14 @@ private _texts = _data get "texts";
 if (isNil "_texts") then {
     _texts = _entries apply {toLower ((_x select 1) + _line + (_x select 0) + _line + (_x select 4))};
     _data set ["texts", _texts];
-    // names of the variants: only looked up for an entry whose own text does not match (0 = not yet)
-    _data set ["variants", _entries apply {["", 0] select (_side >= 0 && {_x select 5})}];
+    // names of the variants: axr_fnc_catNames fills them in, "next" is the first entry it has not looked at
+    _data set ["variants", _entries apply {""}];
+    if (_side >= 0) then {_data set ["next", 0]};
 };
+if (_wait && {_side >= 0}) then {[["left", "right"] select _side] call axr_fnc_catNames};
 private _variants = _data get "variants";
-private _fnc_variants = {
-    private _root = _data get "optRoot";
-    private _m = [_root, (_entries select _this) select 0, false] call axr_fnc_modelOf;
-    if (isNil "_m") exitWith {""};
-    private _rec = _m select 0;
-    private _fnc_text = {
-        private _names = uiNamespace getVariable "axr_nameCache";   // shared with axr_fnc_searchVariants
-        if (isNil "_names") then {
-            _names = createHashMap;
-            uiNamespace setVariable ["axr_nameCache", _names];
-        };
-        private _parts = createHashMap;   // many variants share a name
-        {
-            private _cls = _x;
-            _parts set [_cls, true];
-            _parts set [_names getOrDefaultCall [_root + _cls, {getText (configFile >> _root >> _cls >> "displayName")}, true], true];
-        } forEach _this;
-        toLower ((keys _parts) joinString _line)
-    };
-    if (_side == 1) exitWith {
-        ((((_ars get "right") getOrDefault ["attAllowed", axr_emptyMap]) getOrDefault [_rec get "key", [0, []]]) select 1) call _fnc_text
-    };
-    private _tab = _ars get ("tab" + str (_data get "panel"));
-    if (isNil "_tab") exitWith {""};
-    private _source = _tab select 2;
-    private _classes = {(values (_rec get "byTuple")) select {_x in _source}};
-    if !(_tab select 7) exitWith {(call _classes) call _fnc_text};
-    // a full Arsenal always holds the same variants: kept for the game
-    private _kept = uiNamespace getVariable "axr_catVariants";
-    if (isNil "_kept") then {
-        _kept = createHashMap;
-        uiNamespace setVariable ["axr_catVariants", _kept];
-    };
-    _kept getOrDefaultCall [format ["%1|%2", _rec get "key", axr_cacheStamp], {(call _classes) call _fnc_text}, true]
-};
 {
     private _word = _x;
-    _hits = _hits select {
-        _word in (_texts select _x) || {
-            private _more = _variants select _x;
-            if (_more isEqualTo 0) then {
-                _more = _x call _fnc_variants;
-                _variants set [_x, _more];
-            };
-            _word in _more
-        }
-    };
+    _hits = _hits select {_word in (_texts select _x) || {_word in (_variants select _x)}};
 } forEach _words;
 _hits

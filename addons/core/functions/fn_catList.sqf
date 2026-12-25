@@ -6,11 +6,24 @@ params [["_where", "top", [""]]];
 private _cat = axr_cat;
 if (count _cat == 0) exitWith {};
 private _entries = _cat get "entries";
-private _shown = [_entries, _cat get "mod", _cat get "text", _cat get "onlyOptions", _cat get "sort", _cat get "up"] call axr_fnc_catFilter;
+private _shown = [_entries, _cat get "mod", _cat get "text", _cat get "onlyOptions", _cat get "sort", _cat get "up", false] call axr_fnc_catFilter;
 _cat set ["shown", _shown];
+// a search shows what it finds at once; axr_fnc_catTick reads the names of the variants and calls this again
+private _data = axr_ars get ("catData" + (_cat get "side"));
+_cat set ["reading", trim (_cat get "text") != "" && {!isNil "_data"} && {(_data get "entries") isEqualRef _entries} && {!([_cat get "side", 0] call axr_fnc_catNames)}];
+// a tile that was turned into a variant with a tile of its own turns back when that one is shown again
+private _own = _cat get "own";
+{
+    private _cls = (_own get _x) select 0;
+    private _at = _entries findIf {(_x select 0) == _cls};
+    if (_at in _shown) then {
+        _own deleteAt _x;
+        if ((_cat get "mark") == _x) then {_cat set ["mark", _at]};
+    };
+} forEach keys _own;
 private _count = {((_entries select _x) select 0) != ""} count _shown;   // "Empty" is no item
 (_cat get "count") ctrlSetText format [localize (["STR_axr_cat_items", "STR_axr_cat_item"] select (_count == 1)), _count];
-(_cat get "none") ctrlShow (_shown isEqualTo []);
+(_cat get "none") ctrlShow (_shown isEqualTo [] && {!(_cat get "reading")});
 
 private _rowH = _cat get "rowH";
 private _viewH = _cat get "viewH";

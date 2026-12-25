@@ -102,6 +102,8 @@ class CfgFunctions {
             class catTake {};
             class catRow {};
             class catSearch {};
+            class catNames {};
+            class catGrey {};
             // loadout screen
             class loOpen {};
             class loClose {};

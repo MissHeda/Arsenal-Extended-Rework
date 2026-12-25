@@ -12,6 +12,15 @@ if (count _cat == 0) exitWith {
     if (!isNil "_side" && {_free}) then {
         _ars deleteAt "catBack";
         [_side, true] call axr_fnc_catSearch;
+        // the arrow keys go to the list the catalogue belongs to (axr_fnc_focus let go of it). "listAt": the click that
+        // closed the window is not one of the player into the Arsenal
+        private _cargo = (missionNamespace getVariable ["ace_arsenal_currentLeftPanel", -1]) in [2010, 2012, 2014];
+        private _list = _parent displayCtrl (if (_side == "left") then {13} else {[14, 15] select _cargo});
+        if (ctrlShown _list) then {
+            _ars set ["keyList", _list];
+            _ars set ["listAt", diag_tickTime];
+            ctrlSetFocus _list;
+        };
     };
 };
 private _display = _cat get "display";
@@ -21,7 +30,7 @@ if (isNull _display) exitWith {[] call axr_fnc_catClosed};
 private _n = [1, 2] select ((_cat get "side") == "right");
 if (!_free || {(_panels select [0, _n]) isNotEqualTo ((_cat get "panels") select [0, _n])}) exitWith {[] call axr_fnc_catClose};
 
-// search: 0.25 s after the last change. The first one reads the names of all variants, not at every letter
+// search: 0.25 s after the last change
 private _text = ctrlText (_cat get "edit");
 private _hint = _cat get "hint";
 if (ctrlShown _hint isNotEqualTo (_text == "")) then {_hint ctrlShow (_text == "")};
@@ -32,6 +41,14 @@ if (_text isNotEqualTo (_cat get "typed")) then {
 if (_text isNotEqualTo (_cat get "text") && {diag_tickTime - (_cat get "typedAt") >= 0.25}) then {
     _cat set ["text", _text];
     ["top"] call axr_fnc_catList;
+};
+// names of the variants for it: 5 ms per frame, then the tiles they add
+if (_cat get "reading" && {[_cat get "side", 0.005] call axr_fnc_catNames}) then {["keep"] call axr_fnc_catList};
+
+// contents: what no longer fits after a + or fits again after a -
+if (_cat get "cargo" && {call axr_fnc_catGrey}) then {
+    [true] call axr_fnc_catDraw;
+    [] call axr_fnc_catDetail;
 };
 
 // a sort field keeps the keyboard after a pick, the arrow keys belong to the tiles

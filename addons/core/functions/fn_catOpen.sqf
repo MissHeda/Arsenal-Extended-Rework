@@ -48,7 +48,7 @@ private _fnc_ctrl = {
 
 private _cat = createHashMapFromArray [
     ["display", _display], ["side", _side], ["cargo", _cargo], ["panels", [_leftPanel, _rightPanel]],
-    ["entries", _entries], ["shown", []], ["mod", ""], ["text", ""], ["typed", ""], ["typedAt", 0], ["onlyOptions", false],
+    ["entries", _entries], ["shown", []], ["mod", ""], ["text", ""], ["typed", ""], ["typedAt", 0], ["reading", false], ["onlyOptions", false],
     ["sort", ""], ["up", false], ["mark", -1], ["cls", ""], ["own", createHashMap], ["scroll", 0], ["target", 0], ["max", 0],
     ["drag", []], ["click", [-1, -1]], ["takenAt", -1], ["shift", false], ["focus", -1], ["wheelFrame", -1], ["wraps", createHashMap]
 ];
