@@ -83,6 +83,7 @@ sleep 0.8;
 private _short = ["short list"] call _fnc_where;
 "91_cg_short" call axrtest_shot;
 [(_long select 2) && {!(_short select 2)}, "one list scrolls, the other does not", str [_long, _short]] call axrtest_check;
+format ["cargo plusOff %1 res %2 pixelW %3 grid %4 safeZoneW %5 list %6", missionNamespace getVariable ["axr_plusOff", -1], getResolution select [0, 2], pixelW, pixelGridNoUIScale, safeZoneW, ctrlPosition _t] call axrtest_log;
 [abs (((_long select 1) select 0) - ((_short select 1) select 0)) < pixelW && {abs (((_long select 0) select 0) - ((_short select 0) select 0)) < pixelW}, "+ and - stay where they are when the scroll bar comes", str [_long, _short]] call axrtest_check;
 "" call _fnc_search;
 isNil {[_d, _d displayCtrl 38] call ace_arsenal_fnc_fillRightPanel};

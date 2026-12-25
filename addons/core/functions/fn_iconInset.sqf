@@ -12,8 +12,9 @@ private _sq = (round (0.13 * _rowH / pixelH)) max 2;
 private _gap = (round (1.25 * _sq)) max 3;
 private _margin = floor (0.0078 / pixelW + 0.01);   // before a picture, by the engine
 if (_idc == 15) exitWith {
-    private _list = (axr_ars getOrDefault ["display", displayNull]) displayCtrl 15;
-    private _room = _margin + ((lnbGetColumnsPosition _list) param [0, 0]) * ((ctrlPosition _list) select 2) / pixelW;
+    // the first column, as axr_fnc_tableFit places it
+    private _orig = (axr_ars getOrDefault ["right", createHashMap]) getOrDefault ["orig15", [0, 0, 0, 0]];
+    private _room = _margin + 0.07 * ((_orig select 2) - 0.0202) / pixelW;
     [0, _sq, round ((_room - _sq) / 2), round ((_room - _sq) / 2)]
 };
 [((2 * _gap + _sq - _margin) max 0) * pixelW, _sq, _gap, _gap]

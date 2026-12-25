@@ -11,14 +11,23 @@ private _pos = ctrlPosition _list;
 private _rowH = ([15] call axr_fnc_listMetrics) select 2;
 if (_rowH <= 0) exitWith {};
 private _whole = _orig select 2;
-private _w = _whole - ([0.0217, 0] select ((([_list] call axr_fnc_listView) select 4) > 0));
+private _scrolls = (([_list] call axr_fnc_listView) select 4) > 0;
+// measured 2026-12-25: with a scroll bar (0.0202) the columns end in front of it, the + button another 0.0202 before
+// that. The distance of the + is read from the engine as soon as it shows one next to a scroll bar
+if (_scrolls && {lnbCurSelRow _list >= 0} && {abs ((_pos select 2) - _whole) < 0.25 * pixelW}) then {
+    (ctrlPosition (ctrlParent _list displayCtrl 102)) params ["_px", "", "_pw"];
+    private _off = (_pos select 0) + _whole - _px - _pw;
+    if (_off > 0.02 && {_off < 0.07}) then {axr_plusOff = _off};
+};
+private _w = _whole - ([missionNamespace getVariable ["axr_plusOff", 0.0404], 0] select _scrolls);
+private _client = [_w, _whole - 0.0202] select _scrolls;
 if (abs ((_pos select 2) - _w) > 0.25 * pixelW) then {
     _pos set [2, _w];
     _list ctrlSetPosition _pos;
     _list ctrlCommit 0;
 };
-// ACE's columns are 0.07, 0.15 and 0.75 of the whole width; the engine leaves 0.0078 before picture and name
-private _first = 0.07 * _whole;
-private _columns = [_first, (0.15 * _whole) max (_first + _rowH / pixelH * pixelW + 0.003), 0.75 * _whole] apply {_x / _w};
+// ACE's columns are 0.07, 0.15 and 0.75 of the width without the scroll bar
+private _first = 0.07 * (_whole - 0.0202);
+private _columns = [_first, _first + _rowH / pixelH * pixelW + 0.003, 0.75 * (_whole - 0.0202)] apply {_x / _client};
 private _now = lnbGetColumnsPosition _list;
 if (count _now != 3 || {_columns findIf {abs (_x - (_now select _forEachIndex)) > 0.0005} != -1}) then {_list lnbSetColumnsPos _columns};
