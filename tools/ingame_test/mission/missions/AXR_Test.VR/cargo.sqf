@@ -70,18 +70,23 @@ private _fnc_search = {
     [_d, _sb, false] call ace_arsenal_fnc_handleSearchbar;
     sleep 0.6;
 };
-_t lnbSetCurSelRow (["ACE_EarPlugs"] call _fnc_row);
+// all magazines: more rows than fit
+isNil {[_d, _d displayCtrl 32] call ace_arsenal_fnc_fillRightPanel};
+sleep 1;
+_t lnbSetCurSelRow 3;
 sleep 0.8;
 private _long = ["long list"] call _fnc_where;
 "90_cg_long" call axrtest_shot;
-"plug" call _fnc_search;
-_t lnbSetCurSelRow (["ACE_EarPlugs"] call _fnc_row);
+(_t lnbText [3, 1]) call _fnc_search;
+_t lnbSetCurSelRow 0;
 sleep 0.8;
 private _short = ["short list"] call _fnc_where;
 "91_cg_short" call axrtest_shot;
 [(_long select 2) && {!(_short select 2)}, "one list scrolls, the other does not", str [_long, _short]] call axrtest_check;
 [abs (((_long select 1) select 0) - ((_short select 1) select 0)) < pixelW && {abs (((_long select 0) select 0) - ((_short select 0) select 0)) < pixelW}, "+ and - stay where they are when the scroll bar comes", str [_long, _short]] call axrtest_check;
 "" call _fnc_search;
+isNil {[_d, _d displayCtrl 38] call ace_arsenal_fnc_fillRightPanel};
+sleep 1;
 
 // ----- space: bottom line, tooltip of a row, stats page -----
 private _words = axr_ars getOrDefault ["loadWords", []];
