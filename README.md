@@ -48,7 +48,7 @@ mod), multiplayer, other ACEX data mods. See the test list below.
 The same settings are behind the gear button at the end of the left search bar. A change there acts in the open Arsenal
 at once and is handed to CBA (and stored in the profile) when the window or the Arsenal closes; what the server, the
 mission or `userconfig` dictates is shown locked with the reason. The box "Preview" on the right explains the setting under
-the mouse, for most with two pictures from the game (off and on, picture size: 90 % and 150 %); there are no tooltips.
+the mouse, for most with two pictures from the game (off and on, picture size: 90 % and 150 %); it replaces the tooltips of this window.
 Auto-detection and the two blacklists stand last, under a heading of their own.
 
 Every feature has a switch: option panel, right panel, container groups, mod checklist,
