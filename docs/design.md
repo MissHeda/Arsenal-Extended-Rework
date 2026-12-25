@@ -396,3 +396,6 @@ root info for a missing class, picture file missing (checked lazily, when a butt
   `fn_sortName` is the key: small letters, whole numbers filled up to six digits, digits after a point as they are.
 - `CfgMagazines` families (`fn_autoBuild`): rounds, mass, ammunition, tracers, last tracers and speed must be equal; for smoke and
   flares the kind of ammunition and its burning time instead of the class.
+
+## Catalogue (v12)
+Window over the Arsenal with the open category as tiles; both sides have a button for it below the sort fields: docs/catalog.md.
