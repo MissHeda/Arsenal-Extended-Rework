@@ -37,7 +37,7 @@ mod), multiplayer, other ACEX data mods. See the test list below.
 - Picture size from 70 to 200 % (default 120) for rows and values; "remember the last sorting" (off: always alphabetical first).
 - The Arsenal keeps its camera when another mod's picture-in-picture scope takes it (first person after TRY and back).
 - Items with options can have three small squares left of their picture, also in uniforms, vests and backpacks (setting, on by
-  default). A model name a mod gave its own items stands in grey at the end of the row (setting, on by default). The search finds grouped variants.
+  default). The name a mod gave a group of variants stands in grey at the end of the row (setting "Group name on the right", on by default). The search finds grouped variants.
 - Loadout screen with categories of your own on the left and the loadouts on the right (setting "Loadout screen with categories"): new, rename, delete, a
   category field per loadout, search at the top. ACE's saved loadouts are not changed.
 - The option panel behaves like Arsenal Extended's. Under the hood: deterministic weak match (closest variant).
@@ -47,7 +47,9 @@ mod), multiplayer, other ACEX data mods. See the test list below.
 
 The same settings are behind the gear button at the end of the left search bar. A change there acts in the open Arsenal
 at once and is handed to CBA (and stored in the profile) when the window or the Arsenal closes; what the server, the
-mission or `userconfig` dictates is shown locked with the reason.
+mission or `userconfig` dictates is shown locked with the reason. The box "Preview" on the right explains the setting under
+the mouse, for most with two pictures from the game (off and on, picture size: 90 % and 150 %); it replaces the tooltips of this window.
+Auto-detection and the two blacklists stand last, under a heading of their own.
 
 Every feature has a switch: option panel, right panel, container groups, mod checklist,
 loadout screen, auto-detection, in-game menu, debug timings. Two blacklists take class names with wildcards
@@ -136,7 +138,8 @@ Core is never loaded: this mod stands in for it.
 
 12. **Gear button.** At the end of the left search bar: the window opens in the middle (the game does not draw the Arsenal
     behind a window of its own; the lists show each change when the window closes); after
-    closing the window the same value stands in CBA's settings and survives a restart. Esc closes only the window.
+    closing the window the same value stands in CBA's settings and survives a restart. Esc closes only the window. The mouse
+    on a setting shows its text in the box on the right, with two pictures where there are any.
 13. **Greyed values.** Mouse over a striped value: the amber tooltip says what to select first, then a blank line and the name.
     Pressing exactly that makes the value available.
 14. **Broad pattern.** With BWSK Gear, type `*` into "never group" and press Enter: an orange note, nothing changes;
