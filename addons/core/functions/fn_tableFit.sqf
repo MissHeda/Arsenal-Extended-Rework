@@ -28,6 +28,10 @@ if (abs ((_pos select 2) - _w) > 0.25 * pixelW) then {
 };
 // ACE's columns are 0.07, 0.15 and 0.75 of the width without the scroll bar
 private _first = 0.07 * (_whole - 0.0202);
-private _columns = [_first, _first + _rowH / pixelH * pixelW + 0.003, 0.75 * (_whole - 0.0202)] apply {_x / _client};
+private _row = _rowH / pixelH * pixelW;
+// three digits have room before the + button (as wide as a row is high), on small screens too
+private _digits = "000" getTextWidth [([15] call axr_fnc_listMetrics) select 0, ctrlFontHeight _list];
+private _third = (0.75 * (_whole - 0.0202)) min (_whole - (missionNamespace getVariable ["axr_plusOff", 0.0404]) - _row - _digits - 0.0078);
+private _columns = [_first, _first + _row + 0.003, _third] apply {_x / _client};
 private _now = lnbGetColumnsPosition _list;
 if (count _now != 3 || {_columns findIf {abs (_x - (_now select _forEachIndex)) > 0.0005} != -1}) then {_list lnbSetColumnsPos _columns};

@@ -82,6 +82,8 @@ _t lnbSetCurSelRow 0;
 sleep 0.8;
 private _short = ["short list"] call _fnc_where;
 "91_cg_short" call axrtest_shot;
+private _amountEnd = ((ctrlPosition _t) select 0) + ((lnbGetColumnsPosition _t) select 2) * ((ctrlPosition _t) select 2) + 0.0078 + ("000" getTextWidth [([15] call axr_fnc_listMetrics) select 0, ctrlFontHeight _t]);
+[_amountEnd <= ((_short select 1) select 0) + 1.5 * pixelW, "three digits fit before the + button", str [_amountEnd, _short select 1]] call axrtest_check;
 [(_long select 2) && {!(_short select 2)}, "one list scrolls, the other does not", str [_long, _short]] call axrtest_check;
 format ["cargo plusOff %1 res %2 pixelW %3 grid %4 safeZoneW %5 list %6", missionNamespace getVariable ["axr_plusOff", -1], getResolution select [0, 2], pixelW, pixelGridNoUIScale, safeZoneW, ctrlPosition _t] call axrtest_log;
 [abs (((_long select 1) select 0) - ((_short select 1) select 0)) < pixelW && {abs (((_long select 0) select 0) - ((_short select 0) select 0)) < pixelW}, "+ and - stay where they are when the scroll bar comes", str [_long, _short]] call axrtest_check;
