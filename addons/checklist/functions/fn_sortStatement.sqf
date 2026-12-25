@@ -10,7 +10,7 @@ private _side = 0;
 if (!isNil "_sortName" && {_sortName isEqualType ""} && {count _sortName > 3}) then {
     _side = parseNumber ((_sortName select [count _sortName - 3, 1]) == "R");
 };
-private _natural = [_cfg] call axr_fnc_sortName;   // then by name, numbers by their size
+private _natural = ([_cfg] call axr_fnc_sortName) + toString [1];   // then by name, numbers by their size
 if !((missionNamespace getVariable ["axr_cl_grouped", [true, true]]) param [_side, true]) exitWith {_natural};
 ([_cfg] call axr_cl_fnc_configMod) params ["_key", "_name"];
 if (_key == "#vanilla") exitWith {toString [1] + _natural};

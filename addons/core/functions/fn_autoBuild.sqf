@@ -174,7 +174,11 @@ private _families = [];
             // "1Rnd_Smoke_Grenade_shell" is called "Smoke Round (White)": the colour stands in the name
             if (_token == "" && {_root == "CfgMagazines"}) then {
                 private _bracket = _name regexFind ["\(([^()]+)\)\s*$"];
-                if (_bracket isNotEqualTo []) then {_tokenLabel = ((_bracket select 0) select 1) select 0};
+                if (_bracket isNotEqualTo []) then {
+                    // only a colour: "PMAG (NAS3)" names the round
+                    private _word = ((_bracket select 0) select 1) select 0;
+                    if ((toLower _word) in _tokens || {(values _tokens) findIf {_x == _word} != -1}) then {_tokenLabel = _word};
+                };
             };
             _members pushBack [_cls, _token, _tokenLabel, _name];
         } forEach _free;

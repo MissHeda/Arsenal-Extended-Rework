@@ -8,7 +8,7 @@ private _new = false;
     {
         {
             if (((_x param [0, ""]) select [0, 18]) == "ACE_alphabetically" && {!("axr_fnc_sortName" in str (_x select 2))}) then {
-                _x set [2, {[_this select 0] call axr_fnc_sortName}];
+                _x set [2, {([_this select 0] call axr_fnc_sortName) + toString [1]}];   // ACE puts the name right behind it: "Mag" before "Mag (Tracer)"
                 _new = true;
             };
         } forEach _x;
