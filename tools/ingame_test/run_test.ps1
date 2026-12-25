@@ -46,10 +46,10 @@ $prof = Join-Path $S 'arma_profile'
 $shots = Join-Path $S 'shots'
 $log = Join-Path $S 'log.txt'
 $timing = Join-Path $S 'timing.txt'
-# another test of this rig would share profile, RPT and pictures: never two. Someone else's Arma (Mia allowed
+# another test of this checkout would share profile, RPT and pictures: never two (another worktree has its own). Someone else's Arma (Mia allowed
 # background tests next to hers on 2026-12-19): the run starts, never takes the focus and sends no input (GoFront)
 $running = @(Get-CimInstance Win32_Process -Filter "Name='arma3_x64.exe' OR Name='arma3.exe' OR Name='arma3battleye.exe'")
-$mine = @($running | Where-Object { $_.CommandLine -match '-name=axrtest' })
+$mine = @($running | Where-Object { $_.CommandLine -and $_.CommandLine.Contains("-profiles=$prof") })
 if ($mine.Count -gt 0) { throw "A test Arma of this rig is already running (PID $($mine.ProcessId -join ', ')): not starting a second one" }
 if ($running.Count -gt 0) { "note: another Arma runs (PID $($running.ProcessId -join ', ')): background only, no focus, no input" }
 New-Item -ItemType Directory -Force $prof, $shots, (Join-Path $S 'mod\addons') | Out-Null
