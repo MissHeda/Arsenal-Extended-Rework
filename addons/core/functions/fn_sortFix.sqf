@@ -1,17 +1,18 @@
 /*
- * axr_fnc_sortFix - every list is sorted after it was filled.
- * ACE sorts from the "selection changed" event of its two sort fields, which it selects again after every fill, and it
- * skips the first of the two calls. The game raises that event only when the selected line is another one than before:
- * after the first fill nothing changed, so nothing was sorted (measured 2026-12-25, Mia: "werden gar nicht sortiert").
- * axr_sortSeen counts the events of a side since its last fill (axr_fnc_leftFilled, axr_fnc_rightFilled set it to 0,
- * axr_fnc_arsenalOpened adds the handlers); fewer than two: ACE did not sort. Called every frame by axr_fnc_tick.
+ * axr_fnc_sortFix - every list is sorted after it was filled and after another sorting was chosen.
+ * ACE sorts from the config event onLBSelChanged of its two sort fields. That did not happen in the Arsenal: the events of
+ * handlers added by script came, ACE's flag "skip the first call" stayed set after every fill and the rows stood in the
+ * order of the config (measured 2026-12-25, Mia: "werden gar nicht sortiert"). So the sorting is done here, once, in the
+ * next frame; sorting a sorted list changes nothing.
+ * axr_sortDirty [left, right] is set by axr_fnc_leftFilled, axr_fnc_rightFilled and the handlers in axr_fnc_arsenalOpened.
+ * Called every frame by axr_fnc_tick.
  */
-if (axr_sortSeen findIf {_x < 2} < 0) exitWith {};
+if !(true in axr_sortDirty) exitWith {};
 private _display = axr_ars getOrDefault ["display", displayNull];
-private _seen = axr_sortSeen;
-axr_sortSeen = [2, 2];   // first: sorting the left list selects its row again, and that fills the right list again
+private _dirty = axr_sortDirty;
+axr_sortDirty = [false, false];   // first: sorting the left list selects its row again, and that fills the right list again
 {
-    if (_seen select _forEachIndex >= 2) then {continue};
+    if !(_dirty select _forEachIndex) then {continue};
     private _panel = missionNamespace getVariable [["ace_arsenal_currentLeftPanel", "ace_arsenal_currentRightPanel"] select _forEachIndex, -1];
     if !(_panel isEqualType 0 && {_panel > 0}) then {continue};
     private _combo = _display displayCtrl _x;

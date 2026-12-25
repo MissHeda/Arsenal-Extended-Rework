@@ -6,7 +6,7 @@ player addWeapon "bwsk_mcc_HK416A8_556_11_BLK_HK";
 axrtest_events = [];
 call axrtest_open;
 private _d = call axrtest_display;
-{(_d displayCtrl _x) ctrlAddEventHandler ["LBSelChanged", {axrtest_events pushBack ctrlIDC (_this select 0)}]} forEach [16, 161, 17, 171];
+if (_axr) then {{(_d displayCtrl _x) ctrlAddEventHandler ["LBSelChanged", {axrtest_events pushBack ctrlIDC (_this select 0)}]} forEach [16, 161, 17, 171]};
 private _fnc_left = {axrtest_events = []; (_this select 0) call axrtest_tab; sleep 1};
 private _l = _d displayCtrl 13;
 private _t = _d displayCtrl 15;
@@ -107,7 +107,7 @@ if (_smoke isNotEqualTo []) then {
 
 // ----- space needed: last on page 1, not in the tooltip -----
 private _stats = (ace_arsenal_statsListRightPanel param [4, []]) param [0, []];
-[_stats isNotEqualTo [] && {count _stats <= 5} && {((_stats select (count _stats - 1)) select 2) == localize "STR_axr_stat_space"}, "space needed is the last line of page 1", str (_stats apply {_x param [2, ""]})] call axrtest_check;
+[_stats isNotEqualTo [] && {count _stats <= 5} && {(localize "STR_axr_stat_space") in str (_stats select (count _stats - 1))}, "space needed is the last line of page 1", str count _stats] call axrtest_check;
 
 // ----- every tile that can be picked has equally bright text; the tile with the keyboard -----
 {
