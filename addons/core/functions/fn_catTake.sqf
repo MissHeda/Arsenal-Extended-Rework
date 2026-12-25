@@ -136,6 +136,8 @@ if (_isRight) exitWith {
         _same = !(_mounted in _set) && {!((["right", _mounted] call axr_fnc_catRow) select 1)};
     };
     if (_same) exitWith {true};
+    // ACE takes off what it has noted, and does nothing for a class it has noted already: what is really mounted
+    if (_slot < 4) then {(ace_arsenal_currentItems select (18 + _weapon)) set [_slot, _mounted]};
     if (!_exact) then {call _fnc_rewrite};
     if (lbCurSel _list != _row) then {_list lbSetCurSel _row};
     // the row was selected before: no event

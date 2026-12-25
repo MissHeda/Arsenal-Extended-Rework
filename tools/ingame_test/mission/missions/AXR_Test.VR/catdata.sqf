@@ -5,7 +5,6 @@ private _rifle = primaryWeapon player;
 player forceAddUniform "U_B_CombatUniform_mcam";
 player addVest "V_PlateCarrier1_rgr";
 player addBackpack "B_Kitbag_mcamo";
-player addItemToBackpack "FirstAidKit";
 call axrtest_open;
 private _d = call axrtest_display;
 private _l = _d displayCtrl 13;
@@ -280,6 +279,9 @@ if (_hidden isEqualTo []) then {"catdata: no attachment with a hidden state for 
         [_bar, ""] call _fnc_search;
         call _fnc_put;
     } forEach [[19, "right"], [18, "left"]];
+    (ace_arsenal_currentItems select 18) set [[26, 24, 22] find _rt, _base];   // ACE's note when the Arsenal opens
+    isNil {_ok = ["right", ""] call axr_fnc_catTake};
+    [_ok && {!(_raw in primaryWeaponItems player)}, "a hidden state is taken off by Empty", str primaryWeaponItems player] call axrtest_check;
 };
 
 // ----- attachments and magazines: another one, a variant without a row, off, contents of the list -----
@@ -334,33 +336,39 @@ if (_hidden isEqualTo []) then {"catdata: no attachment with a hidden state for 
     private _inField = [];
     for "_i" from 0 to (lbSize _combo) - 1 do {_inField pushBack [_combo lbData _i, _combo lbText _i]};
     [axrtest_catSorts isEqualTo _inField, "sorts as in ACE's field: contents " + _name, str [axrtest_catSorts, _inField]] call axrtest_check;
-} forEach [[38, "misc"], [32, "magazines"], [34, "grenades"], [36, "explosives"], [22, "optics"]];
+} forEach [[38, "misc"], [32, "magazines"], [34, "grenades"], [36, "explosives"], [22, "optics"], [61, "tools"]];
 
 38 call _fnc_right;
 private _c = [];
 isNil {_c = ["right"] call axr_fnc_catRead};
-private _k = _c findIf {(_x select 0) == "FirstAidKit"};
-if (_k < 0) then {[false, "FirstAidKit is listed"] call axrtest_check} else {
+// not a first aid kit: ACE medical swaps those for its own items
+private _k = _c findIf {
+    (_x select 9) == 0 && {!(_x select 8)} && {(_x select 7) == "CfgWeapons"} && {!((_x select 0) in ["FirstAidKit", "Medikit"])}
+        && {private _mass = [_x select 0] call axr_fnc_itemMass; _mass >= 5 && {_mass <= 30}}
+};
+if (_k < 0) then {[false, "an item for + and - is listed"] call axrtest_check} else {
     private _entry = _c select _k;
+    private _item = _entry select 0;
+    format ["catdata + and - with %1", _item] call axrtest_log;
     private _start = _entry select 9;
-    private _fnc_have = {{_x == "FirstAidKit"} count backpackItems player};
+    private _fnc_have = {{_x == _item} count backpackItems player};
     [_start == call _fnc_have, "amount of a row", str [_start, call _fnc_have]] call axrtest_check;
     private _ok = false;
     ace_arsenal_shiftState = true;   // stuck Shift of the Arsenal's display
-    _ok = ["+1", {["right", "FirstAidKit", 1] call axr_fnc_catTake}] call _fnc_time;
+    _ok = ["+1", {["right", _item, 1] call axr_fnc_catTake}] call _fnc_time;
     [_ok && {call _fnc_have == _start + 1} && {(_entry select 9) == _start + 1}, "+1 adds one, entry updated in place", str [call _fnc_have, _entry]] call axrtest_check;
     [ace_arsenal_shiftState, "Shift state of ACE untouched"] call axrtest_check;
     ace_arsenal_shiftState = false;
-    isNil {_ok = ["right", "FirstAidKit", 5] call axr_fnc_catTake};
+    isNil {_ok = ["right", _item, 5] call axr_fnc_catTake};
     [_ok && {call _fnc_have == _start + 6}, "+5 adds five", str call _fnc_have] call axrtest_check;
-    isNil {_ok = ["right", "FirstAidKit", -5] call axr_fnc_catTake; _ok = _ok && {["right", "FirstAidKit", -1] call axr_fnc_catTake}};
+    isNil {_ok = ["right", _item, -5] call axr_fnc_catTake; _ok = _ok && {["right", _item, -1] call axr_fnc_catTake}};
     [_ok && {call _fnc_have == _start}, "-5 and -1 take them out", str call _fnc_have] call axrtest_check;
-    for "_i" from 1 to 200 do {isNil {["right", "FirstAidKit", 5] call axr_fnc_catTake}; if (!(backpackContainer player canAdd "FirstAidKit")) exitWith {}};
+    for "_i" from 1 to 200 do {isNil {["right", _item, 5] call axr_fnc_catTake}; if (!(backpackContainer player canAdd _item)) exitWith {}};
     private _n = call _fnc_have;
-    isNil {_ok = ["right", "FirstAidKit", 1] call axr_fnc_catTake};
+    isNil {_ok = ["right", _item, 1] call axr_fnc_catTake};
     [!_ok && {call _fnc_have == _n} && {_entry select 8}, "full: false, nothing added, greyed", str [_n, _entry]] call axrtest_check;
-    for "_i" from 1 to 200 do {isNil {["right", "FirstAidKit", -5] call axr_fnc_catTake}; if (call _fnc_have == 0) exitWith {}};
-    isNil {_ok = ["right", "FirstAidKit", -1] call axr_fnc_catTake};
+    for "_i" from 1 to 200 do {isNil {["right", _item, -5] call axr_fnc_catTake}; if (call _fnc_have == 0) exitWith {}};
+    isNil {_ok = ["right", _item, -1] call axr_fnc_catTake};
     [!_ok && {!(_entry select 8)} && {(_entry select 9) == 0}, "none left: false, no longer greyed", str _entry] call axrtest_check;
 };
 // a variant without a row
