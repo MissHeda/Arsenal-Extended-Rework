@@ -247,7 +247,7 @@ format ["catdata hidden switch state: %1", _hidden] call axrtest_log;
 if (_hidden isEqualTo []) then {"catdata: no attachment with a hidden state for this rifle, skipped" call axrtest_log} else {
     _hidden params ["_raw", "_base", "_rt"];
     _rt call _fnc_right;
-    private _fnc_put = {isNil {player addPrimaryWeaponItem _raw}; sleep 0.3};
+    private _fnc_put = {isNil {player addWeaponItem [primaryWeapon player, _raw, true]}; sleep 0.3};
     call _fnc_put;
     [_raw in primaryWeaponItems player, "hidden state mounted", str primaryWeaponItems player] call axrtest_check;
     private _r = [];
