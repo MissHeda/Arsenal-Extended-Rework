@@ -21,17 +21,34 @@ if (_scrolls && {lnbCurSelRow _list >= 0} && {abs ((_pos select 2) - _whole) < 0
 };
 private _w = _whole - ([missionNamespace getVariable ["axr_plusOff", 0.0404], 0] select _scrolls);
 private _client = [_w, _whole - 0.0202] select _scrolls;
-if (abs ((_pos select 2) - _w) > 0.25 * pixelW) then {
+// whole rows and two pixels: with less room below it the engine draws no + and - on the lowest row (measured 2026-12-25)
+private _h = (floor (((_pos select 3) - 2 * pixelH) / _rowH + 0.01)) * _rowH + 2 * pixelH;
+if (abs ((_pos select 2) - _w) > 0.25 * pixelW || {(_pos select 3) - _h > 0.25 * pixelH && {_h > _rowH}}) then {
     _pos set [2, _w];
+    if (_h > _rowH) then {_pos set [3, _h]};
     _list ctrlSetPosition _pos;
     _list ctrlCommit 0;
 };
-// ACE's columns are 0.07, 0.15 and 0.75 of the width without the scroll bar
-private _first = 0.07 * (_whole - 0.0202);
+// ACE's columns are 0.07, 0.15 and 0.75 of the width without the scroll bar. The - button (as wide as a row is high) then
+// covers the picture's edge: here the picture starts behind it, with the squares' double gap (Mia 2026-12-25)
 private _row = _rowH / pixelH * pixelW;
+private _gap = 2 * ((round (1.25 * ((round (0.13 * _rowH / pixelH)) max 2))) max 3);
+private _first = _row + _gap * pixelW - 0.0078;
 // three digits have room before the + button (as wide as a row is high), on small screens too
 private _digits = "000" getTextWidth [([15] call axr_fnc_listMetrics) select 0, ctrlFontHeight _list];
 private _third = (0.75 * (_whole - 0.0202)) min (_whole - (missionNamespace getVariable ["axr_plusOff", 0.0404]) - _row - _digits - 0.0078);
 private _columns = [_first, _first + _row + 0.003, _third] apply {_x / _client};
 private _now = lnbGetColumnsPosition _list;
-if (count _now != 3 || {_columns findIf {abs (_x - (_now select _forEachIndex)) > 0.0005} != -1}) then {_list lnbSetColumnsPos _columns};
+private _off = count _now != 3;
+if (!_off) then {{if (abs (_x - (_now select _forEachIndex)) > 0.0005) exitWith {_off = true}} forEach _columns};
+if (_off) then {_list lnbSetColumnsPos _columns};
+// a jump to a row further down (last row, arrow keys, a value picked in the panel) ends a fraction of a row short of the
+// whole one, and then the lowest row has no + and - either: put the list on the whole row
+private _sel = lnbCurSelRow _list;
+if (_sel >= 0) then {
+    ([_list] call axr_fnc_listView) params ["_top", "_fits", "", "", "_more"];
+    private _over = _sel - _top + 1 - floor (_fits + 0.01);
+    if (_more > 0 && {_over > 0.005} && {_over < 0.3}) then {
+        _list ctrlSetScrollValues [((_top + _over + 0.001) / _more) min 1, -1];
+    };
+};

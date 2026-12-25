@@ -189,7 +189,7 @@ private _autoPicture = _rec get "auto";
                 _colour = (getTextureInfo _image) param [2, []];
             };
             _colour params [["_red", 0], ["_green", 0], ["_blue", 0], ["_alpha", 1]];
-            private _light = _alpha > 0.9 && {0.3 * _red + 0.59 * _green + 0.11 * _blue > 0.65};
+            private _light = _alpha > 0.9 && {0.3 * _red + 0.59 * _green + 0.11 * _blue > 0.45};
             private _tile = _display ctrlCreate ["axr_ui_tile", -1, _group];   // behind see-through pictures
             private _class = "axr_ui_image";
             if (_center > 0 || {_autoPicture}) then {
@@ -217,9 +217,10 @@ private _autoPicture = _rec get "auto";
             _button setVariable ["axr_pic", _picture];
             _button setVariable ["axr_stripes", [_stripes, _stripePicture]];
             _button setVariable ["axr_ctrls", _ctrls];
-            // the description of the value, as in Arsenal Extended; a greyed value adds what blocks it (fn_uiHint)
-            _button ctrlSetTooltip _desc;
-            _button setVariable ["axr_desc", _desc];
+            // the name; a greyed value adds what blocks it (fn_uiHint)
+            private _tip = [_valueLabel, _desc] select (_valueLabel == "");
+            _button ctrlSetTooltip _tip;
+            _button setVariable ["axr_desc", _tip];
             _button setVariable ["axr_cell", [_side, _kind, _oi, _valueName]];
             _button ctrlAddEventHandler ["MouseEnter", {axr_ars set ["hover", _this select 0]; [_this select 0] call axr_fnc_uiHint}];
             _text ctrlSetFontHeight _fontSize;

@@ -45,10 +45,13 @@ private _fnc_tips = {
             private _tip = ctrlTooltip _button;
             private _lines = _tip splitString toString [10];
             private _state = _button getVariable ["axr_state", 0];
-            private _warn = _lines select {(_x select [0, 2]) == "! " && {(_x select [count _x - 2]) == " !"}};
             _tips pushBack [_state, _lines];
-            if (_lines isEqualTo [] || {!(": " in (_lines select 0))} || {(count _warn) != ([0, 1] select (_state == 1))} || {_lines findIf {trim _x != _x || {_x == ""}} != -1}
-                || {(toString [10, 10]) in _tip} || {(toString [10, 32]) in _tip}) then {_bad pushBack [_value, _state, _lines]};
+            // free: the name alone; blocked: why, a blank line, the name
+            private _name = _lines param [count _lines - 1, ""];
+            private _good = _name != "" && {_name == trim _name} && {!(": " in _name)} && {if (_state == 1) then {
+                count _lines >= 3 && {(_lines select (count _lines - 2)) == " "} && {((_lines select 0) select [0, 2]) == "! "}
+            } else {count _lines == 1}};
+            if (!_good) then {_bad pushBack [_value, _state, _lines]};
         };
     } forEach ((axr_ars get _side) getOrDefault ["cells", []]);
     [_tips isNotEqualTo [] && {_bad isEqualTo []}, format ["tooltips built alike: %1 (%2, blocked %3)", _name, count _tips, {(_x select 0) == 1} count _tips], str _bad] call axrtest_check;
@@ -91,7 +94,7 @@ format ["cargo plusOff %1 res %2 pixelW %3 grid %4 safeZoneW %5 list %6", missio
 isNil {[_d, _d displayCtrl 38] call ace_arsenal_fnc_fillRightPanel};
 sleep 1;
 
-// ----- space: bottom line, tooltip of a row, stats page -----
+// ----- space: bottom line, stats page -----
 private _words = axr_ars getOrDefault ["loadWords", []];
 private _max = maxLoad uniformContainer player;
 private _text = ctrlText (_words param [1, controlNull]);
@@ -119,7 +122,7 @@ if (_r >= 0) then {
     _t lnbSetCurSelRow _r;
     sleep 0.8;
     private _marks = (((axr_ars get "marks") getOrDefault [15, []]) select {ctrlShown _x}) apply {_x getVariable ["axr_row", -1]};
-    [!((lnbCurSelRow _t) in _marks), "no squares behind the - button", str [lnbCurSelRow _t, _marks]] call axrtest_check;
+    [_marks isNotEqualTo [] && {!((lnbCurSelRow _t) in _marks)}, "no squares behind the - button", str [lnbCurSelRow _t, _marks]] call axrtest_check;
     ["container item", "right"] call _fnc_tips;
     ["with options"] call _fnc_where;
     "93_cg_selected" call axrtest_shot;
@@ -131,6 +134,7 @@ if (_r >= 0) then {
 private _columns = (lnbGetColumnsPosition _t) apply {_x * ((ctrlPosition _t) select 2)};
 private _row = (([15] call axr_fnc_listMetrics) select 2) / pixelH * pixelW;
 [(_columns select 1) >= (_columns select 0) + _row, "name starts behind the picture", str [_columns, _row]] call axrtest_check;
+[(_columns select 0) + 0.0078 >= _row, "picture starts behind the - button", str [_columns, _row]] call axrtest_check;
 
 // ----- folded blocks are open again the next time -----
 {[_x select 3] call axr_fnc_uiFold} forEach +((axr_ars get "left") get "blocks");

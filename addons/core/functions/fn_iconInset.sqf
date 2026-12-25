@@ -13,8 +13,7 @@ private _gap = (round (1.25 * _sq)) max 3;
 private _margin = floor (0.0078 / pixelW + 0.01);   // before a picture, by the engine
 if (_idc == 15) exitWith {
     // the first column, as axr_fnc_tableFit places it
-    private _orig = (axr_ars getOrDefault ["right", createHashMap]) getOrDefault ["orig15", [0, 0, 0, 0]];
-    private _room = _margin + 0.07 * ((_orig select 2) - 0.0202) / pixelW;
+    private _room = (round (_rowH / pixelH)) + 2 * _gap;
     [0, _sq, round ((_room - _sq) / 2), round ((_room - _sq) / 2)]
 };
 [((2 * _gap + _sq - _margin) max 0) * pixelW, _sq, _gap, _gap]

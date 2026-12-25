@@ -29,7 +29,9 @@ axr_groupRx = "";
 axr_cacheStamp = "";
 axr_ars = createHashMap;          // state of the open Arsenal
 axr_lo = createHashMap;           // state of the open loadout screen
-axr_layout = [[]] call axr_fnc_layoutClean;   // fn_layoutClean
+axr_layout = [[]] call axr_fnc_layoutClean;
+axr_sortFilling = false;
+axr_sortDirty = [false, false];   // axr_fnc_sortFix   // fn_layoutClean
 axr_hasAce = isClass (configFile >> "CfgPatches" >> "ace_arsenal");
 
 // [tab button IDC, key in ace_arsenal_virtualItems, sub key, index in ace_arsenal_currentItems, root, name]
@@ -54,8 +56,9 @@ axr_active = true;
 if (axr_hasAce) then {
     ["ace_arsenal_displayOpened", {_this call axr_fnc_arsenalOpened}] call CBA_fnc_addEventHandler;
     ["ace_arsenal_displayClosed", {_this call axr_fnc_arsenalClosed}] call CBA_fnc_addEventHandler;
-    ["ace_arsenal_leftPanelFilled", {_this call axr_fnc_leftFilled}] call CBA_fnc_addEventHandler;
-    ["ace_arsenal_rightPanelFilled", {_this call axr_fnc_rightFilled}] call CBA_fnc_addEventHandler;
+    ["ace_arsenal_leftPanelFilled", {_this call axr_fnc_leftFilled; [_this select 0, false] call axr_fnc_sortRows}] call CBA_fnc_addEventHandler;
+    ["ace_arsenal_displayStats", {_this call axr_fnc_statPlace}] call CBA_fnc_addEventHandler;
+    ["ace_arsenal_rightPanelFilled", {_this call axr_fnc_rightFilled; [_this select 0, true] call axr_fnc_sortRows}] call CBA_fnc_addEventHandler;
     ["ace_arsenal_loadoutsDisplayOpened", {
         _this call axr_fnc_loOpen;
         // the loadout screen checks items against the full list (Arsenal Extended does the same)

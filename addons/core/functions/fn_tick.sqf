@@ -6,6 +6,7 @@ private _ars = axr_ars;
 private _display = _ars getOrDefault ["display", displayNull];
 if (isNull _display) exitWith {removeMissionEventHandler ["Draw3D", _thisEventHandler]};
 call axr_fnc_cameraBack;
+call axr_fnc_sortFix;
 call axr_fnc_rowIcons;
 if (_ars getOrDefault ["loadouts", false]) exitWith {
     _ars deleteAt "keyList";

@@ -13,9 +13,12 @@ Stand-alone replacement for ACE3 Arsenal Extended - Core 0.10.0. Reads the same 
   at the end of the row, only where a mod gave its own items one (on by default).
 - The search also finds variants that are grouped into one row, by name or class.
 - Arrow keys up and down stay in the list used last and keep the selected row in view.
-- Tooltips of options are all built the same way: option and value, then in amber what to select first ("! Select Top: Standard first !").
-- Space in uniform, vest and backpack in numbers (used / whole), the space an item needs in its tooltip and on the stats page.
-- Container list: + and - keep their place when the scroll bar comes, names start behind the pictures.
+- The tooltip of an option is its name, nothing else. A blocked one says first, in amber, what to select, then a blank line and the name.
+- Every list is sorted by name, numbers by their size ("3.2 meters" before "12.2 meters"); "sort by checklist" by mod, then name.
+- Smoke and flare rounds of one kind are one row with their colours as options; magazines only when nothing but the magazine's own
+  colour differs (same rounds, ammunition, tracers, speed and weight).
+- Space in uniform, vest and backpack in numbers (used / whole); the space an item needs is the last line of the first stats page.
+- Container list: + and - keep their place when the scroll bar comes and are there on every row, the last one too; pictures stand clear of the - button, names start behind the pictures.
 - The name of an item is no longer cut off by the model name on small screens.
 - Options that do not go with the current choice are dark with slanted stripes (setting, on).
 - The chosen value has a highlight border (setting, on) and a tick (setting, off); dark letters on light values; values without a picture are plain dark instead of see-through.

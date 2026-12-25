@@ -84,7 +84,7 @@ if (((axr_ars get "right") get "mode") == "cargo") then {
     if (_pool isNotEqualTo []) then {
         private _sb = _d displayCtrl 19;
         private _cls = _n15 lnbData [(_pool select 0) getVariable ["axr_row", 0], 0];
-        private _models = values (((["CfgWeapons", _cls] call axr_fnc_modelOf) select 0) get "byTuple");
+        private _models = (((axr_ars get "right") get "attAllowed") getOrDefault [((["CfgWeapons", _cls] call axr_fnc_modelOf) select 0) get "key", [0, []]]) select 1;
         private _names = (_models - [_cls]) apply {getText (configFile >> "CfgWeapons" >> _x >> "displayName")};
         if (_names isNotEqualTo []) then {
             _sb ctrlSetText (_names select 0);

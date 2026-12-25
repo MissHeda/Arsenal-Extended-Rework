@@ -58,6 +58,14 @@ if (axr_enableArsenal) then {[false] call axr_fnc_filterVirtual};
 {
     (_display displayCtrl _x) ctrlAddEventHandler ["LBSelChanged", {axr_ars set ["decorate", true]}];
 } forEach [16, 161, 17, 171];
+{
+    (_display displayCtrl _x) ctrlAddEventHandler ["LBSelChanged", {if (!axr_sortFilling) then {axr_sortDirty set [0, true]}}];
+} forEach [16, 161];
+{
+    (_display displayCtrl _x) ctrlAddEventHandler ["LBSelChanged", {if (!axr_sortFilling) then {axr_sortDirty set [1, true]}}];
+} forEach [17, 171];
+axr_sortDirty = [false, false];
+call axr_fnc_sortNames;   // here as well: no postInit in 3DEN
 // a click on a row belongs to its list, also when the selection hides a panel and the engine moves the focus at once
 {
     (_display displayCtrl _x) ctrlAddEventHandler ["MouseButtonDown", {

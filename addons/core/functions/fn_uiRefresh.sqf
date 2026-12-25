@@ -65,10 +65,10 @@ private _fnc_grey = {
         private _enabled = _target != "";
         _check cbSetChecked _checked;
         _check ctrlEnable _enabled;
-        if (_always) then {_button ctrlSetBackgroundColor ([[0.4, 0.4, 0.4, 0.4], [0, 0, 0, 0]] select _exact)};
+        // everything that can be picked looks the same, also what changes other options with it (Mia 2026-12-25)
         private _text = _button getVariable ["axr_text", _button];
         private _shade = [1, 0.06] select (_text getVariable ["axr_light", false]);
-        _text ctrlSetTextColor [_shade, _shade, _shade, if (_exact) then {1} else {[0.7, 0.85] select _enabled}];
+        _text ctrlSetTextColor [_shade, _shade, _shade, [0.7, 1] select _enabled];
         [_button, _enabled, _check] call _fnc_grey;
         [_button, if (_exact) then {0} else {[1, 2] select _enabled}] call _fnc_state;
     } else {

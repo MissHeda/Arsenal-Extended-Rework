@@ -39,6 +39,7 @@ if (isNull _display || {!axr_enableArsenal} || {_ars getOrDefault ["loadouts", f
         } forEach (_tab select 5);
     } else {
         if !(((_ars get "right") get "mode") in ["att", "cargo"]) exitWith {};
+        _root = (_ars get "right") getOrDefault ["root", "CfgWeapons"];
         {_models pushBack (_y select 1)} forEach ((_ars get "right") getOrDefault ["attAllowed", createHashMap]);
     };
     if (_models isEqualTo []) then {continue};
@@ -74,14 +75,14 @@ if (isNull _display || {!axr_enableArsenal} || {_ars getOrDefault ["loadouts", f
             _list lnbSetValue [[_row, 2], 0];
             _list lnbSetData [[_row, 0], _x];
             _list lnbSetPicture [[_row, 0], getText (_cfg >> "picture")];
-            [_list, _row] call axr_fnc_rowTip;
+            _list lnbSetTooltip [[_row, 0], format ["%1\n%2", _name, _x]];
         } forEach _add;
         [_list] call axr_fnc_cargoGrey;
     } else {
         {[_root, _x, _list] call ace_arsenal_fnc_addListBoxItem} forEach _add;
     };
     if (!isNil "axr_cl_fnc_filterPanel" && {!isNil "axr_cl_unchecked"}) then {[_display, _side] call axr_cl_fnc_filterPanel};
-    [_display displayCtrl _combo] call ace_arsenal_fnc_sortPanel;
+    [_side] call axr_fnc_sortNow;
     _sig set [2, call _fnc_size];
     _sig set [3, 0 call _fnc_data];
     _ars set ["decorate", true];

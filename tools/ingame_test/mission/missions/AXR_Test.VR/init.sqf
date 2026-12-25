@@ -205,8 +205,8 @@ axrtest_findClass = {
     private _phase = uiNamespace getVariable ["axrtest_phase", "main"];
     format ["phase %1 res %2 safeZone %3 tick %4", _phase, getResolution, [safeZoneX, safeZoneY, safeZoneW, safeZoneH], diag_tickTime] call axrtest_log;
     if (_phase == "idle") exitWith {"DONE" call axrtest_log};
-    if (_phase == "bwsk158" && {!isClass (configFile >> "CfgPatches" >> "axr_core")}) exitWith {
-        call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\bwsk158.sqf";
+    if (_phase in ["bwsk158", "order"] && {!isClass (configFile >> "CfgPatches" >> "axr_core")}) exitWith {
+        call compile preprocessFileLineNumbers format ["\z\axr_test\missions\AXR_Test.VR\%1.sqf", _phase];
         format ["RESULT %1 passed, %2 failed", axrtest_pass, axrtest_fail] call axrtest_log;
         "DONE" call axrtest_log;
     };
@@ -242,6 +242,8 @@ axrtest_findClass = {
     player addHeadgear _helmet;
     format ["gear %1 %2 %3", _weapon, primaryWeaponItems player, _helmet] call axrtest_log;
 
+    // "main" stores both switched off for "reopen": every other phase starts with the defaults, in whatever order they run
+    if !(_phase in ["main", "reopen"]) then {axr_showLabel = true; axr_enableContainerGroups = true};
     switch (_phase) do {
         case "main": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\main.sqf"};
         case "reopen": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\reopen.sqf"};
@@ -253,6 +255,9 @@ axrtest_findClass = {
         case "feedback": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\feedback.sqf"};
         case "loadouts": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\loadouts.sqf"};
         case "stripes": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\stripes.sqf"};
+        case "order": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\order.sqf"};
+        case "lastrow": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\lastrow.sqf"};
+        case "preview": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\preview.sqf"};
         case "cargo": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\cargo.sqf"};
         case "names": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\names.sqf"};
         case "keys": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\keys.sqf"};

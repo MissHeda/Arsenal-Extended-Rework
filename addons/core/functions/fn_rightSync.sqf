@@ -8,7 +8,7 @@ private _st = axr_ars get "right";
 if (isNil "_st") exitWith {};
 private _mode = _st get "mode";
 if (_mode == "" || {_sel == ""}) exitWith {["right"] call axr_fnc_uiShow};
-private _m = ["CfgWeapons", _sel] call axr_fnc_modelOf;
+private _m = [_st getOrDefault ["root", "CfgWeapons"], _sel] call axr_fnc_modelOf;
 if (isNil "_m") exitWith {["right"] call axr_fnc_uiShow};
 private _allowed = (_st getOrDefault ["attAllowed", createHashMap]) get ((_m select 0) get "key");
 if (isNil "_allowed" || {count (_allowed select 1) < 2}) exitWith {["right"] call axr_fnc_uiShow};
