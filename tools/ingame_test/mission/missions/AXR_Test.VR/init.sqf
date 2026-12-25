@@ -242,6 +242,8 @@ axrtest_findClass = {
     player addHeadgear _helmet;
     format ["gear %1 %2 %3", _weapon, primaryWeaponItems player, _helmet] call axrtest_log;
 
+    // "main" stores both switched off for "reopen": every other phase starts with the defaults, in whatever order they run
+    if !(_phase in ["main", "reopen"]) then {axr_showLabel = true; axr_enableContainerGroups = true};
     switch (_phase) do {
         case "main": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\main.sqf"};
         case "reopen": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\reopen.sqf"};
