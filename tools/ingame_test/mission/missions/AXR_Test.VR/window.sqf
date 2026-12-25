@@ -3,6 +3,7 @@ player forceAddUniform "U_I_E_Uniform_01_sweater_F";
 call axrtest_open;
 (axr_ars get "gear") call axrtest_click;
 sleep 1;
+axrtest_shotWait = 3.5;   // 18 pictures in a row: outside fell behind (2026-12-25)
 private _set = axr_ars getOrDefault ["settings", displayNull];
 [!isNull _set, "the gear button opens the settings window"] call axrtest_check;
 if (isNull _set) exitWith {call axrtest_close};

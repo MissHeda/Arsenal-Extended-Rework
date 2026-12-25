@@ -38,7 +38,7 @@ axrtest_log = {diag_log text format ["AXRTEST %1", _this]};
 axrtest_shot = {
     sleep 0.8;
     diag_log text format ["AXRTEST SHOT %1", _this];
-    sleep 1.7;
+    sleep (missionNamespace getVariable ["axrtest_shotWait", 1.7]);   // the picture is taken from outside, a little later
 };
 axrtest_display = {
     private _d = uiNamespace getVariable ["ace_arsenal_display", displayNull];
