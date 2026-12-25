@@ -74,7 +74,8 @@ if (_cat get "cargo") then {
     private _amount = if (_at < 0) then {0} else {(_entries select _at) select 9};
     _number ctrlSetText (["", str _amount] select (_mark >= 0));
     _minus ctrlEnable (_mark >= 0 && {_amount > 0});
-    _plus ctrlEnable (_mark >= 0 && {!((_entries select ([_at, _mark] select (_at < 0))) select 8)});
+    // as ACE's own +: off without space and for what is carried but not offered by this Arsenal
+    _plus ctrlEnable (_mark >= 0 && {_cls in ace_arsenal_virtualItemsFlat} && {!((_entries select ([_at, _mark] select (_at < 0))) select 8)});
 } else {
     (_buttons select 0) ctrlEnable (_mark >= 0);
 };

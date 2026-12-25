@@ -3,7 +3,8 @@
 One window over the Arsenal with the items of the open category as tiles. Entries come from ACE's own list of that side
 (left 13, right 14 for a weapon's attachments and magazines, 15 for the contents of uniform, vest, backpack) after our grouping and sorting, so a
 restricted Arsenal, blacklists and one tile per model are right by construction. Text in ACE's search bar must not thin the
-catalogue: it is ignored (list refilled without it, text put back on closing). Mods unticked in the checklist stay hidden.
+catalogue: it is ignored (list refilled without it, text put back on closing). Mods unticked in the checklist have no tile
+(a variant of theirs in a model of a ticked mod stays an option, as in the Arsenal's own panels).
 
 ## Data (functions fn_cat*.sqf below, no controls touched except catTake and the refill in catRead)
 Entry: `[class, name, picture, mod key, mod name, has options <BOOL>, natural sort key, config root, greyed <BOOL>, amount]`

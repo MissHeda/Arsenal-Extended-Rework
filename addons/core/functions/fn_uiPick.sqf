@@ -64,10 +64,11 @@ if (_found < 0) then {
         _found = _row;
     } else {
         _found = _list lnbAddRow ["", _name, "0"];
-        _list lnbSetValue [[_found, 2], 0];
     };
     _list lnbSetText [[_found, 1], _name];
     _list lnbSetData [[_found, 0], _target];
+    // 1: carried, but not offered by this Arsenal; ACE adds none of it. Goes with the class, not with the row
+    _list lnbSetValue [[_found, 2], parseNumber !(_target in ace_arsenal_virtualItemsFlat)];
     _list lnbSetPicture [[_found, 0], _picture];
     _list lnbSetTooltip [[_found, 0], format ["%1\n%2", _name, _target]];
     [_list] call axr_fnc_cargoGrey;

@@ -90,10 +90,11 @@ if (_table) exitWith {
         // a row with an amount keeps its class, the variant gets one of its own
         if (parseNumber (_list lnbText [_row, 2]) > 0) then {
             _row = _list lnbAddRow ["", _name, "0"];
-            _list lnbSetValue [[_row, 2], 0];
         };
         _list lnbSetText [[_row, 1], _name];
         _list lnbSetData [[_row, 0], _class];
+        // 1: carried, but not offered by this Arsenal; ACE adds none of it. Goes with the class, not with the row
+        _list lnbSetValue [[_row, 2], parseNumber !(_class in ace_arsenal_virtualItemsFlat)];
         _list lnbSetPicture [[_row, 0], _picture];
         _list lnbSetTooltip [[_row, 0], format ["%1\n%2", _name, _class]];
     };
