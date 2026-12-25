@@ -14,6 +14,20 @@ private _fnc_time = {
 axrtest_entries = [];
 ["read", {axrtest_entries = ["left"] call axr_fnc_catRead; ["left", true] call axr_fnc_catSearch; count axrtest_entries}] call _fnc_time;
 axrtest_paths = (axrtest_entries apply {_x select 2}) select {_x != "" && {(_x select [0, 1]) != "#"}};
+{
+    _x params ["_name", "_want"];
+    [([_name] call axr_fnc_sortName) isEqualTo _want, "sorted as: " + _name, [_name] call axr_fnc_sortName] call axrtest_check;
+} forEach [["Überlebensweste", "uberlebensweste"], ["Čapek", "capek"], ["Großer Äskulap", "grosser askulap"], ["Mag 5.56", "mag 000005.56"], ["", ""], ["100% [LDF]", "000100% [ldf]"]];
+// the first lookup of 2026-12-25: every way of writing each time, on pictures nothing has read yet
+["old lookup, 40 uncached", {
+    private _old = ("true" configClasses (configFile >> "CfgVehicles") select {getNumber (_x >> "isBackpack") > 0 && {getNumber (_x >> "scope") == 2}} apply {getText (_x >> "picture")}) select {_x != ""} select [0, 40];
+    {
+        private _path = _x;
+        private _other = if ((_path select [0, 1]) == "\") then {_path select [1]} else {"\" + _path};
+        [_path, _path + ".paa", _other, _other + ".paa"] select {fileExists _x};
+    } forEach _old;
+    count _old
+}] call _fnc_time;
 ["paths", {str (axrtest_paths select [0, 6])}] call _fnc_time;
 ["fileExists, there, 10", {{fileExists _x} count (axrtest_paths select [0, 10])}] call _fnc_time;
 ["fileExists, there, 10 again", {{fileExists _x} count (axrtest_paths select [0, 10])}] call _fnc_time;

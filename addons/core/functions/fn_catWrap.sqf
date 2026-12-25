@@ -6,7 +6,7 @@
  */
 params [["_text", "", [""]], ["_width", 0, [0]], ["_size", 0, [0]], ["_max", 2, [0]]];
 private _font = getText (configFile >> "axr_ui_catText" >> "font");
-_width = _width - 0.016;   // the engine leaves 0.008 free on both sides
+_width = 0.95 * (_width - 0.016);   // the engine leaves 0.008 free on both sides and breaks lines that just fit (2026-12-25)
 if (_width <= 0 || {_size <= 0}) exitWith {[_text]};
 forceUnicode 0;   // an umlaut is one letter
 private _fnc_cut = {

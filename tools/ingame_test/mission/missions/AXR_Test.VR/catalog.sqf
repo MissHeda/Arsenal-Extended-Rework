@@ -1,5 +1,6 @@
 // Phase catalog: the catalogue window (Mia 2026-12-25): button, tiles, tabs, search, scrolling, options, taking, closing.
 // No real input: everything goes through the functions the handlers call, unscheduled as from the window.
+private _theCtrl = controlNull;
 player forceAddUniform "U_B_CombatUniform_mcam";
 player addVest "V_PlateCarrier1_rgr";
 player addBackpack "B_Kitbag_mcamo";
@@ -331,19 +332,19 @@ private _withOptions = 0;
     private _cells = (axr_ars get "cat") get "cells";
     private _blocked = _cells findIf {!isNull (_x select 6) && {((_x select 6) getVariable ["axr_state", 0]) == 1}};
     if (_blocked >= 0) then {
-        axrtest_ctrl = (_cells select _blocked) select 6;
-        isNil {[axrtest_ctrl] call axr_fnc_uiHint};
-        ["!" in ctrlTooltip axrtest_ctrl, "blocked value says why: " + _name, ctrlTooltip axrtest_ctrl] call axrtest_check;
+        _theCtrl = (_cells select _blocked) select 6;
+        isNil {[_theCtrl] call axr_fnc_uiHint};
+        ["!" in ctrlTooltip _theCtrl, "blocked value says why: " + _name, ctrlTooltip _theCtrl] call axrtest_check;
     };
     // folding stays in the window
     private _keys = +(axr_layout select 1);
-    axrtest_ctrl = (((axr_ars get "cat") get "blocks") select 0) select 3;
+    _theCtrl = (((axr_ars get "cat") get "blocks") select 0) select 3;
     private _high = (axr_ars get "cat") get "height";
-    isNil {[axrtest_ctrl] call axr_fnc_uiFold};
+    isNil {[_theCtrl] call axr_fnc_uiFold};
     [((axr_ars get "cat") get "height") < _high && {(axr_layout select 1) isEqualTo _keys}, "fold in the catalogue: " + _name] call axrtest_check;
-    isNil {[axrtest_ctrl] call axr_fnc_uiFold};
-    axrtest_ctrl = _found;
-    isNil {[axrtest_ctrl] call axr_fnc_uiClick};
+    isNil {[_theCtrl] call axr_fnc_uiFold};
+    _theCtrl = _found;
+    isNil {[_theCtrl] call axr_fnc_uiClick};
     sleep 0.3;
     private _new = axr_cat get "cls";
     private _root = ((axr_cat get "entries") select (axr_cat get "mark")) select 7;
@@ -380,17 +381,17 @@ private _tried = false;
     private _picked = [];   // [class of the entry, variant without an entry]
     {
         axrtest_index = _x;
-        axrtest_ctrl = controlNull;
+        _theCtrl = controlNull;
         isNil {
             [axrtest_index, true] call axr_fnc_catMark;
             private _cells = (axr_ars get "cat") get "cells";
             private _i = _cells findIf {(_x select 1) == 0 && {!cbChecked (_x select 5)} && {((_x select 6) getVariable ["axr_state", 1]) == 0}};
             if (_i >= 0) then {
-                axrtest_ctrl = (_cells select _i) select 6;
-                [axrtest_ctrl] call axr_fnc_uiClick;
+                _theCtrl = (_cells select _i) select 6;
+                [_theCtrl] call axr_fnc_uiClick;
             };
         };
-        if (isNull axrtest_ctrl) then {continue};
+        if (isNull _theCtrl) then {continue};
         private _cls = axr_cat get "cls";
         if ((axr_cat get "mark") == _x && {((axr_cat get "entries") findIf {(_x select 0) == _cls}) < 0}) then {_picked pushBack [((axr_cat get "entries") select _x) select 0, _cls]};
         if (count _picked == 2) exitWith {};
@@ -441,11 +442,11 @@ if ("left" call _fnc_open) then {
     axrtest_index = _index;
     isNil {[axrtest_index, true] call axr_fnc_catMark; [axr_cat get "target", true] call axr_fnc_catScroll};
     sleep 0.6;
-    axrtest_ctrl = ([_index] call _fnc_tile) select 5;
+    _theCtrl = ([_index] call _fnc_tile) select 5;
     private _cls = ((axr_cat get "entries") select _index) select 0;
-    isNil {[axrtest_ctrl] call axr_fnc_catClick};
+    isNil {[_theCtrl] call axr_fnc_catClick};
     [count axr_cat > 0 && {vest player != _cls}, "one click only marks"] call axrtest_check;
-    isNil {[axrtest_ctrl] call axr_fnc_catClick; [axrtest_ctrl, true] call axr_fnc_catClick};
+    isNil {[_theCtrl] call axr_fnc_catClick; [_theCtrl, true] call axr_fnc_catClick};
     sleep 1;
     [count axr_cat == 0 && {vest player == _cls}, "double click takes and closes", str [_cls, vest player]] call axrtest_check;
 };

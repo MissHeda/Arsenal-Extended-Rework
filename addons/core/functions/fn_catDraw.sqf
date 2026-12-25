@@ -93,7 +93,7 @@ for "_r" from _first to _first + _rows - 1 do {
         private _chosen = _index == _mark;
         if (_chosen isNotEqualTo _wasChosen) then {
             _tile set [12, _chosen];
-            _plate ctrlSetBackgroundColor ([[0.15, 0.15, 0.15, 1], [0.32, 0.32, 0.32, 1]] select _chosen);
+            _plate ctrlSetBackgroundColor ([[0.24, 0.24, 0.24, 1], [0.4, 0.4, 0.4, 1]] select _chosen);
         };
         if (_chosen) then {
             _framed = true;
