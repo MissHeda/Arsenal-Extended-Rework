@@ -205,8 +205,8 @@ axrtest_findClass = {
     private _phase = uiNamespace getVariable ["axrtest_phase", "main"];
     format ["phase %1 res %2 safeZone %3 tick %4", _phase, getResolution, [safeZoneX, safeZoneY, safeZoneW, safeZoneH], diag_tickTime] call axrtest_log;
     if (_phase == "idle") exitWith {"DONE" call axrtest_log};
-    if (_phase == "bwsk158" && {!isClass (configFile >> "CfgPatches" >> "axr_core")}) exitWith {
-        call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\bwsk158.sqf";
+    if (_phase in ["bwsk158", "order"] && {!isClass (configFile >> "CfgPatches" >> "axr_core")}) exitWith {
+        call compile preprocessFileLineNumbers format ["\z\axr_test\missions\AXR_Test.VR\%1.sqf", _phase];
         format ["RESULT %1 passed, %2 failed", axrtest_pass, axrtest_fail] call axrtest_log;
         "DONE" call axrtest_log;
     };

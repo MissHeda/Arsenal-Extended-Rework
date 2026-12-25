@@ -39,4 +39,6 @@ private _digits = "000" getTextWidth [([15] call axr_fnc_listMetrics) select 0, 
 private _third = (0.75 * (_whole - 0.0202)) min (_whole - (missionNamespace getVariable ["axr_plusOff", 0.0404]) - _row - _digits - 0.0078);
 private _columns = [_first, _first + _row + 0.003, _third] apply {_x / _client};
 private _now = lnbGetColumnsPosition _list;
-if (count _now != 3 || {_columns findIf {abs (_x - (_now select _forEachIndex)) > 0.0005} != -1}) then {_list lnbSetColumnsPos _columns};
+private _off = count _now != 3;
+if (!_off) then {{if (abs (_x - (_now select _forEachIndex)) > 0.0005) exitWith {_off = true}} forEach _columns};
+if (_off) then {_list lnbSetColumnsPos _columns};
