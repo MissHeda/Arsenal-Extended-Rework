@@ -6,12 +6,13 @@
  *   (k: 0 options, 1 textureoptions; i: option index; v: index in the values listed).
  * A value index of 250 or more does not fit that scheme (Arsenal Extended overwrote the next option's
  * controls); those get IDCs from a separate range.
+ * Side "cat" (catalogue window) lives on that window's own display, named in its state.
  * Arguments: 0: side <STRING>
  */
 params ["_side"];
 private _ars = axr_ars;
 private _st = _ars get _side;
-private _display = _ars get "display";
+private _display = _st getOrDefault ["display", _ars get "display"];
 private _group = _st get "group";
 private _isLeft = _side == "left";
 

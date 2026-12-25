@@ -13,6 +13,10 @@ if (isNil "_data") then {
     _side = "right";
     _data = ((_ars get "right") get "cfgOf") get _base;
 };
+if (isNil "_data" && {"cat" in _ars}) then {
+    _side = "cat";
+    _data = ((_ars get "cat") get "cfgOf") get _base;
+};
 if (isNil "_data") exitWith {};
 private _st = _ars get _side;
 private _rec = _st get "rec";

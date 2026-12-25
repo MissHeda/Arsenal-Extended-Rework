@@ -9,6 +9,7 @@
  * The list ends on a whole row (ACE's rowHeight), the panel is exactly as high as its content.
  * The panel is at most 120 grid (and at most half the list) high, the rest scrolls. Folded blocks show their title, a
  * folded panel only its header bar.
+ * Side "cat" (catalogue window): no list and no header bar, the blocks fill a fixed area ("orig") and scroll in it.
  * Arguments: 0: side <STRING>  1: room for the scroll bar <BOOL> (only the function itself, second pass)
  */
 params ["_side", ["_scroll", false]];
@@ -23,16 +24,18 @@ private _gh = pixelH * pixelGridNoUIScale * 0.25;
 if (!finite _gw || {!finite _gh} || {_gh <= 0} || {_gw <= 0}) exitWith {};
 
 // container view: ACE's load bar stands at the bottom, below list and panel, as in ACE (axr_fnc_layoutBack places it)
-private _table = ctrlIDC _list == 15;
+private _isCat = _side == "cat";
+private _table = !_isCat && {ctrlIDC _list == 15};
 if (_table) then {
     _orig = +_orig;
     _orig set [3, (_orig select 3) - 6.5 * _gh];
 };
 
 // room for the squares left of the pictures (setting)
-private _listInset = ([ctrlIDC _list] call axr_fnc_iconInset) select 0;
+private _listInset = if (_isCat) then {0} else {([ctrlIDC _list] call axr_fnc_iconInset) select 0};
 
 if (isNil {_st get "rec"}) exitWith {
+    if (_isCat) exitWith {_group ctrlShow false};
     _list ctrlSetPosition [(_orig select 0) + _listInset, _orig select 1, (_orig select 2) - _listInset, _orig select 3];
     _list ctrlCommit 0;
     if (_table) then {call axr_fnc_tableFit};
@@ -47,7 +50,7 @@ if (isNil {_st get "rec"}) exitWith {
 
 // shown before its controls are: ctrlShow true on a controls group shows every control in it again (measured in
 // the in-game test: folded values came back). Hidden while its list is (axr_fnc_tick lays it out when it shows it).
-private _visible = ctrlShown _list && {ctrlFade _list < 0.5} && {!(axr_ars getOrDefault ["loadouts", false])};
+private _visible = _isCat || {ctrlShown _list && {ctrlFade _list < 0.5} && {!(axr_ars getOrDefault ["loadouts", false])}};
 if (_visible) then {
     if (!ctrlShown _group) then {_group ctrlShow true};
 } else {
@@ -55,8 +58,8 @@ if (_visible) then {
 };
 private _layout = axr_layout;
 private _i = ["left", "right"] find _side;
-private _panelFolded = (_layout select 2) select _i;
-private _foldedKeys = _layout select 1;
+private _panelFolded = !_isCat && {(_layout select 2) select _i};
+private _foldedKeys = if (_isCat) then {_st get "folded"} else {_layout select 1};
 private _w = _orig select 2;
 private _wg = _w / _gw;
 
@@ -164,6 +167,14 @@ private _inset = 0.008;
 } forEach (_st get "blocks");
 // the last block's gap becomes the bottom margin
 private _content = if (_panelFolded) then {0} else {((_y - _lastGap) max 0) + _padV};
+
+if (_isCat) exitWith {
+    // more than fits: once more with room for the scroll bar
+    if (!_scroll && {_content > (_orig select 3) / _gh + 0.01}) exitWith {[_side, true] call axr_fnc_uiLayout};
+    _st set ["height", _content];
+    _group ctrlSetPosition [_orig select 0, _orig select 1, _w, (_content * _gh) min (_orig select 3)];
+    _group ctrlCommit 0;
+};
 
 private _listH = (_orig select 3) / _gh;
 private _cap = 120 min (0.5 * _listH);
