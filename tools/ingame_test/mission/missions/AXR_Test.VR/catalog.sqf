@@ -1,0 +1,540 @@
+// Phase catalog: the catalogue window (Mia 2026-12-25): button, tiles, tabs, search, scrolling, options, taking, closing.
+// No real input: everything goes through the functions the handlers call, unscheduled as from the window.
+private _theCtrl = controlNull;
+player forceAddUniform "U_B_CombatUniform_mcam";
+player addVest "V_PlateCarrier1_rgr";
+player addBackpack "B_Kitbag_mcamo";
+player addItemToBackpack "FirstAidKit";
+call axrtest_open;
+private _d = call axrtest_display;
+private _fnc_left = {_this call axrtest_tab; sleep 1};
+private _fnc_right = {isNil {[_d, _d displayCtrl _this, false] call ace_arsenal_fnc_fillRightPanel}; sleep 0.8};
+private _fnc_open = {   // side -> opened
+    axrtest_side = _this;
+    private _t0 = diag_tickTime;
+    isNil {[axrtest_side] call axr_fnc_catOpen};
+    format ["catalog time open: %1 ms (%2 entries)", ((diag_tickTime - _t0) * 1000) toFixed 1, count (axr_cat getOrDefault ["entries", []])] call axrtest_log;
+    sleep 0.4;
+    count axr_cat > 0 && {!isNull (axr_cat get "display")}
+};
+private _fnc_shut = {isNil {[] call axr_fnc_catClose}; sleep 0.6};
+private _fnc_worn = {getUnitLoadout player};
+private _fnc_tile = {   // entry -> its tile, [] when it has none now
+    params ["_index"];
+    private _tiles = axr_cat get "tiles";
+    private _i = _tiles findIf {(_x select 6) == _index};
+    if (_i < 0) then {[]} else {_tiles select _i}
+};
+private _fnc_inView = {   // entry: whole tile between the edges
+    private _tile = [_this] call _fnc_tile;
+    _tile isNotEqualTo [] && {(_tile select 7) >= 0} && {(_tile select 7) + (axr_cat get "tileH") <= (axr_cat get "viewH")}
+};
+// every tile shows the entry that belongs there, name and place
+private _fnc_tilesOk = {
+    params ["_name"];
+    private _shown = axr_cat get "shown";
+    private _cols = axr_cat get "cols";
+    private _rowH = axr_cat get "rowH";
+    private _scroll = round (axr_cat get "scroll");
+    private _bad = [];
+    private _seen = 0;
+    {
+        private _tile = _x;
+        private _index = _tile select 6;
+        private _pos = ctrlPosition (_tile select 0);
+        if (_index < 0) then {
+            if (ctrlShown (_tile select 0)) then {_bad pushBack ["empty tile shown", _forEachIndex]};
+        } else {
+            _seen = _seen + 1;
+            private _k = _shown find _index;
+            private _y = floor (_k / _cols) * _rowH - _scroll;
+            if (_k < 0 || {abs ((_pos select 1) / pixelH - _y) > 0.6}) then {_bad pushBack [_index, _k, _pos select 1, _y]};
+            private _want = (((axr_cat get "own") getOrDefault [_index, (axr_cat get "entries") select _index]) select 1) select [0, 3];
+            if (((ctrlText (_tile select 2)) select [0, 3]) != _want && {!(" " in _want)}) then {_bad pushBack [ctrlText (_tile select 2), _want]};
+        };
+    } forEach (axr_cat get "tiles");
+    // what is in view has to have a tile
+    private _from = floor (_scroll / _rowH) * _cols;
+    private _until = (ceil ((_scroll + (axr_cat get "viewH")) / _rowH) * _cols - 1) min (count _shown - 1);
+    for "_k" from _from to _until do {
+        if (([_shown select _k] call _fnc_tile) isEqualTo []) then {_bad pushBack ["no tile", _k]};
+    };
+    [_bad isEqualTo [], format ["tiles right: %1 (%2 tiles, %3 entries)", _name, _seen, count _shown], str (_bad select [0, 4])] call axrtest_check;
+};
+
+// ----- buttons below the sort fields -----
+2010 call _fnc_left;
+38 call _fnc_right;
+private _buttons = axr_ars get "catButtons";
+{
+    _x params ["_button", "_field", "_list", "_name"];
+    (ctrlPosition _button) params ["_bx", "_by", "", "_bh"];
+    (ctrlPosition (_d displayCtrl _field)) params ["_fx", "_fy", "", "_fh"];
+    private _y = (ctrlPosition (_d displayCtrl _list)) select 1;
+    [ctrlShown _button && {abs (_by - _fy - _fh) < pixelH} && {abs (_bx - _fx) < pixelW} && {_y >= _by + _bh - pixelH}, "button below the field, list below the button: " + _name,
+        str [_by, _bh, _fy, _fh, _y]] call axrtest_check;
+} forEach [[_buttons select 0, 16, 13, "left"], [_buttons select 1, 17, 15, "contents"], [_buttons select 1, 17, 14, "attachments"]];
+"70_ca_button" call axrtest_shot;   // both fields and both buttons are on it
+// a sort field that is open: the button of its side is away. The mouse press itself needs a real mouse
+isNil {
+    axr_ars deleteAt "keyList";
+    ctrlSetFocus (_d displayCtrl 16);
+    axr_ars set ["drop", [0, false, false]];
+};
+sleep 0.2;
+if (ctrlIDC focusedCtrl _d == 16) then {
+    [!ctrlShown (_buttons select 0) && {ctrlShown (_buttons select 1)}, "sort field open: button of its side away"] call axrtest_check;
+} else {"catalog, button while the sort field is open: the field did not take the keyboard" call axrtest_skip};
+isNil {ctrlSetFocus (_d displayCtrl 13)};
+sleep 0.3;
+[_buttons findIf {!ctrlShown _x} < 0, "button back when the field is left"] call axrtest_check;
+isNil {[_d] call ace_arsenal_fnc_buttonHide};
+sleep 0.5;
+[_buttons findIf {ctrlShown _x} < 0, "buttons gone with ACE's interface"] call axrtest_check;
+isNil {[_d] call ace_arsenal_fnc_buttonHide};
+sleep 0.5;
+[_buttons findIf {!ctrlShown _x} < 0, "buttons back with ACE's interface"] call axrtest_check;
+if (!isNil "axr_cl_fnc_openList") then {
+    isNil {[_d, 0] call axr_cl_fnc_openList};
+    sleep 0.3;
+    [!ctrlShown (_buttons select 0) && {ctrlShown (_buttons select 1)}, "button away while the mod checklist hangs over it"] call axrtest_check;
+    isNil {[_d] call axr_cl_fnc_closeList};
+    sleep 0.3;
+};
+2008 call _fnc_left;
+sleep 0.5;
+[ctrlShown (_buttons select 0) && {!ctrlShown (_buttons select 1)}, "helmets: no right list, no right button"] call axrtest_check;
+
+// ----- every kind of category: layout, worn item, scrolling to the end -----
+{
+    _x params ["_leftTab", "_rightTab", "_side", "_name"];
+    _leftTab call _fnc_left;
+    if (_rightTab > 0) then {_rightTab call _fnc_right};
+    private _worn = call _fnc_worn;
+    private _opened = _side call _fnc_open;
+    [_opened, "catalogue opens: " + _name] call axrtest_check;
+    if (!_opened) then {continue};
+    private _entries = axr_cat get "entries";
+    private _mark = axr_cat get "mark";
+    format ["catalog %1: %2 entries, %3 tabs, %4 x %5 tiles of %6 x %7 px, view %8 px, res %9", _name, count _entries, count (axr_cat get "tabs"), axr_cat get "cols",
+        axr_cat get "rows", axr_cat get "tileW", axr_cat get "tileH", axr_cat get "viewH", getResolution select [0, 2]] call axrtest_log;
+    [_entries isNotEqualTo [] && {count (axr_cat get "shown") == count _entries}, "all entries on the tab All: " + _name] call axrtest_check;
+    if (_mark >= 0) then {[_mark call _fnc_inView, "worn item marked and in view: " + _name, str (_entries select _mark)] call axrtest_check};
+    // everything inside the screen and the window
+    (axr_cat get "rect") params ["_wx", "_wy", "_ww", "_wh"];
+    private _out = (allControls (axr_cat get "display")) select {
+        (ctrlPosition _x) params ["_x0", "_y0", "_w0", "_h0"];
+        isNull (ctrlParentControlsGroup _x) && {ctrlShown _x} && {!(_x isEqualTo (axr_cat get "park"))} && {_w0 < safeZoneW - pixelW}
+            && {_x0 < _wx - pixelW || {_y0 < _wy - pixelH} || {_x0 + _w0 > _wx + _ww + pixelW} || {_y0 + _h0 > _wy + _wh + pixelH}}
+    };
+    [_out isEqualTo [] && {_wx >= safeZoneX} && {_wy >= safeZoneY} && {_wx + _ww <= safeZoneX + safeZoneW} && {_wy + _wh <= safeZoneY + safeZoneH},
+        "controls inside the window: " + _name, str (_out apply {[ctrlClassName _x, ctrlPosition _x]})] call axrtest_check;
+    [_name + " open"] call _fnc_tilesOk;
+    ("71_ca_" + _name) call axrtest_shot;
+    // down in steps of a wheel turn, then to the end at once; the longest and the average step
+    private _steps = [];
+    axrtest_ms = 0;
+    isNil {[0, true] call axr_fnc_catScroll};
+    for "_i" from 1 to 40 do {
+        isNil {
+            private _t0 = diag_tickTime;
+            [(axr_cat get "scroll") + 0.75 * (axr_cat get "rowH"), true] call axr_fnc_catScroll;
+            axrtest_ms = (diag_tickTime - _t0) * 1000;
+        };
+        _steps pushBack axrtest_ms;
+        if ((axr_cat get "scroll") >= (axr_cat get "max")) exitWith {};
+    };
+    private _sum = 0;
+    {_sum = _sum + _x} forEach _steps;
+    format ["catalog time scroll %1: %2 steps, average %3 ms, longest %4 ms", _name, count _steps, (_sum / count _steps) toFixed 2, (selectMax _steps) toFixed 2] call axrtest_log;
+    [_name + " on the way"] call _fnc_tilesOk;
+    isNil {[1e9, true] call axr_fnc_catScroll};
+    [_name + " end"] call _fnc_tilesOk;
+    private _lastEntry = (axr_cat get "shown") select (count (axr_cat get "shown") - 1);
+    [_lastEntry call _fnc_inView, "last entry in view at the end: " + _name] call axrtest_check;
+    sleep 0.3;
+    private _values = ctrlScrollValues (axr_cat get "group");
+    [_values findIf {_x > 0} < 0, "the engine does not scroll the tiles itself: " + _name, str _values] call axrtest_check;
+    ("72_ca_end_" + _name) call axrtest_shot;
+    [(call _fnc_worn) isEqualTo _worn, "looking changes nothing on the unit: " + _name] call axrtest_check;
+    call _fnc_shut;
+    [count axr_cat == 0 && {!("cat" in axr_ars)} && {!isNull (call axrtest_display)}, "closed, the Arsenal stays: " + _name] call axrtest_check;
+} forEach [[2010, -1, "left", "uniforms"], [2002, -1, "left", "rifles"], [2002, 22, "right", "optics"], [2014, 32, "right", "contents"], [2033, -1, "left", "faces"], [2035, -1, "left", "voices"]];
+
+// ----- tabs, search, filter, sorting -----
+2010 call _fnc_left;
+if ("left" call _fnc_open) then {
+    private _tabs = axr_cat get "tabs";
+    private _all = count (axr_cat get "entries");
+    {
+        axrtest_mod = _x select 0;
+        isNil {[axrtest_mod] call axr_fnc_catTab};
+        private _shown = axr_cat get "shown";
+        [count _shown == parseNumber (_x select 3) && {_shown findIf {(((axr_cat get "entries") select _x) select 3) != axrtest_mod} < 0}, "tab shows its mod: " + (_x select 5),
+            str [count _shown, _x select 3]] call axrtest_check;
+        private _i = _tabs find _x;
+        [_i >= (axr_cat get "tabFirst") && {_i <= (axr_cat get "tabLast")}, "chosen tab in view: " + (_x select 5)] call axrtest_check;
+    } forEach ((_tabs select [1, 3]) + (_tabs select [(count _tabs - 1) max 4, 1]));
+    "73_ca_tab" call axrtest_shot;
+    // many mods with long names: only whole tabs, the arrows reach both ends
+    isNil {
+        axrtest_tabs = axr_cat get "entries";   // the array itself: the filter knows it by reference
+        private _many = [];
+        for "_i" from 1 to 60 do {
+            private _entry = +(axrtest_tabs select (_i min (count axrtest_tabs - 1)));
+            _entry set [3, "test" + str _i];
+            _entry set [4, format ["%1 Mod with quite a long name that never fits into a tab", _i]];
+            _many pushBack _entry;
+        };
+        axr_cat set ["mod", ""];
+        axr_cat set ["entries", _many];
+        ["new"] call axr_fnc_catTabs;
+    };
+    (axr_cat get "tabPos") params ["_tx", "", "_tw"];
+    private _bad = [];
+    private _reached = 0;
+    for "_i" from 1 to 60 do {
+        {
+            (ctrlPosition (_x select 0)) params ["_bx", "", "_bw"];
+            if (ctrlShown (_x select 0) && {_bx + _bw > _tx + _tw - 17 * (axr_cat get "unit") * pixelW}) then {_bad pushBack [_bx, _bw]};
+        } forEach (axr_cat get "tabPool");
+        _reached = axr_cat get "tabLast";
+        isNil {["on"] call axr_fnc_catTabs};
+    };
+    [_bad isEqualTo [] && {_reached == count (axr_cat get "tabs") - 1}, "many tabs: none under the arrows, the arrow reaches the last", str [_bad select [0, 2], _reached]] call axrtest_check;
+    "74_ca_many_tabs" call axrtest_shot;
+    for "_i" from 1 to 60 do {isNil {["back"] call axr_fnc_catTabs}};
+    [(axr_cat get "tabFirst") == 0, "arrow back to All"] call axrtest_check;
+    isNil {
+        axr_cat set ["entries", axrtest_tabs];
+        ["new"] call axr_fnc_catTabs;
+        ["top"] call axr_fnc_catList;
+    };
+    private _fnc_search = {   // text -> number of tiles; typed text counts 0.25 s after the last letter, names of variants follow
+        (axr_cat get "edit") ctrlSetText _this;
+        private _t0 = diag_tickTime;
+        waitUntil {(axr_cat getOrDefault ["text", _this]) isEqualTo _this && {!(axr_cat getOrDefault ["reading", false])} || {diag_tickTime - _t0 > 20}};
+        sleep 0.1;
+        count (axr_cat get "shown")
+    };
+    private _word = ((((axr_cat get "entries") select ((axr_cat get "mark") max 1)) select 1) splitString " ") select 0;
+    private _t0 = diag_tickTime;
+    private _hits = _word call _fnc_search;
+    format ["catalog time first search: %1 s, 0.35 s of it waiting", (diag_tickTime - _t0) toFixed 2] call axrtest_log;
+    [_hits > 0 && {_hits <= _all}, "search finds the worn item: " + _word, str [_hits, _all]] call axrtest_check;
+    [_word] call _fnc_tilesOk;
+    private _none = "zzqqxx" call _fnc_search;
+    [_none == 0 && {ctrlShown (axr_cat get "none")}, "search without a hit shows the sentence", str _none] call axrtest_check;
+    ["nothing"] call _fnc_tilesOk;
+    "75_ca_none" call axrtest_shot;
+    isNil {{[axr_cat get "display", _x, false, false, false] call axr_fnc_catKey} forEach [208, 209, 207, 200]};   // keys without tiles
+    {
+        private _n = _x call _fnc_search;
+        [_n >= 0 && {_n < _all}, "special characters are plain text: " + _x, str _n] call axrtest_check;
+    } forEach ["[.*", "\", "%1", "a+b?", "ÄÖÜ ß", "'"" <t>"];
+    _none = "" call _fnc_search;
+    [_none == _all && {!ctrlShown (axr_cat get "none")}, "empty search shows everything", str _none] call axrtest_check;
+    isNil {
+        axr_cat set ["onlyOptions", true];
+        ["top"] call axr_fnc_catList;
+    };
+    [(axr_cat get "shown") findIf {!(((axr_cat get "entries") select _x) select 5)} < 0, "only with options", str count (axr_cat get "shown")] call axrtest_check;
+    isNil {
+        axr_cat set ["onlyOptions", false];
+        ["top"] call axr_fnc_catList;
+    };
+    private _before = +(axr_cat get "shown");
+    private _dir = axr_cat get "dirBox";
+    [lbSize _dir == 2 && {(_dir lbText 0) == ((_d displayCtrl 161) lbText 0)}, "direction named as in ACE's field", _dir lbText 0] call axrtest_check;
+    _dir lbSetCurSel (1 - lbCurSel _dir);
+    sleep 0.4;
+    [(axr_cat get "shown") isNotEqualTo _before && {count (axr_cat get "shown") == _all}, "other direction, same entries"] call axrtest_check;
+    _dir lbSetCurSel (1 - lbCurSel _dir);
+    sleep 0.4;
+    [(axr_cat get "shown") isEqualTo _before, "and back"] call axrtest_check;
+    private _sort = axr_cat get "sortBox";
+    for "_i" from 0 to lbSize _sort - 1 do {
+        _sort lbSetCurSel _i;
+        sleep 0.2;
+        [count (axr_cat get "shown") == _all, "sorting keeps every entry: " + (_sort lbText _i)] call axrtest_check;
+    };
+    _sort lbSetCurSel 0;
+    sleep 0.3;
+
+    // ----- wheel, scroll bar, keys -----
+    if ((axr_cat get "max") > 0) then {
+        (axr_cat get "gridPos") params ["_gx", "_gy", "_gw", "_gh"];
+        axrtest_at = [_gx + _gw / 2, _gy + _gh / 2];
+        isNil {[0, true] call axr_fnc_catScroll; ["wheel", -1, axrtest_at] call axr_fnc_catMouse};
+        sleep 0.8;
+        private _step = axr_cat get "scroll";
+        [_step > 0 && {_step == (axr_cat get "target")}, "wheel glides down", str _step] call axrtest_check;
+        isNil {["wheel", 1, axrtest_at] call axr_fnc_catMouse};
+        sleep 0.8;
+        [(axr_cat get "scroll") == 0, "wheel glides back up"] call axrtest_check;
+        (axr_cat get "barPos") params ["_bx", "_by", "_bw", "_bh"];
+        axrtest_bar = [_bx + _bw / 2, _by, _bh];
+        isNil {
+            axrtest_bar params ["_x", "_y", "_h"];
+            ["down", 0, [_x, _y + 2 * pixelH]] call axr_fnc_catMouse;
+            ["move", 0, [_x + 0.3, _y + _h / 2]] call axr_fnc_catMouse;
+            axrtest_mid = axr_cat get "scroll";
+            ["move", 0, [_x, _y + 2 * _h]] call axr_fnc_catMouse;
+            ["up"] call axr_fnc_catMouse;
+        };
+        [axrtest_mid > 0 && {axrtest_mid < (axr_cat get "max")} && {(axr_cat get "scroll") == (axr_cat get "max")}, "scroll bar dragged to the middle and the end",
+            str [axrtest_mid, axr_cat get "scroll", axr_cat get "max"]] call axrtest_check;
+        ["dragged"] call _fnc_tilesOk;
+    };
+    private _ok = true;
+    {
+        axrtest_key = _x;
+        isNil {[axr_cat get "display", axrtest_key, false, false, false] call axr_fnc_catKey};
+        sleep 0.8;
+        if !((axr_cat get "mark") call _fnc_inView) then {_ok = false};
+    } forEach [207, 200, 201, 199, 208, 209, 205, 203];
+    [_ok, "keys: the marked tile stays in view"] call axrtest_check;
+    isNil {[axr_cat get "display", 1, false, false, false] call axr_fnc_catKey};
+    sleep 0.6;
+    [count axr_cat == 0 && {!isNull (call axrtest_display)}, "Esc closes the catalogue alone"] call axrtest_check;
+};
+
+// ----- options: nothing is put on before Select, the panels of the Arsenal stay as they are -----
+private _withOptions = 0;
+{
+    _x params ["_leftTab", "_rightTab", "_side", "_name"];
+    _leftTab call _fnc_left;
+    if (_rightTab > 0) then {_rightTab call _fnc_right};
+    if !(_side call _fnc_open) then {continue};
+    private _worn = call _fnc_worn;
+    private _panels = ["left", "right"] apply {(axr_ars get _x) getOrDefault ["cls", ""]};
+    // an entry with options where another value can be picked
+    private _found = controlNull;
+    {
+        axrtest_index = _x;
+        isNil {[axrtest_index, true] call axr_fnc_catMark};
+        private _cells = (axr_ars get "cat") get "cells";
+        private _i = _cells findIf {(_x select 1) == 0 && {!cbChecked (_x select 5)} && {((_x select 6) getVariable ["axr_state", 1]) == 0}};
+        if (_i >= 0) exitWith {_found = (_cells select _i) select 6};
+    } forEach (((axr_cat get "shown") select {((axr_cat get "entries") select _x) select 5}) select [0, 40]);
+    if (isNull _found) then {
+        ("catalog, options: no item with a second value: " + _name) call axrtest_skip;
+        call _fnc_shut;
+        continue;
+    };
+    _withOptions = _withOptions + 1;
+    sleep 0.8;
+    private _cls = axr_cat get "cls";
+    private _optGroup = (axr_ars get "cat") get "group";
+    [ctrlShown _optGroup && {((ctrlPosition _optGroup) select 3) > 0}, "options on the right: " + _name] call axrtest_check;
+    ("76_ca_options_" + _name) call axrtest_shot;
+    // a blocked value names its reason, as in the Arsenal
+    private _cells = (axr_ars get "cat") get "cells";
+    private _blocked = _cells findIf {!isNull (_x select 6) && {((_x select 6) getVariable ["axr_state", 0]) == 1}};
+    if (_blocked >= 0) then {
+        _theCtrl = (_cells select _blocked) select 6;
+        isNil {[_theCtrl] call axr_fnc_uiHint};
+        ["!" in ctrlTooltip _theCtrl, "blocked value says why: " + _name, ctrlTooltip _theCtrl] call axrtest_check;
+    };
+    // folding stays in the window
+    private _keys = +(axr_layout select 1);
+    _theCtrl = (((axr_ars get "cat") get "blocks") select 0) select 3;
+    private _high = (axr_ars get "cat") get "height";
+    isNil {[_theCtrl] call axr_fnc_uiFold};
+    [((axr_ars get "cat") get "height") < _high && {(axr_layout select 1) isEqualTo _keys}, "fold in the catalogue: " + _name] call axrtest_check;
+    isNil {[_theCtrl] call axr_fnc_uiFold};
+    _theCtrl = _found;
+    isNil {[_theCtrl] call axr_fnc_uiClick};
+    sleep 0.3;
+    private _new = axr_cat get "cls";
+    private _root = ((axr_cat get "entries") select (axr_cat get "mark")) select 7;
+    [_new != _cls && {isClass (configFile >> _root >> _new)}, "option changes the marked class: " + _name, str [_cls, _new]] call axrtest_check;
+    [(call _fnc_worn) isEqualTo _worn && {(["left", "right"] apply {(axr_ars get _x) getOrDefault ["cls", ""]}) isEqualTo _panels}, "nothing put on before Select: " + _name] call axrtest_check;
+    ["variant " + _name] call _fnc_tilesOk;
+    ("77_ca_variant_" + _name) call axrtest_shot;
+    isNil {[1] call axr_fnc_catSelect};
+    sleep 1;
+    if (_side == "left") then {
+        private _now = ace_arsenal_currentItems select (ace_arsenal_idxMap get _leftTab);   // for a weapon catCurrent gives the base class
+        [count axr_cat == 0 && {_now == _new}, "Select puts the variant on and closes: " + _name, str [_new, _now]] call axrtest_check;
+        private _st = axr_ars get "left";
+        private _panelCls = if (_leftTab == 2002) then {_new call ace_arsenal_fnc_baseWeapon} else {_new};
+        [(_st getOrDefault ["cls", ""]) == _panelCls && {(_st get "cells") isNotEqualTo []}, "the Arsenal's own panel shows it: " + _name, str (_st getOrDefault ["cls", ""])] call axrtest_check;
+        ("78_ca_taken_" + _name) call axrtest_shot;
+    } else {
+        [count axr_cat > 0 && {(axr_cat get "cls") == _new} && {_new in (backpackItems player + backpackMagazines player)}, "+ puts the variant in, the window stays: " + _name, str _new] call axrtest_check;
+        ["after + " + _name] call _fnc_tilesOk;
+        ("78_ca_taken_" + _name) call axrtest_shot;
+        call _fnc_shut;
+    };
+} forEach [[2010, -1, "left", "uniforms"], [2008, -1, "left", "helmets"], [2002, -1, "left", "rifles"], [2014, 32, "right", "contents"]];
+[_withOptions > 0, "a category with options was found", str _withOptions] call axrtest_check;
+
+// ----- contents: a variant with a new row leaves the variants picked on other tiles alone; marking a hidden entry -----
+private _tried = false;
+{
+    if (_tried) exitWith {};
+    clearAllItemsFromBackpack player;
+    2014 call _fnc_left;
+    _x call _fnc_right;
+    if !("right" call _fnc_open) then {continue};
+    private _picked = [];   // [class of the entry, variant without an entry]
+    {
+        axrtest_index = _x;
+        _theCtrl = controlNull;
+        isNil {
+            [axrtest_index, true] call axr_fnc_catMark;
+            private _cells = (axr_ars get "cat") get "cells";
+            private _i = _cells findIf {(_x select 1) == 0 && {!cbChecked (_x select 5)} && {((_x select 6) getVariable ["axr_state", 1]) == 0}};
+            if (_i >= 0) then {
+                _theCtrl = (_cells select _i) select 6;
+                [_theCtrl] call axr_fnc_uiClick;
+            };
+        };
+        if (isNull _theCtrl) then {continue};
+        private _cls = axr_cat get "cls";
+        if ((axr_cat get "mark") == _x && {((axr_cat get "entries") findIf {(_x select 0) == _cls}) < 0}) then {_picked pushBack [((axr_cat get "entries") select _x) select 0, _cls]};
+        if (count _picked == 2) exitWith {};
+    } forEach +((axr_cat get "shown") select {((axr_cat get "entries") select _x) select 5});
+    if (count _picked == 2) then {
+        _tried = true;
+        (_picked select 0) params ["_firstCls", "_firstVariant"];
+        private _variant = (_picked select 1) select 1;
+        isNil {[1] call axr_fnc_catSelect};
+        sleep 0.5;
+        private _entries = axr_cat get "entries";
+        private _at = _entries findIf {(_x select 0) == _firstCls};
+        private _new = _entries findIf {(_x select 0) == _variant};
+        [_new >= 0 && {(axr_cat get "mark") == _new}, "the variant put in has a tile of its own, marked", str [_variant, _new]] call axrtest_check;
+        [(((axr_cat get "own") getOrDefault [_at, [""]]) select 0) == _firstVariant, "the variant picked on another tile stays", str [_picked, _at, keys (axr_cat get "own")]] call axrtest_check;
+        axrtest_index = _at;
+        axrtest_class = _variant;
+        axrtest_new = _new;
+        isNil {
+            [axrtest_index, true] call axr_fnc_catMark;
+            axr_cat set ["shown", (axr_cat get "shown") - [axrtest_new]];   // as search or a tab would
+            [axrtest_class] call axr_fnc_catVariant;
+        };
+        [(axr_cat get "mark") == _at && {(axr_cat get "cls") == _variant}, "variant whose own tile is hidden: the mark stays"] call axrtest_check;
+        isNil {["keep"] call axr_fnc_catList};
+        [(axr_cat get "mark") == _new && {!(_at in (axr_cat get "own"))}, "its tile is shown again: the mark goes there"] call axrtest_check;
+    };
+    call _fnc_shut;
+} forEach [22, 32, 34, 38];
+if (!_tried) then {"catalog, variants picked on two tiles of the contents: no category with two models" call axrtest_skip};
+
+// ----- arrow keys after closing: the list of that side has the keyboard -----
+{
+    _x params ["_leftTab", "_rightTab", "_side", "_idc"];
+    _leftTab call _fnc_left;
+    if (_rightTab > 0) then {_rightTab call _fnc_right};
+    if !(_side call _fnc_open) then {continue};
+    call _fnc_shut;
+    private _key = axr_ars getOrDefault ["keyList", controlNull];
+    [ctrlIDC _key == _idc && {ctrlIDC focusedCtrl _d == _idc}, format ["closed: list %1 has the keyboard", _idc], str [_key, focusedCtrl _d]] call axrtest_check;
+} forEach [[2010, -1, "left", 13], [2002, 22, "right", 14], [2014, 38, "right", 15]];
+
+// ----- double click takes, the engine's double report counts once -----
+2012 call _fnc_left;
+if ("left" call _fnc_open) then {
+    private _shown = axr_cat get "shown";
+    private _index = _shown select (_shown findIf {_x != (axr_cat get "mark") && {(((axr_cat get "entries") select _x) select 0) != ""}});
+    axrtest_index = _index;
+    isNil {[axrtest_index, true] call axr_fnc_catMark; [axr_cat get "target", true] call axr_fnc_catScroll};
+    sleep 0.6;
+    _theCtrl = ([_index] call _fnc_tile) select 5;
+    private _cls = ((axr_cat get "entries") select _index) select 0;
+    isNil {[_theCtrl] call axr_fnc_catClick};
+    [count axr_cat > 0 && {vest player != _cls}, "one click only marks"] call axrtest_check;
+    isNil {[_theCtrl] call axr_fnc_catClick; [_theCtrl, true] call axr_fnc_catClick};
+    sleep 1;
+    [count axr_cat == 0 && {vest player == _cls}, "double click takes and closes", str [_cls, vest player]] call axrtest_check;
+};
+
+// ----- contents: + and -, amounts on the tiles, greyed when nothing fits -----
+2014 call _fnc_left;
+38 call _fnc_right;
+if ("right" call _fnc_open) then {
+    private _index = (axr_cat get "entries") findIf {(_x select 0) == "FirstAidKit"};
+    if (_index < 0) then {_index = ((axr_cat get "entries") findIf {!(_x select 8) && {(_x select 9) == 0}}) max 0};   // ACE medical replaces it
+    axrtest_index = _index;
+    isNil {[axrtest_index, true] call axr_fnc_catMark};
+    private _cls = axr_cat get "cls";
+    private _fnc_have = {{_x == _cls} count (backpackItems player)};
+    private _was = call _fnc_have;
+    isNil {
+        private _t0 = diag_tickTime;
+        [1] call axr_fnc_catSelect;
+        axrtest_ms = (diag_tickTime - _t0) * 1000;
+    };
+    format ["catalog time +: %1 ms", axrtest_ms toFixed 1] call axrtest_log;
+    private _have = call _fnc_have;
+    [_have == _was + 1 && {count axr_cat > 0} && {ctrlText ((axr_cat get "buttons") select 1) == str _have}, "+ adds one, the window stays", str [_cls, _was, _have]] call axrtest_check;
+    sleep 0.8;
+    private _tile = [_index] call _fnc_tile;
+    [(_tile param [11, false]) && {ctrlText (_tile select 4) == str _have}, "amount on the tile"] call axrtest_check;
+    isNil {[-1] call axr_fnc_catSelect};
+    _have = call _fnc_have;
+    [_have == _was, "- takes one out", str _have] call axrtest_check;
+    isNil {axr_cat set ["shift", true]; [1] call axr_fnc_catSelect; axr_cat set ["shift", false]};
+    _have = call _fnc_have;
+    [_have == _was + 5, "+ with Shift adds five", str _have] call axrtest_check;
+    for "_i" from 1 to 600 do {
+        if (!ctrlEnabled ((axr_cat get "buttons") select 2)) exitWith {};
+        isNil {[1] call axr_fnc_catSelect};
+    };
+    sleep 0.5;
+    [!ctrlEnabled ((axr_cat get "buttons") select 2) && {((axr_cat get "entries") select _index) select 8}, "full: + greyed, tile greyed", str (call _fnc_have)] call axrtest_check;
+    "79_ca_full" call axrtest_shot;
+    call _fnc_shut;
+};
+
+// ----- text in ACE's search bar: ignored in the window, back afterwards, whatever closed it -----
+2010 call _fnc_left;
+private _bar = _d displayCtrl 18;
+private _l = _d displayCtrl 13;
+private _rows = lbSize _l;
+private _fnc_bar = {
+    axrtest_text = _this;
+    isNil {_bar ctrlSetText axrtest_text; [_d, _bar, false] call ace_arsenal_fnc_handleSearchbar};
+    sleep 0.6;
+};
+"combat" call _fnc_bar;
+private _few = lbSize _l;
+if ("left" call _fnc_open) then {
+    [count (axr_cat get "entries") >= _rows && {_few < _rows}, "ACE's search does not thin the catalogue", str [_rows, _few, count (axr_cat get "entries")]] call axrtest_check;
+    call _fnc_shut;
+    [ctrlText _bar == "combat" && {abs (lbSize _l - _few) <= 1}, "text back in ACE's search bar", str [ctrlText _bar, lbSize _l, _few]] call axrtest_check;
+};
+
+// ----- something else takes over while it is open -----
+if ("left" call _fnc_open) then {
+    private _lo = _d createDisplay "ace_arsenal_loadoutsDisplay";
+    sleep 1.5;
+    [count axr_cat == 0 && {!("cat" in axr_ars)} && {!isNull _lo} && {_buttons findIf {ctrlShown _x} < 0}, "loadout screen: catalogue gone, buttons hidden"] call axrtest_check;
+    "80_ca_loadouts" call axrtest_shot;
+    _lo closeDisplay 2;
+    sleep 1.5;
+    [ctrlShown (_buttons select 0) && {ctrlText _bar == "combat"}, "button and search text back after the loadout screen", ctrlText _bar] call axrtest_check;
+};
+"" call _fnc_bar;
+if ("left" call _fnc_open) then {
+    2012 call _fnc_left;
+    [count axr_cat == 0 && {!("cat" in axr_ars)} && {isNull (findDisplay 9990102)}, "another category closes it"] call axrtest_check;
+};
+2010 call _fnc_left;
+"combat" call _fnc_bar;
+private _again = "left" call _fnc_open;
+[_again, "opens again"] call axrtest_check;
+private _worn = call _fnc_worn;
+// the engine keeps a display that has an open child (measured 2026-12-25): it goes when the catalogue is closed
+_d closeDisplay 2;
+sleep 1;
+[!isNull (axr_cat getOrDefault ["display", displayNull]) || {count axr_cat == 0}, "no catalogue left without its window"] call axrtest_check;
+isNil {[] call axr_fnc_catClose};
+sleep 0.5;
+call axrtest_close;
+[count axr_cat == 0 && {isNull (findDisplay 9990102)} && {(call _fnc_worn) isEqualTo _worn}, "Arsenal closed under the open catalogue: nothing left, nothing changed"] call axrtest_check;
+_again = call axrtest_open && {"left" call _fnc_open};
+[_again, "Arsenal and catalogue open again"] call axrtest_check;
+call axrtest_close;

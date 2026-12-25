@@ -3,7 +3,7 @@
  * Rebuilds the controls only when the model or the allowed set changed; otherwise only the states.
  *
  * Arguments:
- *   0: side <STRING> "left" | "right"
+ *   0: side <STRING> "left" | "right" | "cat" (catalogue window: a pick only changes the marked class)
  *   1: record <HASHMAP> (omit to remove the panel)
  *   2: class <STRING>
  *   3: allowed <ARRAY> see axr_fnc_find; left: [1, configItems, virtualItems, list, full Arsenal <BOOL>]

@@ -3,6 +3,7 @@
  *  - search bar, magnifier and gear in one line
  *  - both sides end at the same height: ACE's weight field (8) gets the height of the item info (11) opposite, 12 grid,
  *    and the left list ends above it; the weight stands in it like the item's name opposite (axr_fnc_layoutBars)
+ *  - both lists of the right side at their place, also the one that is not on screen (below the button "Catalog")
  *  - in the container view the load bar (7) stands at the bottom, below list and option panel (axr_fnc_uiLayout, axr_fnc_layoutBack)
  * Starting point is always the position ACE gave them when the Arsenal opened, so nothing adds up.
  */
@@ -52,6 +53,11 @@ if (!isNil "_weight") then {
 {
     if (!isNil "_x") then {_x set [3, _bottom - (_x select 1)]};
 } forEach [(_ars get "left") get "orig", (_ars get "right") get "orig", (_ars get "right") get "orig14", (_ars get "right") get "orig15"];
+// axr_fnc_uiLayout only places the list in use, and the magazines of a weapon never get there
+{
+    _x params ["_idc", "_pos", "_less"];
+    if (!isNil "_pos") then {[_display displayCtrl _idc, [_pos select 0, _pos select 1, _pos select 2, (_pos select 3) - _less]] call _fnc_place};
+} forEach [[14, (_ars get "right") get "orig14", 0], [15, (_ars get "right") get "orig15", 6.5 * _gh]];
 ["left"] call axr_fnc_uiLayout;
 ["right"] call axr_fnc_uiLayout;
 call axr_fnc_layoutBack;

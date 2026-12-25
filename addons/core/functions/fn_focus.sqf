@@ -10,7 +10,7 @@
 private _ars = axr_ars;
 private _display = _ars getOrDefault ["display", displayNull];
 if (isNull _display) exitWith {};
-if (_ars getOrDefault ["loadouts", false] || {!isNull (_ars getOrDefault ["settings", displayNull])}
+if (_ars getOrDefault ["loadouts", false] || {!isNull (_ars getOrDefault ["settings", displayNull])} || {"cat" in _ars}
     || {(missionNamespace getVariable ["axr_cl_listSide", -1]) != -1}) exitWith {_ars deleteAt "keyList"};
 private _mouse = (inputMouse 0) != 0 || {(inputMouse 1) != 0};
 if (_mouse) then {_ars set ["userAt", diag_tickTime]};

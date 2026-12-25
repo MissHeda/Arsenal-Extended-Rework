@@ -6,6 +6,7 @@ private _ars = axr_ars;
 private _display = _ars getOrDefault ["display", displayNull];
 if (isNull _display) exitWith {removeMissionEventHandler ["Draw3D", _thisEventHandler]};
 call axr_fnc_cameraBack;
+call axr_fnc_catTick;   // before the loadout screen ends this frame's work
 call axr_fnc_sortFix;
 call axr_fnc_rowIcons;
 if (_ars getOrDefault ["loadouts", false]) exitWith {
@@ -35,6 +36,7 @@ if (!isNull _window && {diag_tickTime > (_ars getOrDefault ["settingsNext", 0])}
 private _gear = _ars getOrDefault ["gear", controlNull];
 private _bar = ctrlShown (_display displayCtrl 10);
 if (ctrlShown _gear isNotEqualTo _bar) then {_gear ctrlShow _bar};
+[] call axr_fnc_catButton;
 
 call axr_fnc_layoutBack;
 

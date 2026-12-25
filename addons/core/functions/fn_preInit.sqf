@@ -29,6 +29,7 @@ axr_groupRx = "";
 axr_cacheStamp = "";
 axr_ars = createHashMap;          // state of the open Arsenal
 axr_lo = createHashMap;           // state of the open loadout screen
+axr_cat = createHashMap;          // state of the open catalogue
 axr_layout = [[]] call axr_fnc_layoutClean;
 axr_sortFilling = false;
 axr_sortDirty = [false, false];   // axr_fnc_sortFix   // fn_layoutClean

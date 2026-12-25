@@ -11,6 +11,7 @@ private _old = _ars getOrDefault ["setSig", _new];
 private _tabIdc = missionNamespace getVariable ["ace_arsenal_currentLeftPanel", -1];
 if (_tabIdc < 0) exitWith {};   // ACE has not filled the lists yet: next frame
 _ars set ["setSig", _new];
+[] call axr_fnc_catClose;   // its entries and tiles belong to the old settings
 _old params ["_left0", "_checklist0", "_auto0", "_blackA0", "_blackG0", "_attachments0", "_container0", "_icon0", "_label0", "_size0", "_tick0", "_border0", "_stripes0"];
 _new params ["_left1", "_checklist1", "_auto1", "_blackA1", "_blackG1", "_attachments1", "_container1", "_icon1", "_label1", "_size1", "_tick1", "_border1", "_stripes1"];
 

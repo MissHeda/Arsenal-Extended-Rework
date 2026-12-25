@@ -6,6 +6,66 @@
             <English>Arsenal Extended Rework</English>
             <German>Arsenal Extended Rework</German>
         </Key>
+        <Key ID="STR_axr_cat_all">
+            <Original>All</Original>
+            <English>All</English>
+            <German>Alle</German>
+        </Key>
+        <Key ID="STR_axr_cat_button">
+            <Original>Catalog</Original>
+            <English>Catalog</English>
+            <German>Katalog</German>
+        </Key>
+        <Key ID="STR_axr_cat_button_tip">
+            <Original>Shows this category as large pictures, with a tab per mod, search and options</Original>
+            <English>Shows this category as large pictures, with a tab per mod, search and options</English>
+            <German>Zeigt diese Kategorie mit großen Bildern, einem Tab pro Mod, Suche und Optionen</German>
+        </Key>
+        <Key ID="STR_axr_cat_failed">
+            <Original>This cannot be selected right now</Original>
+            <English>This cannot be selected right now</English>
+            <German>Das lässt sich gerade nicht auswählen</German>
+        </Key>
+        <Key ID="STR_axr_cat_item">
+            <Original>%1 item</Original>
+            <English>%1 item</English>
+            <German>%1 Eintrag</German>
+        </Key>
+        <Key ID="STR_axr_cat_items">
+            <Original>%1 items</Original>
+            <English>%1 items</English>
+            <German>%1 Einträge</German>
+        </Key>
+        <Key ID="STR_axr_cat_none">
+            <Original>Nothing found</Original>
+            <English>Nothing found</English>
+            <German>Nichts gefunden</German>
+        </Key>
+        <Key ID="STR_axr_cat_only">
+            <Original>Only with options</Original>
+            <English>Only with options</English>
+            <German>Nur mit Optionen</German>
+        </Key>
+        <Key ID="STR_axr_cat_search">
+            <Original>Search name, class or mod ...</Original>
+            <English>Search name, class or mod ...</English>
+            <German>Name, Klasse oder Mod suchen ...</German>
+        </Key>
+        <Key ID="STR_axr_cat_select">
+            <Original>Select</Original>
+            <English>Select</English>
+            <German>Auswählen</German>
+        </Key>
+        <Key ID="STR_axr_cat_shift_tip">
+            <Original>With Shift: 5 at once</Original>
+            <English>With Shift: 5 at once</English>
+            <German>Mit Umschalt: 5 auf einmal</German>
+        </Key>
+        <Key ID="STR_axr_cat_title">
+            <Original>Catalog: %1</Original>
+            <English>Catalog: %1</English>
+            <German>Katalog: %1</German>
+        </Key>
         <Key ID="STR_axr_conflict">
             <Original>Arsenal Extended Rework: the original 'ACE3 Arsenal Extended - Core' is loaded as well. Unload it - this mod replaces it. Arsenal Extended Rework is switched off for now.</Original>
             <English>Arsenal Extended Rework: the original 'ACE3 Arsenal Extended - Core' is loaded as well. Unload it - this mod replaces it. Arsenal Extended Rework is switched off for now.</English>
@@ -182,9 +242,9 @@
             <German>Blacklist: nie gruppieren</German>
         </Key>
         <Key ID="STR_axr_set_axr_blacklistGroup_tip">
-            <Original>Matching classes always keep their own list row and get no option panel, even when a mod ships Arsenal Extended data for them. Same wildcards.</Original>
-            <English>Matching classes always keep their own list row and get no option panel, even when a mod ships Arsenal Extended data for them. Same wildcards.</English>
-            <German>Passende Klassen behalten immer ihre eigene Zeile und bekommen kein Options-Panel, auch wenn ein Mod Arsenal-Extended-Daten dafür mitbringt. Gleiche Platzhalter.</German>
+            <Original>Matching classes always keep their own list row and get no option panel, even when a mod ships Arsenal Extended data for them. * and ? are wildcards here too.</Original>
+            <English>Matching classes always keep their own list row and get no option panel, even when a mod ships Arsenal Extended data for them. * and ? are wildcards here too.</English>
+            <German>Passende Klassen behalten immer ihre eigene Zeile und bekommen kein Options-Panel, auch wenn ein Mod Arsenal-Extended-Daten dafür mitbringt. * und ? sind auch hier Platzhalter.</German>
         </Key>
         <Key ID="STR_axr_set_axr_debug">
             <Original>Write timings to the RPT</Original>
@@ -297,14 +357,14 @@
             <German>Zeigt drei kleine Quadrate links vom Bild jedes Gegenstands mit Optionen. Bilder und Namen rücken dafür etwas nach rechts.</German>
         </Key>
         <Key ID="STR_axr_set_axr_showLabel">
-            <Original>Model name in the item lists</Original>
-            <English>Model name in the item lists</English>
-            <German>Modellname in den Gegenstandslisten</German>
+            <Original>Group name on the right</Original>
+            <English>Group name on the right</English>
+            <German>Gruppenname rechts</German>
         </Key>
         <Key ID="STR_axr_set_axr_showLabel_tip">
-            <Original>Shows the name a mod gave the model in grey at the end of the row, for items with options. Items of the game and ACE have none.</Original>
-            <English>Shows the name a mod gave the model in grey at the end of the row, for items with options. Items of the game and ACE have none.</English>
-            <German>Zeigt bei Gegenständen mit Optionen am Zeilenende grau den Namen, den ein Mod dem Modell gegeben hat. Gegenstände des Spiels und von ACE haben keinen.</German>
+            <Original>Mods can name a group of variants. This name is shown in grey on the right of the row, for example "Konfig." at BWSK. It is left out when the item name needs the room.</Original>
+            <English>Mods can name a group of variants. This name is shown in grey on the right of the row, for example "Konfig." at BWSK. It is left out when the item name needs the room.</English>
+            <German>Mods können einer Gruppe von Varianten einen Namen geben. Er steht dann grau rechts in der Zeile, zum Beispiel „Konfig.“ bei BWSK. Braucht der Name des Gegenstands den Platz, fällt er weg.</German>
         </Key>
         <Key ID="STR_axr_set_axr_showTick">
             <Original>Show checkmark box</Original>
@@ -340,6 +400,26 @@
             <Original>Space needed</Original>
             <English>Space needed</English>
             <German>Platzbedarf</German>
+        </Key>
+        <Key ID="STR_axr_preview">
+            <Original>Preview</Original>
+            <English>Preview</English>
+            <German>Vorschau</German>
+        </Key>
+        <Key ID="STR_axr_preview_none">
+            <Original>Move the mouse over a setting to see what it does.</Original>
+            <English>Move the mouse over a setting to see what it does.</English>
+            <German>Fahre mit der Maus über eine Einstellung, um zu sehen, was sie macht.</German>
+        </Key>
+        <Key ID="STR_axr_preview_off">
+            <Original>Off</Original>
+            <English>Off</English>
+            <German>Aus</German>
+        </Key>
+        <Key ID="STR_axr_preview_on">
+            <Original>On</Original>
+            <English>On</English>
+            <German>An</German>
         </Key>
         <Key ID="STR_axr_set_broad">
             <Original>Not applied: this pattern takes about %1 classes out of their groups, each would get a row of its own and the game can freeze for a long time. Press Enter in the box again to apply it anyway.</Original>

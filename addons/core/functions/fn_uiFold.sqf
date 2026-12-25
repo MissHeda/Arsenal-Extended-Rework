@@ -9,6 +9,14 @@
 params [["_ctrl", controlNull, [controlNull]]];
 if (isNull _ctrl) exitWith {};
 _ctrl getVariable ["axr_fold", []] params [["_side", ""], ["_key", ""]];
+// the catalogue window has folds of its own: they last until it closes and leave the panels of the Arsenal alone
+if (_side == "cat") exitWith {
+    private _keys = (axr_ars getOrDefault ["cat", createHashMap]) get "folded";
+    if (isNil "_keys") exitWith {};
+    private _at = _keys find _key;
+    if (_at >= 0) then {_keys deleteAt _at} else {_keys pushBack _key};
+    [_side] call axr_fnc_uiLayout;
+};
 private _i = ["left", "right"] find _side;
 if (_i < 0) exitWith {};
 if (_key == "") then {

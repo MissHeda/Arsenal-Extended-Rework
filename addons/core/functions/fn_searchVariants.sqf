@@ -72,7 +72,7 @@ if (isNull _display || {!axr_enableArsenal} || {_ars getOrDefault ["loadouts", f
             private _cfg = configFile >> _root >> _x;
             private _name = getText (_cfg >> "displayName");
             private _row = _list lnbAddRow ["", _name, "0"];
-            _list lnbSetValue [[_row, 2], 0];
+            _list lnbSetValue [[_row, 2], parseNumber !(_x in ace_arsenal_virtualItemsFlat)];   // 1: carried, not offered: no +
             _list lnbSetData [[_row, 0], _x];
             _list lnbSetPicture [[_row, 0], getText (_cfg >> "picture")];
             _list lnbSetTooltip [[_row, 0], format ["%1\n%2", _name, _x]];

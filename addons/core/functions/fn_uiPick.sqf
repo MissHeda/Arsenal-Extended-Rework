@@ -1,6 +1,7 @@
 /*
  * axr_fnc_uiPick - equips the class a button led to: rewrites the selected list row and lets ACE handle
  * the change exactly as if that row had been selected (Arsenal Extended's method).
+ * In the catalogue nothing is put on yet: the class becomes the marked one.
  * Arguments: 0: side <STRING>  1: class <STRING>
  */
 params ["_side", "_target"];
@@ -8,6 +9,7 @@ private _ars = axr_ars;
 private _st = _ars get _side;
 private _rec = _st get "rec";
 if (isNil "_rec") exitWith {};
+if (_side == "cat") exitWith {[_target] call axr_fnc_catVariant};
 private _root = _rec get "root";
 private _key = _rec get "key";
 private _cfg = configFile >> _root >> _target;
@@ -62,10 +64,11 @@ if (_found < 0) then {
         _found = _row;
     } else {
         _found = _list lnbAddRow ["", _name, "0"];
-        _list lnbSetValue [[_found, 2], 0];
     };
     _list lnbSetText [[_found, 1], _name];
     _list lnbSetData [[_found, 0], _target];
+    // 1: carried, but not offered by this Arsenal; ACE adds none of it. Goes with the class, not with the row
+    _list lnbSetValue [[_found, 2], parseNumber !(_target in ace_arsenal_virtualItemsFlat)];
     _list lnbSetPicture [[_found, 0], _picture];
     _list lnbSetTooltip [[_found, 0], format ["%1\n%2", _name, _target]];
     [_list] call axr_fnc_cargoGrey;

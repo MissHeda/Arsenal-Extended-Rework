@@ -1,6 +1,7 @@
 // Unattended test of Arsenal Extended Rework in the ACE Arsenal (tools\ingame_test\run_test.ps1).
 // Lines for the runner go to the RPT and start with AXRTEST:
 //   PASS / FAIL <name> <detail>   one check
+//   SKIPPED <name>                a check that found nothing to work with
 //   SHOT <name>                   the runner saves a picture of the window
 //   FRONT / BACK                  the runner brings the window to the front for real mouse input / gives it back
 //   INPUT <op> <dx> <dy>          the runner presses the real left mouse button where the game's cursor is:
@@ -32,11 +33,12 @@ axrtest_optic = {
     _all sort true;
     _all param [0, "optic_Aco"]
 };
+axrtest_skip = {diag_log text format ["AXRTEST SKIPPED %1", _this]};   // a check that could not run here
 axrtest_log = {diag_log text format ["AXRTEST %1", _this]};
 axrtest_shot = {
     sleep 0.8;
     diag_log text format ["AXRTEST SHOT %1", _this];
-    sleep 1.7;
+    sleep (missionNamespace getVariable ["axrtest_shotWait", 1.7]);   // the picture is taken from outside, a little later
 };
 axrtest_display = {
     private _d = uiNamespace getVariable ["ace_arsenal_display", displayNull];
@@ -255,8 +257,13 @@ axrtest_findClass = {
         case "feedback": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\feedback.sqf"};
         case "loadouts": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\loadouts.sqf"};
         case "stripes": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\stripes.sqf"};
+        case "catdata": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\catdata.sqf"};
         case "order": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\order.sqf"};
+        case "catalog": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\catalog.sqf"};
         case "lastrow": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\lastrow.sqf"};
+        case "cattime": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\cattime.sqf"};
+        case "window": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\window.sqf"};
+        case "limited": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\limited.sqf"};
         case "preview": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\preview.sqf"};
         case "cargo": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\cargo.sqf"};
         case "names": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\names.sqf"};
