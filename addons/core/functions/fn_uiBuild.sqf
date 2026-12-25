@@ -159,7 +159,7 @@ private _autoPicture = _rec get "auto";
         private _cover = _display ctrlCreate ["axr_ui_button", _idc + 2, _group];
         _cover ctrlShow false;
         _cover setVariable ["axr_cell", [_side, _kind, _oi, ""]];
-        _cover ctrlAddEventHandler ["MouseEnter", {[_this select 0] call axr_fnc_uiHint}];
+        _cover ctrlAddEventHandler ["MouseEnter", {axr_ars set ["hover", _this select 0]; [_this select 0] call axr_fnc_uiHint}];
         _edit setVariable ["axr_cover", _cover];
         _ctrls append [_edit, _cover];
         _block set [2, _edit];
@@ -221,7 +221,7 @@ private _autoPicture = _rec get "auto";
             _button ctrlSetTooltip _desc;
             _button setVariable ["axr_desc", _desc];
             _button setVariable ["axr_cell", [_side, _kind, _oi, _valueName]];
-            _button ctrlAddEventHandler ["MouseEnter", {[_this select 0] call axr_fnc_uiHint}];
+            _button ctrlAddEventHandler ["MouseEnter", {axr_ars set ["hover", _this select 0]; [_this select 0] call axr_fnc_uiHint}];
             _text ctrlSetFontHeight _fontSize;
             private _width = 0;
             if (_valueLabel != "" && {_font != ""}) then {

@@ -154,7 +154,7 @@ def visible(v):
 
 def names(defs):
     def option(i):
-        return defs[i][0]["label"] or defs[i][0]["name"]
+        return (defs[i][0]["label"] or "").strip() or defs[i][0]["name"]
 
     def value(i, n):
         vals = defs[i][1]
@@ -162,7 +162,7 @@ def names(defs):
         if not hit:
             return n
         text = visible(hit[0])
-        return "%s (%s)" % (text, n) if sum(_lc(visible(v)) == _lc(text) for v in vals) > 1 else text
+        return "%s (%d.)" % (text, vals.index(hit[0]) + 1) if sum(_lc(visible(v)) == _lc(text) for v in vals) > 1 else text
     return option, value
 
 
@@ -170,50 +170,35 @@ def hint(defs, values, kind, data, missing, opt):
     """the German text of fn_uiHint.sqf"""
     option, value = names(defs)
     pairs = lambda l: ", ".join("%s: %s" % (option(i), value(i, n)) for i, n in l if n != "")     # noqa: E731
-    out = ["Diese Kombination gibt es in diesem Arsenal nicht"] if missing else []
+    if kind == "path" and len(data[0]) == 1:
+        groups = {}
+        for ((i, n, _),) in data:
+            groups.setdefault(i, []).append(n)
+        return ["! Erst %s wählen !" % " oder ".join(
+            "%s: %s" % (option(i), " / ".join(value(i, n) for n in ns[:4]) + (" / ..." if len(ns) > 4 else ""))
+            for i, ns in list(groups.items())[:3])]
     if kind == "path":
-        if len(data[0]) == 1:
-            groups = {}
-            for ((i, n, _),) in data:
-                groups.setdefault(i, []).append(n)
-            groups = list(groups.items())[:3]
-            if not missing:
-                out.append("Nicht mit %s" % pairs([(i, values[i]) for i, _ in groups]))
-            for k, (i, ns) in enumerate(groups):
-                out.append("%s %s auf %s stellen" % ("Oder" if k else "Erst", option(i),
-                                                      " oder ".join(value(i, n) for n in ns[:4]) + (" ..." if len(ns) > 4 else "")))
-        else:
-            if not missing:
-                now = pairs([(i, values[i]) for i in dict.fromkeys(i for i, _, _ in data[0] if i != opt)])
-                if now:
-                    out.append("Nicht mit %s" % now)
-            runs = []
-            for i, n, ch in data[0]:
-                if runs and runs[-1][0] == i:
-                    runs[-1][1].append(n)
-                    runs[-1][2].extend(ch)
-                else:
-                    runs.append([i, [n], list(ch)])
-            for k, (i, ns, ch) in enumerate(runs):
-                if len(ns) == 1:
-                    line = "%d. %s auf %s stellen" % (k + 1, option(i), value(i, ns[0]))
-                else:
-                    line = "%d. %s nacheinander auf %s stellen" % (k + 1, option(i), ", ".join(value(i, n) for n in ns))
-                also = {}
-                for o, v in ch:
-                    if o != i:
-                        also[o] = v
-                also = list(also.items())
-                if also:
-                    line += " (ändert dabei %s%s)" % (pairs(also[:2]), ", ..." if len(also) > 2 else "")
-                out.append(line)
-    elif kind == "apart":
-        out.append("Gibt es zum Beispiel mit %s" % (pairs(data[1][:4]) + (", ..." if len(data[1]) > 4 else "")))
-        if data[0]:
-            out.append("Nicht erreichbar, indem man eine Option nach der anderen umstellt")
-    else:
-        out = [kind]
-    return out
+        out = ["! Erst der Reihe nach wählen !"]
+        runs = []
+        for i, n, ch in data[0]:
+            if runs and runs[-1][0] == i:
+                runs[-1][1].append(n)
+                runs[-1][2].extend(ch)
+            else:
+                runs.append([i, [n], list(ch)])
+        for k, (i, ns, ch) in enumerate(runs):
+            line = "%d. %s: %s" % (k + 1, option(i), " > ".join(value(i, n) for n in ns))
+            also = list({o: v for o, v in ch if o != i}.items())
+            if also:
+                line += " (ändert auch %s%s)" % (pairs(also[:2]), ", ..." if len(also) > 2 else "")
+            out.append(line)
+        return out
+    if kind == "apart":
+        text = pairs(data[1][:4]) + (", ..." if len(data[1]) > 4 else "")
+        if not text:
+            return ["! Nicht in diesem Arsenal !"]
+        return ["! Nur mit %s !" % text] + (["So einen Gegenstand in der Liste wählen"] if data[0] else [])
+    return [kind]
 
 
 def field(panel, oi, value):

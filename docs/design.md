@@ -225,7 +225,7 @@ Dump: `[] call axr_fnc_dumpAuto` writes every family to the RPT and the clipboar
 
 `axr_enableArsenal` (left option panel), `axr_enableRightPanel`, `axr_enableContainerGroups`,
 `axr_enableAuto`, `axr_enableChecklist`, `axr_enableIngame`, `axr_blacklistAuto` (wildcards, excluded from
-detection), `axr_blacklistGroup` (wildcards, never grouped at all), `axr_showIcon` (squares on rows with options, off by default), `axr_showLabel` (grey model name, only where the entry comes from an addon other than `aceax_*` / `axr_*`),
+detection), `axr_blacklistGroup` (wildcards, never grouped at all), `axr_showIcon` (squares on rows with options, on by default), `axr_showLabel` (grey model name, only where the entry comes from an addon other than `aceax_*` / `axr_*`),
 `axr_debug`. Wildcards: `*` and `?`, comma or space separated, case-insensitive.
 
 `axr_enableLoadouts` (loadout screen, see below).
@@ -254,7 +254,7 @@ below the list, on the display, so it does not scroll: the model's label on the 
 right); the whole bar folds (no height grip any more, the height follows the content). Below it a darker surface
 (`axr_ui_plate`) down to the weight bar. One spacing: margins 2 left / 2.5 right (6.5 when it scrolls, clear of the scroll bar) / 2 top and bottom,
 block title 5 (font 4.5, grey, a line below, the header's arrow on the right) + 1.5, values 12 high with 1 between, 3 between blocks; as many columns of at least
-19.8 grid as fit. The tick (white on a dark square, for light values) is a small mark in a value's top left corner, above the letters of a centred text. The chosen value has a tick (`axr_showTick`, on) and, if wanted, a white border of one pixel as in ACEX (`axr_showBorder`, off); the others never have an outline (Mia 2026-12-24).
+19.8 grid as fit. The tick (white on a dark square, for light values) is a small mark in a value's top left corner, above the letters of a centred text. The chosen value has a tick (`axr_showTick`, off) and, if wanted, a white border of one pixel as in ACEX (`axr_showBorder`, on); the others never have an outline (Mia 2026-12-24).
 A value that cannot be picked is dark with slanted stripes (`axr_showStripes`, on; `fn_uiStripes`): one picture shown pixel for pixel and cut off by a group, so the stripes never stretch. Direction: the picture in class `axr_ui_stripes`. Light pictures (average colour from `getTextureInfo`) get dark letters without an outline. The
 value's text is its own control (`axr_ui_cellText`); the button keeps the text for scripts but draws it invisibly.
 A value without picture (or with a missing one) gets a plain dark texture. The list ends on a whole row: a row is
@@ -380,3 +380,10 @@ root info for a missing class, picture file missing (checked lazily, when a butt
   `tools/verify/README.md` was written afterwards by the builder from the code.
 - Cost per button at the 460,000-class scale is an estimate from the algorithm (hash lookups); it is measured
   only by `axr_fnc_selfTest` in the game. The cost of building the index is measured, see section 4.2.
+
+## Changes of 2026-12-25 (Mia)
+- Folds last until the Arsenal closes; `profileNamespace "axr_layout"` of earlier versions is dropped at the next opening.
+- Tooltip of a value (`fn_uiHint`): option and value, for a blocked one a line `! ... !` in amber, then the description. After a
+  click it is built again at once, because the mouse still stands on the value.
+- Space: `fn_itemMass` (the game's mass) in the row tooltips (`fn_rowTip`) and as first stat of ACE's page; `fn_layoutBars` writes used / whole.
+- `fn_tableFit`: the container list is as much narrower as the scroll bar while it has none, so + and - never move.

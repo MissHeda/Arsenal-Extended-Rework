@@ -35,6 +35,7 @@ private _listInset = ([ctrlIDC _list] call axr_fnc_iconInset) select 0;
 if (isNil {_st get "rec"}) exitWith {
     _list ctrlSetPosition [(_orig select 0) + _listInset, _orig select 1, (_orig select 2) - _listInset, _orig select 3];
     _list ctrlCommit 0;
+    if (_table) then {call axr_fnc_tableFit};
     _group ctrlShow false;
     _group ctrlSetPosition [_orig select 0, (_orig select 1) + (_orig select 3), _orig select 2, 0];
     _group ctrlCommit 0;
@@ -195,6 +196,7 @@ for "_i" from 1 to 2 do {
     _list ctrlSetPosition [_x0 + _listInset, _orig select 1, _w - _listInset, _rowsPx];
     _list ctrlCommit 0;
 };
+if (_table) then {call axr_fnc_tableFit};
 if (_seen) then {_st set ["reveal", [_sel, 4]]};
 [_st] call axr_fnc_reveal;
 // (folded it stands off screen: an empty group still draws a scroll arrow)

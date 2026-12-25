@@ -28,7 +28,7 @@ private _fnc_state = {
         _ctrl ctrlSetTooltip (_ctrl getVariable ["axr_desc", ""]);
     };
 };
-// the chosen value: a tick (on by default) and a white border (off), each a setting; both off: no sign (Mia 2026-12-24).
+// the chosen value: a tick (off by default) and a white border (on), each a setting; both off: no sign (Mia 2026-12-24).
 // A value that cannot be picked: dark with stripes (setting, on), else picture dimmed under a grey veil
 private _fnc_grey = {
     params ["_button", "_enabled", "_check"];
@@ -94,3 +94,6 @@ private _fnc_grey = {
         };
     };
 } forEach (_st get "cells");
+// after a click the mouse still stands on the value: its tooltip stays complete
+private _hover = axr_ars getOrDefault ["hover", controlNull];
+if (!isNull _hover) then {[_hover] call axr_fnc_uiHint};

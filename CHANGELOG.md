@@ -13,15 +13,18 @@ Stand-alone replacement for ACE3 Arsenal Extended - Core 0.10.0. Reads the same 
   at the end of the row, only where a mod gave its own items one (on by default).
 - The search also finds variants that are grouped into one row, by name or class.
 - Arrow keys up and down stay in the list used last and keep the selected row in view.
+- Tooltips of options are all built the same way: option and value, then in amber what to select first ("! Select Top: Standard first !").
+- Space in uniform, vest and backpack in numbers (used / whole), the space an item needs in its tooltip and on the stats page.
+- Container list: + and - keep their place when the scroll bar comes, names start behind the pictures.
 - The name of an item is no longer cut off by the model name on small screens.
 - Options that do not go with the current choice are dark with slanted stripes (setting, on).
-- The chosen value has a tick (setting, on) and a highlight border (setting, off); dark letters on light values; values without a picture are plain dark instead of see-through.
+- The chosen value has a highlight border (setting, on) and a tick (setting, off); dark letters on light values; values without a picture are plain dark instead of see-through.
 - Right panel: optics, rail, muzzle and bipod variants as one row with buttons.
 - Grouped variants in the uniform, vest and backpack inventory lists.
 - Auto-detection of colour / camouflage variants without XtdGear data (setting, blacklist).
 - Mod checklist and "sort by mod".
 - A list that no longer fits when the option panel opens gets its scroll bar.
-- Fold options and panels; stored per player. The panel is exactly as high as its content.
+- Fold options and panels; everything is open again the next time the Arsenal opens. The panel is exactly as high as its content.
 - Both sides end at the same height; the load bar of a container stands at the bottom, with the space used in
   per cent.
 - Settings for the picture size (70 to 200 %, default 120 %) and for remembering the last sorting (off: alphabetical first).

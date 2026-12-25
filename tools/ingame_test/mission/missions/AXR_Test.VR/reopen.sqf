@@ -5,8 +5,6 @@
 // memory (the same with and without the rework, measured by the soak phase), so the 100 models go in slices.
 private _slice = uiNamespace getVariable ["axrtest_slice", [0, 1000]];
 if ((_slice select 0) == 0) then {
-private _expect = profileNamespace getVariable "axrtest_expect";
-[!isNil "_expect", "phase main left a layout to compare with"] call axrtest_check;
 private _label = profileNamespace getVariable "axrtest_label";
 [!isNil "_label" && {axr_showLabel isEqualTo _label} && {_label isEqualTo false}, "a changed setting survives the restart (window closed)", str [axr_showLabel]] call axrtest_check;
 [axr_enableContainerGroups isEqualTo false, "a changed setting survives the restart (Arsenal closed)"] call axrtest_check;
@@ -15,9 +13,7 @@ private _label = profileNamespace getVariable "axrtest_label";
 ["axr_enableContainerGroups", true, 0, (["axr_showLabel"] call axr_fnc_setSource) select 0, true] call cba_settings_fnc_set;
 [call axrtest_open, "arsenal opens"] call axrtest_check;
 private _d = call axrtest_display;
-if (!isNil "_expect") then {
-    [axr_layout isEqualTo _expect, "after a restart the stored layout is back", format ["%1 vs %2", axr_layout, _expect]] call axrtest_check;
-};
+[axr_layout isEqualTo axrtest_default && {isNil {profileNamespace getVariable "axr_layout"}}, "a layout stored by an earlier version is dropped, everything open", str axr_layout] call axrtest_check;
 "21_reopened" call axrtest_shot;
 call axrtest_close;
 
@@ -26,7 +22,8 @@ call axrtest_close;
     _x params ["_value", "_want", "_name"];
     profileNamespace setVariable ["axr_layout", _value];
     [call axrtest_open, "arsenal opens with stored " + _name] call axrtest_check;
-    [axr_layout isEqualTo _want, "stored " + _name + " gives " + str _want, str axr_layout] call axrtest_check;
+    [axr_layout isEqualTo axrtest_default, "stored " + _name + " does nothing", str axr_layout] call axrtest_check;
+    [([_value] call axr_fnc_layoutClean) isEqualTo _want, "layoutClean: " + _name, str ([_value] call axr_fnc_layoutClean)] call axrtest_check;
     if (_forEachIndex == 3) then {"22_broken_values" call axrtest_shot};
     call axrtest_close;
 } forEach [

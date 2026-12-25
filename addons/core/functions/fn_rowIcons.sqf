@@ -1,6 +1,6 @@
 /*
  * axr_fnc_rowIcons - three small squares, one above the other, left of the picture of every visible row that has
- * options, as far from the edge as from the picture (setting, off by default; axr_fnc_iconInset makes the room). Called every frame by axr_fnc_tick, works only when list, rows or scroll
+ * options, as far from the edge as from the picture (setting, on by default; axr_fnc_iconInset makes the room). Called every frame by axr_fnc_tick, works only when list, rows or scroll
  * position changed. A listbox draws nothing over its rows, so the squares are pictures on top; disabled, so mouse and
  * wheel reach the list.
  */
@@ -19,6 +19,7 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
     private _pool = _pools getOrDefault [_idc, [], true];
     private _show = axr_showIcon && {axr_enableArsenal} && {_bar} && {_root != ""} && {ctrlShown _list} && {ctrlFade _list < 0.5}
         && {(missionNamespace getVariable ["axr_cl_listSide", -1]) != _side};   // the open checklist covers the list
+    if (_idc == 15 && {ctrlShown _list}) then {call axr_fnc_tableFit};
     ([_idc] call axr_fnc_iconInset) params ["_shift", "_sq", "_gap", "_left"];
     // the setting changed, or ACE placed the list anew: move it to its place
     private _orig = if (_side == 0) then {(_ars get "left") get "orig"} else {_right get ("orig" + str _idc)};
@@ -32,7 +33,7 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
     private _table = _idc == 15;
     private _fnc_data = {if (_table) then {_list lnbData [_this, 0]} else {_list lbData _this}};
     private _count = if (_table) then {(lnbSize _list) select 0} else {lbSize _list};
-    private _sig = [_show, _pos, _count, 0 call _fnc_data, (_count - 1) call _fnc_data, (ctrlScrollValues _list) select 0, _ars getOrDefault ["rowGen", 0], _root, if (_table) then {-1} else {lbCurSel _list}];
+    private _sig = [_show, _pos, _count, 0 call _fnc_data, (_count - 1) call _fnc_data, (ctrlScrollValues _list) select 0, _ars getOrDefault ["rowGen", 0], _root, if (_table) then {lnbCurSelRow _list} else {lbCurSel _list}];
     if (_sig isEqualTo (_ars getOrDefault ["markSig" + str _idc, []])) then {continue};
     _ars set ["markSig" + str _idc, _sig];
     // the bright bar of the selected row reaches to the edge, behind the squares
@@ -72,6 +73,8 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
         private _y = _ly + (_i - _first) * _rowH;
         // a row cut at the top or bottom has none
         if (_y < _ly - 0.1 * _rowH || {_y + 0.9 * _rowH > _ly + _lh}) then {continue};
+        // the - button of the selected row stands there
+        if (_table && {_i == lnbCurSelRow _list}) then {continue};
         if !([_side == 1, _root, _i call _fnc_data] call axr_fnc_hasOptions) then {continue};
         if (_used >= count _pool) then {
             private _squares = [0, 0, 0] apply {_display ctrlCreate ["axr_ui_mark", -1]};

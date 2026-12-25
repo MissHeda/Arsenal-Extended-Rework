@@ -1,14 +1,16 @@
 /*
- * axr_fnc_uiHint - the mouse entered a value of an option panel: when the value is greyed, its tooltip says which
- * option blocks it and what to press. The description of the value stays on top. Computed once per state of the
- * panel (axr_fnc_uiRefresh resets it).
+ * axr_fnc_uiHint - the mouse entered a value of an option panel. Every tooltip is built the same way (Mia 2026-12-25):
+ *   Option: Value
+ *   ! Select Option: Value first !      only for a value that cannot be picked, in amber
+ *   description of the value, when it says more than the name
+ * Computed once per state of the panel (axr_fnc_uiRefresh resets it).
  *   axr_state 0: can be picked as it is   1: blocked   2: can be picked, but changes other options as well
  *   (alwaysSelectable)
  * Arguments: 0: control <CONTROL> (button of a value, cover of a text box)
  */
 params [["_button", controlNull, [controlNull]]];
 private _state = _button getVariable ["axr_state", 0];
-if (_state == 0 || {_button getVariable ["axr_hinted", false]}) exitWith {};
+if (_button getVariable ["axr_hinted", false]) exitWith {};
 (_button getVariable ["axr_cell", []]) params [["_side", ""], ["_kind", 0], ["_oi", 0], ["_value", ""]];
 private _st = axr_ars get _side;
 if (isNil "_st" || {isNil {_st get "rec"}}) exitWith {};
@@ -19,7 +21,8 @@ private _values = _st get "values";
 private _fnc_option = {
     params ["_i"];
     private _option = _options select _i;
-    [_option select 1, _option select 0] select ((_option select 1) == "")
+    private _label = trim (_option select 1);
+    [_label, _option select 0] select (_label == "")
 };
 // what the player can read about a value: label, else its description (picture-only values), else the config name
 private _fnc_visible = {
@@ -41,8 +44,8 @@ private _fnc_value = {
     private _at = _all findIf {(_x select 0) == _name};
     if (_at < 0) exitWith {_name};
     private _text = [_all select _at] call _fnc_visible;
-    // two values that read the same: add the config name
-    if ({([_x] call _fnc_visible) == _text} count _all > 1) then {_text = format ["%1 (%2)", _text, _name]};
+    // two values that read the same: which one, counted in the panel
+    if ({([_x] call _fnc_visible) == _text} count _all > 1) then {_text = format ["%1 (%2.)", _text, _at + 1]};
     _text
 };
 private _fnc_pairs = {   // [[option index, value], ...] -> "Belt: On, Camo: Tan"
@@ -53,21 +56,15 @@ private _fnc_pairs = {   // [[option index, value], ...] -> "Belt: On, Camo: Tan
     } forEach _this;
     _out joinString ", "
 };
-private _fnc_now = {   // the values chosen now for these options
-    private _seen = [];
-    {_seen pushBackUnique (_x select 0)} forEach _this;
-    (_seen apply {[_x, _values param [_x, ""]]}) call _fnc_pairs
-};
-private _fnc_set = {   // "Set Belt to On or Half"
-    params ["_key", "_i", "_names"];
-    private _more = count _names > 4;
-    private _list = ((_names select [0, 4]) apply {[_i, _x] call _fnc_value}) joinString format [" %1 ", localize "STR_axr_hint_or"];
-    if (_more) then {_list = _list + " ..."};
-    format [localize _key, [_i] call _fnc_option, _list]
+private _fnc_choice = {   // "Belt: On / Half"
+    params ["_i", "_names"];
+    private _list = ((_names select [0, 4]) apply {[_i, _x] call _fnc_value}) joinString " / ";
+    if (count _names > 4) then {_list = _list + " / ..."};
+    format ["%1: %2", [_i] call _fnc_option, _list]
 };
 private _fnc_way = {   // numbered steps; a step that jumps to a near variant names what else it changes
     params ["_way"];
-    // clicks on the same option one after the other are one line ("Gloves one after the other to A, B, C")
+    // clicks on the same option one after the other are one line ("Gloves: A > B > C")
     private _runs = [];
     {
         _x params ["_i", "_name", ["_changes", []]];
@@ -81,12 +78,7 @@ private _fnc_way = {   // numbered steps; a step that jumps to a near variant na
     } forEach _way;
     {
         _x params ["_i", "_names", "_changes"];
-        private _text = if (count _names == 1) then {
-            ["STR_axr_hint_set", _i, _names] call _fnc_set
-        } else {
-            format [localize "STR_axr_hint_steps", [_i] call _fnc_option, (_names apply {[_i, _x] call _fnc_value}) joinString ", "]
-        };
-        private _line = format ["%1. %2", _forEachIndex + 1, _text];
+        private _line = format ["%1. %2: %3", _forEachIndex + 1, [_i] call _fnc_option, (_names apply {[_i, _x] call _fnc_value}) joinString " > "];
         // what the jumps change as well: the last value per option
         private _also = [];
         {
@@ -104,31 +96,42 @@ private _fnc_way = {   // numbered steps; a step that jumps to a near variant na
         _lines pushBack _line;
     } forEach _runs;
 };
-private _fnc_path = {   // the ways of axr_fnc_blocker: one click lists every choice, more clicks the steps
-    params ["_data", "_withNow", "_skip"];
+private _fnc_path = {   // the ways of axr_fnc_blocker: one click names every choice, more clicks the steps
+    params ["_data"];
     if (count (_data select 0) == 1) then {
-        // one click: all options that free the value, the values of one option in one line
         private _groups = [];
         {
             (_x select 0) params ["_i", "_name"];
             private _at = _groups findIf {(_x select 0) == _i};
             if (_at < 0) then {_groups pushBack [_i, [_name]]} else {((_groups select _at) select 1) pushBack _name};
         } forEach _data;
-        _groups = _groups select [0, 3];
-        private _now = _groups call _fnc_now;
-        if (_withNow && {_now != ""}) then {_lines pushBack format [localize "STR_axr_hint_not", _now]};
-        {
-            _lines pushBack ([["STR_axr_hint_orfirst", "STR_axr_hint_first"] select (_forEachIndex == 0), _x select 0, _x select 1] call _fnc_set);
-        } forEach _groups;
+        private _text = ((_groups select [0, 3]) apply {_x call _fnc_choice}) joinString format [" %1 ", localize "STR_axr_hint_or"];
+        _lines pushBack format [localize "STR_axr_hint_first", _text];
     } else {
-        private _way = _data select 0;
-        private _now = (_way select {(_x select 0) != _skip}) call _fnc_now;
-        if (_withNow && {_now != ""}) then {_lines pushBack format [localize "STR_axr_hint_not", _now]};
-        [_way] call _fnc_way;
+        _lines pushBack localize "STR_axr_hint_steps";
+        [_data select 0] call _fnc_way;
     };
+};
+private _fnc_only = {   // "! Only with Camo: Tan, Size: M !"
+    private _text = (_this select [0, 4]) call _fnc_pairs;
+    if (count _this > 4) then {_text = _text + ", ..."};
+    if (_text == "") exitWith {_lines pushBack localize "STR_axr_hint_absent"};
+    _lines pushBack format [localize "STR_axr_hint_only", _text];
 };
 
 private _lines = [];
+// a text box has no value of its own
+private _title = if (_value == "") then {
+    if (_kind == 0) then {[_oi] call _fnc_option} else {trim (((_st get "textures") select _oi) select 1)}
+} else {
+    if (_kind == 0) then {[[_oi, _value]] call _fnc_pairs} else {
+        private _texture = (_st get "textures") select _oi;
+        private _at = (_texture select 4) findIf {(_x select 0) == _value};
+        private _label = trim (_texture select 1);
+        format ["%1: %2", [_label, _texture select 0] select (_label == ""), if (_at < 0) then {_value} else {[(_texture select 4) select _at] call _fnc_visible}]
+    }
+};
+if (_title != "") then {_lines pushBack _title};
 if (_state == 2) then {
     // the click is possible: name what else it changes
     private _cls = ([_rec, _st get "ids", _oi, _value, 2, _st get "allowed"] call axr_fnc_find) select 0;
@@ -141,42 +144,36 @@ if (_state == 2) then {
         private _text = _differ call _fnc_pairs;
         if (_text != "") then {_lines pushBack format [localize "STR_axr_hint_changes", _text]};
     };
-} else {
+};
+if (_state == 1) then {
     if (_kind == 1) then {
         // a texture option that needs certain values of the item (requires[])
         private _requires = ((_st get "textures") select _oi) select 7;
-        private _need = _requires select {(_x select 0) < 0 || {(_values param [_x select 0, ""]) != (_x select 1)}};
-        private _now = (_need select {(_x select 0) >= 0}) call _fnc_now;
-        if (_now != "") then {_lines pushBack format [localize "STR_axr_hint_not", _now]};
         if (_requires findIf {(_x select 0) < 0} >= 0) exitWith {
-            _lines pushBack localize "STR_axr_hint_never";   // the data names an option the item does not have
+            _lines pushBack localize "STR_axr_hint_none";   // the data names an option the item does not have
         };
         // a way to an item that has every value the texture needs (several requires[] at once)
         ([_side, _requires] call axr_fnc_blocker) params ["_found", "_data"];
-        switch (_found) do {
-            case "path": {[_data, false, -1] call _fnc_path};
-            case "limit": {_lines pushBack format [localize "STR_axr_hint_req", _need call _fnc_pairs]};
-            default {_lines pushBack format [localize "STR_axr_hint_together", _requires call _fnc_pairs]};
-        };
+        if (_found == "path") then {[_data] call _fnc_path} else {_requires call _fnc_only};
     } else {
-        ([_side, _oi, _value] call axr_fnc_blocker) params ["_found", "_data", "_missing"];
-        if (_missing) then {_lines pushBack localize "STR_axr_hint_missing"};
+        ([_side, _oi, _value] call axr_fnc_blocker) params ["_found", "_data"];
         switch (_found) do {
-            case "path": {[_data, !_missing, _oi] call _fnc_path};
+            case "path": {[_data] call _fnc_path};
             case "apart": {
                 _data params ["_finished", "_differ"];
-                private _text = (_differ select [0, 4]) call _fnc_pairs;
-                if (count _differ > 4) then {_text = _text + ", ..."};
-                if (_text != "") then {_lines pushBack format [localize "STR_axr_hint_only", _text]};
-                if (_finished) then {_lines pushBack localize "STR_axr_hint_noway"};
+                _differ call _fnc_only;
+                if (_finished && {_differ isNotEqualTo []}) then {_lines pushBack localize "STR_axr_hint_list"};
             };
-            case "absent": {_lines = [localize "STR_axr_hint_absent"]};
-            default {_lines = [localize "STR_axr_hint_none"]};
+            case "absent": {_lines pushBack localize "STR_axr_hint_absent"};
+            default {_lines pushBack localize "STR_axr_hint_none"};
         };
     };
 };
 _button setVariable ["axr_hinted", true];
-if (_lines isEqualTo []) exitWith {};
-private _desc = _button getVariable ["axr_desc", ""];
-if (_desc != "") then {_lines = [_desc, " "] + _lines};
+// what the description says beyond the name
+private _desc = trim (_button getVariable ["axr_desc", ""]);
+if (_desc != "" && {!(_desc in _title)}) then {_lines pushBack _desc};
+private _colour = [[1, 1, 1, 1], [1, 0.72, 0.2, 1]] select (_state == 1);
+_button ctrlSetTooltipColorText _colour;
+_button ctrlSetTooltipColorBox _colour;
 _button ctrlSetTooltip (_lines joinString "\n");
