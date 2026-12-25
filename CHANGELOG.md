@@ -16,7 +16,7 @@ Stand-alone replacement for ACE3 Arsenal Extended - Core 0.10.0. Reads the same 
   for every mod, a search, sorting, "Only with options" and one long page to scroll. The options stand on the right; nothing is put on before "Select".
 - Arrow keys up and down stay in the list used last and keep the selected row in view.
 - The tooltip of an option is its name, nothing else. A blocked one says first, in amber, what to select, then a blank line and the name.
-- Every list is sorted by name, numbers by their size ("3.2 meters" before "12.2 meters"); "sort by checklist" by mod, then name.
+- Every list is sorted by name, numbers by their size ("3.2 meters" before "12.2 meters"), letters with marks with their plain letter (Ü with U); "sort by checklist" by mod, then name.
 - Smoke and flare rounds of one kind are one row with their colours as options; magazines only when nothing but the magazine's own
   colour differs (same rounds, ammunition, tracers, speed and weight).
 - Space in uniform, vest and backpack in numbers (used / whole); the space an item needs is the last line of the first stats page.
