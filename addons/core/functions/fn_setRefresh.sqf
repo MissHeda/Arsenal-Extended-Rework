@@ -33,10 +33,9 @@ call axr_fnc_setKeep;   // changes of the window that CBA has not got yet stay i
         _label setVariable ["axr_why", [_why, _value]];
         // the reason stands in the row itself: a disabled box shows no tooltip
         private _text = localize ("STR_axr_set_" + _name);
-        private _tip = localize ("STR_axr_set_" + _name + "_tip");
         if (_value isEqualType 0) then {_text = format ["%1: %2 %3", _text, round (100 * _value), "%"]};
         if (_why != "") then {
-            // short in the row (narrow screens), in full in the tooltip
+            // short in the row, in full in the preview box
             private _short = switch (_why) do {
                 case "STR_axr_lock_mission": {format [localize "STR_axr_lock_short", "Mission"]};
                 case "STR_axr_lock_server": {format [localize "STR_axr_lock_short", "Server"]};
@@ -44,10 +43,13 @@ call axr_fnc_setKeep;   // changes of the window that CBA has not got yet stay i
                 default {localize "STR_axr_lock_noeffect"};
             };
             _text = format ["%1 (%2)", _text, _short];
-            _tip = format ["%1\n\n%2", _tip, localize _why];
         };
         _label ctrlSetText _text;
-        _label ctrlSetTooltip _tip;
+        // what the setting does and the reason in full stand in the preview box
+        private _whys = _display getVariable ["axr_whys", createHashMap];
+        _whys set [_name, _why];
+        _display setVariable ["axr_whys", _whys];
+        [_display] call axr_fnc_setPreview;
         _label ctrlSetTextColor ([[0.6, 0.6, 0.6, 1], [1, 1, 1, 1]] select _free);
         private _font = getText (configFile >> "axr_ui_setLabel" >> "font");
         private _size = 5 * pixelH * pixelGridNoUIScale * 0.25;

@@ -297,14 +297,14 @@
             <German>Zeigt drei kleine Quadrate links vom Bild jedes Gegenstands mit Optionen. Bilder und Namen rücken dafür etwas nach rechts.</German>
         </Key>
         <Key ID="STR_axr_set_axr_showLabel">
-            <Original>Model name in the item lists</Original>
-            <English>Model name in the item lists</English>
-            <German>Modellname in den Gegenstandslisten</German>
+            <Original>Group name on the right</Original>
+            <English>Group name on the right</English>
+            <German>Gruppenname rechts</German>
         </Key>
         <Key ID="STR_axr_set_axr_showLabel_tip">
-            <Original>Shows the name a mod gave the model in grey at the end of the row, for items with options. Items of the game and ACE have none.</Original>
-            <English>Shows the name a mod gave the model in grey at the end of the row, for items with options. Items of the game and ACE have none.</English>
-            <German>Zeigt bei Gegenständen mit Optionen am Zeilenende grau den Namen, den ein Mod dem Modell gegeben hat. Gegenstände des Spiels und von ACE haben keinen.</German>
+            <Original>Mods can name a group of variants. This name is shown in grey on the right of the row, for example "Konfig." at BWSK. It is left out when the item name needs the room.</Original>
+            <English>Mods can name a group of variants. This name is shown in grey on the right of the row, for example "Konfig." at BWSK. It is left out when the item name needs the room.</English>
+            <German>Mods können einer Gruppe von Varianten einen Namen geben. Er steht dann grau rechts in der Zeile, zum Beispiel „Konfig.“ bei BWSK. Braucht der Name des Gegenstands den Platz, fällt er weg.</German>
         </Key>
         <Key ID="STR_axr_set_axr_showTick">
             <Original>Show checkmark box</Original>
@@ -340,6 +340,26 @@
             <Original>Space needed</Original>
             <English>Space needed</English>
             <German>Platzbedarf</German>
+        </Key>
+        <Key ID="STR_axr_preview">
+            <Original>Preview</Original>
+            <English>Preview</English>
+            <German>Vorschau</German>
+        </Key>
+        <Key ID="STR_axr_preview_none">
+            <Original>Move the mouse over a setting to see what it does.</Original>
+            <English>Move the mouse over a setting to see what it does.</English>
+            <German>Fahre mit der Maus über eine Einstellung, um zu sehen, was sie macht.</German>
+        </Key>
+        <Key ID="STR_axr_preview_off">
+            <Original>Off</Original>
+            <English>Off</English>
+            <German>Aus</German>
+        </Key>
+        <Key ID="STR_axr_preview_on">
+            <Original>On</Original>
+            <English>On</English>
+            <German>An</German>
         </Key>
         <Key ID="STR_axr_set_broad">
             <Original>Not applied: this pattern takes about %1 classes out of their groups, each would get a row of its own and the game can freeze for a long time. Press Enter in the box again to apply it anyway.</Original>

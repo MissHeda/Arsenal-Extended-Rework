@@ -57,6 +57,7 @@ class CfgFunctions {
             class sortName {};
             class sortNames {};
             class sortFix {};
+            class setPreview {};
             class arsenalClosed {};
             class filterVirtual {};
             class leftFilled {};
@@ -423,6 +424,19 @@ class axr_ui_setNote: axr_ui_setArea {
     shadow = 0;
     sizeEx = GHS(4.5);
     colorText[] = {1, 0.7, 0.2, 1};
+};
+class axr_ui_setText: axr_ui_setNote {
+    sizeEx = GHS(5);
+    colorText[] = {1, 1, 1, 1};
+};
+class axr_ui_setWord: axr_ui_setTitle {
+    style = 2;   // ST_CENTER
+};
+class axr_ui_setPicture: RscPicture {
+    style = 2096;   // ST_PICTURE + ST_KEEP_ASPECT_RATIO
+};
+class axr_ui_setPlate: axr_ui_setArea {
+    colorBackground[] = {1, 1, 1, 0.05};
 };
 class axr_ui_setCheck: RscCheckBox {
     x = 0;

@@ -14,22 +14,26 @@ _ars set ["settings", _display];
 
 private _gw = pixelW * pixelGridNoUIScale * 0.25;
 private _gh = pixelH * pixelGridNoUIScale * 0.25;
-// free width between the lists (each 93 grid wide); narrow screens: at least 130, over the lists if need be
-private _w = ((safeZoneW / _gw - 190) min 170) max 130;
+// settings on the left, the preview box on the right (axr_fnc_setPreview)
+private _w = 250 min (safeZoneW / _gw - 6);
+private _wBox = 0.5 * _w - 2;
+private _wAll = _w;
 
-// [section], [setting, text box] or [size, false, least, most]; order and sections as in CBA's menu (fn_settings)
+// [section], [setting, text box] or [size, false, least, most]; the blacklists and what belongs to them stand last, with a
+// line and some distance (Mia 2026-12-25)
 private _plan = [
     ["STR_axr_sub_arsenal"],
     ["axr_enableArsenal", false], ["axr_enableRightPanel", false], ["axr_enableContainerGroups", false],
     ["axr_showIcon", false], ["axr_showLabel", false], ["axr_showTick", false], ["axr_showBorder", false], ["axr_showStripes", false], ["axr_imageScale", false, 0.7, 2],
     ["axr_enableChecklist", false], ["axr_rememberSort", false], ["axr_enableLoadouts", false],
-    ["STR_axr_sub_auto"],
-    ["axr_enableAuto", false], ["axr_blacklistAuto", true], ["axr_blacklistGroup", true],
     ["STR_axr_sub_other"],
-    ["axr_enableIngame", false], ["axr_debug", false]
+    ["axr_enableIngame", false], ["axr_debug", false],
+    ["-"],
+    ["STR_axr_sub_auto"],
+    ["axr_enableAuto", false], ["axr_blacklistAuto", true], ["axr_blacklistGroup", true]
 ];
 private _content = 1;
-{_content = _content + (if (count _x == 1) then {8} else {[7, 14] select (_x select 1)})} forEach _plan;
+{_content = _content + (if (count _x == 1) then {[8, 9] select (_x select 0 == "-")} else {[7, 14] select (_x select 1)})} forEach _plan;
 private _h = (_content + 26) min (safeZoneH / _gh - 4);
 private _x0 = 0.5 - _w * _gw / 2;
 private _y0 = safeZoneY + (safeZoneH - _h * _gh) / 2;
@@ -51,6 +55,41 @@ _area ctrlCommit 0;
 private _head = ["axr_ui_setHead", [_x0, _y0, _w, 8]] call _fnc_ctrl;
 _head ctrlSetText localize "STR_axr_category";
 
+// preview box: title, two pictures with off / on above them, a sentence or two
+private _bx = _x0 + (_w - _wBox - 2) * _gw;
+private _side = (_wBox - 6) / 2;
+private _by = _y0 + 10 * _gh;
+private _sideH = _side min (_h - 70);
+["axr_ui_setPlate", [_bx, _by, _wBox, _h - 21]] call _fnc_ctrl;
+private _boxTitle = ["axr_ui_setTitle", [_bx + 1 * _gw, _by + 1 * _gh, _wBox - 2, 7]] call _fnc_ctrl;
+private _pictures = [];
+private _words = [];
+{
+    private _px = _bx + _x * _gw;
+    _words pushBack (["axr_ui_setWord", [_px, _by + 9 * _gh, _side, 6]] call _fnc_ctrl);
+    _pictures pushBack (["axr_ui_setPicture", [_px, _by + 16 * _gh, _side, _sideH]] call _fnc_ctrl);
+} forEach [2, 4 + _side];
+private _boxText = ["axr_ui_setText", [_bx + 1 * _gw, _by + 9 * _gh, _wBox - 2, 60]] call _fnc_ctrl;
+private _tx = _bx + 1 * _gw;
+private _tw = (_wBox - 2) * _gw;
+_display setVariable ["axr_previewCtrls", [_boxTitle, _pictures, _words, _boxText, [
+    [_tx, _by + 9 * _gh, _tw, (_h - 31) * _gh],
+    [_tx, _by + (19 + _sideH) * _gh, _tw, (_h - 41 - _sideH) * _gh]
+]]];
+// the mouse on a setting, whichever part of its row
+private _fnc_hover = {
+    params ["_ctrl", "_name"];
+    _ctrl setVariable ["axr_hover", _name];
+    _ctrl ctrlAddEventHandler ["MouseEnter", {params ["_c"]; [ctrlParent _c, _c getVariable "axr_hover"] call axr_fnc_setPreview}];
+    _ctrl ctrlAddEventHandler ["MouseExit", {
+        params ["_c"];
+        private _display = ctrlParent _c;
+        // not when the mouse went on to another setting at once
+        if ((_display getVariable ["axr_preview", ""]) == (_c getVariable "axr_hover")) then {[_display, ""] call axr_fnc_setPreview};
+    }];
+};
+_w = _w - _wBox - 4;   // the settings' part from here on
+
 private _group = _display ctrlCreate ["RscControlsGroupNoHScrollbars", -1];
 _group ctrlSetPosition [_x0, _y0 + 8 * _gh, _w * _gw, (_h - 26) * _gh];
 _group ctrlCommit 0;
@@ -58,6 +97,11 @@ private _rows = [];
 private _y = 1;
 {
     _x params ["_name", ["_isText", false], ["_min", 0], ["_max", 0]];
+    if (_name == "-") then {
+        ["axr_ui_line", [2 * _gw, (_y + 5) * _gh, _w - 8, 0.4], _group] call _fnc_ctrl;
+        _y = _y + 9;
+        continue;
+    };
     if (count _x == 1) then {
         private _title = ["axr_ui_setTitle", [2 * _gw, _y * _gh, _w - 8, 7], _group] call _fnc_ctrl;
         _title ctrlSetText localize _name;
@@ -73,7 +117,6 @@ private _y = 1;
         _label setVariable ["axr_name", _name];
         if (_max > 0) then {
             // a size in steps of 10 %; the label shows the value (axr_fnc_setRefresh)
-            _label ctrlEnable false;
             _label ctrlSetPosition [18 * _gw, _y * _gh, (_w - 24) * _gw, 6.5 * _gh];
             _label ctrlCommit 0;
             {
@@ -81,6 +124,7 @@ private _y = 1;
                 private _b = ["axr_ui_setClose", [_bx * _gw, (_y + 0.25) * _gh, 6, 6], _group] call _fnc_ctrl;
                 _b ctrlSetText _sign;
                 _b setVariable ["axr_step", [_name, _step, _min, _max]];
+                [_b, _name] call _fnc_hover;
                 _b ctrlAddEventHandler ["ButtonClick", {
                     params ["_b"];
                     (_b getVariable "axr_step") params ["_name", "_step", "_min", "_max"];
@@ -125,6 +169,7 @@ private _y = 1;
             }];
         };
         _rows pushBack [_name, _check, _edit, _label];
+        {if (!isNull _x) then {[_x, _name] call _fnc_hover}} forEach [_label, _check, _edit];
         _y = _y + ([7, 14] select _isText);
     };
 } forEach _plan;
@@ -132,7 +177,7 @@ _display setVariable ["axr_rows", _rows];
 
 private _note = ["axr_ui_setNote", [_x0 + 2 * _gw, _y0 + (_h - 17.5) * _gh, _w - 34, 16]] call _fnc_ctrl;
 _display setVariable ["axr_note", _note];
-private _close = ["axr_ui_setClose", [_x0 + (_w - 30) * _gw, _y0 + (_h - 9) * _gh, 28, 7]] call _fnc_ctrl;
+private _close = ["axr_ui_setClose", [_x0 + (_wAll - 30) * _gw, _y0 + (_h - 9) * _gh, 28, 7]] call _fnc_ctrl;
 _close ctrlSetText localize "STR_axr_set_close";
 _close ctrlAddEventHandler ["ButtonClick", {(ctrlParent (_this select 0)) closeDisplay 2}];
 
@@ -152,4 +197,5 @@ _display displayAddEventHandler ["Unload", {
     [] call axr_fnc_setFlush;   // [] : a call without arguments would hand on the display
 }];
 [_display] call axr_fnc_setRefresh;
+[_display, ""] call axr_fnc_setPreview;
 ctrlSetFocus _close;
