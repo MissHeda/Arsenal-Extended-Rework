@@ -225,7 +225,7 @@ Dump: `[] call axr_fnc_dumpAuto` writes every family to the RPT and the clipboar
 
 `axr_enableArsenal` (left option panel), `axr_enableRightPanel`, `axr_enableContainerGroups`,
 `axr_enableAuto`, `axr_enableChecklist`, `axr_enableIngame`, `axr_blacklistAuto` (wildcards, excluded from
-detection), `axr_blacklistGroup` (wildcards, never grouped at all), `axr_showIcon` (squares on rows with options, on by default), `axr_showLabel` (grey model name, only where the entry comes from an addon other than `aceax_*` / `axr_*`),
+detection), `axr_blacklistGroup` (wildcards, never grouped at all), `axr_showIcon` (squares on rows with options, on by default), `axr_showLabel` ("Group name on the right": grey model name, only where the entry comes from an addon other than `aceax_*` / `axr_*`),
 `axr_debug`. Wildcards: `*` and `?`, comma or space separated, case-insensitive.
 
 `axr_enableLoadouts` (loadout screen, see below).
@@ -295,6 +295,11 @@ the category in the field. `fn_loFilled` deletes the rows of other categories af
 
 Gear button (`fn_arsenalOpened`) and window (`fn_setOpen`, a display of its own over the Arsenal): reads and writes
 CBA's values, no copy. Source as in CBA's menu: "server" in single player / as host, else "client" (`fn_setSource`).
+Order: Arsenal, other, then after a line "Auto-detection and blacklists" (`_plan` in `fn_setOpen`).
+Preview box on the right (`fn_setPreview`, since 2026-12-25 in place of tooltips): title and text of the setting under the
+mouse, the reason when it is locked, and two pictures `addons/core/ui/preview/<setting>_0.paa` (off, or 90 %) and `_1.paa`
+(on, or 150 %), 512 x 512, cut from game screenshots of the test phase `preview` (`tools/ingame_test`). Without both files the text stands alone
+(`axr_rememberSort`, `axr_debug`, the blacklists).
 Locked with the reason in the row: set by the mission, by the server, or in `userconfig\cba_settings.sqf`.
 `fn_tick` compares the values every frame and calls `fn_liveApply`, so every source of a change counts, also in 3DEN,
 where CBA raises no event; not while the interface is hidden (ACE's fills would show the right list again).
