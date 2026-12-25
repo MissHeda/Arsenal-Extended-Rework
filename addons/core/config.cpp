@@ -60,6 +60,7 @@ class CfgFunctions {
             class setPreview {};
             class sortRows {};
             class sortNow {};
+            class statPlace {};
             class arsenalClosed {};
             class filterVirtual {};
             class leftFilled {};

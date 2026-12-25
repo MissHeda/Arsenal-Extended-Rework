@@ -67,7 +67,7 @@ if (!_axr) exitWith {call axrtest_close};
         private _top = ([_t] call axr_fnc_listView) select 0;
         [_whole - floor _whole < 0.1 && {abs (_py - _y - (_x - _top) * _rowH) < 0.2 * _rowH} && {_py + _rowH < _y + _h + 0.01}, format ["whole rows, + on the chosen row: %1 row %2 of %3", _name, _x, _n], str [_whole, _y, _h, _py, _top, _rowH, ctrlScrollValues _t]] call axrtest_check;
         format ["96_or_%1_%2", _name, _x] call axrtest_shot;
-    } forEach [0, _n - 1];
+    } forEach ([0, 40, _n - 1] select {_x < _n});   // 40: the list jumps to a row in its middle
 } forEach [[32, "mags"], [38, "misc"]];
 
 // ----- smoke and flares by colour, magazines by their own colour only -----
@@ -109,8 +109,24 @@ if (_smoke isNotEqualTo []) then {
 };
 
 // ----- space needed: last on page 1, not in the tooltip -----
-private _stats = (ace_arsenal_statsListRightPanel param [4, []]) apply {_x select 2};
-[_stats isNotEqualTo [] && {count _stats <= 5} && {(_stats select (count _stats - 1)) == localize "STR_axr_stat_space"}, "space needed is the last line of page 1", str _stats] call axrtest_check;
+{
+    _x params ["_tab", "_name"];
+    [_tab] call _fnc_right;
+    private _bad = [];
+    private _seen = 0;
+    for "_i" from 0 to ((((lnbSize _t) select 0) - 1) min 60) step 4 do {
+        _t lnbSetCurSelRow _i;
+        sleep 0.1;
+        private _cls = _t lnbData [_i, 0];
+        private _cfg = _cls call CBA_fnc_getItemConfig;
+        private _all = (ace_arsenal_statsListRightPanel select ([[32, 34, 36] find _tab, 3] select (_tab == 38)) + 4) select {[_x select 1, _cfg] call ((_x select 4) param [2, {true}])};
+        private _page = (_all select [0, 5]) apply {_x select 2};
+        _seen = _seen max count _all;
+        if (_page isEqualTo [] || {(_page select (count _page - 1)) != localize "STR_axr_stat_space"}) then {_bad pushBack [_cls, _page]};
+    };
+    [_bad isEqualTo [], format ["space needed is the last line of page 1: %1 (up to %2 lines)", _name, _seen], str (_bad select [0, 3])] call axrtest_check;
+    format ["98_or_stats_%1", _name] call axrtest_shot;
+} forEach [[32, "mags"], [34, "throw"], [36, "put"], [38, "misc"]];
 
 // ----- every tile that can be picked has equally bright text; the tile with the keyboard -----
 {
