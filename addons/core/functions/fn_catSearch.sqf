@@ -25,8 +25,10 @@ if (_back) then {
     // not after a change of the tab: ACE empties its search bar then
     if (_text == "" && {_tabs isEqualTo ([[_left], [_left, _right]] select _isRight)}) then {_new = _stored};
 };
-if ([_text, _new] select _back == "") exitWith {false};
-if (!_back) then {_ars set [_key, [_text, [[_left], [_left, _right]] select _isRight]]};
+// an empty bar is not enough: ACE's list can still be thinned by the last text (deleted without Enter)
+private _last = missionNamespace getVariable [["ace_arsenal_lastSearchTextLeft", "ace_arsenal_lastSearchTextRight"] select _isRight, ""];
+if (([_text, _new] select _back) == "" && {_back || {_last == ""}}) exitWith {false};
+if (!_back && {_text != ""}) then {_ars set [_key, [_text, [[_left], [_left, _right]] select _isRight]]};
 
 private _before = getUnitLoadout _unit;
 private _items = +ace_arsenal_currentItems;

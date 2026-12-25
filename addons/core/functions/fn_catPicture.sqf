@@ -5,13 +5,13 @@
  * Return: path <STRING>
  */
 params [["_path", "", [""]]];
+if (_path == "" || {(_path select [0, 1]) == "#"}) exitWith {_path};   // "#(argb,...": made by the engine, no file
 private _known = uiNamespace getVariable "axr_catPics";
 if (isNil "_known") then {
     _known = createHashMap;
     uiNamespace setVariable ["axr_catPics", _known];
 };
 _known getOrDefaultCall [_path, {
-    if (_path == "" || {(_path select [0, 1]) == "#"}) exitWith {_path};
     private _other = if ((_path select [0, 1]) == "\") then {_path select [1]} else {"\" + _path};
     private _hits = [_path, _path + ".paa", _other, _other + ".paa"] select {fileExists _x};
     _hits param [0, ""]
