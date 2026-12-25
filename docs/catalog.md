@@ -8,15 +8,32 @@ catalogue: it is ignored (list refilled without it, text put back on closing). M
 ## Data (functions fn_cat*.sqf below, no controls touched except catTake and the refill in catRead)
 Entry: `[class, name, picture, mod key, mod name, has options <BOOL>, natural sort key, config root, greyed <BOOL>, amount]`
 - `axr_fnc_catRead [side <STRING> "left"/"right"]` -> entries in the order of the list, "Empty" as class "" first when ACE has it.
+  Empties ACE's search bar; whoever read a side calls `axr_fnc_catSearch [side, true]` once when the window is gone. The config
+  root is a name; faces stand below `CfgFaces >> <type>`, insignia can stand in the mission, "" = not found.
+- `axr_fnc_catSearch [side, back]` -> false: takes the text out of ACE's search bar (catRead does it), true: puts it back, not
+  after a change of the tab. Does nothing without an Arsenal display.
+- `axr_fnc_catRow [side, class]` -> `[row, whether it is the class's own]`: the row of a class or of its model, -1 none.
 - `axr_fnc_catMods [entries]` -> `[[mod key, name, logo, count], ...]`, Vanilla first, then by name; without "All" and without mods that have nothing here.
 - `axr_fnc_catSorts [side]` -> `[[id, title], ...]` ACE's sorts for the tab that apply (their own conditions), as in ACE's field.
 - `axr_fnc_catFilter [entries, mod key ("" = all), search text, only with options, sort id, ascending]` -> indices into entries.
+  Entries: the array catRead returned itself, no copy (order and search texts are kept with it). Ascending as ACE calls it: Z to A.
   Search in name, class, mod name, and in names and classes of the variants grouped into the entry; every word must match, plain text (no patterns).
-- `axr_fnc_catCurrent [side]` -> class to mark on opening (worn / mounted / selected), "" for none.
+- `axr_fnc_catCurrent [side, itself]` -> class to mark on opening (worn / mounted / selected), "" for none. An item without a
+  row: the class shown for its model, with `itself` true the item.
 - `axr_fnc_catTake [side, class, amount]` -> left and attachments: selects the class through ACE as a click on the row (a variant of
-  the row's model through the same way as axr_fnc_uiPick); contents: amount +1/-1 as ACE's + and - buttons do. Returns true when it worked.
+  the row's model through the same way as axr_fnc_uiPick); contents: ACE's + and - button, one piece, five from an amount of 5 on. Returns true when it worked. Greyed and amount change in place
+  in the last array of catRead; a variant without a row of its own gets one: read again then.
 
-## Window (fn_catOpen, catButton, catDraw, ..., changes to ui* functions, config classes, texts)
-A child display of the Arsenal; Esc closes only it. State in the hashmap `axr_cat`. Only as many tiles as fit are created and
-filled anew while scrolling. The option field on the right uses the option panel's own functions (side "cat": a pick changes the
-marked class, nothing is put on before Select).
+## Window
+A child display of the Arsenal (`axr_catDisplay`); Esc closes only it. Sizes in ACE's grid, tiles in whole pixels.
+- `fn_catButton`: the buttons below the sort fields; moves the start of the lists 13, 14, 15 ("orig", "orig14", "orig15") down once.
+- `fn_catOpen` creates everything, state in the hashmap `axr_cat`. `fn_catClose` / `fn_catClosed` clear it; `fn_catTick` (every frame)
+  closes it when the category changes, the loadout screen opens or the interface is hidden, runs the search 0.25 s after the
+  last letter, glides the tiles and puts ACE's search text back.
+- `fn_catList` (filter) -> `fn_catDraw` (tiles). Only the rows in view and one more exist; row r of the list always uses tile row
+  r mod rows, so scrolling fills only what comes in. `fn_catScroll`, `fn_catMouse` (wheel, scroll bar), `fn_catKey`.
+- `fn_catTabs` draws the mod tabs (whole tabs only, arrows and wheel move them), `fn_catTab` picks one.
+- `fn_catMark` -> `fn_catDetail` (right side), `fn_catVariant` (option picked), `fn_catClick`, `fn_catSelect` (takes).
+- The options are the panel functions `axr_fnc_ui*` with a third side: `axr_ars "cat"` holds what "left" and "right" hold, plus
+  "display" (the window) and "folded" (own folds, until the window closes). `fn_uiPick` only changes the marked class there.
+  IDCs 9500000 to 9599999. Texture options are left out: they change the unit at once.

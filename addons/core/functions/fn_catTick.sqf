@@ -21,7 +21,7 @@ if (isNull _display) exitWith {[] call axr_fnc_catClosed};
 private _n = [1, 2] select ((_cat get "side") == "right");
 if (!_free || {(_panels select [0, _n]) isNotEqualTo ((_cat get "panels") select [0, _n])}) exitWith {[] call axr_fnc_catClose};
 
-// search: 0.15 s after the last change
+// search: 0.25 s after the last change. The first one reads the names of all variants, not at every letter
 private _text = ctrlText (_cat get "edit");
 private _hint = _cat get "hint";
 if (ctrlShown _hint isNotEqualTo (_text == "")) then {_hint ctrlShow (_text == "")};
@@ -29,7 +29,7 @@ if (_text isNotEqualTo (_cat get "typed")) then {
     _cat set ["typed", _text];
     _cat set ["typedAt", diag_tickTime];
 };
-if (_text isNotEqualTo (_cat get "text") && {diag_tickTime - (_cat get "typedAt") >= 0.15}) then {
+if (_text isNotEqualTo (_cat get "text") && {diag_tickTime - (_cat get "typedAt") >= 0.25}) then {
     _cat set ["text", _text];
     ["top"] call axr_fnc_catList;
 };

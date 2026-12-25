@@ -1,15 +1,20 @@
 /*
  * axr_fnc_catClosed - the catalogue is gone (closed, or the loadout screen took its place: a second child display replaces the
- * first one without an Unload event, axr_fnc_catTick notices). Clears its state and puts the text back into ACE's
- * search bar in the next frame, or when ACE's interface is there again, because that can fill lists.
- * Arguments: 0: the Arsenal closes as well <BOOL> (default false)
+ * first one without an Unload event, axr_fnc_catTick notices). Clears its state and puts the text axr_fnc_catRead took out
+ * back into ACE's search bar: in the next frame, or when ACE's interface is there again, because that can fill lists.
+ * Arguments: 0: the Arsenal closes as well <BOOL> (default false): now, also what was still waiting
  */
 params [["_last", false, [false]]];
-if (count axr_cat == 0) exitWith {};
-private _side = axr_cat get "side";
-axr_cat = createHashMap;
 private _ars = axr_ars;
-_ars deleteAt "cat";
-_ars deleteAt "hover";
-if (_last || {isNull (_ars getOrDefault ["display", displayNull])}) exitWith {};
-_ars set ["catBack", _side];   // axr_fnc_catTick, from the next frame on
+if (count axr_cat > 0) then {
+    private _side = axr_cat get "side";
+    axr_cat = createHashMap;
+    _ars deleteAt "cat";
+    _ars deleteAt "hover";
+    _ars set ["catBack", _side];
+};
+if (!_last) exitWith {};
+private _side = _ars get "catBack";
+if (isNil "_side") exitWith {};
+_ars deleteAt "catBack";
+[_side, true] call axr_fnc_catSearch;   // does nothing when the Arsenal's display is gone

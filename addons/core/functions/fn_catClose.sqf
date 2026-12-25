@@ -1,6 +1,6 @@
 /*
  * axr_fnc_catClose - closes the catalogue window, if it is open.
- * Arguments: 0: the Arsenal closes as well <BOOL> (default false): no text goes back into its search bar
+ * Arguments: 0: the Arsenal closes as well <BOOL> (default false)
  */
 params [["_last", false, [false]]];
 private _display = axr_cat getOrDefault ["display", displayNull];
