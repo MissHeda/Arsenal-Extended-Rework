@@ -73,7 +73,20 @@ private _buttons = axr_ars get "catButtons";
     [ctrlShown _button && {abs (_by - _fy - _fh) < pixelH} && {abs (_bx - _fx) < pixelW} && {_y >= _by + _bh - pixelH}, "button below the field, list below the button: " + _name,
         str [_by, _bh, _fy, _fh, _y]] call axrtest_check;
 } forEach [[_buttons select 0, 16, 13, "left"], [_buttons select 1, 17, 15, "contents"], [_buttons select 1, 17, 14, "attachments"]];
-"70_ca_button" call axrtest_shot;
+"70_ca_button" call axrtest_shot;   // both fields and both buttons are on it
+// a sort field that is open: the button of its side is away. The mouse press itself needs a real mouse
+isNil {
+    axr_ars deleteAt "keyList";
+    ctrlSetFocus (_d displayCtrl 16);
+    axr_ars set ["drop", [0, false, false]];
+};
+sleep 0.2;
+if (ctrlIDC focusedCtrl _d == 16) then {
+    [!ctrlShown (_buttons select 0) && {ctrlShown (_buttons select 1)}, "sort field open: button of its side away"] call axrtest_check;
+} else {"catalog, button while the sort field is open: the field did not take the keyboard" call axrtest_skip};
+isNil {ctrlSetFocus (_d displayCtrl 13)};
+sleep 0.3;
+[_buttons findIf {!ctrlShown _x} < 0, "button back when the field is left"] call axrtest_check;
 isNil {[_d] call ace_arsenal_fnc_buttonHide};
 sleep 0.5;
 [_buttons findIf {ctrlShown _x} < 0, "buttons gone with ACE's interface"] call axrtest_check;
@@ -196,10 +209,10 @@ if ("left" call _fnc_open) then {
         ["new"] call axr_fnc_catTabs;
         ["top"] call axr_fnc_catList;
     };
-    private _fnc_search = {   // text -> number of tiles; typed text counts 0.25 s after the last letter
+    private _fnc_search = {   // text -> number of tiles; typed text counts 0.25 s after the last letter, names of variants follow
         (axr_cat get "edit") ctrlSetText _this;
         private _t0 = diag_tickTime;
-        waitUntil {(axr_cat getOrDefault ["text", _this]) isEqualTo _this || {diag_tickTime - _t0 > 20}};
+        waitUntil {(axr_cat getOrDefault ["text", _this]) isEqualTo _this && {!(axr_cat getOrDefault ["reading", false])} || {diag_tickTime - _t0 > 20}};
         sleep 0.1;
         count (axr_cat get "shown")
     };
@@ -286,6 +299,7 @@ if ("left" call _fnc_open) then {
 };
 
 // ----- options: nothing is put on before Select, the panels of the Arsenal stay as they are -----
+private _withOptions = 0;
 {
     _x params ["_leftTab", "_rightTab", "_side", "_name"];
     _leftTab call _fnc_left;
@@ -303,10 +317,11 @@ if ("left" call _fnc_open) then {
         if (_i >= 0) exitWith {_found = (_cells select _i) select 6};
     } forEach (((axr_cat get "shown") select {((axr_cat get "entries") select _x) select 5}) select [0, 40]);
     if (isNull _found) then {
-        ("no item with a second value: " + _name) call axrtest_log;
+        ("catalog, options: no item with a second value: " + _name) call axrtest_skip;
         call _fnc_shut;
         continue;
     };
+    _withOptions = _withOptions + 1;
     sleep 0.8;
     private _cls = axr_cat get "cls";
     private _optGroup = (axr_ars get "cat") get "group";
@@ -339,10 +354,11 @@ if ("left" call _fnc_open) then {
     isNil {[1] call axr_fnc_catSelect};
     sleep 1;
     if (_side == "left") then {
-        private _now = ["left", true] call axr_fnc_catCurrent;
+        private _now = ace_arsenal_currentItems select (ace_arsenal_idxMap get _leftTab);   // for a weapon catCurrent gives the base class
         [count axr_cat == 0 && {_now == _new}, "Select puts the variant on and closes: " + _name, str [_new, _now]] call axrtest_check;
         private _st = axr_ars get "left";
-        [(_st getOrDefault ["cls", ""]) == _new && {(_st get "cells") isNotEqualTo []}, "the Arsenal's own panel shows it: " + _name, str (_st getOrDefault ["cls", ""])] call axrtest_check;
+        private _panelCls = if (_leftTab == 2002) then {_new call ace_arsenal_fnc_baseWeapon} else {_new};
+        [(_st getOrDefault ["cls", ""]) == _panelCls && {(_st get "cells") isNotEqualTo []}, "the Arsenal's own panel shows it: " + _name, str (_st getOrDefault ["cls", ""])] call axrtest_check;
         ("78_ca_taken_" + _name) call axrtest_shot;
     } else {
         [count axr_cat > 0 && {(axr_cat get "cls") == _new} && {_new in (backpackItems player + backpackMagazines player)}, "+ puts the variant in, the window stays: " + _name, str _new] call axrtest_check;
@@ -351,6 +367,71 @@ if ("left" call _fnc_open) then {
         call _fnc_shut;
     };
 } forEach [[2010, -1, "left", "uniforms"], [2008, -1, "left", "helmets"], [2002, -1, "left", "rifles"], [2014, 32, "right", "contents"]];
+[_withOptions > 0, "a category with options was found", str _withOptions] call axrtest_check;
+
+// ----- contents: a variant with a new row leaves the variants picked on other tiles alone; marking a hidden entry -----
+private _tried = false;
+{
+    if (_tried) exitWith {};
+    clearAllItemsFromBackpack player;
+    2014 call _fnc_left;
+    _x call _fnc_right;
+    if !("right" call _fnc_open) then {continue};
+    private _picked = [];   // [class of the entry, variant without an entry]
+    {
+        axrtest_index = _x;
+        axrtest_ctrl = controlNull;
+        isNil {
+            [axrtest_index, true] call axr_fnc_catMark;
+            private _cells = (axr_ars get "cat") get "cells";
+            private _i = _cells findIf {(_x select 1) == 0 && {!cbChecked (_x select 5)} && {((_x select 6) getVariable ["axr_state", 1]) == 0}};
+            if (_i >= 0) then {
+                axrtest_ctrl = (_cells select _i) select 6;
+                [axrtest_ctrl] call axr_fnc_uiClick;
+            };
+        };
+        if (isNull axrtest_ctrl) then {continue};
+        private _cls = axr_cat get "cls";
+        if ((axr_cat get "mark") == _x && {((axr_cat get "entries") findIf {(_x select 0) == _cls}) < 0}) then {_picked pushBack [((axr_cat get "entries") select _x) select 0, _cls]};
+        if (count _picked == 2) exitWith {};
+    } forEach +((axr_cat get "shown") select {((axr_cat get "entries") select _x) select 5});
+    if (count _picked == 2) then {
+        _tried = true;
+        (_picked select 0) params ["_firstCls", "_firstVariant"];
+        private _variant = (_picked select 1) select 1;
+        isNil {[1] call axr_fnc_catSelect};
+        sleep 0.5;
+        private _entries = axr_cat get "entries";
+        private _at = _entries findIf {(_x select 0) == _firstCls};
+        private _new = _entries findIf {(_x select 0) == _variant};
+        [_new >= 0 && {(axr_cat get "mark") == _new}, "the variant put in has a tile of its own, marked", str [_variant, _new]] call axrtest_check;
+        [(((axr_cat get "own") getOrDefault [_at, [""]]) select 0) == _firstVariant, "the variant picked on another tile stays", str [_picked, _at, keys (axr_cat get "own")]] call axrtest_check;
+        axrtest_index = _at;
+        axrtest_class = _variant;
+        axrtest_new = _new;
+        isNil {
+            [axrtest_index, true] call axr_fnc_catMark;
+            axr_cat set ["shown", (axr_cat get "shown") - [axrtest_new]];   // as search or a tab would
+            [axrtest_class] call axr_fnc_catVariant;
+        };
+        [(axr_cat get "mark") == _at && {(axr_cat get "cls") == _variant}, "variant whose own tile is hidden: the mark stays"] call axrtest_check;
+        isNil {["keep"] call axr_fnc_catList};
+        [(axr_cat get "mark") == _new && {!(_at in (axr_cat get "own"))}, "its tile is shown again: the mark goes there"] call axrtest_check;
+    };
+    call _fnc_shut;
+} forEach [22, 32, 34, 38];
+if (!_tried) then {"catalog, variants picked on two tiles of the contents: no category with two models" call axrtest_skip};
+
+// ----- arrow keys after closing: the list of that side has the keyboard -----
+{
+    _x params ["_leftTab", "_rightTab", "_side", "_idc"];
+    _leftTab call _fnc_left;
+    if (_rightTab > 0) then {_rightTab call _fnc_right};
+    if !(_side call _fnc_open) then {continue};
+    call _fnc_shut;
+    private _key = axr_ars getOrDefault ["keyList", controlNull];
+    [ctrlIDC _key == _idc && {ctrlIDC focusedCtrl _d == _idc}, format ["closed: list %1 has the keyboard", _idc], str [_key, focusedCtrl _d]] call axrtest_check;
+} forEach [[2010, -1, "left", 13], [2002, 22, "right", 14], [2014, 38, "right", 15]];
 
 // ----- double click takes, the engine's double report counts once -----
 2012 call _fnc_left;

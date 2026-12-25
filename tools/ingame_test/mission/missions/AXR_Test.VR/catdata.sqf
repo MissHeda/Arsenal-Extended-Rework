@@ -130,7 +130,7 @@ private _fnc_search = {   // [bar, text] as typed into ACE's bar
             _ok = ["left", _new] call axr_fnc_catTake;
         };
     };
-    if (_new == "") then {format ["catdata %1: only one, taking skipped", _name] call axrtest_log} else {
+    if (_new == "") then {format ["catdata, taking another one: %1: there is only one", _name] call axrtest_skip} else {
         [_ok && {(missionNamespace getVariable [_var, ""]) == _new}, "taken: " + _name, str [_old, _new]] call axrtest_check;
         isNil {_ok = ["left", _old] call axr_fnc_catTake};
         [_ok || {_old == ""}, "and back: " + _name, _old] call axrtest_check;
@@ -186,7 +186,7 @@ private _rowOf = [];
     };
     if (_others isNotEqualTo []) exitWith {_rowOf = [_x, _cls, _others select (count _others - 1)]};
 } forEach _opt;
-if (_rowOf isEqualTo []) then {"catdata: no headgear with variants, skipped" call axrtest_log} else {
+if (_rowOf isEqualTo []) then {"catdata, search for and taking of a variant without a row: no headgear with variants" call axrtest_skip} else {
     _rowOf params ["_at", "_shown", "_variant"];
     [_at in ([_variant] call _fnc_hits), "search finds the entry of a grouped variant by class", _variant] call axrtest_check;
     private _vName = getText (configFile >> "CfgWeapons" >> _variant >> "displayName");
@@ -229,6 +229,16 @@ isNil {_ok = ["left", ""] call axr_fnc_catTake};
     [(call _fnc_worn) isEqualTo _before, "putting it back takes nothing off: " + _name] call axrtest_check;
     [18, ""] call _fnc_search;
 } forEach [[2002, "rifle"], [2010, "uniform"], [2033, "face"]];
+// the text deleted without Enter: the bar is empty, the list still thin
+2010 call _fnc_left;
+private _full = count ([_l] call _fnc_listed);
+[18, "zzqqxx"] call _fnc_search;
+isNil {(_d displayCtrl 18) ctrlSetText ""};
+sleep 0.3;
+private _thin = count ([_l] call _fnc_listed);
+private _r = [];
+isNil {_r = ["left"] call axr_fnc_catRead};
+[_thin < _full && {count _r == _full}, "empty bar, list still searched: all entries", str [_full, _thin, count _r]] call axrtest_check;
 
 // ----- attachments: hidden switch state -----
 2002 call _fnc_left;
@@ -243,7 +253,7 @@ private _hidden = [];
     };
 } forEach ("getNumber (_x >> 'scope') == 1 && {isText (_x >> 'baseWeapon') || {isText (_x >> 'MRT_SwitchItemNextClass')}}" configClasses (configFile >> "CfgWeapons"));
 format ["catdata hidden switch state: %1", _hidden] call axrtest_log;
-if (_hidden isEqualTo []) then {"catdata: no attachment with a hidden state for this rifle, skipped" call axrtest_log} else {
+if (_hidden isEqualTo []) then {"catdata, hidden switch state: no such attachment for this rifle" call axrtest_skip} else {
     _hidden params ["_raw", "_base", "_rt"];
     _rt call _fnc_right;
     private _fnc_put = {isNil {player addWeaponItem [primaryWeapon player, _raw, true]}; sleep 0.3};
@@ -293,7 +303,7 @@ if (_hidden isEqualTo []) then {"catdata: no attachment with a hidden state for 
     [(_r apply {_x select 0}) isEqualTo ([_a] call _fnc_listed), "entries as ACE's rows: " + _name, str count _r] call axrtest_check;
     private _now = call _fnc_on;
     private _i = _r findIf {(_x select 0) != "" && {(_x select 0) != (_now call ace_arsenal_fnc_baseWeapon)}};
-    if (_i < 0) then {format ["catdata %1: nothing else to take", _name] call axrtest_log; continue};
+    if (_i < 0) then {format ["catdata, taking attachments: %1: nothing else to take", _name] call axrtest_skip; continue};
     private _cls = (_r select _i) select 0;
     private _ok = false;
     isNil {_ok = ["right", _cls] call axr_fnc_catTake};
@@ -367,6 +377,9 @@ if (_k < 0) then {[false, "an item for + and - is listed"] call axrtest_check} e
     private _n = call _fnc_have;
     isNil {_ok = ["right", _item, 1] call axr_fnc_catTake};
     [!_ok && {call _fnc_have == _n} && {_entry select 8}, "full: false, nothing added, greyed", str [_n, _entry]] call axrtest_check;
+    isNil {call axr_fnc_catGrey};
+    private _wrong = _c select {(_x select 8) isEqualTo (backpackContainer player canAdd (_x select 0))};
+    [_wrong isEqualTo [], "full: every other entry greyed as well", str (_wrong select [0, 3])] call axrtest_check;
     for "_i" from 1 to 200 do {isNil {["right", _item, -5] call axr_fnc_catTake}; if (call _fnc_have == 0) exitWith {}};
     isNil {_ok = ["right", _item, -1] call axr_fnc_catTake};
     [!_ok && {!(_entry select 8)} && {(_entry select 9) == 0}, "none left: false, no longer greyed", str _entry] call axrtest_check;
@@ -381,7 +394,7 @@ if (_k < 0) then {[false, "an item for + and - is listed"] call axrtest_check} e
         private _free = _classes select {!(_x in _rows) && {backpackContainer player canAdd _x}};
         if (_free isNotEqualTo []) exitWith {_pair = _free};
     } forEach ((axr_ars get "right") getOrDefault ["attAllowed", createHashMap]);
-    if (_pair isEqualTo []) then {format ["catdata contents %1: no grouped variant", _x] call axrtest_log; continue};
+    if (_pair isEqualTo []) then {format ["catdata, variant without a row into the backpack: tab %1: no grouped variant", _x] call axrtest_skip; continue};
     private _v = _pair select 0;
     private _ok = false;
     isNil {["right"] call axr_fnc_catRead; _ok = ["right", _v, 1] call axr_fnc_catTake};
@@ -413,6 +426,41 @@ isNil {_sid = ((["right"] call axr_fnc_catSorts) select 0) select 0};
     [axrtest_catMs < 30, format ["filter pass under 30 ms: '%1' '%2' %3", _text, _mod, _only], str [axrtest_catMs toFixed 1, count _r]] call axrtest_check;
 } forEach [["", "", false], ["5.56 mag", "", false], ["zzqq", "", false], ["rnd", "#vanilla", false], ["", "", true]];
 ["mods of 3000", {[_big] call axr_fnc_catMods}] call _fnc_time;
+
+// ----- weapons: a class and its base class are two items -----
+2002 call _fnc_left;
+private _rows = [_l] call _fnc_listed;
+private _two = [];    // [variant, base class with a row]
+private _model = [];  // the same, variant of the row's model: can be picked as an option
+{
+    private _v = configName _x;
+    private _b = _v call ace_arsenal_fnc_baseWeapon;
+    if (_b == _v || {!(_b in _rows)}) then {continue};
+    if (_two isEqualTo []) then {_two = [_v, _b]};
+    private _row = [-1, false];
+    axrtest_class = _v;
+    isNil {_row = ["left", axrtest_class] call axr_fnc_catRow};
+    if ((_row select 0) >= 0) exitWith {_model = [_v, _b]};
+} forEach ("getNumber (_x >> 'type') == 1 && {getNumber (_x >> 'scope') > 0}" configClasses (configFile >> "CfgWeapons"));
+format ["catdata weapon and base class: %1, of one model: %2", _two, _model] call axrtest_log;
+if (_two isEqualTo []) then {"catdata, base class while a variant is worn: no such rifle" call axrtest_skip} else {
+    _two params ["_v", "_b"];
+    private _ok = false;
+    isNil {
+        player addWeapon _v;
+        ace_arsenal_currentItems set [0, _v];
+        _ok = ["left", _b] call axr_fnc_catTake;
+    };
+    sleep 0.5;
+    [_ok && {primaryWeapon player == _b}, "base class while a variant is worn: put on", str [_v, _b, _ok, primaryWeapon player]] call axrtest_check;
+};
+if (_model isEqualTo []) then {"catdata, variant while the base class is worn: no such rifle in a model" call axrtest_skip} else {
+    _model params ["_v", "_b"];
+    private _ok = false;
+    isNil {["left", _b] call axr_fnc_catTake; _ok = ["left", _v] call axr_fnc_catTake};
+    sleep 0.5;
+    [_ok && {primaryWeapon player == _v}, "variant with another base class: put on, returns true", str [_v, _b, _ok, primaryWeapon player]] call axrtest_check;
+};
 
 // ----- no right list: nothing worn there -----
 2008 call _fnc_left;

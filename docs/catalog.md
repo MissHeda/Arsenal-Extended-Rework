@@ -10,26 +10,32 @@ Entry: `[class, name, picture, mod key, mod name, has options <BOOL>, natural so
 - `axr_fnc_catRead [side <STRING> "left"/"right"]` -> entries in the order of the list, "Empty" as class "" first when ACE has it.
   Empties ACE's search bar; whoever read a side calls `axr_fnc_catSearch [side, true]` once when the window is gone. The config
   root is a name; faces stand below `CfgFaces >> <type>`, insignia can stand in the mission, "" = not found.
-- `axr_fnc_catSearch [side, back]` -> false: takes the text out of ACE's search bar (catRead does it), true: puts it back, not
+- `axr_fnc_catSearch [side, back]` -> false: takes the text out of ACE's search bar, also the last search of an emptied bar (catRead does it), true: puts it back, not
   after a change of the tab. Does nothing without an Arsenal display.
 - `axr_fnc_catRow [side, class]` -> `[row, whether it is the class's own]`: the row of a class or of its model, -1 none.
 - `axr_fnc_catMods [entries]` -> `[[mod key, name, logo, count], ...]`, Vanilla first, then by name; without "All" and without mods that have nothing here.
 - `axr_fnc_catSorts [side]` -> `[[id, title], ...]` ACE's sorts for the tab that apply (their own conditions), as in ACE's field.
-- `axr_fnc_catFilter [entries, mod key ("" = all), search text, only with options, sort id, ascending]` -> indices into entries.
+- `axr_fnc_catFilter [entries, mod key ("" = all), search text, only with options, sort id, ascending, wait (default true)]` -> indices into entries.
   Entries: the array catRead returned itself, no copy (order and search texts are kept with it). Ascending as ACE calls it: Z to A.
   Search in name, class, mod name, and in names and classes of the variants grouped into the entry; every word must match, plain text (no patterns).
+  With `wait` false the variants count only as far as `axr_fnc_catNames` has read them.
+- `axr_fnc_catNames [side, seconds]` -> all read. Reads the names of the variants for the search, -1 all at once, 0 only asks. Kept per
+  model for the game while the Arsenal offers the same classes.
+- `axr_fnc_catGrey` -> whether an entry of the contents changed: carries ACE's greying over after catTake changed the free space.
 - `axr_fnc_catCurrent [side, itself]` -> class to mark on opening (worn / mounted / selected), "" for none. An item without a
   row: the class shown for its model, with `itself` true the item.
 - `axr_fnc_catTake [side, class, amount]` -> left and attachments: selects the class through ACE as a click on the row (a variant of
-  the row's model through the same way as axr_fnc_uiPick); contents: ACE's + and - button, one piece, five from an amount of 5 on. Returns true when it worked. Greyed and amount change in place
-  in the last array of catRead; a variant without a row of its own gets one: read again then.
+  the row's model through the same way as axr_fnc_uiPick); contents: ACE's + and - button, one piece, five from an amount of 5 on. Returns true when it worked. Greyed and amount of the class change in place
+  in the last array of catRead, greyed of the others with catGrey in the next frame; a variant without a row of its own gets one: read again then.
 
 ## Window
 A child display of the Arsenal (`axr_catDisplay`); Esc closes only it. Sizes in ACE's grid, tiles in whole pixels.
 - `fn_catButton`: the buttons below the sort fields; moves the start of the lists 13, 14, 15 ("orig", "orig14", "orig15") down once.
+  A button is away while a sort field of its side or the mod checklist is open.
 - `fn_catOpen` creates everything, state in the hashmap `axr_cat`. `fn_catClose` / `fn_catClosed` clear it; `fn_catTick` (every frame)
   closes it when the category changes, the loadout screen opens or the interface is hidden, runs the search 0.25 s after the
-  last letter, glides the tiles and puts ACE's search text back.
+  last letter, glides the tiles, reads variant names (5 ms per frame, then the tiles they add), and after closing puts ACE's search text
+  back and gives the keyboard to the list of that side.
 - `fn_catList` (filter) -> `fn_catDraw` (tiles). Only the rows in view and one more exist; row r of the list always uses tile row
   r mod rows, so scrolling fills only what comes in. `fn_catScroll`, `fn_catMouse` (wheel, scroll bar), `fn_catKey`.
 - `fn_catTabs` draws the mod tabs (whole tabs only, arrows and wheel move them), `fn_catTab` picks one.

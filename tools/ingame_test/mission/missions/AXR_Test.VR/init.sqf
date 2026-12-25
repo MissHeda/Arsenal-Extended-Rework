@@ -1,6 +1,7 @@
 // Unattended test of Arsenal Extended Rework in the ACE Arsenal (tools\ingame_test\run_test.ps1).
 // Lines for the runner go to the RPT and start with AXRTEST:
 //   PASS / FAIL <name> <detail>   one check
+//   SKIPPED <name>                a check that found nothing to work with
 //   SHOT <name>                   the runner saves a picture of the window
 //   FRONT / BACK                  the runner brings the window to the front for real mouse input / gives it back
 //   INPUT <op> <dx> <dy>          the runner presses the real left mouse button where the game's cursor is:
@@ -32,6 +33,7 @@ axrtest_optic = {
     _all sort true;
     _all param [0, "optic_Aco"]
 };
+axrtest_skip = {diag_log text format ["AXRTEST SKIPPED %1", _this]};   // a check that could not run here
 axrtest_log = {diag_log text format ["AXRTEST %1", _this]};
 axrtest_shot = {
     sleep 0.8;
