@@ -1,6 +1,6 @@
 /*
- * axr_fnc_catDetail - the right side of the catalogue: large picture, name, author and mod, the options of the marked item (side
- * "cat" of the option panels, the same classes allowed as in the Arsenal's own panels), Select or - amount +.
+ * axr_fnc_catDetail - the right side of the catalogue: large picture, name, author and mod, class name, the options of the marked item
+ * (side "cat" of the option panels, the same classes allowed as in the Arsenal's own panels), its stats, Select or - amount +.
  */
 private _cat = axr_cat;
 if (count _cat == 0) exitWith {};
@@ -40,6 +40,11 @@ _author ctrlSetPosition [_ax, _ty + round ((6 * count _lines + 0.5) * _u) * pixe
 _author ctrlCommit 0;
 _author ctrlSetText (([_by, _aw, 4.5 * _u * pixelH, 1] call axr_fnc_catWrap) select 0);
 _author ctrlSetTextColor [0.6, 0.6, 0.6, 1];
+private _class = _cat get "class";
+_class ctrlSetPosition [_ax, _ty + round ((6 * count _lines + 5.5) * _u) * pixelH, _aw, _ah];
+_class ctrlCommit 0;
+_class ctrlSetText (([_cls, _aw, 4.5 * _u * pixelH, 1] call axr_fnc_catWrap) select 0);
+_class ctrlSetTooltip _cls;
 
 // ----- options: record and allowed classes as in axr_fnc_leftSync / axr_fnc_rightSync -----
 private _ars = axr_ars;
@@ -64,7 +69,9 @@ if (_cls != "") then {
     };
 };
 if (_show isNotEqualTo [] && {((_show select 1) get "options") isEqualTo []}) then {_show = []};
+private _moved = [_cfg, _show isNotEqualTo []] call axr_fnc_catStats;
 if (_show isEqualTo []) then {["cat"] call axr_fnc_uiShow} else {_show call axr_fnc_uiShow};
+if (_moved) then {["cat"] call axr_fnc_uiLayout};
 
 // ----- buttons -----
 private _buttons = _cat get "buttons";

@@ -269,17 +269,52 @@ if (!isNil "axr_fnc_rowIcons") then {
     call axrtest_close;
 };
 call axrtest_close;
-// sorting not remembered (default): the stored choice "by checklist" does not count, also in the second opening
+// first opening of a game, sorting not remembered (default): the stored choice "by checklist" does not count
 axr_rememberSort = false;
+uiNamespace setVariable ["axr_cl_session", nil];
+private _fnc_state = {[16, 17, 161, 171] apply {(_d displayCtrl _x) lbText (lbCurSel (_d displayCtrl _x))}};
+call axrtest_open;
+_d = call axrtest_display;
+private _sorts = call _fnc_state;
+[!(axr_cl_sortName in _sorts) && {(lbCurSel (_d displayCtrl 16)) == 0}, "first opening starts alphabetically", str _sorts] call axrtest_check;
+{private _c = _d displayCtrl _x; for "_i" from 0 to (lbSize _c) - 1 do {if ((_c lbText _i) == axr_cl_sortName) then {_c lbSetCurSel _i}}} forEach [16, 17];
+sleep 0.6;
+// TRY closes the Arsenal; it and every later one keep the sorting until the game is closed (Mia 2026-12-25)
 {
+    call axrtest_close;
     call axrtest_open;
     _d = call axrtest_display;
-    private _sorts = [16, 17] apply {(_d displayCtrl _x) lbText (lbCurSel (_d displayCtrl _x))};
-    [!(axr_cl_sortName in _sorts) && {(lbCurSel (_d displayCtrl 16)) == 0}, format ["opening %1 starts alphabetically", _x], str _sorts] call axrtest_check;
-    {private _c = _d displayCtrl _x; for "_i" from 0 to (lbSize _c) - 1 do {if ((_c lbText _i) == axr_cl_sortName) then {_c lbSetCurSel _i}}} forEach [16, 17];
-    sleep 0.6;
-    call axrtest_close;
-} forEach [1, 2];
+    sleep 0.5;
+    _sorts = call _fnc_state;
+    [(_sorts select [0, 2]) isEqualTo [axr_cl_sortName, axr_cl_sortName] && {[0] call axr_cl_fnc_isActive} && {[1] call axr_cl_fnc_isActive}, format ["opening %1: still by checklist on both sides", _x], str _sorts] call axrtest_check;
+} forEach [2, 3];
+[2014] call _fnc_tab;
+[2008] call _fnc_tab;
+_sorts = call _fnc_state;
+[(_sorts select 0) == axr_cl_sortName, "still by checklist after other tabs", str _sorts] call axrtest_check;
+"68_fb_kept" call axrtest_shot;
+// another sorting and direction are kept as well, and "by checklist" does not come back
+private _c = _d displayCtrl 16;
+private _mod = 0;
+for "_i" from 1 to (lbSize _c) - 1 do {if (((_c lbData _i) find "axr_sortChecklist") != 0) exitWith {_mod = _i}};
+_c lbSetCurSel _mod;
+sleep 0.5;
+(_d displayCtrl 161) lbSetCurSel 1;
+sleep 0.5;
+private _want = call _fnc_state;
+call axrtest_close;
+call axrtest_open;
+_d = call axrtest_display;
+[2008] call _fnc_tab;
+_sorts = call _fnc_state;
+[(_sorts select 0) == (_want select 0) && {(_sorts select 2) == (_want select 2)} && {(_want select 0) != axr_cl_sortName}, "another sorting and its direction kept", str [_want, _sorts]] call axrtest_check;
+call axrtest_close;
+// a broken note counts as none
+uiNamespace setVariable ["axr_cl_session", [1, "x"]];
+call axrtest_open;
+_d = call axrtest_display;
+[(lbCurSel (_d displayCtrl 16)) == 0, "broken note: alphabetical"] call axrtest_check;
+call axrtest_close;
 // picture size: rows follow at the next opening, tiles at once
 {
     axr_imageScale = _x;

@@ -152,6 +152,8 @@ class CfgFunctions {
             class catMouse {};
             class catWrap {};
             class catPicture {};
+            class catGoto {};
+            class catStats {};
             // in-game menu
             class ingameActions {};
             class ingameChildren {};
@@ -502,7 +504,6 @@ class axr_ui_setClose: axr_ui_button {
 
 // button "Catalog" below the sort fields, looks like them (RscCombo with a black background)
 class axr_ui_catButton: axr_ui_button {
-    style = 0;   // ST_LEFT
     shadow = 0;
     font = "RobotoCondensed";
     w = GWS(80);
@@ -552,6 +553,16 @@ class axr_ui_catCount: axr_ui_catGrey {
 };
 class axr_ui_catCenter: axr_ui_catGrey {
     style = 2;   // ST_CENTER
+};
+// value of a stat (axr_fnc_catStats)
+class axr_ui_catStat: axr_ui_catText {
+    style = 529;   // ST_MULTI + ST_RIGHT + ST_NO_RECT
+    lineSpacing = 1;
+};
+class axr_ui_catClose: axr_ui_gear {
+    text = "\axr_core\ui\close_ca.paa";
+    colorBackground[] = {0, 0, 0, 0};
+    colorFocused[] = {0, 0, 0, 0};
 };
 // name of a tile, one or two lines (axr_fnc_catWrap breaks them)
 class axr_ui_catName: axr_ui_catText {

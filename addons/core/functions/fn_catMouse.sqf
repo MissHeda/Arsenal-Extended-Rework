@@ -1,6 +1,6 @@
 /*
  * axr_fnc_catMouse - mouse wheel and scroll bar of the catalogue.
- *   "wheel"  over the tabs: a tab on; over the tiles or their scroll bar: most of a row. The options scroll by themselves
+ *   "wheel"  over the tabs: a tab on; over the tiles or their scroll bar: most of a row. Options and stats scroll by themselves
  *   "down"   on the scroll bar: takes hold of the thumb, beside it the thumb jumps to the mouse
  *   "move"   the thumb follows   "up" lets go
  * Arguments: 0: what <STRING>  1: turn of the wheel <NUMBER>  2: place of the mouse [x, y] <ARRAY> (default: where it is)

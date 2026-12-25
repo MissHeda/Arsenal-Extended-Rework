@@ -5,16 +5,25 @@
  * Only as many tiles as fit are created, axr_fnc_catDraw fills them anew while scrolling. State: hashmap axr_cat (positions
  * of the tiles in whole pixels); the option field is the third side "cat" of the option panels in axr_ars.
  * Arguments: 0: side <STRING> "left" | "right"
+ *            1: the open window shows another category <BOOL> (default false, axr_fnc_catGoto): its controls are made anew
  */
-params [["_side", "left", [""]]];
+params [["_side", "left", [""]], ["_again", false, [false]]];
 private _ars = axr_ars;
 private _parent = _ars getOrDefault ["display", displayNull];
-if (isNull _parent || {"cat" in _ars} || {!isNull (_ars getOrDefault ["settings", displayNull])} || {_ars getOrDefault ["loadouts", false]}) exitWith {};
+private _display = if (_again) then {axr_cat getOrDefault ["display", displayNull]} else {displayNull};
+if (_again && {isNull _display}) exitWith {};
+if (isNull _parent || {!_again && {"cat" in _ars}} || {!isNull (_ars getOrDefault ["settings", displayNull])} || {_ars getOrDefault ["loadouts", false]}) exitWith {};
 private _u = pixelGridNoUIScale * 0.25;   // pixels per grid unit: 3 at 768 lines, 4 at 1080, 6 at 1440
 if (!finite _u || {_u <= 0}) exitWith {};
 private _start = diag_tickTime;
 private _entries = [_side] call axr_fnc_catRead;   // takes the text out of ACE's search bar
-private _display = _parent createDisplay "axr_catDisplay";
+if (_again) then {
+    axr_cat = createHashMap;
+    {_ars deleteAt _x} forEach ["cat", "hover"];
+    {if (!isNull _x) then {ctrlDelete _x}} forEach allControls _display;
+} else {
+    _display = _parent createDisplay "axr_catDisplay";
+};
 if (isNull _display) exitWith {[_side, true] call axr_fnc_catSearch};
 
 private _leftPanel = missionNamespace getVariable ["ace_arsenal_currentLeftPanel", -1];
@@ -28,7 +37,18 @@ private _h = floor (safeZoneH / pixelH / _u + 0.01) - 12;
 private _x0 = safeZoneX + round ((safeZoneW / pixelW - _w * _u) / 2) * pixelW;
 private _y0 = safeZoneY + round ((safeZoneH / pixelH - _h * _u) / 2) * pixelH;
 private _detailW = round ((0.28 * _w) max 90 min 130);
-private _top = 29;
+// row of ACE's left tabs, in its order: picture above the name, a second line only when a name needs it
+private _tabs = [2002, 2004, 2006, 2008, 2010, 2012, 2014, 2016, 2018, 2020, 2022, 2024, 2026, 2029, 2031, 2033, 2035, 2037] apply {_parent displayCtrl _x};
+_tabs = (_tabs select {!isNull _x && {ctrlShown _x}}) apply {[(ctrlPosition _x) select 1, ctrlIDC _x, _x]};
+_tabs sort true;
+private _navW = (_w - 6 + 1) / (count _tabs max 1) - 1;
+private _navSize = ([4, 3.6] select (_navW < 22)) * _u * pixelH;
+private _navNames = _tabs apply {[trim ctrlTooltip (_x select 2), round (_navW * _u) * pixelW, _navSize, 2] call axr_fnc_catWrap};
+private _navLines = selectMax ([1] + (_navNames apply {count _x}));
+private _navH = 10.5 + 4.2 * _navLines;
+private _line1 = 11 + _navH + 2;    // search and sorting
+private _line2 = _line1 + 9;        // tabs of the mods
+private _top = _line2 + 9;
 private _areaH = _h - _top - 3;
 private _gridW = _w - 6 - _detailW - 3 - 5;   // 5: gap and scroll bar
 private _detailX = _w - 3 - _detailW;
@@ -63,25 +83,49 @@ private _fnc_tabName = {trim ctrlTooltip (_parent displayCtrl _this)};
 private _category = ([_leftPanel, _rightPanel] select _isRight) call _fnc_tabName;
 if (_isRight) then {_category = format ["%1 (%2)", _category, _leftPanel call _fnc_tabName]};
 ["axr_ui_setHead", [0, 0, _w, 9], format [localize "STR_axr_cat_title", _category]] call _fnc_ctrl;
-private _shut = ["axr_ui_setClose", [_w - 11, 1, 10, 7], "X", 9990120] call _fnc_ctrl;
+private _shut = ["axr_ui_catClose", [_w - 8, 1, 7, 7], "", 9990120] call _fnc_ctrl;
 _shut ctrlSetTooltip localize "STR_axr_set_close";
 _shut ctrlAddEventHandler ["ButtonClick", {[] call axr_fnc_catClose}];
+
+// ----- categories -----
+private _nav = [];
+{
+    _x params ["", "_idc", "_tab"];
+    private _gx = 3 + _forEachIndex * (_navW + 1);
+    private _on = _idc == _leftPanel;
+    private _button = ["axr_ui_catTab", [_gx, 11, _navW, _navH]] call _fnc_ctrl;
+    private _icon = ["axr_ui_setPicture", [_gx + 0.5, 12, _navW - 1, 8], ctrlText _tab] call _fnc_ctrl;
+    private _name = ["axr_ui_catName", [_gx, 20.5, _navW, 4.2 * _navLines + 0.5], (_navNames select _forEachIndex) joinString endl] call _fnc_ctrl;
+    _name ctrlSetFontHeight _navSize;
+    private _line = ["axr_ui_border", [_gx, 11 + _navH - 0.7, _navW, 0.7]] call _fnc_ctrl;
+    _line ctrlShow _on;
+    if (_on) then {_button ctrlSetBackgroundColor [0.3, 0.3, 0.3, 1]};
+    if (!ctrlEnabled _tab) then {
+        _button ctrlEnable false;
+        {_x ctrlSetTextColor [1, 1, 1, 0.3]} forEach [_icon, _name];
+    };
+    {_x ctrlEnable false} forEach [_icon, _name, _line];
+    _button ctrlSetTooltip trim ctrlTooltip _tab;
+    _button setVariable ["axr_tab", _idc];
+    _button ctrlAddEventHandler ["ButtonClick", {if (count axr_cat > 0) then {axr_cat set ["goto", (_this select 0) getVariable "axr_tab"]}}];
+    _nav pushBack [_idc, _button, _icon, _name, _line];
+} forEach _tabs;
 
 // ----- search, sorting, filter, number of items -----
 private _searchW = (_w - 6 - 34 - 44 - 44 - 56 - 8) min 130 max 40;
 private _gx = 3;
-["axr_ui_catPlate", [_gx, 11, _searchW, 7]] call _fnc_ctrl;
-private _hint = ["axr_ui_catGrey", [_gx + 0.5, 11, _searchW - 1, 7], localize "STR_axr_cat_search"] call _fnc_ctrl;
-private _edit = ["axr_ui_catEdit", [_gx, 11, _searchW, 7], "", 9990121] call _fnc_ctrl;
+["axr_ui_catPlate", [_gx, _line1, _searchW, 7]] call _fnc_ctrl;
+private _hint = ["axr_ui_catGrey", [_gx + 0.5, _line1, _searchW - 1, 7], localize "STR_axr_cat_search"] call _fnc_ctrl;
+private _edit = ["axr_ui_catEdit", [_gx, _line1, _searchW, 7], "", 9990121] call _fnc_ctrl;
 _gx = _gx + _searchW + 2;
-private _sortBox = ["axr_ui_catCombo", [_gx, 11, 56, 7], "", 9990122] call _fnc_ctrl;
+private _sortBox = ["axr_ui_catCombo", [_gx, _line1, 56, 7], "", 9990122] call _fnc_ctrl;
 _gx = _gx + 58;
-private _dirBox = ["axr_ui_catCombo", [_gx, 11, 44, 7], "", 9990123] call _fnc_ctrl;
+private _dirBox = ["axr_ui_catCombo", [_gx, _line1, 44, 7], "", 9990123] call _fnc_ctrl;
 _gx = _gx + 46;
-private _only = ["axr_ui_catTab", [_gx, 11, 44, 7], localize "STR_axr_cat_only", 9990124] call _fnc_ctrl;
-private _onlyLine = ["axr_ui_border", [_gx, 17.5, 44, 0.5]] call _fnc_ctrl;
+private _only = ["axr_ui_catTab", [_gx, _line1, 44, 7], localize "STR_axr_cat_only", 9990124] call _fnc_ctrl;
+private _onlyLine = ["axr_ui_border", [_gx, _line1 + 6.5, 44, 0.5]] call _fnc_ctrl;
 _onlyLine ctrlShow false;
-private _count = ["axr_ui_catCount", [_w - 3 - 34, 11, 34, 7], "", 9990125] call _fnc_ctrl;
+private _count = ["axr_ui_catCount", [_w - 3 - 34, _line1, 34, 7], "", 9990125] call _fnc_ctrl;
 
 // as ACE's fields of this side stand
 private _aceSort = _parent displayCtrl ([16, 17] select _isRight);
@@ -130,8 +174,8 @@ _only ctrlAddEventHandler ["ButtonClick", {
 }];
 
 // ----- tabs (axr_fnc_catTabs) -----
-private _prev = ["axr_ui_catTab", [_w - 3 - 17, 20, 8, 7], "<", 9990126] call _fnc_ctrl;
-private _next = ["axr_ui_catTab", [_w - 3 - 8, 20, 8, 7], ">", 9990127] call _fnc_ctrl;
+private _prev = ["axr_ui_catTab", [_w - 3 - 17, _line2, 8, 7], "<", 9990126] call _fnc_ctrl;
+private _next = ["axr_ui_catTab", [_w - 3 - 8, _line2, 8, 7], ">", 9990127] call _fnc_ctrl;
 _prev ctrlAddEventHandler ["ButtonClick", {["back"] call axr_fnc_catTabs}];
 _next ctrlAddEventHandler ["ButtonClick", {["on"] call axr_fnc_catTabs}];
 
@@ -181,11 +225,17 @@ for "_i" from 0 to _rows * _cols - 1 do {
     // axr_fnc_catDraw: controls, entry shown (-1 none), y in pixels, y of the name in the tile, picture, squares, amount, chosen
     _tiles pushBack [_plate, _picture, _name, _marks, _amount, _hit, -1, -1, 0, false, false, false, false];
 };
-private _frame = [0, 0, 0, 0] apply {
-    private _strip = _display ctrlCreate ["axr_ui_border", -1, _group];
-    _strip ctrlEnable false;
-    _strip
+// outlines: the marked tile white, the one worn when the window opened amber (both: amber inside)
+private _fnc_frame = {
+    [0, 0, 0, 0] apply {
+        private _strip = _display ctrlCreate ["axr_ui_border", -1, _group];
+        _strip ctrlSetBackgroundColor _this;
+        _strip ctrlEnable false;
+        _strip
+    }
 };
+private _wornFrame = [1, 0.72, 0.2, 1] call _fnc_frame;
+private _frame = [1, 1, 1, 1] call _fnc_frame;
 private _none = ["axr_ui_catCenter", [3, _top + 0.3 * _areaH, _gridW, 8], localize "STR_axr_cat_none", 9990131] call _fnc_ctrl;
 _none ctrlShow false;
 private _barPos = [3 + _gridW + 1, _top, 4, _areaH];
@@ -195,20 +245,25 @@ _thumb ctrlSetBackgroundColor [0.85, 0.85, 0.85, 1];
 private _barHit = ["axr_ui_catHit", _barPos, "", 9990132] call _fnc_ctrl;
 _barHit ctrlAddEventHandler ["MouseButtonDown", {if ((_this select 1) == 0) then {["down"] call axr_fnc_catMouse}}];
 
-// ----- right side: picture, name, author, options, Select -----
+// ----- right side: picture, name, author, class, options, stats, Select -----
 (["axr_ui_catPlate", [_detailX, _top, _detailW, _areaH]] call _fnc_ctrl) ctrlSetBackgroundColor [0.24, 0.24, 0.24, 1];
-private _bigH = if (!_hasPictures) then {0} else {([_detailW - 6, 0.5 * (_detailW - 6)] select _wide) min (0.3 * _areaH)};
+private _bigH = if (!_hasPictures) then {0} else {([_detailW - 6, 0.5 * (_detailW - 6)] select _wide) min (0.27 * _areaH)};
 private _big = ["axr_ui_setPicture", [_detailX + 3, _top + 2, _detailW - 6, _bigH]] call _fnc_ctrl;
 private _nameY = _top + 2 + _bigH + ([0, 2] select _hasPictures);
 private _bigName = ["axr_ui_catTitle", [_detailX + 2, _nameY, _detailW - 4, 13], "", 9990133] call _fnc_ctrl;
 private _author = ["axr_ui_catGrey", [_detailX + 2, _nameY + 12, _detailW - 4, 6], "", 9990134] call _fnc_ctrl;
-private _optY = _nameY + 20;
+private _class = ["axr_ui_catGrey", [_detailX + 2, _nameY + 17.5, _detailW - 4, 6], "", 9990138] call _fnc_ctrl;
+private _optY = _nameY + 25;
 private _buttonY = _top + _areaH - 12;
 private _optPos = [_detailX, _optY, _detailW, _buttonY - 2 - _optY] call _fnc_at;
 private _optGroup = _display ctrlCreate ["RscControlsGroupNoHScrollbars", 9500000];
 _optGroup ctrlSetPosition _optPos;
 _optGroup ctrlShow false;
 _optGroup ctrlCommit 0;
+private _statGroup = _display ctrlCreate ["RscControlsGroupNoHScrollbars", 9990139];
+_statGroup ctrlSetPosition [_optPos select 0, _optPos select 1, _optPos select 2, 0];
+_statGroup ctrlCommit 0;
+private _statLine = ["axr_ui_line", [_detailX, _optY, 0, 0]] call _fnc_ctrl;
 {(_display ctrlCreate [_x, 9500001 + _forEachIndex, _optGroup]) ctrlShow false} forEach ["axr_ui_label", "axr_ui_author"];
 _ars set ["cat", createHashMapFromArray [
     ["side", "cat"], ["display", _display], ["group", _optGroup], ["list", controlNull], ["orig", _optPos], ["idcGroup", 9500000],
@@ -240,36 +295,40 @@ _park ctrlCommit 0;
 
 {_cat set _x} forEach [
     ["edit", _edit], ["hint", _hint], ["only", _only], ["onlyLine", _onlyLine], ["count", _count], ["sortBox", _sortBox], ["dirBox", _dirBox],
-    ["arrows", [_prev, _next]], ["tabPos", [3, 20, _w - 6, 7] call _fnc_at], ["tabPool", []], ["tabFirst", 0], ["tabLast", 0],
-    ["group", _group], ["gridPos", _gridPos], ["tiles", _tiles], ["frame", _frame], ["none", _none], ["cols", _cols], ["rows", _rows],
+    ["arrows", [_prev, _next]], ["tabPos", [3, _line2, _w - 6, 7] call _fnc_at], ["tabPool", []], ["tabFirst", 0], ["tabLast", 0],
+    ["group", _group], ["gridPos", _gridPos], ["tiles", _tiles], ["frame", _frame], ["wornFrame", _wornFrame], ["worn", -1], ["nav", _nav], ["goto", -1],
+    ["class", _class], ["statGroup", _statGroup], ["statLine", _statLine], ["statRoom", _optPos], ["statPool", []], ["statCount", 0], ["none", _none], ["cols", _cols], ["rows", _rows],
     ["tileW", _tileW], ["tileH", _tileH], ["rowH", _rowH], ["gap", _gap], ["viewH", _viewPx], ["picH", _picH], ["nameH", _nameH], ["unit", _u],
     ["track", _track], ["thumb", _thumb], ["barHit", _barHit], ["barPos", _barPos call _fnc_at],
     ["big", _big], ["bigName", _bigName], ["author", _author], ["buttons", _buttons], ["park", _park], ["rect", [0, 0, _w, _h] call _fnc_at]
 ];
 
-_display displayAddEventHandler ["KeyDown", {_this call axr_fnc_catKey}];
-_display displayAddEventHandler ["KeyUp", {if (count axr_cat > 0) then {axr_cat set ["shift", _this select 2]}; false}];
-_display displayAddEventHandler ["MouseZChanged", {["wheel", _this select 1] call axr_fnc_catMouse; false}];
 _group ctrlAddEventHandler ["MouseZChanged", {["wheel", _this select 1] call axr_fnc_catMouse}];
-_display displayAddEventHandler ["MouseButtonDown", {
-    params ["", "_button", "_mx", "_my"];
-    if (_button == 0 && {count axr_cat > 0}) then {
-        (axr_cat get "barPos") params ["_bx", "_by", "_bw", "_bh"];
-        if (_mx >= _bx && {_mx <= _bx + _bw} && {_my >= _by} && {_my <= _by + _bh}) then {["down"] call axr_fnc_catMouse};
-    };
-    false
-}];
-_display displayAddEventHandler ["MouseMoving", {["move"] call axr_fnc_catMouse; false}];
-_display displayAddEventHandler ["MouseButtonUp", {if ((_this select 1) == 0) then {["up"] call axr_fnc_catMouse}; false}];
-_display displayAddEventHandler ["Unload", {
-    if ((axr_cat getOrDefault ["display", displayNull]) isEqualTo (_this select 0)) then {[] call axr_fnc_catClosed};
-}];
+if (!_again) then {   // a window that changes its category has them
+    _display displayAddEventHandler ["KeyDown", {_this call axr_fnc_catKey}];
+    _display displayAddEventHandler ["KeyUp", {if (count axr_cat > 0) then {axr_cat set ["shift", _this select 2]}; false}];
+    _display displayAddEventHandler ["MouseZChanged", {["wheel", _this select 1] call axr_fnc_catMouse; false}];
+    _display displayAddEventHandler ["MouseButtonDown", {
+        params ["", "_button", "_mx", "_my"];
+        if (_button == 0 && {count axr_cat > 0}) then {
+            (axr_cat get "barPos") params ["_bx", "_by", "_bw", "_bh"];
+            if (_mx >= _bx && {_mx <= _bx + _bw} && {_my >= _by} && {_my <= _by + _bh}) then {["down"] call axr_fnc_catMouse};
+        };
+        false
+    }];
+    _display displayAddEventHandler ["MouseMoving", {["move"] call axr_fnc_catMouse; false}];
+    _display displayAddEventHandler ["MouseButtonUp", {if ((_this select 1) == 0) then {["up"] call axr_fnc_catMouse}; false}];
+    _display displayAddEventHandler ["Unload", {
+        if ((axr_cat getOrDefault ["display", displayNull]) isEqualTo (_this select 0)) then {[] call axr_fnc_catClosed};
+    }];
+};
 
 // ----- content: the item worn is marked and in view -----
 ["new"] call axr_fnc_catTabs;
 private _current = [_side] call axr_fnc_catCurrent;
 private _mark = _entries findIf {(_x select 0) == _current};
 _cat set ["mark", _mark];
+if (!_cargo) then {_cat set ["worn", _mark]};
 ["mark"] call axr_fnc_catList;
 [_mark] call axr_fnc_catMark;
 ctrlSetFocus _park;

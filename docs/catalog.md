@@ -15,7 +15,7 @@ Entry: `[class, name, picture, mod key, mod name, has options <BOOL>, natural so
   after a change of the tab. Does nothing without an Arsenal display.
 - `axr_fnc_catRow [side, class]` -> `[row, whether it is the class's own]`: the row of a class or of its model, -1 none.
 - `axr_fnc_catMods [entries]` -> `[[mod key, name, logo, count], ...]`, Vanilla first, then by name; without "All" and without mods that have nothing here.
-- `axr_fnc_catSorts [side]` -> `[[id, title], ...]` ACE's sorts for the tab that apply (their own conditions), as in ACE's field.
+- `axr_fnc_catSorts [side]` -> `[[id, title], ...]` ACE's sorts for the tab that apply (their own conditions), as in ACE's field, without "Sort by checklist".
 - `axr_fnc_catFilter [entries, mod key ("" = all), search text, only with options, sort id, ascending, wait (default true)]` -> indices into entries.
   Entries: the array catRead returned itself, no copy (order and search texts are kept with it). Ascending as ACE calls it: Z to A.
   Search in name, class, mod name, and in names and classes of the variants grouped into the entry; every word must match, plain text (no patterns).
@@ -31,8 +31,11 @@ Entry: `[class, name, picture, mod key, mod name, has options <BOOL>, natural so
 
 ## Window
 A child display of the Arsenal (`axr_catDisplay`); Esc closes only it. Sizes in ACE's grid, tiles in whole pixels.
-- `fn_catButton`: the buttons below the sort fields; moves the start of the lists 13, 14, 15 ("orig", "orig14", "orig15") down once.
-  A button is away while a sort field of its side or the mod checklist is open.
+- `fn_catButton`: the buttons above the direction fields, in the line of the search bars (places: `fn_arsenalOpened`).
+- Row of categories at the top: a click notes the tab in "goto", `fn_catTick` calls `fn_catGoto` in the next frame, which opens ACE's tab and has
+  `fn_catOpen` build the same window anew (a button must not delete itself).
+- `fn_catStats`: ACE's stats of the marked item, all pages, at the bottom of the right side; takes at most half the room when there are options.
+- Outlines: "frame" (marked, white), "wornFrame" (worn when the window opened, amber; not for contents).
 - `fn_catOpen` creates everything, state in the hashmap `axr_cat`. `fn_catClose` / `fn_catClosed` clear it; `fn_catTick` (every frame)
   closes it when the category changes, the loadout screen opens or the interface is hidden, runs the search 0.25 s after the
   last letter, glides the tiles, reads variant names (5 ms per frame, then the tiles they add), and after closing puts ACE's search text

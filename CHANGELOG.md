@@ -12,8 +12,9 @@ Stand-alone replacement for ACE3 Arsenal Extended - Core 0.10.0. Reads the same 
 - Setting: three small squares left of the picture of every item that has options (on by default). Setting "Group name on the right": the grey name
   a mod gave a group of variants, at the end of the row (on by default).
 - The search also finds variants that are grouped into one row, by name or class.
-- Catalog: a button below the sort fields opens the items of the open category as large tiles, one per group of variants, with a tab
-  for every mod, a search, sorting, "Only with options" and one long page to scroll. The options stand on the right; nothing is put on before "Select".
+- Catalog: a button beside the search bar opens the items of the open category as large tiles, one per group of variants, with a tab
+  for every mod, a search, sorting, "Only with options" and one long page to scroll. A row at the top switches between all categories of the left list. The
+  item worn has an amber outline, the selected one a white one. Class name, options and all stats stand on the right; nothing is put on before "Select".
 - Arrow keys up and down stay in the list used last and keep the selected row in view.
 - The tooltip of an option is its name, nothing else. A blocked one says first, in amber, what to select, then a blank line and the name.
 - Every list is sorted by name, numbers by their size ("3.2 meters" before "12.2 meters"), letters with marks with their plain letter (Ü with U); "sort by checklist" by mod, then name.
@@ -32,7 +33,7 @@ Stand-alone replacement for ACE3 Arsenal Extended - Core 0.10.0. Reads the same 
 - Fold options and panels; everything is open again the next time the Arsenal opens. The panel is exactly as high as its content.
 - Both sides end at the same height; the load bar of a container stands at the bottom, with the space used in
   per cent.
-- Settings for the picture size (70 to 200 %, default 120 %) and for remembering the last sorting (off: alphabetical first).
+- Settings for the picture size (70 to 200 %, default 120 %) and for remembering the last sorting after a restart (off: alphabetical first). Until the game is closed the Arsenal keeps the sorting either way.
 - The Arsenal gets its camera back when a picture-in-picture script of another mod took it.
 - Loadout screen with categories of your own, larger pictures and the search at the top. ACE's saved loadouts are not
   changed; the categories are stored beside them.
