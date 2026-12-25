@@ -253,6 +253,7 @@ axrtest_findClass = {
         case "feedback": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\feedback.sqf"};
         case "loadouts": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\loadouts.sqf"};
         case "stripes": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\stripes.sqf"};
+        case "catdata": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\catdata.sqf"};
         case "order": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\order.sqf"};
         case "lastrow": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\lastrow.sqf"};
         case "preview": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\preview.sqf"};

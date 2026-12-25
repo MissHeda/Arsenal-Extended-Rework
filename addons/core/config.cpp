@@ -93,6 +93,15 @@ class CfgFunctions {
             class searchVariants {};
             class listMetrics {};
             class blocker {};
+            // catalogue: data (docs/catalog.md)
+            class catRead {};
+            class catMods {};
+            class catSorts {};
+            class catFilter {};
+            class catCurrent {};
+            class catTake {};
+            class catRow {};
+            class catSearch {};
             // loadout screen
             class loOpen {};
             class loClose {};
