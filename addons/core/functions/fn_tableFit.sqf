@@ -29,9 +29,11 @@ if (abs ((_pos select 2) - _w) > 0.25 * pixelW || {(_pos select 3) - _h > 0.25 *
     _list ctrlSetPosition _pos;
     _list ctrlCommit 0;
 };
-// ACE's columns are 0.07, 0.15 and 0.75 of the width without the scroll bar
-private _first = 0.07 * (_whole - 0.0202);
+// ACE's columns are 0.07, 0.15 and 0.75 of the width without the scroll bar. The - button (as wide as a row is high) then
+// covers the picture's edge: here the picture starts behind it, with the squares' double gap (Mia 2026-12-25)
 private _row = _rowH / pixelH * pixelW;
+private _gap = 2 * ((round (1.25 * ((round (0.13 * _rowH / pixelH)) max 2))) max 3);
+private _first = _row + _gap * pixelW - 0.0078;
 // three digits have room before the + button (as wide as a row is high), on small screens too
 private _digits = "000" getTextWidth [([15] call axr_fnc_listMetrics) select 0, ctrlFontHeight _list];
 private _third = (0.75 * (_whole - 0.0202)) min (_whole - (missionNamespace getVariable ["axr_plusOff", 0.0404]) - _row - _digits - 0.0078);

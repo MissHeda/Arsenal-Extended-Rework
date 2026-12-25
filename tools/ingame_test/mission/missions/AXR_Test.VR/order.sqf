@@ -26,7 +26,7 @@ private _fnc_order = {
     private _names = [];
     private _icons = [];
     if (ctrlIDC _list == 15) then {for "_i" from 0 to ((lnbSize _list) select 0) - 1 do {_names pushBack (_list lnbText [_i, 1])}} else {
-        for "_i" from 0 to (lbSize _list) - 1 do {if (_list lbData _i != "") then {_names pushBack (_list lbText _i); _icons pushBack (([configFile >> "CfgWeapons" >> (_list lbData _i)] call (missionNamespace getVariable ["axr_cl_fnc_configMod", {["", ""]])) select 1)}};
+        for "_i" from 0 to (lbSize _list) - 1 do {if (_list lbData _i != "") then {_names pushBack (_list lbText _i); _icons pushBack (([configFile >> "CfgWeapons" >> (_list lbData _i)] call (missionNamespace getVariable ["axr_cl_fnc_configMod", {["", ""]}])) select 1)}};
     };
     private _bad = [];
     for "_i" from 1 to (count _names) - 1 do {
