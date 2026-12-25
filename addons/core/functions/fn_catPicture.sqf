@@ -13,6 +13,9 @@ if (isNil "_known") then {
 };
 _known getOrDefaultCall [_path, {
     private _other = if ((_path select [0, 1]) == "\") then {_path select [1]} else {"\" + _path};
-    private _hits = [_path, _path + ".paa", _other, _other + ".paa"] select {fileExists _x};
-    _hits param [0, ""]
+    // the engine adds ".paa" itself to a path without an ending. One look at a time: a file that is not there is slow to search
+    private _tries = [_path, _other];
+    if !("." in ((_path splitString "\/") param [-1, ""])) then {_tries = [_path + ".paa", _other + ".paa"]};
+    private _i = _tries findIf {fileExists _x};
+    _tries param [_i, ""]
 }, true]
