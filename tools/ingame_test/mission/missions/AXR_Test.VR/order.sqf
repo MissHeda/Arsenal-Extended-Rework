@@ -16,7 +16,8 @@ private _fnc_key = {   // same as axr_fnc_sortName, also there without the mod
     private _from = 0;
     {
         (_x select 0) params ["_digits", "_at"];
-        _out = _out + (_this select [_from, _at - _from]) + ("000000" select [0, (6 - count _digits) max 0]) + _digits;
+        private _dec = _at > 1 && {_at - 1 == _from} && {_from > 0} && {(_this select [_at - 1, 1]) == "."};
+        _out = _out + (_this select [_from, _at - _from]) + (["000000" select [0, (6 - count _digits) max 0], ""] select _dec) + _digits;
         _from = _at + count _digits;
     } forEach (_this regexFind ["[0-9]+"]);
     toLowerANSI (_out + (_this select [_from]))
@@ -63,7 +64,8 @@ if (!_axr) exitWith {call axrtest_close};
         private _whole = ((ctrlPosition _t) select 3) / _rowH;
         private _py = (ctrlPosition (_d displayCtrl 102)) select 1;
         (ctrlPosition _t) params ["", "_y", "", "_h"];
-        [_whole - floor _whole < 0.1 && {_py > _y - 0.01} && {_py + _rowH < _y + _h + 0.01}, format ["whole rows, + inside the list: %1 row %2 of %3", _name, _x, _n], str [_whole, _y, _h, _py, ctrlScrollValues _t]] call axrtest_check;
+        private _top = ([_t] call axr_fnc_listView) select 0;
+        [_whole - floor _whole < 0.1 && {abs (_py - _y - (_x - _top) * _rowH) < 0.2 * _rowH} && {_py + _rowH < _y + _h + 0.01}, format ["whole rows, + on the chosen row: %1 row %2 of %3", _name, _x, _n], str [_whole, _y, _h, _py, _top, _rowH, ctrlScrollValues _t]] call axrtest_check;
         format ["96_or_%1_%2", _name, _x] call axrtest_shot;
     } forEach [0, _n - 1];
 } forEach [[32, "mags"], [38, "misc"]];
@@ -86,6 +88,7 @@ private _smoke = _rows select {"smoke round (" in toLower (_x select 1)};
         if (count _hits != 1) then {[false, "a family mixes ammunition", str [_x get "label", _hits]] call axrtest_check};
     };
 } forEach axr_autoRecords;
+[axr_autoRecords findIf {(_x get "root") == "CfgMagazines"} != -1, "there are magazine families"] call axrtest_check;
 if (_smoke isNotEqualTo []) then {
     private _cls = (_smoke select 0) select 0;
     _t lnbSetCurSelRow (_rows findIf {(_x select 0) == _cls});
@@ -106,8 +109,8 @@ if (_smoke isNotEqualTo []) then {
 };
 
 // ----- space needed: last on page 1, not in the tooltip -----
-private _stats = (ace_arsenal_statsListRightPanel param [4, []]) param [0, []];
-[_stats isNotEqualTo [] && {count _stats <= 5} && {(localize "STR_axr_stat_space") in str (_stats select (count _stats - 1))}, "space needed is the last line of page 1", str count _stats] call axrtest_check;
+private _stats = (ace_arsenal_statsListRightPanel param [4, []]) apply {_x select 2};
+[_stats isNotEqualTo [] && {count _stats <= 5} && {(_stats select (count _stats - 1)) == localize "STR_axr_stat_space"}, "space needed is the last line of page 1", str _stats] call axrtest_check;
 
 // ----- every tile that can be picked has equally bright text; the tile with the keyboard -----
 {
@@ -122,7 +125,7 @@ private _stats = (ace_arsenal_statsListRightPanel param [4, []]) param [0, []];
             if ((_c select 3) < 0.99) then {_bad pushBack [_value, _c]};
         };
     } forEach _cells;
-    [_bad isEqualTo [], "text of free tiles equally bright: " + _name, str _bad] call axrtest_check;
+    [_cells isNotEqualTo [] && {_bad isEqualTo []}, "text of free tiles equally bright: " + _name, str _bad] call axrtest_check;
     format ["98_or_%1", _name] call axrtest_shot;
 } forEach [["uniform", 2010], ["rifle", 2002]];
 
@@ -136,6 +139,14 @@ if (_own >= 0) then {
     _combo lbSetCurSel _own;
     sleep 1.5;
     ["checklist", _l, true] call _fnc_order;
+    private _runs = [];
+    for "_i" from 0 to (lbSize _l) - 1 do {
+        if (_l lbData _i != "") then {
+            private _mod = ([configFile >> "CfgWeapons" >> (_l lbData _i)] call axr_cl_fnc_configMod) select 1;
+            if (_runs isEqualTo [] || {(_runs select (count _runs - 1)) != _mod}) then {_runs pushBack _mod};
+        };
+    };
+    [count _runs > 1 && {count _runs == count (_runs arrayIntersect _runs)}, "checklist: every mod in one block", str _runs] call axrtest_check;
     private _labels = 0;
     for "_i" from 0 to (lbSize _l) - 1 do {if (_l lbTextRight _i != "") then {_labels = _labels + 1}};
     [_labels > 0, "group names after sorting by checklist", str _labels] call axrtest_check;

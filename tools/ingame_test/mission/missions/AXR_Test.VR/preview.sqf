@@ -43,9 +43,12 @@ private _t = _d displayCtrl 15;
 ];
 // mod checklist: the sort field without it, the open checklist with it
 private _combo = _d displayCtrl 16;
+axr_enableChecklist = false;
 2010 call axrtest_tab;
-sleep 1;
+sleep 1.5;
 "pv_axr_enableChecklist_0" call axrtest_shot;
+axr_enableChecklist = true;
+sleep 1.5;
 for "_i" from 0 to (lbSize _combo) - 1 do {if ("checklist" in toLower (_combo lbData _i)) exitWith {_combo lbSetCurSel _i}};
 sleep 1.5;
 isNil {[_d, 0] call axr_cl_fnc_openList};
@@ -67,7 +70,7 @@ profileNamespace setVariable ["axr_loadouts", [1, ["Infantry", "Air"], [["Riflem
     sleep 1;
 } forEach [false, true];
 profileNamespace setVariable ["ace_arsenal_saved_loadouts", _old];
-profileNamespace setVariable ["axr_loadouts", _oldCats];
+if (isNil "_oldCats") then {profileNamespace setVariable ["axr_loadouts", nil]} else {profileNamespace setVariable ["axr_loadouts", _oldCats]};
 call axrtest_close;
 // the field menu: ACE's self interaction, opened by its own function
 player forceAddUniform "U_I_E_Uniform_01_shortsleeve_F";
