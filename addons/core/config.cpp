@@ -52,6 +52,9 @@ class CfgFunctions {
             class iconInset {};
             class uiBorder {};
             class uiStripes {};
+            class itemMass {};
+            class rowTip {};
+            class tableFit {};
             class arsenalClosed {};
             class filterVirtual {};
             class leftFilled {};

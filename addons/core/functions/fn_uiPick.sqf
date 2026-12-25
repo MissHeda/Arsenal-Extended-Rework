@@ -67,7 +67,7 @@ if (_found < 0) then {
     _list lnbSetText [[_found, 1], _name];
     _list lnbSetData [[_found, 0], _target];
     _list lnbSetPicture [[_found, 0], _picture];
-    _list lnbSetTooltip [[_found, 0], format ["%1\n%2", _name, _target]];
+    [_list, _found] call axr_fnc_rowTip;
     [_list] call axr_fnc_cargoGrey;
 };
 _ars set ["decorate", true];   // the symbol of a new row

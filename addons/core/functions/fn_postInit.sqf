@@ -13,6 +13,11 @@ if (axr_conflict isNotEqualTo []) exitWith {
     };
 };
 if (!axr_active || {!axr_hasAce}) exitWith {};
+// first line of ACE's stats page for whatever goes into a uniform, vest or backpack
+[
+    [[], [4, 5, 6, 7]], "axr_space", [], localize "STR_axr_stat_space", [false, true],
+    [{}, {str ([_this select 1] call axr_fnc_itemMass)}, {(missionNamespace getVariable ["ace_arsenal_currentLeftPanel", -1]) in [2010, 2012, 2014]}], 10
+] call ace_arsenal_fnc_addStat;
 // CBA may have initialised the settings already (its own postInit runs first): then the event is over
 private _fnc_warm = {
     if (axr_enableArsenal) then {[true] call axr_fnc_filterVirtual};

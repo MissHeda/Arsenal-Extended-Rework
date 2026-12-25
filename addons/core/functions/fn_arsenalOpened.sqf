@@ -71,9 +71,10 @@ _right set ["list15", _display displayCtrl 15];
 _right set ["orig14", ctrlPosition (_display displayCtrl 14)];
 _right set ["orig15", ctrlPosition (_display displayCtrl 15)];
 
-// folded blocks and panels of the player; ACE's positions as they are now are the base
-axr_layout = [profileNamespace getVariable ["axr_layout", []]] call axr_fnc_layoutClean;
-axr_ars set ["layoutDirty", false];
+// every opening starts with everything unfolded (Mia 2026-12-25): a click on an item always shows its options. What
+// earlier versions stored is dropped. ACE's positions as they are now are the base
+axr_layout = [[]] call axr_fnc_layoutClean;
+if (!isNil {profileNamespace getVariable "axr_layout"}) then {profileNamespace setVariable ["axr_layout", nil]};
 private _base = createHashMap;
 {
     private _ctrl = _display displayCtrl _x;

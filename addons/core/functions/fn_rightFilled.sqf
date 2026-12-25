@@ -15,6 +15,8 @@ if (isNil "_st") exitWith {};
 private _unit = missionNamespace getVariable ["ace_arsenal_center", objNull];
 if (!isNull _unit) then {[_unit] call aceax_gearinfo_fnc_applyTextureOptions};
 
+if (_leftIDC in [2010, 2012, 2014]) then {[_display displayCtrl 15] call axr_fnc_rowTip};
+
 private _mode = "";
 if (_leftIDC in [2002, 2004, 2006, 2020] && {_rightIDC in [22, 24, 26, 28]} && {axr_enableRightPanel}) then {_mode = "att"};
 if (_leftIDC in [2010, 2012, 2014] && {_rightIDC in [22, 24, 26, 28, 38]} && {axr_enableContainerGroups}) then {_mode = "cargo"};

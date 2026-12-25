@@ -83,7 +83,7 @@ private _over = if ((_bars select 1) isEqualTo []) then {(_p15 select 1) + (_p15
 private _p11 = ctrlPosition (_d displayCtrl 11);
 [(_p7 select 1) >= _over - pixelH && {(_p7 select 1) + (_p7 select 3) <= (_p11 select 1) + pixelH}, "load bar at the bottom, below the panel", str [_p15, _p7, _over, _p11]] call axrtest_check;
 private _words = axr_ars getOrDefault ["loadWords", []];
-[count _words == 2 && {ctrlText (_words select 1) == format ["%1 %2", round (100 * loadUniform player), "%"]}, "load bar says how full the uniform is", str [_words apply {ctrlText _x}, loadUniform player]] call axrtest_check;
+[count _words == 2 && {ctrlText (_words select 1) == format ["%1 / %2 (%3 %4)", (round (10 * (loadUniform player) * maxLoad uniformContainer player)) / 10, maxLoad uniformContainer player, round (100 * loadUniform player), "%"]}, "load bar says how full the uniform is", str [_words apply {ctrlText _x}, loadUniform player]] call axrtest_check;
 private _w801 = _d displayCtrl 801;
 [(ctrlPosition _w801) select 0 == 0 && {(ctrlPosition _w801) select 2 >= (ctrlTextWidth _w801) - 0.001}, "weight stands on the left, not cut", str [ctrlPosition _w801, ctrlTextWidth _w801, ctrlText _w801]] call axrtest_check;
 "08_folded_both" call axrtest_shot;
@@ -131,13 +131,12 @@ sleep 1.5;
 private _expect = [1, [], [false, false], [-1, -1], [-1, -1]];
 if (_foldKey != "") then {(_expect select 1) pushBack _foldKey};
 axr_layout = +_expect;
-axr_ars set ["layoutDirty", true];
 call axr_fnc_layoutApply;
 sleep 1;
 "13_stored_layout" call axrtest_shot;
-profileNamespace setVariable ["axrtest_expect", _expect];
 call axrtest_close;
-[(profileNamespace getVariable ["axr_layout", []]) isEqualTo _expect, "closing the Arsenal stores the layout in the profile", str (profileNamespace getVariable ["axr_layout", []])] call axrtest_check;
+[isNil {profileNamespace getVariable "axr_layout"}, "closing the Arsenal stores no layout"] call axrtest_check;
+profileNamespace setVariable ["axr_layout", _expect];   // as an earlier version left it, for phase "reopen"
 // what earlier versions stored: values of removed settings, the remembered variants. Phase "reopen" starts with them.
 private _hash = profileNamespace getVariable ["cba_settings_hash", []];
 if (_hash isEqualType [] && {count _hash >= 3}) then {

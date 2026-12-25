@@ -1,0 +1,147 @@
+// Phase cargo: defaults, folds, tooltips, space and the container list (Mia 2026-12-25)
+{
+    _x params ["_name", "_want"];
+    [([_name, "default"] call cba_settings_fnc_get) isEqualTo _want, format ["default of %1: %2", _name, _want]] call axrtest_check;
+} forEach [["axr_showIcon", true], ["axr_showTick", false], ["axr_showBorder", true]];
+axr_showIcon = true;
+axr_showTick = false;
+axr_showBorder = true;
+player forceAddUniform "U_I_E_Uniform_01_tanktop_F";
+for "_i" from 1 to 3 do {player addItemToUniform "ACE_EarPlugs"};
+call axrtest_open;
+private _d = call axrtest_display;
+private _fnc_tab = {
+    params ["_idc"];
+    private _code = "";
+    private _walk = {
+        params ["_cfg"];
+        {
+            if (getNumber (_x >> "idc") == _idc && {isText (_x >> "onButtonClick")}) exitWith {_code = getText (_x >> "onButtonClick")};
+            if (isClass (_x >> "controls")) then {[_x >> "controls"] call _walk};
+            if (_code != "") exitWith {};
+        } forEach ("true" configClasses _cfg);
+    };
+    [configFile >> "ace_arsenal_display" >> "controls"] call _walk;
+    private _ctrl = _d displayCtrl _idc;
+    isNil {[_ctrl] call compile _code};
+    sleep 1;
+};
+[2010] call _fnc_tab;
+isNil {[_d, _d displayCtrl 38] call ace_arsenal_fnc_fillRightPanel};
+sleep 1;
+private _t = _d displayCtrl 15;
+private _fnc_rows = {(lnbSize _t) select 0};
+private _fnc_row = {params ["_cls"]; private _r = -1; for "_i" from 0 to (call _fnc_rows) - 1 do {if ((_t lnbData [_i, 0]) == _cls) exitWith {_r = _i}}; _r};
+
+// ----- tooltips -----
+private _fnc_tips = {
+    params ["_name", "_side"];
+    private _bad = [];
+    private _tips = [];
+    {
+        _x params ["", "", "", "", "_value", "", "_button"];
+        if (!isNull _button) then {
+            [_button] call axr_fnc_uiHint;
+            private _tip = ctrlTooltip _button;
+            private _lines = _tip splitString toString [10];
+            private _state = _button getVariable ["axr_state", 0];
+            private _warn = _lines select {(_x select [0, 2]) == "! " && {(_x select [count _x - 2]) == " !"}};
+            _tips pushBack [_state, _lines];
+            if (_lines isEqualTo [] || {!(": " in (_lines select 0))} || {(count _warn) != ([0, 1] select (_state == 1))} || {_lines findIf {trim _x != _x || {_x == ""}} != -1}
+                || {(toString [10, 10]) in _tip} || {(toString [10, 32]) in _tip}) then {_bad pushBack [_value, _state, _lines]};
+        };
+    } forEach ((axr_ars get _side) getOrDefault ["cells", []]);
+    [_tips isNotEqualTo [] && {_bad isEqualTo []}, format ["tooltips built alike: %1 (%2, blocked %3)", _name, count _tips, {(_x select 0) == 1} count _tips], str _bad] call axrtest_check;
+    {format ["cargo tip %1 %2", _name, _x] call axrtest_log} forEach _tips;
+};
+["tank top", "left"] call _fnc_tips;
+
+// ----- the + button and the amounts stay where they are, with and without a scroll bar -----
+private _fnc_where = {
+    params ["_name"];
+    private _sel = lnbCurSelRow _t;
+    private _view = [_t] call axr_fnc_listView;
+    format ["cargo where %1: rows %2 view %3 list %4 columns %5 minus %6 plus %7 sel %8", _name, call _fnc_rows, _view, (ctrlPosition _t) apply {_x / pixelW}, lnbGetColumnsPosition _t, (ctrlPosition (_d displayCtrl 101)) apply {_x / pixelW}, (ctrlPosition (_d displayCtrl 102)) apply {_x / pixelW}, _sel] call axrtest_log;
+    [ctrlPosition (_d displayCtrl 101), ctrlPosition (_d displayCtrl 102), (_view select 4) > 0]
+};
+private _fnc_search = {
+    private _sb = _d displayCtrl 19;
+    _sb ctrlSetText _this;
+    [_d, _sb, false] call ace_arsenal_fnc_handleSearchbar;
+    sleep 0.6;
+};
+_t lnbSetCurSelRow (["ACE_EarPlugs"] call _fnc_row);
+sleep 0.8;
+private _long = ["long list"] call _fnc_where;
+"90_cg_long" call axrtest_shot;
+"plug" call _fnc_search;
+_t lnbSetCurSelRow (["ACE_EarPlugs"] call _fnc_row);
+sleep 0.8;
+private _short = ["short list"] call _fnc_where;
+"91_cg_short" call axrtest_shot;
+[(_long select 2) && {!(_short select 2)}, "one list scrolls, the other does not", str [_long, _short]] call axrtest_check;
+[abs (((_long select 1) select 0) - ((_short select 1) select 0)) < pixelW && {abs (((_long select 0) select 0) - ((_short select 0) select 0)) < pixelW}, "+ and - stay where they are when the scroll bar comes", str [_long, _short]] call axrtest_check;
+"" call _fnc_search;
+
+// ----- space: bottom line, tooltip of a row, stats page -----
+private _words = axr_ars getOrDefault ["loadWords", []];
+private _max = maxLoad uniformContainer player;
+private _text = ctrlText (_words param [1, controlNull]);
+[_max > 0 && {_text == format ["%1 / %2 (%3 %4)", (round (10 * _max * loadUniform player)) / 10, _max, round (100 * loadUniform player), "%"]}, "space used of the whole", str [_text, _max, loadUniform player]] call axrtest_check;
+private _bad = [];
+for "_i" from 0 to (call _fnc_rows) - 1 do {if ([_t lnbData [_i, 0]] call axr_fnc_itemMass <= 0) then {_bad pushBack (_t lnbData [_i, 0])}};
+format ["cargo items without mass: %1", _bad] call axrtest_log;
+private _mass = ["ACE_EarPlugs"] call axr_fnc_itemMass;
+[_mass == getNumber (configFile >> "CfgWeapons" >> "ACE_EarPlugs" >> "ItemInfo" >> "mass"), "space of an item is its mass", str _mass] call axrtest_check;
+_t lnbSetCurSelRow (["ACE_EarPlugs"] call _fnc_row);
+sleep 0.5;
+private _stats = (allControls _d) select {ctrlType _x == 0 && {ctrlFade _x < 0.5}} apply {ctrlText _x};
+[localize "STR_axr_stat_space" in _stats, "space needed stands on the stats page", str (_stats select {_x != ""} select [0, 30])] call axrtest_check;
+"92_cg_stats" call axrtest_shot;
+private _before = _text;
+isNil {[_d, 1] call ace_arsenal_fnc_buttonCargo};
+sleep 0.4;
+[ctrlText (_words select 1) != _before || {_mass == 0}, "the numbers follow a click on +", str [_before, ctrlText (_words select 1)]] call axrtest_check;
+
+// ----- squares: none on the selected row, name clear of the picture -----
+private _r = -1;
+for "_i" from 0 to (call _fnc_rows) - 1 do {if ([true, "CfgWeapons", _t lnbData [_i, 0]] call axr_fnc_hasOptions) exitWith {_r = _i}};
+[_r >= 0, "a row with options in the container list"] call axrtest_check;
+if (_r >= 0) then {
+    _t lnbSetCurSelRow _r;
+    sleep 0.8;
+    private _marks = (((axr_ars get "marks") getOrDefault [15, []]) select {ctrlShown _x}) apply {_x getVariable ["axr_row", -1]};
+    [!((lnbCurSelRow _t) in _marks), "no squares behind the - button", str [lnbCurSelRow _t, _marks]] call axrtest_check;
+    ["container item", "right"] call _fnc_tips;
+    ["with options"] call _fnc_where;
+    "93_cg_selected" call axrtest_shot;
+    _t lnbSetCurSelRow ([_r + 1, _r - 1] select (_r > 0));
+    sleep 0.6;
+    _marks = (((axr_ars get "marks") getOrDefault [15, []]) select {ctrlShown _x}) apply {_x getVariable ["axr_row", -1]};
+    [_r in _marks || {((axr_ars get "right") get "mode") != "cargo"}, "squares back when another row is chosen", str [_r, _marks]] call axrtest_check;
+};
+private _columns = (lnbGetColumnsPosition _t) apply {_x * ((ctrlPosition _t) select 2)};
+private _row = (([15] call axr_fnc_listMetrics) select 2) / pixelH * pixelW;
+[(_columns select 1) >= (_columns select 0) + _row, "name starts behind the picture", str [_columns, _row]] call axrtest_check;
+
+// ----- folded blocks are open again the next time -----
+{[_x select 3] call axr_fnc_uiFold} forEach +((axr_ars get "left") get "blocks");
+sleep 0.4;
+[(axr_layout select 1) isNotEqualTo [], "folded now", str axr_layout] call axrtest_check;
+call axrtest_close;
+call axrtest_open;
+_d = call axrtest_display;
+[2010] call _fnc_tab;
+[(axr_layout select 1) isEqualTo [] && {((axr_ars get "left") getOrDefault ["cells", []]) findIf {!isNull (_x select 6) && {!ctrlShown (_x select 6)}} == -1}, "all open after the Arsenal was closed", str axr_layout] call axrtest_check;
+"94_cg_reopened" call axrtest_shot;
+// more tooltips
+{
+    _x params ["_name", "_class", "_tab"];
+    call axrtest_close;
+    if (_tab == 2008) then {player addHeadgear _class} else {player addWeapon _class};
+    call axrtest_open;
+    _d = call axrtest_display;
+    [_tab] call _fnc_tab;
+    [_name, "left"] call _fnc_tips;
+} forEach [["cap", "bwsk_Cap_Fleck", 2008], ["helmet", "H_HelmetB", 2008], ["rifle", "bwsk_mcc_HK416A8_556_11_BLK_HK", 2002]];
+call axrtest_close;

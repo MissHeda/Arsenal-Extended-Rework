@@ -22,84 +22,49 @@
             <German>Klick: diese Option ein- / ausklappen</German>
         </Key>
         <Key ID="STR_axr_hint_absent">
-            <Original>This Arsenal has no item with this option</Original>
-            <English>This Arsenal has no item with this option</English>
-            <German>In diesem Arsenal gibt es keinen Gegenstand mit dieser Option</German>
+            <Original>! Not in this Arsenal !</Original>
+            <English>! Not in this Arsenal !</English>
+            <German>! Nicht in diesem Arsenal !</German>
         </Key>
         <Key ID="STR_axr_hint_changes">
-            <Original>Can be picked, also changes: %1</Original>
-            <English>Can be picked, also changes: %1</English>
-            <German>Anwählbar, ändert dabei auch: %1</German>
+            <Original>Also changes %1</Original>
+            <English>Also changes %1</English>
+            <German>Ändert auch %1</German>
         </Key>
         <Key ID="STR_axr_hint_first">
-            <Original>First set %1 to %2</Original>
-            <English>First set %1 to %2</English>
-            <German>Erst %1 auf %2 stellen</German>
+            <Original>! Select %1 first !</Original>
+            <English>! Select %1 first !</English>
+            <German>! Erst %1 wählen !</German>
         </Key>
         <Key ID="STR_axr_hint_jump">
             <Original>(also changes %1)</Original>
             <English>(also changes %1)</English>
-            <German>(ändert dabei %1)</German>
+            <German>(ändert auch %1)</German>
         </Key>
-        <Key ID="STR_axr_hint_missing">
-            <Original>This Arsenal does not have this combination</Original>
-            <English>This Arsenal does not have this combination</English>
-            <German>Diese Kombination gibt es in diesem Arsenal nicht</German>
-        </Key>
-        <Key ID="STR_axr_hint_never">
-            <Original>Never available: the data of this item asks for an option the item does not have</Original>
-            <English>Never available: the data of this item asks for an option the item does not have</English>
-            <German>Nie wählbar: Die Daten dieses Gegenstands verlangen eine Option, die er nicht hat</German>
+        <Key ID="STR_axr_hint_list">
+            <Original>Pick such an item in the list</Original>
+            <English>Pick such an item in the list</English>
+            <German>So einen Gegenstand in der Liste wählen</German>
         </Key>
         <Key ID="STR_axr_hint_none">
-            <Original>No item has this option</Original>
-            <English>No item has this option</English>
-            <German>Diese Option gibt es bei keinem Gegenstand</German>
-        </Key>
-        <Key ID="STR_axr_hint_not">
-            <Original>Not with %1</Original>
-            <English>Not with %1</English>
-            <German>Nicht mit %1</German>
-        </Key>
-        <Key ID="STR_axr_hint_noway">
-            <Original>Cannot be reached by changing one option after the other</Original>
-            <English>Cannot be reached by changing one option after the other</English>
-            <German>Nicht erreichbar, indem man eine Option nach der anderen umstellt</German>
+            <Original>! Does not exist for this item !</Original>
+            <English>! Does not exist for this item !</English>
+            <German>! Gibt es für diesen Gegenstand nicht !</German>
         </Key>
         <Key ID="STR_axr_hint_only">
-            <Original>Exists for example with %1</Original>
-            <English>Exists for example with %1</English>
-            <German>Gibt es zum Beispiel mit %1</German>
+            <Original>! Only with %1 !</Original>
+            <English>! Only with %1 !</English>
+            <German>! Nur mit %1 !</German>
         </Key>
         <Key ID="STR_axr_hint_or">
             <Original>or</Original>
             <English>or</English>
             <German>oder</German>
         </Key>
-        <Key ID="STR_axr_hint_orfirst">
-            <Original>Or set %1 to %2</Original>
-            <English>Or set %1 to %2</English>
-            <German>Oder %1 auf %2 stellen</German>
-        </Key>
-        <Key ID="STR_axr_hint_req">
-            <Original>Needs %1</Original>
-            <English>Needs %1</English>
-            <German>Braucht %1</German>
-        </Key>
-        <Key ID="STR_axr_hint_set">
-            <Original>Set %1 to %2</Original>
-            <English>Set %1 to %2</English>
-            <German>%1 auf %2 stellen</German>
-        </Key>
         <Key ID="STR_axr_hint_steps">
-            <Original>Set %1 to %2, one after the other</Original>
-            <English>Set %1 to %2, one after the other</English>
-            <German>%1 nacheinander auf %2 stellen</German>
-        </Key>
-        <Key ID="STR_axr_hint_together">
-            <Original>No item that can be reached here has %1 together</Original>
-            <English>No item that can be reached here has %1 together</English>
-            <German>Kein hier erreichbarer Gegenstand hat %1 zusammen</German>
+            <Original>! Select in this order first !</Original>
+            <English>! Select in this order first !</English>
+            <German>! Erst der Reihe nach wählen !</German>
         </Key>
         <Key ID="STR_axr_lo_all">
             <Original>All loadouts</Original>
@@ -375,6 +340,11 @@
             <Original>Darkens options that do not go with the current choice and draws slanted stripes over them. Off: they are only a little greyer.</Original>
             <English>Darkens options that do not go with the current choice and draws slanted stripes over them. Off: they are only a little greyer.</English>
             <German>Dunkelt Optionen ab, die zur jetzigen Auswahl nicht passen, und legt schräge Striche darüber. Aus: Sie sind nur etwas grauer.</German>
+        </Key>
+        <Key ID="STR_axr_stat_space">
+            <Original>Space needed</Original>
+            <English>Space needed</English>
+            <German>Platzbedarf</German>
         </Key>
         <Key ID="STR_axr_set_broad">
             <Original>Not applied: this pattern takes about %1 classes out of their groups, each would get a row of its own and the game can freeze for a long time. Press Enter in the box again to apply it anyway.</Original>

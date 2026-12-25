@@ -31,12 +31,12 @@ mod), multiplayer, other ACEX data mods. See the test list below.
   differ: most mods ship one p3d per colour).
 - Mod checklist and "sort by mod" (moved here from BWSK Gear).
 - Fold: click a block title to fold that option away (remembered by option name, for every
-  model), click the panel header to fold the whole panel. Stored in the profile.
+  model), click the panel header to fold the whole panel. Open again the next time the Arsenal opens.
 - Both sides of the Arsenal end at the same height; the load bar of a container stands at the bottom, as in ACE,
   with the space used in per cent.
 - Picture size from 70 to 200 % (default 120) for rows and values; "remember the last sorting" (off: always alphabetical first).
 - The Arsenal keeps its camera when another mod's picture-in-picture scope takes it (first person after TRY and back).
-- Items with options can have three small squares left of their picture, also in uniforms, vests and backpacks (setting, off by
+- Items with options can have three small squares left of their picture, also in uniforms, vests and backpacks (setting, on by
   default). A model name a mod gave its own items stands in grey at the end of the row (setting, on by default). The search finds grouped variants.
 - Loadout screen with categories of your own on the left and the loadouts on the right (setting "Loadout screen with categories"): new, rename, delete, a
   category field per loadout, search at the top. ACE's saved loadouts are not changed.
@@ -137,7 +137,7 @@ Core is never loaded: this mod stands in for it.
 12. **Gear button.** At the end of the left search bar: the window opens in the middle (the game does not draw the Arsenal
     behind a window of its own; the lists show each change when the window closes); after
     closing the window the same value stands in CBA's settings and survives a restart. Esc closes only the window.
-13. **Greyed values.** Mouse over a grey value: the tooltip names the option that blocks it and what to press.
+13. **Greyed values.** Mouse over a striped value: the amber tooltip says what to select first.
     Pressing exactly that makes the value available.
 14. **Broad pattern.** With BWSK Gear, type `*` into "never group" and press Enter: an orange note, nothing changes;
     Enter again applies it (and lists every class singly). The same for `*` in "exclude from auto-detection" and for
@@ -147,8 +147,7 @@ Core is never loaded: this mod stands in for it.
 
 16. **Fold.** Click an option title: its values go, the title stays, its arrow turns; click again. Click the model
     label at the top of the panel: only the header stays. Pick another item with the same option: still folded.
-17. **Stored.** Close the Arsenal, open it again (also after a game restart): folds are back. Gear button > "Unfold
-    everything". Switch "Fold options" off: everything open at once; on again: the stored folds return.
+17. **Open again.** Close the Arsenal, open it again: everything is unfolded.
 18. **Loadouts.** New category, put a loadout into it with the category field, save one while the category is open,
     rename and delete loadouts and categories, restart the game: everything is where it was. Names typed on the
     keyboard, Enter in the category box.

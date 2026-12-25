@@ -74,7 +74,7 @@ if (isNull _display || {!axr_enableArsenal} || {_ars getOrDefault ["loadouts", f
             _list lnbSetValue [[_row, 2], 0];
             _list lnbSetData [[_row, 0], _x];
             _list lnbSetPicture [[_row, 0], getText (_cfg >> "picture")];
-            _list lnbSetTooltip [[_row, 0], format ["%1\n%2", _name, _x]];
+            [_list, _row] call axr_fnc_rowTip;
         } forEach _add;
         [_list] call axr_fnc_cargoGrey;
     } else {
