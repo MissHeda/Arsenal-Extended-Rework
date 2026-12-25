@@ -385,9 +385,10 @@ root info for a missing class, picture file missing (checked lazily, when a butt
 - Folds last until the Arsenal closes; `profileNamespace "axr_layout"` of earlier versions is dropped at the next opening.
 - Tooltip of a value (`fn_uiHint`): its name (label, else description); for a blocked one what to select first in amber, a blank line, the name. After a
   click it is built again at once, because the mouse still stands on the value.
-- Space: `fn_itemMass` (the game's mass) as last stat of ACE's first page (priority -1); `fn_layoutBars` writes used / whole.
+- Space: `fn_itemMass` (the game's mass) always as last line of ACE's first page (`fn_statPlace`: behind the fourth line shown for the item, magazines have up to eight); `fn_layoutBars` writes used / whole.
 - `fn_tableFit`: the container list is as much narrower as the scroll bar while it has none, so + and - never move. It is a whole
-  number of rows high (the engine draws no + and - on a row that is only partly visible), the picture starts behind the - button.
+  number of rows and two pixels high, and a jump to a lower row is put on the whole row: otherwise the engine draws no + and - on
+  the lowest visible row (measured with the test phase `lastrow`). The picture starts behind the - button.
 - Sorting: after a fill ACE's `ace_arsenal_ignoreFirstSortPanelCall` was still set and the rows stood in config order (measured
   2026-12-25; why ACE's own handler does not run then is not known). `fn_sortRows` therefore sorts lists 13 and 14 inside ACE's
   panelFilled events, before ACE selects a row: no second selection, so a hidden CBA switch state stays and the right list is
