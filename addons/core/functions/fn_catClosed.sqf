@@ -17,4 +17,4 @@ if (!_last) exitWith {};
 private _side = _ars get "catBack";
 if (isNil "_side") exitWith {};
 _ars deleteAt "catBack";
-[_side, true] call axr_fnc_catSearch;   // does nothing when the Arsenal's display is gone
+[_side, true] call axr_fnc_catSearch;   // the display is still there while ACE closes it; without one this does nothing
