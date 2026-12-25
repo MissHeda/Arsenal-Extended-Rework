@@ -82,7 +82,7 @@ if (isNull _display || {!axr_enableArsenal} || {_ars getOrDefault ["loadouts", f
         {[_root, _x, _list] call ace_arsenal_fnc_addListBoxItem} forEach _add;
     };
     if (!isNil "axr_cl_fnc_filterPanel" && {!isNil "axr_cl_unchecked"}) then {[_display, _side] call axr_cl_fnc_filterPanel};
-    [_display displayCtrl _combo] call ace_arsenal_fnc_sortPanel;
+    [_side] call axr_fnc_sortNow;
     _sig set [2, call _fnc_size];
     _sig set [3, 0 call _fnc_data];
     _ars set ["decorate", true];
