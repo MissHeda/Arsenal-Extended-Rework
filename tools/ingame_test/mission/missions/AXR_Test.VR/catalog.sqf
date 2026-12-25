@@ -527,6 +527,12 @@ if ("left" call _fnc_open) then {
 private _again = "left" call _fnc_open;
 [_again, "opens again"] call axrtest_check;
 private _worn = call _fnc_worn;
+// the engine keeps a display that has an open child (measured 2026-12-25): it goes when the catalogue is closed
+_d closeDisplay 2;
+sleep 1;
+[!isNull (axr_cat getOrDefault ["display", displayNull]) || {count axr_cat == 0}, "no catalogue left without its window"] call axrtest_check;
+isNil {[] call axr_fnc_catClose};
+sleep 0.5;
 call axrtest_close;
 [count axr_cat == 0 && {isNull (findDisplay 9990102)} && {(call _fnc_worn) isEqualTo _worn}, "Arsenal closed under the open catalogue: nothing left, nothing changed"] call axrtest_check;
 _again = call axrtest_open && {"left" call _fnc_open};

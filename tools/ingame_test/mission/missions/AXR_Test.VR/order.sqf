@@ -12,6 +12,8 @@ private _l = _d displayCtrl 13;
 private _t = _d displayCtrl 15;
 private _fnc_right = {axrtest_events = []; isNil {[_d, _d displayCtrl (_this select 0)] call ace_arsenal_fnc_fillRightPanel}; sleep 1};
 private _fnc_key = {   // same as axr_fnc_sortName, also there without the mod
+    _this = ((_this regexReplace ["(Ü|ü)/g", "u"]) regexReplace ["(Ä|ä)/g", "a"]) regexReplace ["(Ö|ö)/g", "o"];
+    _this = (_this regexReplace ["(Č|č)/g", "c"]) regexReplace ["(ß)/g", "ss"];
     private _out = "";
     private _from = 0;
     {

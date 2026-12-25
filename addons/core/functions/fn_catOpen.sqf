@@ -167,6 +167,7 @@ for "_i" from 0 to _rows * _cols - 1 do {
         _ctrl
     };
     private _plate = ["axr_ui_catPlate", 0, _tileW, _tileH] call _fnc_part;
+    _plate ctrlSetBackgroundColor [0.24, 0.24, 0.24, 1];   // black weapons have to stand out
     private _picture = ["axr_ui_setPicture", _margin, _tileW - 2 * _margin, _picH] call _fnc_part;
     private _name = ["axr_ui_catName", 0, _tileW, _nameH] call _fnc_part;
     private _marks = [0, 1, 2] apply {["axr_ui_mark", _margin, _sq, _sq] call _fnc_part};
@@ -195,7 +196,7 @@ private _barHit = ["axr_ui_catHit", _barPos, "", 9990132] call _fnc_ctrl;
 _barHit ctrlAddEventHandler ["MouseButtonDown", {if ((_this select 1) == 0) then {["down"] call axr_fnc_catMouse}}];
 
 // ----- right side: picture, name, author, options, Select -----
-["axr_ui_catPlate", [_detailX, _top, _detailW, _areaH]] call _fnc_ctrl;
+(["axr_ui_catPlate", [_detailX, _top, _detailW, _areaH]] call _fnc_ctrl) ctrlSetBackgroundColor [0.24, 0.24, 0.24, 1];
 private _bigH = if (!_hasPictures) then {0} else {([_detailW - 6, 0.5 * (_detailW - 6)] select _wide) min (0.3 * _areaH)};
 private _big = ["axr_ui_setPicture", [_detailX + 3, _top + 2, _detailW - 6, _bigH]] call _fnc_ctrl;
 private _nameY = _top + 2 + _bigH + ([0, 2] select _hasPictures);
