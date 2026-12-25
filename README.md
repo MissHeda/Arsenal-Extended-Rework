@@ -137,7 +137,7 @@ Core is never loaded: this mod stands in for it.
 12. **Gear button.** At the end of the left search bar: the window opens in the middle (the game does not draw the Arsenal
     behind a window of its own; the lists show each change when the window closes); after
     closing the window the same value stands in CBA's settings and survives a restart. Esc closes only the window.
-13. **Greyed values.** Mouse over a striped value: the amber tooltip says what to select first.
+13. **Greyed values.** Mouse over a striped value: the amber tooltip says what to select first, then a blank line and the name.
     Pressing exactly that makes the value available.
 14. **Broad pattern.** With BWSK Gear, type `*` into "never group" and press Enter: an orange note, nothing changes;
     Enter again applies it (and lists every class singly). The same for `*` in "exclude from auto-detection" and for

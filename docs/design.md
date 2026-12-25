@@ -140,7 +140,7 @@ sort combos, and one `Draw3D` handler while the Arsenal is open (CBA frame funct
 - Order of blocks: model key `axr_uiOrder[]`, else `bwsk_uiOrder[]`, else options then textureoptions.
 - Layout: four values per row; long option lists scroll inside the group.
 - Look and behaviour of the panel are ACEX's: title, author line, option titles, 19.5 x 10 grid buttons, the
-  tooltip of a button is the `description` of the value. A value that is not available is grey, its check box is
+  tooltip of a button is the name of the value (since 2026-12-25, before: `description`). A value that is not available is grey, its check box is
   disabled and a click does nothing; the button itself stays enabled, because a disabled one gets no mouse events,
   and its tooltip adds what blocks the value and the shortest way to it (`fn_uiHint`, `fn_blocker`: breadth-first
   search over the buttons shown, on hover only, at most 6000 lookups). One silent addition: a button label that is
@@ -383,7 +383,16 @@ root info for a missing class, picture file missing (checked lazily, when a butt
 
 ## Changes of 2026-12-25 (Mia)
 - Folds last until the Arsenal closes; `profileNamespace "axr_layout"` of earlier versions is dropped at the next opening.
-- Tooltip of a value (`fn_uiHint`): option and value, for a blocked one a line `! ... !` in amber, then the description. After a
+- Tooltip of a value (`fn_uiHint`): its name (label, else description); for a blocked one what to select first in amber, a blank line, the name. After a
   click it is built again at once, because the mouse still stands on the value.
-- Space: `fn_itemMass` (the game's mass) in the row tooltips (`fn_rowTip`) and as first stat of ACE's page; `fn_layoutBars` writes used / whole.
-- `fn_tableFit`: the container list is as much narrower as the scroll bar while it has none, so + and - never move.
+- Space: `fn_itemMass` (the game's mass) as last stat of ACE's first page (priority -1); `fn_layoutBars` writes used / whole.
+- `fn_tableFit`: the container list is as much narrower as the scroll bar while it has none, so + and - never move. It is a whole
+  number of rows high (the engine draws no + and - on a row that is only partly visible), the picture starts behind the - button.
+- Sorting: after a fill ACE's `ace_arsenal_ignoreFirstSortPanelCall` was still set and the rows stood in config order (measured
+  2026-12-25; why ACE's own handler does not run then is not known). `fn_sortRows` therefore sorts lists 13 and 14 inside ACE's
+  panelFilled events, before ACE selects a row: no second selection, so a hidden CBA switch state stays and the right list is
+  filled once. List 15 gets its amounts only after the event: `fn_sortFix` sorts it in the next frame. A sorting the player picks
+  goes through `fn_sortNow` (ACE's `sortPanel`; keeps the switch state and the text in the right search bar).
+  `fn_sortName` is the key: small letters, whole numbers filled up to six digits, digits after a point as they are.
+- `CfgMagazines` families (`fn_autoBuild`): rounds, mass, ammunition, tracers, last tracers and speed must be equal; for smoke and
+  flares the kind of ammunition and its burning time instead of the class.
