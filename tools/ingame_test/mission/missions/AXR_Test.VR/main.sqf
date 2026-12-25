@@ -103,6 +103,11 @@ format ["with the settings window open: list 13 shown %1 fade %2, bar 10 shown %
 "11_gear_window" call axrtest_shot;
 if (!isNull _set) then {
     [count (_set getVariable ["axr_rows", []]) == 17, "settings window: 17 settings, none of the removed ones", str ((_set getVariable ["axr_rows", []]) apply {_x select 0})] call axrtest_check;
+    private _order = (_set getVariable ["axr_rows", []]) apply {_x select 0};
+    [(_order select [count _order - 3, 3]) isEqualTo ["axr_enableAuto", "axr_blacklistAuto", "axr_blacklistGroup"], "blacklists stand last", str _order] call axrtest_check;
+    [_set, "axr_showLabel"] call axr_fnc_setPreview;
+    private _say = ctrlText ((_set getVariable ["axr_previewCtrls", []]) param [3, controlNull]);
+    [_say == localize "STR_axr_set_axr_showLabel_tip", "preview box explains the setting", _say] call axrtest_check;
     [_set, "axr_showLabel", false] call axr_fnc_setToggle;
     private _src = (["axr_showLabel"] call axr_fnc_setSource) select 0;
     profileNamespace setVariable ["axrtest_label", axr_showLabel];
