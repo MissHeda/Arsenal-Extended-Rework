@@ -200,7 +200,8 @@ private _sel = if (_table) then {lnbCurSelRow _list} else {lbCurSel _list};
 private _seen = _sel >= 0 && {_sel > _first - 0.5} && {_sel < _first + _fits - 0.5};
 private _rowsPx = _listPx;
 // a pixel more than whole rows: the engine rounds down, and one row less would shift what it scrolls to
-if (_rowH > 0.002 && {_rowsPx > _rowH}) then {_rowsPx = (floor ((_rowsPx - pixelH) / _rowH + 0.01)) * _rowH + pixelH};
+private _spare = ([1, 2] select _table) * pixelH;   // container list: axr_fnc_tableFit wants two, with one it took a whole row away
+if (_rowH > 0.002 && {_rowsPx > _rowH}) then {_rowsPx = (floor ((_rowsPx - _spare) / _rowH + 0.01)) * _rowH + _spare};
 // twice: a list that held all its rows works out its scroll range with the old height at the first commit and would get
 // no scroll bar, the rows below its edge could not be reached (measured 2026-12-23, ListNBox 15)
 for "_i" from 1 to 2 do {
