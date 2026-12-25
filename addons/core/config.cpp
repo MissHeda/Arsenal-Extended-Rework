@@ -121,6 +121,26 @@ class CfgFunctions {
             class setBroad {};
             class setSource {};
             class liveApply {};
+            // catalogue: button and window (docs/catalog.md)
+            class catButton {};
+            class catOpen {};
+            class catTick {};
+            class catClose {};
+            class catClosed {};
+            class catTab {};
+            class catTabs {};
+            class catList {};
+            class catDraw {};
+            class catScroll {};
+            class catMark {};
+            class catVariant {};
+            class catDetail {};
+            class catSelect {};
+            class catClick {};
+            class catKey {};
+            class catMouse {};
+            class catWrap {};
+            class catPicture {};
             // in-game menu
             class ingameActions {};
             class ingameChildren {};
@@ -467,6 +487,109 @@ class axr_ui_setClose: axr_ui_button {
     colorBackground[] = {0, 0, 0, 0.8};
     colorFocused[] = {0, 0, 0, 0.8};
     colorBackgroundActive[] = {0.5, 0.5, 0.5, 0.5};
+};
+
+// button "Catalog" below the sort fields, looks like them (RscCombo with a black background)
+class axr_ui_catButton: axr_ui_button {
+    style = 0;   // ST_LEFT
+    shadow = 0;
+    font = "RobotoCondensed";
+    w = GWS(80);
+    h = GHS(6);
+    colorBackground[] = {0, 0, 0, 1};
+    colorFocused[] = {0, 0, 0, 1};
+    colorBackgroundActive[] = {0.15, 0.15, 0.15, 1};
+    offsetPressedX = 0;
+    offsetPressedY = 0;
+    periodFocus = 0;
+    periodOver = 0;
+};
+
+// catalogue window (axr_fnc_catOpen creates the controls)
+class axr_catDisplay {
+    idd = 9990102;
+    movingEnable = 0;
+    enableSimulation = 1;
+    class controlsBackground {};
+    class controls {};
+};
+class axr_ui_catGroup: RscControlsGroupNoScrollbars {
+    x = 0;
+    y = 0;
+    w = 0;
+    h = 0;
+    class controls {};
+};
+class axr_ui_catBack: axr_ui_setArea {
+    colorBackground[] = {0.05, 0.05, 0.05, 0.97};
+};
+// surface of a tile, of the right side and of the search box; chosen tile: axr_fnc_catDraw
+class axr_ui_catPlate: axr_ui_setArea {
+    colorBackground[] = {0.15, 0.15, 0.15, 1};
+};
+class axr_ui_catText: axr_ui_setArea {
+    shadow = 0;
+    font = "RobotoCondensed";
+    sizeEx = GHS(4.5);
+    colorText[] = {1, 1, 1, 1};
+};
+class axr_ui_catGrey: axr_ui_catText {
+    colorText[] = {0.6, 0.6, 0.6, 1};
+};
+class axr_ui_catCount: axr_ui_catGrey {
+    style = 1;   // ST_RIGHT
+};
+class axr_ui_catCenter: axr_ui_catGrey {
+    style = 2;   // ST_CENTER
+};
+// name of a tile, one or two lines (axr_fnc_catWrap breaks them)
+class axr_ui_catName: axr_ui_catText {
+    style = 530;   // ST_MULTI + ST_CENTER + ST_NO_RECT
+    lineSpacing = 1;
+};
+class axr_ui_catTitle: axr_ui_catText {
+    style = 528;   // ST_MULTI + ST_NO_RECT
+    lineSpacing = 1;
+    sizeEx = GHS(5.5);
+};
+// tabs, "Only with options", arrows, Select, - and +
+class axr_ui_catTab: axr_ui_button {
+    shadow = 0;
+    font = "RobotoCondensed";
+    h = GHS(7);
+    colorBackground[] = {0.15, 0.15, 0.15, 1};
+    colorFocused[] = {0.15, 0.15, 0.15, 1};
+    colorBackgroundActive[] = {0.35, 0.35, 0.35, 1};
+    colorDisabled[] = {1, 1, 1, 0.25};
+    colorBackgroundDisabled[] = {0.1, 0.1, 0.1, 1};
+    offsetPressedX = 0;
+    offsetPressedY = 0;
+    periodFocus = 0;
+    periodOver = 0;
+};
+class axr_ui_catSelect: axr_ui_catTab {
+    sizeEx = GHS(6);
+    colorBackground[] = {0, 0, 0, 1};
+    colorFocused[] = {0, 0, 0, 1};
+};
+// over a tile: only the mouse's light, the tile below shows what is chosen
+class axr_ui_catHit: axr_ui_button {
+    colorBackgroundActive[] = {1, 1, 1, 0.1};
+    offsetPressedX = 0;
+    offsetPressedY = 0;
+    periodFocus = 0;
+    periodOver = 0;
+};
+class axr_ui_catEdit: axr_ui_setEdit {
+    h = GHS(7);
+    sizeEx = GHS(5);
+    colorBackground[] = {0, 0, 0, 0};
+};
+class axr_ui_catCombo: RscCombo {
+    font = "RobotoCondensed";
+    sizeEx = GHS(4.5);
+    colorBackground[] = {0, 0, 0, 1};
+    wholeHeight = GHS(80);
 };
 
 // load bar of a container (axr_fnc_layoutBars): words above the bar

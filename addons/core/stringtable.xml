@@ -6,6 +6,66 @@
             <English>Arsenal Extended Rework</English>
             <German>Arsenal Extended Rework</German>
         </Key>
+        <Key ID="STR_axr_cat_all">
+            <Original>All</Original>
+            <English>All</English>
+            <German>Alle</German>
+        </Key>
+        <Key ID="STR_axr_cat_button">
+            <Original>Catalog</Original>
+            <English>Catalog</English>
+            <German>Katalog</German>
+        </Key>
+        <Key ID="STR_axr_cat_button_tip">
+            <Original>Shows this category as large pictures, with a tab per mod, search and options</Original>
+            <English>Shows this category as large pictures, with a tab per mod, search and options</English>
+            <German>Zeigt diese Kategorie mit großen Bildern, einem Tab pro Mod, Suche und Optionen</German>
+        </Key>
+        <Key ID="STR_axr_cat_failed">
+            <Original>This cannot be selected right now</Original>
+            <English>This cannot be selected right now</English>
+            <German>Das lässt sich gerade nicht auswählen</German>
+        </Key>
+        <Key ID="STR_axr_cat_item">
+            <Original>%1 item</Original>
+            <English>%1 item</English>
+            <German>%1 Eintrag</German>
+        </Key>
+        <Key ID="STR_axr_cat_items">
+            <Original>%1 items</Original>
+            <English>%1 items</English>
+            <German>%1 Einträge</German>
+        </Key>
+        <Key ID="STR_axr_cat_none">
+            <Original>Nothing found</Original>
+            <English>Nothing found</English>
+            <German>Nichts gefunden</German>
+        </Key>
+        <Key ID="STR_axr_cat_only">
+            <Original>Only with options</Original>
+            <English>Only with options</English>
+            <German>Nur mit Optionen</German>
+        </Key>
+        <Key ID="STR_axr_cat_search">
+            <Original>Search name, class or mod ...</Original>
+            <English>Search name, class or mod ...</English>
+            <German>Name, Klasse oder Mod suchen ...</German>
+        </Key>
+        <Key ID="STR_axr_cat_select">
+            <Original>Select</Original>
+            <English>Select</English>
+            <German>Auswählen</German>
+        </Key>
+        <Key ID="STR_axr_cat_shift_tip">
+            <Original>With Shift: 5 at once</Original>
+            <English>With Shift: 5 at once</English>
+            <German>Mit Umschalt: 5 auf einmal</German>
+        </Key>
+        <Key ID="STR_axr_cat_title">
+            <Original>Catalog: %1</Original>
+            <English>Catalog: %1</English>
+            <German>Katalog: %1</German>
+        </Key>
         <Key ID="STR_axr_conflict">
             <Original>Arsenal Extended Rework: the original 'ACE3 Arsenal Extended - Core' is loaded as well. Unload it - this mod replaces it. Arsenal Extended Rework is switched off for now.</Original>
             <English>Arsenal Extended Rework: the original 'ACE3 Arsenal Extended - Core' is loaded as well. Unload it - this mod replaces it. Arsenal Extended Rework is switched off for now.</English>

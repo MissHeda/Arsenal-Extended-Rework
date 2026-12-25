@@ -1,6 +1,6 @@
 /*
- * ace_arsenal_displayOpened: collapse the item lists, create the two option panels and the gear button, start the
- * frame handler.
+ * ace_arsenal_displayOpened: collapse the item lists, create the two option panels, the gear button and the two catalogue
+ * buttons, start the frame handler.
  * ACE fills the left panel after this event, so the collapsed lists are in place before any row is created.
  * Arguments: 0: Arsenal display <DISPLAY>
  */
@@ -78,6 +78,8 @@ _right set ["list14", _display displayCtrl 14];
 _right set ["list15", _display displayCtrl 15];
 _right set ["orig14", ctrlPosition (_display displayCtrl 14)];
 _right set ["orig15", ctrlPosition (_display displayCtrl 15)];
+// the buttons "Catalog" right below the sort fields; everything that places a list starts from these positions
+[_display] call axr_fnc_catButton;
 
 // every opening starts with everything unfolded (Mia 2026-12-25): a click on an item always shows its options. What
 // earlier versions stored is dropped. ACE's positions as they are now are the base
