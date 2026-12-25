@@ -254,12 +254,14 @@ if (!isNil "axr_fnc_rowIcons") then {
         };
     } forEach (((axr_ars get "left") getOrDefault ["cells", []]) + ((axr_ars get "right") getOrDefault ["cells", []]));
     [_strips isEqualTo [], "whole pictures fill their value", str _strips] call axrtest_check;
-    // gear and magnifier at the end of the search bar
+    // search bar, magnifier, Catalog, gear: one line without holes (v13)
     private _pG = ctrlPosition (axr_ars get "gear");
     private _pM = ctrlPosition (_d displayCtrl 41);
+    private _hole = 3 * pixelW * pixelGridNoUIScale * 0.25;
+    private _pC = ctrlPosition ((axr_ars get "catButtons") select 0);
     private _pS = ctrlPosition (_d displayCtrl 18);
-    [abs ((_pS select 0) + (_pS select 2) - (_pM select 0)) < 2 * pixelW && {abs ((_pM select 0) + (_pM select 2) - (_pG select 0)) < 2 * pixelW}
-        && {abs ((_pG select 1) - (_pM select 1)) < 2 * pixelH}, "search bar, magnifier and gear in one line", str [_pS, _pM, _pG]] call axrtest_check;
+    [abs ((_pS select 0) + (_pS select 2) - (_pM select 0)) < 2 * pixelW && {abs ((_pM select 0) + (_pM select 2) - (_pC select 0)) < _hole} && {abs ((_pC select 0) + (_pC select 2) - (_pG select 0)) < _hole}
+        && {abs ((_pG select 1) - (_pM select 1)) < 2 * pixelH}, "search bar, magnifier, Catalog and gear in one line", str [_pS, _pM, _pC, _pG]] call axrtest_check;
     // sizes: settings window, then the Arsenal opened again with them
     call axr_fnc_setOpen;
     sleep 0.6;

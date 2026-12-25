@@ -264,6 +264,7 @@ axrtest_findClass = {
         case "cattime": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\cattime.sqf"};
         case "window": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\window.sqf"};
         case "limited": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\limited.sqf"};
+        case "again": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\again.sqf"};
         case "preview": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\preview.sqf"};
         case "cargo": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\cargo.sqf"};
         case "names": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\names.sqf"};
