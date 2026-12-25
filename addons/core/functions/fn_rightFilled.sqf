@@ -10,7 +10,6 @@
 params [["_display", displayNull, [displayNull]], ["_leftIDC", -1, [0]], ["_rightIDC", -1, [0]]];
 if (!axr_active) exitWith {};
 private _ars = axr_ars;
-axr_sortDirty set [1, true];   // axr_fnc_sortFix
 private _st = _ars get "right";
 if (isNil "_st") exitWith {};
 private _unit = missionNamespace getVariable ["ace_arsenal_center", objNull];

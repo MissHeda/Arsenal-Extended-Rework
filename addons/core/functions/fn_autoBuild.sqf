@@ -49,8 +49,11 @@ private _fnc_identity = {
         // an ammunition of their own per colour: there its kind counts
         private _ammo = getText (_cfg >> "ammo");
         private _kind = toLowerANSI getText (configFile >> "CfgAmmo" >> _ammo >> "simulation");
-        if (["smoke", "illum"] findIf {_x in _kind} != -1) then {_ammo = _kind};
-        _parts append [getNumber (_cfg >> "count"), getNumber (_cfg >> "mass"), _ammo];
+        if (["smoke", "illum"] findIf {_x in _kind} != -1) then {_ammo = _kind + str getNumber (configFile >> "CfgAmmo" >> _ammo >> "timeToLive")};
+        _parts append [
+            getNumber (_cfg >> "count"), getNumber (_cfg >> "mass"), _ammo,
+            getNumber (_cfg >> "tracersEvery"), getNumber (_cfg >> "lastRoundsTracer"), getNumber (_cfg >> "initSpeed")
+        ];
     };
     toLowerANSI str _parts
 };

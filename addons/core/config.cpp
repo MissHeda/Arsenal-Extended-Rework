@@ -58,6 +58,8 @@ class CfgFunctions {
             class sortNames {};
             class sortFix {};
             class setPreview {};
+            class sortRows {};
+            class sortNow {};
             class arsenalClosed {};
             class filterVirtual {};
             class leftFilled {};

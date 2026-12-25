@@ -128,7 +128,8 @@ if (_value == "") then {
 } else {
     private _all = if (_kind == 0) then {(_options select _oi) select 4} else {((_st get "textures") select _oi) select 4};
     private _at = _all findIf {(_x select 0) == _value};
-    _title = if (_at < 0) then {_value} else {[_all select _at] call _fnc_visible};
+    _title = if (_at < 0) then {_value} else {trim ((_all select _at) select 1)};
+    if (_title == "") then {_title = [_all select _at] call _fnc_visible};
 };
 if (_state == 1) then {
     if (_kind == 1) then {
