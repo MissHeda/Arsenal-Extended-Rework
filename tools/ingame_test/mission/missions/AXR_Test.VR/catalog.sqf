@@ -139,8 +139,23 @@ sleep 0.5;
     (_st get "orig") params ["", "_oy", "", "_oh"];
     private _by = (ctrlPosition ((axr_cat get "buttons") select 0)) select 1;
     [_oh > 0 && {_oy + _oh <= _sy + pixelH} && {_sy + _sh <= _by + pixelH}, "options, stats and button below each other: " + _name, str [_oy, _oh, _sy, _sh, _by]] call axrtest_check;
+    // stats scroll only when the options really need the room, and then the values end left of the bar
+    private _pool = (axr_cat get "statPool") select {ctrlShown (_x select 0)};
+    private _end = 0;
+    private _right = 0;
+    {
+        (ctrlPosition (_x select 1)) params ["_tx", "_ty", "_tw", "_th"];
+        _end = _end max (_ty + _th);
+        _right = _right max (_tx + _tw - 0.008);
+    } forEach _pool;
+    private _scrolls = _end > _sh + pixelH;
+    private _optH = if (isNil {_st get "rec"}) then {0} else {(_st get "height") * pixelH * pixelGridNoUIScale * 0.25};
+    private _room = (axr_cat get "statRoom") select 3;
+    [!_scrolls || {_sh >= 0.5 * _room - 2 * pixelH && {_sh + _optH >= _room - 4 * (axr_cat get "unit") * pixelH}}, "stats use the free room: " + _name, str [_scrolls, _end, _sh, _optH, _room]] call axrtest_check;
+    private _clear = ((ctrlPosition (axr_cat get "statGroup")) select 2) - _right;
+    [_pool isEqualTo [] || {_clear >= ([1.5, 5.5] select _scrolls) * (axr_cat get "unit") * pixelW}, "stat values clear of the scroll bar: " + _name, str [_scrolls, _clear]] call axrtest_check;
     private _wornTile = axr_cat get "worn";
-    [(_wornTile == _mark) isEqualTo (_side == "left" || {_rightTab in [22, 24, 26, 28]}), "the worn item is the one outlined at first: " + _name, str [_wornTile, _mark]] call axrtest_check;
+    [(_wornTile >= 0 && {_wornTile == _mark}) isEqualTo (_side == "left" || {_rightTab in [22, 24, 26, 28]}), "the worn item is the one outlined at first: " + _name, str [_wornTile, _mark]] call axrtest_check;
     private _wide = {((ctrlPosition ((axr_cat get _this) select 0)) select 2) > 0};
     if (_wornTile >= 0) then {
         [("frame" call _wide) && {"wornFrame" call _wide}, "both outlines on the worn tile: " + _name] call axrtest_check;

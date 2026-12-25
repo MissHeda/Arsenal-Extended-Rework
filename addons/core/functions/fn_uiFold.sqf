@@ -15,7 +15,7 @@ if (_side == "cat") exitWith {
     if (isNil "_keys") exitWith {};
     private _at = _keys find _key;
     if (_at >= 0) then {_keys deleteAt _at} else {_keys pushBack _key};
-    [_side] call axr_fnc_uiLayout;
+    call axr_fnc_catDetail;   // the stats below use what the options leave
 };
 private _i = ["left", "right"] find _side;
 if (_i < 0) exitWith {};

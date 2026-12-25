@@ -69,9 +69,16 @@ if (_cls != "") then {
     };
 };
 if (_show isNotEqualTo [] && {((_show select 1) get "options") isEqualTo []}) then {_show = []};
-private _moved = [_cfg, _show isNotEqualTo []] call axr_fnc_catStats;
-if (_show isEqualTo []) then {["cat"] call axr_fnc_uiShow} else {_show call axr_fnc_uiShow};
-if (_moved) then {["cat"] call axr_fnc_uiLayout};
+// the options first with all of the room, that tells their height; the stats get what they leave
+private _st = _ars get "cat";
+_st set ["orig", _cat get "statRoom"];
+private _high = 0;
+if (_show isEqualTo []) then {["cat"] call axr_fnc_uiShow} else {
+    _show call axr_fnc_uiShow;
+    ["cat"] call axr_fnc_uiLayout;
+    _high = (_st getOrDefault ["height", 0]) * pixelH * pixelGridNoUIScale * 0.25;
+};
+if ([_cfg, _high] call axr_fnc_catStats) then {["cat"] call axr_fnc_uiLayout};
 
 // ----- buttons -----
 private _buttons = _cat get "buttons";
