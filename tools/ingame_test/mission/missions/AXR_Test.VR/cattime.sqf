@@ -21,6 +21,22 @@ axrtest_paths = (axrtest_entries apply {_x select 2}) select {_x != "" && {(_x s
 ["fileExists, missing without \, 3", {{fileExists ((_x select [1]) + "x.paa")} count (axrtest_paths select [13, 3])}] call _fnc_time;
 ["fileExists, there without \, 3", {{fileExists (_x select [1])} count (axrtest_paths select [16, 3])}] call _fnc_time;
 ["catPicture, all", {{([_x] call axr_fnc_catPicture) != ""} count axrtest_paths}] call _fnc_time;
+[{([_x] call axr_fnc_catPicture) == ""} count axrtest_paths == 0, "every picture is found", str (axrtest_paths select {([_x] call axr_fnc_catPicture) == ""} select [0, 3])] call axrtest_check;
+isNil {
+    private _ctrl = (call axrtest_display) ctrlCreate ["axr_ui_setPicture", -1];
+    _ctrl ctrlSetPosition [0, 0, 0.1, 0.1];
+    _ctrl ctrlCommit 0;
+    private _ms = axrtest_paths apply {
+        private _t = diag_tickTime;
+        _ctrl ctrlSetText ([_x] call axr_fnc_catPicture);
+        [(diag_tickTime - _t) * 1000, _x]
+    };
+    ctrlDelete _ctrl;
+    _ms sort false;
+    private _sum = 0;
+    {_sum = _sum + (_x select 0)} forEach _ms;
+    format ["catalog time pictures set: %1 of them %2 ms, slowest %3", count _ms, _sum toFixed 0, _ms select [0, 4]] call axrtest_log;
+};
 ["wrap, 40 names", {{[_x select 1, 0.2, 0.03, 2] call axr_fnc_catWrap} count [] + count ((axrtest_entries select [0, 40]) apply {[_x select 1, 180 * pixelW, 18 * pixelH, 2] call axr_fnc_catWrap})}] call _fnc_time;
 {
     axrtest_tabIdc = _x;
@@ -60,4 +76,3 @@ axrtest_paths = (axrtest_entries apply {_x select 2}) select {_x != "" && {(_x s
         sleep 0.6;
     } forEach ["first", "again"];
 } forEach [2010, 2002, 2008, 2012, 2014];
-[true, "measured"] call axrtest_check;
