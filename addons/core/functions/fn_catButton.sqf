@@ -4,7 +4,9 @@
  * With the display (once, axr_fnc_arsenalOpened): creates them and moves the start of all three lists down by their height.
  * "orig", "orig14" and "orig15" are where every other function starts from.
  * Without (every frame, axr_fnc_tick): shows a button while ACE shows the sort field of its side. The open mod checklist
- * hangs down from the sort fields, over the button: the button is away as long.
+ * hangs down from the sort fields, over the button: the button is away as long. So it is while one of the two sort fields of
+ * its side is open, whichever of the two the engine draws on top: from the press on the field until the next press is let go
+ * or the field loses the keyboard. The keyboard alone says nothing, a field keeps it after a pick.
  * Arguments: 0: Arsenal display <DISPLAY> (left out: only show / hide)
  */
 params [["_display", displayNull, [displayNull]]];
@@ -34,9 +36,36 @@ if (!isNull _display) exitWith {
 };
 _display = _ars getOrDefault ["display", displayNull];
 private _bar = ctrlShown (_display displayCtrl 10);
+// "drop": side whose field is open (-1 none), the press that closes it is on, mouse button was down
+private _drop = _ars getOrDefault ["drop", [-1, false, false], true];
+_drop params ["_open", "_closing", "_pressed"];
+private _fields = [[16, 161], [17, 171]];
+private _mouse = (inputMouse 0) != 0;
+if ("cat" in _ars || {!isNull (_ars getOrDefault ["settings", displayNull])}) then {
+    _open = -1;
+    _closing = false;
+} else {
+    if (_mouse && {!_pressed}) then {
+        if (_open >= 0) exitWith {_closing = true};
+        getMousePosition params ["_mx", "_my"];
+        _open = _fields findIf {
+            _x findIf {
+                private _field = _display displayCtrl _x;
+                (ctrlPosition _field) params ["_fx", "_fy", "_fw", "_fh"];
+                ctrlShown _field && {_mx >= _fx} && {_mx <= _fx + _fw} && {_my >= _fy} && {_my <= _fy + _fh}
+            } >= 0
+        };
+    };
+    if (!_mouse && {_open >= 0} && {_closing || {!(ctrlIDC focusedCtrl _display in (_fields select _open))}}) then {
+        _open = -1;
+        _closing = false;
+    };
+};
+{_drop set [_forEachIndex, _x]} forEach [_open, _closing, _mouse];
 {
     private _field = _display displayCtrl ([16, 17] select _forEachIndex);
     private _show = _bar && {ctrlShown _field} && {ctrlFade _field < 0.5}
-        && {(missionNamespace getVariable ["axr_cl_listSide", -1]) != _forEachIndex};
+        && {(missionNamespace getVariable ["axr_cl_listSide", -1]) != _forEachIndex}
+        && {_open != _forEachIndex};
     if (ctrlShown _x isNotEqualTo _show) then {_x ctrlShow _show};
 } forEach (_ars getOrDefault ["catButtons", []]);
