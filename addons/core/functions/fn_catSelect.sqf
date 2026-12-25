@@ -18,15 +18,31 @@ if (!_cargo && {_done}) exitWith {[] call axr_fnc_catClose};
 if (_cargo) then {
     if (_done && {(_cat get "entries") findIf {(_x select 0) == _cls} < 0}) then {
         // a variant got a row of its own: it is an entry now
+        private _old = _cat get "entries";
         private _entries = [_side] call axr_fnc_catRead;
         _cat set ["entries", _entries];
-        _cat set ["own", createHashMap];
+        // the variants picked on other tiles stay, the places of the entries have changed
+        private _own = createHashMap;
+        {
+            private _was = (_old select _x) select 0;
+            private _at = _entries findIf {(_x select 0) == _was};
+            if (_at >= 0 && {(_y select 0) != _cls}) then {_own set [_at, _y]};
+        } forEach (_cat get "own");
+        _cat set ["own", _own];
+        if (trim (_cat get "text") != "" && {!(_cat get "reading")}) then {   // all kept: no tiles gone for a few frames
+            [_entries, "", _cat get "text"] call axr_fnc_catFilter;
+        };
         _cat set ["mark", _entries findIf {(_x select 0) == _cls}];
         ["new"] call axr_fnc_catTabs;
         ["show"] call axr_fnc_catTabs;
         ["keep"] call axr_fnc_catList;
         [_cat get "mark", true] call axr_fnc_catMark;
     } else {
+        // a tile that stands for a variant whose own tile is hidden: its amount is a copy
+        private _entries = _cat get "entries";
+        private _at = _entries findIf {(_x select 0) == _cls};
+        private _copy = (_cat get "own") get _mark;
+        if (_at >= 0 && {!isNil "_copy"}) then {_copy set [9, (_entries select _at) select 9]};
         [true] call axr_fnc_catDraw;   // amounts, and what no longer fits
         [] call axr_fnc_catDetail;
     };
