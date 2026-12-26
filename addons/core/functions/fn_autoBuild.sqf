@@ -106,7 +106,7 @@ private _families = [];
             };
         } forEach (_cls splitString "_");
         // ACE adds colours to items of the game: ACE_Chemlight_White beside Chemlight_Green
-        if (count _parts > 2 && {(_parts select 0) == "ace"}) then {_parts deleteAt 0};
+        if (count _parts > 1 && {(_parts select 0) == "ace"}) then {_parts deleteAt 0};
         _byName set [_parts joinString "_", count _candidates, true];
         _candidates pushBack [_cls, _parts, _x, count _candidates];
     } forEach (_condition configClasses (configFile >> _root));

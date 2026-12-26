@@ -122,7 +122,7 @@ def name_parts(name, tokens, camel=True):
             out += [m.group(1).lower(), m.group(2).lower()]
         else:
             out.append(part.lower())
-    if len(out) > 2 and out[0] == "ace":
+    if len(out) > 1 and out[0] == "ace":
         del out[0]
     return out
 
