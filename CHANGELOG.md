@@ -18,7 +18,7 @@ Stand-alone replacement for ACE3 Arsenal Extended - Core 0.10.0. Reads the same 
   "All" shows everything, Ctrl + click adds or hides a mod. The item worn has a white line below it, the selected one a white outline. Author, mod, options and all stats stand on the right,
   the class name in the tooltip. "Select" or a double click puts an item on and the catalog stays open, "Back" closes it.
 - ACE's test mission ("ACE Arsenal" in the main menu): a switch at the top leads to the game's Virtual Garage and back, as in the game's own Virtual Arsenal.
-  "Try" there puts you into the vehicle, the pause menu leads back to the garage.
+  "Try" there puts you into the vehicle, the pause menu leads back to the garage, where the vehicle stands anew: engine off, full, undamaged, with its crew.
 - The bright bar and the squares stay on their rows at every interface size.
 - Arrow keys up and down stay in the list used last and keep the selected row in view.
 - The tooltip of an option is its name, nothing else. A blocked one says first, in amber, what to select, then a blank line and the name.

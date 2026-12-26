@@ -107,7 +107,8 @@ uiSleep 0.5;
 isNil {call axr_fnc_garageOpen};
 [[_fnc_garage] call _fnc_until, "garage again, out of the vehicle's seat"] call axrtest_check;
 sleep 1.5;
-[(missionNamespace getVariable ["BIS_fnc_arsenal_center", objNull]) isEqualTo _v && {!isObjectHidden _v}, "with the same vehicle"] call axrtest_check;
+private _anew = missionNamespace getVariable ["BIS_fnc_arsenal_center", objNull];
+[isNull _v && {typeOf _anew == "B_MRAP_01_F"} && {!isObjectHidden _anew} && {!isEngineOn _anew}, "with the same kind of vehicle, a new one", typeOf _anew] call axrtest_check;
 "114_ga_again" call axrtest_shot;
 
 // ----- back to the Arsenal -----
