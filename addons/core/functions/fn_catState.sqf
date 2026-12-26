@@ -8,10 +8,11 @@ private _unit = missionNamespace getVariable ["ace_arsenal_center", objNull];
 if (isNull _unit) exitWith {};
 private _isRight = (_cat get "side") == "right";
 if (!_isRight) then {
-    ((_cat get "switch") select 1) params ["_hit", "_name"];
+    ((_cat get "switch") select 1) params ["_hit", "_name", "", "_note"];
     private _on = (_cat get "tabsRight") findIf {ctrlShown _x && {ctrlEnabled _x}} >= 0;
     _hit ctrlEnable _on;
     _name ctrlSetTextColor [1, 1, 1, [0.25, 1] select _on];
+    _note ctrlSetTextColor [0.75, 0.75, 0.75, [0.25, 1] select _on];
 } else {
     {   // ACE shows a tab for the second magazine only where there is one
         _x params ["_idc", "_hit", "_icon", "_name"];

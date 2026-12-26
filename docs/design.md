@@ -408,4 +408,4 @@ root info for a missing class, picture file missing (checked lazily, when a butt
   its kind and burning time, from an hour on all alike. ACE's prefix in a class name never counts (ACE_Chemlight_White with Chemlight_Green).
 
 ## Catalogue (v12)
-Window over the Arsenal with the open category as tiles; both sides have a button with a list icon for it beside the search bar (left: between magnifier and gear, right: inner end): docs/catalog.md.
+Window over the Arsenal with the open category as tiles; a button with a list icon for it stands in the line of the left search bar, between magnifier and gear; the contents and attachments are reached by the switch in its head: docs/catalog.md.

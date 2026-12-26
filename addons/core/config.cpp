@@ -190,6 +190,8 @@ class Extended_PostInit_EventHandlers {
 
 // ---------------------------------------------------------------------------------------------
 // Controls created at run time inside the ACE Arsenal display (nothing of ace_arsenal_display is patched)
+// hints as those of ACE's own buttons: black, opaque, without a frame (the game's own are see-through with a white frame)
+#define AXR_TIP tooltipColorText[] = {1, 1, 1, 1}; tooltipColorBox[] = {0, 0, 0, 0}; tooltipColorShade[] = {0, 0, 0, 1};
 class ctrlButton;
 class RscText;
 class RscPicture;
@@ -345,6 +347,7 @@ class axr_ui_imageSquare: RscPictureKeepAspect {
     colorBackground[] = {0, 0, 0, 1};
 };
 class axr_ui_edit: RscEdit {
+    AXR_TIP
     text = "";
     x = 0;
     y = 0;
@@ -380,6 +383,7 @@ class axr_ui_check: RscCheckBox {
     colorBackgroundDisabled[] = {0, 0, 0, 0};
 };
 class axr_ui_button: RscButton {
+    AXR_TIP
     text = "";
     sizeEx = GHS(5);
     x = 0;
@@ -437,6 +441,7 @@ class axr_ui_logo: RscPictureKeepAspect {
 // gear button: at the end of the left search bar, as big as ACE's magnifier; the catalogue button stands left of it
 // (axr_fnc_arsenalOpened makes the room, axr_fnc_layoutApply places both)
 class axr_ui_gear: RscButton {
+    AXR_TIP
     style = 2098;   // ST_CENTER + ST_PICTURE + ST_KEEP_ASPECT_RATIO
     text = "\axr_core\ui\gear_ca.paa";
     sizeEx = GHS(5);
@@ -633,6 +638,7 @@ class axr_ui_catEdit: axr_ui_setEdit {
     colorBackground[] = {0, 0, 0, 0};
 };
 class axr_ui_catCombo: RscCombo {
+    AXR_TIP
     font = "RobotoCondensed";
     sizeEx = GHS(4.5);
     colorBackground[] = {0, 0, 0, 1};
@@ -670,6 +676,7 @@ class axr_ui_loWord: axr_ui_barTitle {
     colorText[] = {0.8, 0.8, 0.8, 1};
 };
 class axr_ui_loList: RscListBox {
+    AXR_TIP
     colorBackground[] = {0, 0, 0, 0};
     colorSelect[] = {1, 1, 1, 1};
     colorSelect2[] = {1, 1, 1, 1};
@@ -681,6 +688,7 @@ class axr_ui_loList: RscListBox {
     rowHeight = GHS(8);
 };
 class axr_ui_loCombo: RscCombo {
+    AXR_TIP
     sizeEx = GHS(4.5);
     font = "RobotoCondensed";
     colorBackground[] = {0, 0, 0, 1};

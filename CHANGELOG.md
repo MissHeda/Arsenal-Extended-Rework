@@ -12,9 +12,9 @@ Stand-alone replacement for ACE3 Arsenal Extended - Core 0.10.0. Reads the same 
 - Setting: three small squares left of the picture of every item that has options (on by default). Setting "Group name on the right": the grey name
   a mod gave a group of variants, at the end of the row (on by default).
 - The search also finds variants that are grouped into one row, by name or class.
-- Catalog: a button with a list icon beside the search bar opens the items of the open category as large tiles, one per group of variants, with a tab
+- Catalog: a button with a list icon beside the left search bar opens the items of the open category as large tiles, one per group of variants, with a tab
   for every mod, a search, sorting, "Only with options" and one long page to scroll. A row at the top switches between all categories of the left list; the switch
-  "Gear / Contents" in the head leads to the attachments and magazines of the weapon or the contents of uniform, vest and backpack, there with the free space of each. It opens with the mods ticked in the checklist;
+  "Gear (left side panel) / Contents (right side panel)" in the head leads to the attachments and magazines of the weapon or the contents of uniform, vest and backpack, there with the free space of each. It opens with the mods ticked in the checklist;
   "All" shows everything, Ctrl + click adds or hides a mod. The item worn has a white line below it, the selected one a white outline. Author, mod, options and all stats stand on the right,
   the class name in the tooltip. "Select" or a double click puts an item on and the catalog stays open, "Back" closes it.
 - Arrow keys up and down stay in the list used last and keep the selected row in view.

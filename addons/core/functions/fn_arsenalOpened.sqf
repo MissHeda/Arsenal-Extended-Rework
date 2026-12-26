@@ -101,15 +101,6 @@ if (!isNil "_search" && {!isNil "_searchBar"}) then {
     _base set [41, [_sx - 2 * _step, _sy, _sw, _sh]];
     _base set [18, [_searchBar select 0, _searchBar select 1, (_searchBar select 2) - 2 * _step, _searchBar select 3]];
 };
-_search = _base get 42;
-_searchBar = _base get 19;
-if (!isNil "_search" && {!isNil "_searchBar"}) then {
-    _search params ["_sx", "_sy", "_sw", "_sh"];
-    private _step = _sw + _gap;
-    _base set ["catalogRight", [_sx, _sy, _sw, _sh]];
-    _base set [42, [_sx + _step, _sy, _sw, _sh]];
-    _base set [19, [(_searchBar select 0) + _step, _searchBar select 1, (_searchBar select 2) - _step, _searchBar select 3]];
-};
 axr_ars set ["base", _base];
 [_display] call axr_fnc_catButton;
 // opens our settings. Also there when the grouping is off, or it could not be switched on again from here

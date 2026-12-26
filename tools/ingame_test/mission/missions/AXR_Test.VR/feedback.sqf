@@ -280,9 +280,9 @@ if (!isNil "axr_fnc_rowIcons") then {
         if (_squares findIf {abs ((_x select 2) - (_squares select 0 select 2)) > pixelW || {abs ((_x select 3) - (_squares select 0 select 3)) > pixelH}} != -1) then {_ok = false};
         [_ok, _name, str _pos] call axrtest_check;
     };
-    private _cat = axr_ars get "catButtons";
-    [[_d displayCtrl 18, _d displayCtrl 41, _cat select 0, axr_ars get "gear"], 1, "left line: search bar, magnifier, catalogue, gear"] call _fnc_line;
-    [[_cat select 1, _d displayCtrl 42, _d displayCtrl 19], 0, "right line: catalogue, magnifier, search bar"] call _fnc_line;
+    private _cat = axr_ars get "catButton";
+    [[_d displayCtrl 18, _d displayCtrl 41, _cat, axr_ars get "gear"], 1, "left line: search bar, magnifier, catalogue, gear"] call _fnc_line;
+    [[_d displayCtrl 42, _d displayCtrl 19], 0, "right line: magnifier, search bar"] call _fnc_line;
     private _pL = ctrlPosition (_d displayCtrl 13);
     private _pG = ctrlPosition (axr_ars get "gear");
     [abs ((_pL select 0) + (_pL select 2) - (_pG select 0) - (_pG select 2)) < 2 * pixelW, "the line ends with the list", str [_pL, _pG]] call axrtest_check;
