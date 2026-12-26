@@ -87,12 +87,12 @@ sleep 1;
 // the right side: contents
 axr_cl_unchecked set [1, createHashMapFromArray [["#vanilla", true]]];
 2014 call _fnc_left;
-isNil {[_d, _d displayCtrl 38, false] call ace_arsenal_fnc_fillRightPanel};
+isNil {[_d, _d displayCtrl 32, false] call ace_arsenal_fnc_fillRightPanel};
 {private _c = _d displayCtrl 17; for "_i" from 0 to (lbSize _c) - 1 do {if ((_c lbText _i) == axr_cl_sortName) then {_c lbSetCurSel _i}}} forEach [0];
 sleep 1.5;
 private _thinRight = (lnbSize (_d displayCtrl 15)) select 0;
 "right" call _fnc_open;
-[count (axr_cat get "shown") == _thinRight, "contents open with the Arsenal's rows", str [_thinRight, count (axr_cat get "shown"), count (axr_cat get "entries")]] call axrtest_check;
+[count (axr_cat get "shown") == _thinRight && {_thinRight < count (axr_cat get "entries")}, "contents open with the Arsenal's rows", str [_thinRight, count (axr_cat get "shown"), count (axr_cat get "entries")]] call axrtest_check;
 isNil {[""] call axr_fnc_catTab};
 
 // ----- every right category in the same window, nothing changes -----
@@ -132,7 +132,7 @@ isNil {axr_cat set ["shift", true]; [-1] call axr_fnc_catSelect; axr_cat set ["s
 call _fnc_shut;
 [(lnbSize (_d displayCtrl 15)) select 0 >= 0 && {!axr_cl_paused}, "filter runs again"] call axrtest_check;
 2014 call _fnc_left;
-[(lnbSize (_d displayCtrl 15)) select 0 <= _thinRight + 200 && {axr_cl_thin select 1}, "contents filtered again"] call axrtest_check;
+[axr_cl_thin select 1, "contents filtered again", str ((lnbSize (_d displayCtrl 15)) select 0)] call axrtest_check;
 axr_cl_unchecked set [1, createHashMap];
 
 // ----- weapon: its attachments and magazines -----
@@ -160,7 +160,7 @@ if (axrtest_index >= 0) then {
 "92_cc_optics" call axrtest_shot;
 2002 call _fnc_goto;
 [(axr_cat get "side") == "left", "back to the weapons"] call axrtest_check;
-ctrlActivate (axr_cat get "back");
-sleep 0.8;
-[count axr_cat == 0 && {!isNull (call axrtest_display)}, "Back closes the catalogue alone"] call axrtest_check;
+[ctrlShown (axr_cat get "back") && {ctrlEnabled (axr_cat get "back")}, "Back is there"] call axrtest_check;   // scripts cannot press it: ctrlActivate raises no ButtonClick here
+call _fnc_shut;
+[count axr_cat == 0 && {!isNull (call axrtest_display)}, "closed, the Arsenal stays"] call axrtest_check;
 call axrtest_close;

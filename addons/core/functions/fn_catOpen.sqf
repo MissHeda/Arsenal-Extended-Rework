@@ -60,7 +60,11 @@ private _navW2 = ((_w - 6 - 3 + 1) / ((count _tabsRight + 1) max 18) - 1) min _n
 private _navSize = ([4, 3.6] select ((_navW min _navW2) < 22)) * _u * pixelH;
 private _fnc_names = {
     params ["_list", "_width"];
-    _list apply {[trim ctrlTooltip _x, round (_width * _u) * pixelW, _navSize, 2] call axr_fnc_catWrap}
+    _list apply {
+        // ACE's "Magazines for currently selected weapons" is too long for a tab, its tooltip keeps it
+        private _name = if (ctrlIDC _x == 30) then {localize "STR_axr_cat_mags"} else {trim ctrlTooltip _x};
+        [_name, 0.92 * round (_width * _u) * pixelW, _navSize, 2] call axr_fnc_catWrap   // small letters come out wider than measured
+    }
 };
 private _navNames = [_tabs, _navW] call _fnc_names;
 private _navNames2 = [[_parent displayCtrl _leftPanel] + _tabsRight, _navW2] call _fnc_names;
@@ -286,7 +290,7 @@ for "_i" from 0 to _rows * _cols - 1 do {
 // the marked tile: white outline; the worn item: a white tick field in its corner (axr_fnc_catDraw)
 private _badge = _display ctrlCreate ["axr_ui_border", -1, _group];
 private _tick = _display ctrlCreate ["axr_ui_setPicture", -1, _group];
-_tick ctrlSetText "\axr_core\ui\tick_ca.paa";
+_tick ctrlSetText "\axr_core\ui\check_ca.paa";
 _tick ctrlSetTextColor [0, 0, 0, 1];
 private _frame = [0, 0, 0, 0] apply {_display ctrlCreate ["axr_ui_border", -1, _group]};
 {_x ctrlEnable false} forEach ([_badge, _tick] + _frame);

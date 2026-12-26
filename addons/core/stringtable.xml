@@ -56,6 +56,11 @@
             <English>%1 items</English>
             <German>%1 Einträge</German>
         </Key>
+        <Key ID="STR_axr_cat_mags">
+            <Original>Matching magazines</Original>
+            <English>Matching magazines</English>
+            <German>Passende Magazine</German>
+        </Key>
         <Key ID="STR_axr_cat_mod">
             <Original>Mod: %1</Original>
             <English>Mod: %1</English>
