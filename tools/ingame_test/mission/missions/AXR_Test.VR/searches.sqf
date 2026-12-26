@@ -31,8 +31,7 @@ private _bar = _d displayCtrl 18;
         axrtest_trace = [];
         axrtest_text = if (_n % 4 == 0) then {""} else {selectRandom selectRandom _all};
         if (_mode == "event") then {
-            axrtest_bar = _bar;
-            isNil {axrtest_bar ctrlSetText axrtest_text; [ctrlParent axrtest_bar, axrtest_bar, false] call ace_arsenal_fnc_handleSearchbar};
+            isNil {_bar ctrlSetText axrtest_text; [_d, _bar, false] call ace_arsenal_fnc_handleSearchbar};
         } else {
             _bar ctrlSetText axrtest_text;
             [_d, _bar, false] call ace_arsenal_fnc_handleSearchbar;
@@ -46,7 +45,7 @@ private _bar = _d displayCtrl 18;
                 {("searches trace " + _x) call axrtest_log} forEach axrtest_trace;
             };
             // back to the pack
-            isNil {axrtest_bar = _bar; axrtest_bar ctrlSetText ""; [_d, _bar, false] call ace_arsenal_fnc_handleSearchbar};
+            isNil {_bar ctrlSetText ""; [_d, _bar, false] call ace_arsenal_fnc_handleSearchbar};
             sleep 0.2;
             for "_i" from 0 to (lbSize _l) - 1 do {if ((_l lbData _i) == _pack) exitWith {_l lbSetCurSel _i}};
             sleep 0.2;
