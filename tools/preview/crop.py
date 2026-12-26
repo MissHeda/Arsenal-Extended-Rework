@@ -49,7 +49,7 @@ def loadouts(q=552):   # off: ACE's list with everything; on: our categories, be
     cats = Image.new('RGB', (372, 194)); cats.paste(b.crop((78, 12, 450, 62)), (0, 0)); cats.paste(b.crop((78, 163, 450, 307)), (0, 50))
     return a.crop((1480, 30, 1480 + q, 30 + q)), stack([wider(cats, 200, q), Image.new('RGB', (q, 8), (90, 98, 96)), wider(b.crop((1582, 12, 2082, 12 + 350)), 160, q)], q)
 P['enableLoadouts'] = loadouts()
-P['enableIngame'] = im('enableIngame', 0).crop((970, 470, 1530, 1030)), im('enableIngame', 1).crop((950, 440, 1510, 1000))
+P['enableIngame'] = im('enableIngame', 0).crop((1092, 490, 1532, 930)), im('enableIngame', 1).crop((1050, 500, 1490, 940))
 keys = list(P); Z = 300
 sheet = Image.new('RGB', (3 * (2 * Z + 30), -(-len(keys) // 3) * (Z + 30)), (90, 0, 90)); d = ImageDraw.Draw(sheet)
 for k, n in enumerate(keys):
