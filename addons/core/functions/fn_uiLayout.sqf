@@ -36,7 +36,9 @@ private _listInset = if (_isCat) then {0} else {([ctrlIDC _list] call axr_fnc_ic
 
 if (isNil {_st get "rec"}) exitWith {
     if (_isCat) exitWith {_group ctrlShow false};
-    _list ctrlSetPosition [(_orig select 0) + _listInset, _orig select 1, (_orig select 2) - _listInset, _orig select 3];
+    private _wide = (_orig select 2) - _listInset;
+    if (!_table) then {_wide = [_list, _orig select 3, _wide] call axr_fnc_listWide};
+    _list ctrlSetPosition [(_orig select 0) + _listInset, _orig select 1, _wide, _orig select 3];
     _list ctrlCommit 0;
     if (_table) then {call axr_fnc_tableFit};
     _group ctrlShow false;
@@ -202,10 +204,12 @@ private _rowsPx = _listPx;
 // a pixel more than whole rows: the engine rounds down, and one row less would shift what it scrolls to
 private _spare = ([1, 2] select _table) * pixelH;   // container list: axr_fnc_tableFit wants two, with one it took a whole row away
 if (_rowH > 0.002 && {_rowsPx > _rowH}) then {_rowsPx = (floor ((_rowsPx - _spare) / _rowH + 0.01)) * _rowH + _spare};
+private _wide = _w - _listInset;
+if (!_table) then {_wide = [_list, _rowsPx, _wide] call axr_fnc_listWide};
 // twice: a list that held all its rows works out its scroll range with the old height at the first commit and would get
 // no scroll bar, the rows below its edge could not be reached (measured 2026-12-23, ListNBox 15)
 for "_i" from 1 to 2 do {
-    _list ctrlSetPosition [_x0 + _listInset, _orig select 1, _w - _listInset, _rowsPx];
+    _list ctrlSetPosition [_x0 + _listInset, _orig select 1, _wide, _rowsPx];
     _list ctrlCommit 0;
 };
 if (_table) then {call axr_fnc_tableFit};

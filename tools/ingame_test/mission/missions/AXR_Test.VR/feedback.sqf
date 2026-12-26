@@ -85,7 +85,7 @@ private _fnc_back = {
         private _shift = ([_list] call axr_fnc_iconInset) select 0;   // the list alone makes room for the squares
         _want set [0, (_want select 0) - _shift];
         _want set [2, (_want select 2) + _shift];
-        // a list leaves out what a scroll bar would take, when it has none (axr_fnc_listBar)
+        // a list leaves out what a scroll bar would take, when it has none (axr_fnc_listWide)
         if ((([_d displayCtrl _list] call axr_fnc_listView) select 4) == 0) then {_want set [2, (_want select 2) + ([] call axr_fnc_barWidth)]};
         {
             private _p = ctrlPosition (_d displayCtrl _x);

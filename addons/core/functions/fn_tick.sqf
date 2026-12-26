@@ -8,8 +8,8 @@ if (isNull _display) exitWith {removeMissionEventHandler ["Draw3D", _thisEventHa
 call axr_fnc_cameraBack;
 call axr_fnc_catTick;   // before the loadout screen ends this frame's work
 call axr_fnc_sortFix;
-call axr_fnc_rowIcons;
 if (_ars getOrDefault ["loadouts", false]) exitWith {
+    call axr_fnc_rowIcons;
     _ars deleteAt "keyList";
     call axr_fnc_hideAll;
 };
@@ -103,4 +103,7 @@ if (_mode != "") then {
     };
 } forEach [_left, _right];
 {[_x] call axr_fnc_reveal} forEach [_left, _right];
+// after the panels: a click changes the height of a list, and squares, bright bar and logos must stand right in the same frame
+// (before, they lay over the panel for one frame, Mia 2026-12-26)
+call axr_fnc_rowIcons;
 call axr_fnc_focus;   // last: what happened above may have moved the keyboard focus

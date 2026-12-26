@@ -28,15 +28,13 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
     // the setting changed, or ACE placed the list anew: move it to its place
     private _orig = if (_side == 0) then {(_ars get "left") get "orig"} else {_right get ("orig" + str _idc)};
     private _pos = ctrlPosition _list;
-    // without a scroll bar the list is as much narrower as one takes, axr_fnc_listBar puts one there
-    private _wide = if (isNil "_orig") then {0} else {(_orig select 2) - _shift - ([0, [] call axr_fnc_barWidth] select ((([_list] call axr_fnc_listView) select 4) == 0))};
+    private _wide = if (isNil "_orig" || {_idc == 15}) then {0} else {[_list, _pos select 3, (_orig select 2) - _shift] call axr_fnc_listWide};
     if (_idc != 15 && {!isNil "_orig"} && {abs ((_pos select 0) - (_orig select 0) - _shift) > 0.5 * pixelW || {abs ((_pos select 2) - _wide) > 0.25 * pixelW}}) then {
         _pos set [0, (_orig select 0) + _shift];
         _pos set [2, _wide];
         _list ctrlSetPosition _pos;
         _list ctrlCommit 0;
     };
-    if (!isNil "_orig") then {[_idc, _there, (_orig select 0) + (_orig select 2)] call axr_fnc_listBar};
     private _table = _idc == 15;
     private _fnc_data = {if (_table) then {_list lnbData [_this, 0]} else {_list lbData _this}};
     private _count = if (_table) then {(lnbSize _list) select 0} else {lbSize _list};
