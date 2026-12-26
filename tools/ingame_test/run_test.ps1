@@ -230,7 +230,7 @@ if ($Slice) {
   $sliceSqf = "uiNamespace setVariable ['axrtest_slice',[$($Matches[1]),$($Matches[2])]]; "
 }
 # phase garage runs in ACE's own test mission (mission\config.cpp starts the test there)
-$world = @('\z\axr_test\missions\AXR_Test.VR', '\z\ace\addons\arsenal\missions\Arsenal.VR')[[int]($Phase -eq 'garage', 'scroll')]
+$world = @('\z\axr_test\missions\AXR_Test.VR', '\z\ace\addons\arsenal\missions\Arsenal.VR')[[int]($Phase -eq 'garage')]
 $init = "uiNamespace setVariable ['axrtest_phase','$Phase']; $($sliceSqf)playMission['','$world']"
 $argv = @('-window', '-noPause', '-noSound', '-skipIntro', '-noSplash', '-showScriptErrors', "-x=$Width", "-y=$Height",
   '-name=axrtest', "`"-profiles=$prof`"", "`"-mod=$($mods -join ';')`"", "`"-init=$init`"")
