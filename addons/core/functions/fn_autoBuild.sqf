@@ -45,11 +45,18 @@ private _fnc_identity = {
     };
     if (_root == "CfgVehicles") then {_parts append [getNumber (_cfg >> "maximumLoad"), getText (_cfg >> "vehicleClass")]};
     if (_root == "CfgMagazines") then {
-        // the same rounds, the same weight, the same ammunition: only the magazine's colour differs. Smoke and flares have
-        // an ammunition of their own per colour: there its kind counts
+        // the same rounds, the same weight, the same ammunition: only a colour differs, of the magazine, the tracers or the light
+        // (ammunition of its own per colour: its name without the colour and what it does count). Smoke and chemlights: its kind
+        // and how long it burns; from an hour on that makes no difference (chemlights 8 or 12 hours, by colour)
         private _ammo = getText (_cfg >> "ammo");
-        private _kind = toLowerANSI getText (configFile >> "CfgAmmo" >> _ammo >> "simulation");
-        if (["smoke", "illum"] findIf {_x in _kind} != -1) then {_ammo = _kind + str getNumber (configFile >> "CfgAmmo" >> _ammo >> "timeToLive")};
+        private _ammoCfg = configFile >> "CfgAmmo" >> _ammo;
+        private _kind = toLowerANSI getText (_ammoCfg >> "simulation");
+        _ammo = if (["smoke", "illum"] findIf {_x in _kind} != -1) then {
+            _kind + str ((getNumber (_ammoCfg >> "timeToLive")) min 3600)
+        } else {
+            str [(((toLowerANSI _ammo) splitString "_") select {!(_x in _tokens)}) joinString "_", _kind,
+                getNumber (_ammoCfg >> "hit"), getNumber (_ammoCfg >> "indirectHit"), getNumber (_ammoCfg >> "caliber")]
+        };
         _parts append [
             getNumber (_cfg >> "count"), getNumber (_cfg >> "mass"), _ammo,
             getNumber (_cfg >> "tracersEvery"), getNumber (_cfg >> "lastRoundsTracer"), getNumber (_cfg >> "initSpeed")
@@ -84,12 +91,12 @@ private _families = [];
         private _parts = [];
         {
             private _part = toLowerANSI _x;
-            // "ChalkRed": the last capitalised word, when it is a variant word and at least 3 characters stay
+            // "ChalkRed": the last capitalised word, when it is a variant word and at least 2 characters stay (HiBlue)
             private _split = if (_part isEqualTo _x) then {[]} else {_x regexFind [_camel]};
             if (_split isNotEqualTo []) then {
                 private _stem = ((_split select 0) select 1) select 0;
                 private _tail = toLowerANSI (((_split select 0) select 2) select 0);
-                if (count _stem >= 3 && {_tail in _tokens}) then {
+                if (count _stem >= 2 && {_tail in _tokens}) then {
                     _parts append [toLowerANSI _stem, _tail];
                 } else {
                     _parts pushBack _part;
@@ -98,6 +105,8 @@ private _families = [];
                 _parts pushBack _part;
             };
         } forEach (_cls splitString "_");
+        // ACE adds colours to items of the game: ACE_Chemlight_White beside Chemlight_Green
+        if (count _parts > 1 && {(_parts select 0) == "ace"}) then {_parts deleteAt 0};
         _byName set [_parts joinString "_", count _candidates, true];
         _candidates pushBack [_cls, _parts, _x, count _candidates];
     } forEach (_condition configClasses (configFile >> _root));

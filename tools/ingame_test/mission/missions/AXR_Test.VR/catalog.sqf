@@ -65,7 +65,7 @@ private _fnc_tilesOk = {
 // ----- one line per side without holes, above the sort fields: left search bar, magnifier, catalogue, gear; right mirrored (v13) -----
 2010 call _fnc_left;
 38 call _fnc_right;
-private _buttons = axr_ars get "catButtons";
+private _button = axr_ars get "catButton";
 {
     _x params ["_line", "_field", "_list", "_name"];
     private _pos = _line apply {ctrlPosition _x};
@@ -81,20 +81,20 @@ private _buttons = axr_ars get "catButtons";
         && {abs ((_pl select 1) - (_pf select 1) - (_pf select 3)) < 1.5 * pixelH},
         "search, catalogue in one line, list right below the sort fields: " + _name, str [_pos, _pf, _pl]] call axrtest_check;
 } forEach [
-    [[_d displayCtrl 18, _d displayCtrl 41, _buttons select 0, axr_ars get "gear"], 16, 13, "left"],
-    [[_buttons select 1, _d displayCtrl 42, _d displayCtrl 19], 17, 15, "contents"],
-    [[_buttons select 1, _d displayCtrl 42, _d displayCtrl 19], 17, 14, "attachments"]
+    [[_d displayCtrl 18, _d displayCtrl 41, _button, axr_ars get "gear"], 16, 13, "left"],
+    [[_d displayCtrl 42, _d displayCtrl 19], 17, 15, "contents"],
+    [[_d displayCtrl 42, _d displayCtrl 19], 17, 14, "attachments"]
 ];
 "70_ca_button" call axrtest_shot;
 isNil {[_d] call ace_arsenal_fnc_buttonHide};
 sleep 0.5;
-[_buttons findIf {ctrlShown _x} < 0, "buttons gone with ACE's interface"] call axrtest_check;
+[!ctrlShown _button, "button gone with ACE's interface"] call axrtest_check;
 isNil {[_d] call ace_arsenal_fnc_buttonHide};
 sleep 0.5;
-[_buttons findIf {!ctrlShown _x} < 0, "buttons back with ACE's interface"] call axrtest_check;
+[ctrlShown _button, "button back with ACE's interface"] call axrtest_check;
 2008 call _fnc_left;
 sleep 0.5;
-[ctrlShown (_buttons select 0) && {!ctrlShown (_buttons select 1)}, "helmets: no right list, no right button"] call axrtest_check;
+[ctrlShown _button, "helmets: button there"] call axrtest_check;
 
 // ----- every kind of category: layout, worn item, scrolling to the end -----
 {
@@ -618,11 +618,11 @@ if ("left" call _fnc_open) then {
 if ("left" call _fnc_open) then {
     private _lo = _d createDisplay "ace_arsenal_loadoutsDisplay";
     sleep 1.5;
-    [count axr_cat == 0 && {!("cat" in axr_ars)} && {!isNull _lo} && {_buttons findIf {ctrlShown _x} < 0}, "loadout screen: catalogue gone, buttons hidden"] call axrtest_check;
+    [count axr_cat == 0 && {!("cat" in axr_ars)} && {!isNull _lo} && {!ctrlShown _button}, "loadout screen: catalogue gone, buttons hidden"] call axrtest_check;
     "80_ca_loadouts" call axrtest_shot;
     _lo closeDisplay 2;
     sleep 1.5;
-    [ctrlShown (_buttons select 0) && {ctrlText _bar == "combat"}, "button and search text back after the loadout screen", ctrlText _bar] call axrtest_check;
+    [ctrlShown _button && {ctrlText _bar == "combat"}, "button and search text back after the loadout screen", ctrlText _bar] call axrtest_check;
 };
 "" call _fnc_bar;
 if ("left" call _fnc_open) then {

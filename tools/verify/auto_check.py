@@ -118,10 +118,12 @@ def name_parts(name, tokens, camel=True):
     out = []
     for part in name.split("_"):
         m = _CAMEL.match(part) if camel and part != part.lower() else None
-        if m and len(m.group(1)) >= 3 and m.group(2).lower() in tokens:
+        if m and len(m.group(1)) >= 2 and m.group(2).lower() in tokens:
             out += [m.group(1).lower(), m.group(2).lower()]
         else:
             out.append(part.lower())
+    if len(out) > 1 and out[0] == "ace":
+        del out[0]
     return out
 
 

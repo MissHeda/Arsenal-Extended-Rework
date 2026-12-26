@@ -3,7 +3,8 @@
  * Groups the rows of one family into one row:
  *  - weapon attachments (optic, rail, muzzle, bipod of a weapon or binoculars), list 14. The mounted
  *    variant's row always stays: ACE takes an attachment off when its row is missing.
- *  - items in a container (uniform, vest, backpack), list 15: every class with an amount keeps its row.
+ *  - items in a container (uniform, vest, backpack), list 15: every class with an amount keeps its row. Also in the tabs 61 to 79,
+ *    which ACE (tools, medical, food) and other mods add: miscellaneous items only.
  * Only classes ACE listed are offered by the buttons (compatibility, whitelist, favourites are ACE's).
  * Arguments: 0: display <DISPLAY>  1: left tab IDC <NUMBER>  2: right tab IDC <NUMBER>
  */
@@ -17,7 +18,7 @@ if (!isNull _unit) then {[_unit] call aceax_gearinfo_fnc_applyTextureOptions};
 
 private _mode = "";
 if (_leftIDC in [2002, 2004, 2006, 2020] && {_rightIDC in [22, 24, 26, 28]} && {axr_enableRightPanel}) then {_mode = "att"};
-if (_leftIDC in [2010, 2012, 2014] && {_rightIDC in [22, 24, 26, 28, 30, 32, 34, 36, 38]} && {axr_enableContainerGroups}) then {_mode = "cargo"};
+if (_leftIDC in [2010, 2012, 2014] && {_rightIDC in [22, 24, 26, 28, 30, 32, 34, 36, 38] || {_rightIDC >= 61 && {_rightIDC <= 79}}} && {axr_enableContainerGroups}) then {_mode = "cargo"};
 private _previousClass = _st getOrDefault ["cls", ""];
 if (_mode isNotEqualTo (_st get "mode")) then {["right"] call axr_fnc_uiShow};
 _st set ["mode", _mode];

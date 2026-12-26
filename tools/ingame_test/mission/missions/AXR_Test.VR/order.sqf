@@ -85,7 +85,12 @@ private _smoke = _rows select {"smoke round (" in toLower (_x select 1)};
         {
             private _ammo = getText (configFile >> "CfgMagazines" >> _x >> "ammo");
             private _sim = toLower getText (configFile >> "CfgAmmo" >> _ammo >> "simulation");
-            _hits pushBackUnique [if ("smoke" in _sim || {"illum" in _sim}) then {_sim} else {toLower _ammo}, getNumber (configFile >> "CfgMagazines" >> _x >> "count")];
+            // colours of the tracer may be mixed (Mia 2026-12-26), never what a round does
+            private _cls = _x;
+            private _does = if ("smoke" in _sim || {"illum" in _sim}) then {_sim} else {
+                ["hit", "indirectHit", "indirectHitRange", "caliber", "typicalSpeed", "airFriction", "explosive"] apply {getNumber (configFile >> "CfgAmmo" >> _ammo >> _x)}
+            };
+            _hits pushBackUnique [_does, ["count", "tracersEvery", "lastRoundsTracer", "initSpeed"] apply {getNumber (configFile >> "CfgMagazines" >> _cls >> _x)}];
         } forEach (_x get "members");
         if (count _hits != 1) then {[false, "a family mixes ammunition", str [_x get "label", _hits]] call axrtest_check};
     };

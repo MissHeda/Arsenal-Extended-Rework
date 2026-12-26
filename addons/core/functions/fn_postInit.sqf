@@ -19,6 +19,7 @@ if (!axr_active || {!axr_hasAce}) exitWith {};
     [{}, {str ([_this select 1] call axr_fnc_itemMass)}, {(missionNamespace getVariable ["ace_arsenal_currentLeftPanel", -1]) in [2010, 2012, 2014]}], -1
 ] call ace_arsenal_fnc_addStat;
 call axr_fnc_sortNames;
+call axr_fnc_garageInit;
 // CBA may have initialised the settings already (its own postInit runs first): then the event is over
 private _fnc_warm = {
     if (axr_enableArsenal) then {[true] call axr_fnc_filterVirtual};

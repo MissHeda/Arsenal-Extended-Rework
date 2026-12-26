@@ -32,7 +32,7 @@ Entry: `[class, name, picture, mod key, mod name, has options <BOOL>, natural so
 
 ## Window
 A child display of the Arsenal (`axr_catDisplay`); Esc closes only it. Sizes in ACE's grid, tiles in whole pixels.
-- `fn_catButton`: the buttons above the direction fields, in the line of the search bars (places: `fn_arsenalOpened`).
+- `fn_catButton`: the button in the line of the left search bar; the right side has none, its search bar stays as ACE made it (place: `fn_arsenalOpened`).
 - Row of categories at the top: a click notes the tab in "goto", `fn_catTick` calls `fn_catGoto` in the next frame, which opens ACE's tab and has
   `fn_catOpen` build the same window anew (a button must not delete itself).
 - One row of tabs: ACE's left ones, or on the right side its right ones. The switch in the head (`fn_catSwitch`) goes from gear to contents / attachments and back; on the right

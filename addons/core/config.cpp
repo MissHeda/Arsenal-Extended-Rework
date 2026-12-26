@@ -86,6 +86,10 @@ class CfgFunctions {
             class key {};
             class rowLabels {};
             class rowIcons {};
+            class rowEnds {};
+            class listWide {};
+            class rowLogo {};
+            class barWidth {};
             class hasOptions {};
             class cargoGrey {};
             class listView {};
@@ -157,6 +161,12 @@ class CfgFunctions {
             class catState {};
             class catSwitch {};
             class catStats {};
+            // vehicles in ACE's test mission
+            class garageInit {};
+            class garageOpen {};
+            class garageBack {};
+            class garageButton {};
+            class garagePause {};
             // in-game menu
             class ingameActions {};
             class ingameChildren {};
@@ -183,9 +193,17 @@ class Extended_PostInit_EventHandlers {
         init = "call axr_fnc_postInit";
     };
 };
+class Extended_DisplayLoad_EventHandlers {
+    class RscDisplayInterrupt {
+        axr_core = "_this call axr_fnc_garagePause";
+    };
+};
 
 // ---------------------------------------------------------------------------------------------
 // Controls created at run time inside the ACE Arsenal display (nothing of ace_arsenal_display is patched)
+// hints as those of ACE's own buttons: black, opaque, without a frame (the game's own are see-through with a white frame)
+#define AXR_TIP tooltipColorText[] = {1, 1, 1, 1}; tooltipColorBox[] = {0, 0, 0, 0}; tooltipColorShade[] = {0, 0, 0, 1};
+class ctrlButton;
 class RscText;
 class RscPicture;
 class RscPictureKeepAspect;
@@ -340,6 +358,7 @@ class axr_ui_imageSquare: RscPictureKeepAspect {
     colorBackground[] = {0, 0, 0, 1};
 };
 class axr_ui_edit: RscEdit {
+    AXR_TIP
     text = "";
     x = 0;
     y = 0;
@@ -375,6 +394,7 @@ class axr_ui_check: RscCheckBox {
     colorBackgroundDisabled[] = {0, 0, 0, 0};
 };
 class axr_ui_button: RscButton {
+    AXR_TIP
     text = "";
     sizeEx = GHS(5);
     x = 0;
@@ -410,9 +430,29 @@ class axr_ui_mark: RscPicture {
     colorText[] = {1, 1, 1, 0.7};
 };
 
+// + of the container list, as ACE's own (axr_fnc_rowEnds), and the mod logo at the end of its rows
+class axr_ui_plus: ctrlButton {
+    idc = -1;
+    text = "+";
+    colorBackground[] = {0, 0, 0, 0.8};
+    x = 0;
+    y = 0;
+    w = GWS(7);
+    h = GHS(7);
+    sizeEx = GHS(7);
+};
+class axr_ui_logo: RscPictureKeepAspect {
+    text = "";
+    x = 0;
+    y = 0;
+    w = GWS(7);
+    h = GHS(7);
+};
+
 // gear button: at the end of the left search bar, as big as ACE's magnifier; the catalogue button stands left of it
 // (axr_fnc_arsenalOpened makes the room, axr_fnc_layoutApply places both)
 class axr_ui_gear: RscButton {
+    AXR_TIP
     style = 2098;   // ST_CENTER + ST_PICTURE + ST_KEEP_ASPECT_RATIO
     text = "\axr_core\ui\gear_ca.paa";
     sizeEx = GHS(5);
@@ -508,6 +548,28 @@ class axr_ui_setClose: axr_ui_button {
 // button that opens the catalogue: list icon, in the line of the search bar (axr_fnc_catButton)
 class axr_ui_catButton: axr_ui_gear {
     text = "\axr_core\ui\list_ca.paa";
+};
+
+// switch at the top of ACE's Arsenal in its test mission (axr_fnc_garageButton): places, sizes and pictures of the one in the
+// game's Virtual Arsenal and Garage, so it stays where it is when the view changes
+#define SPX(n) ((n) * (((safeZoneW / safeZoneH) min 1.2) / 40))
+#define SPY(n) ((n) * ((((safeZoneW / safeZoneH) min 1.2) / 1.2) / 25))
+class axr_ui_spaceArsenal: axr_ui_gear {
+    text = "\a3\Ui_f\data\GUI\Rsc\RscDisplayArsenal\spaceArsenal_ca.paa";
+    tooltip = "$STR_A3_Arsenal";
+    x = QQ(safeZoneX + safeZoneW * 0.5 - SPX(4));
+    y = QQ(safeZoneY);
+    w = QQ(SPX(4));
+    h = QQ(SPY(2));
+    colorDisabled[] = {1, 1, 1, 1};
+    colorBackground[] = {0, 0, 0, 0.7};
+    colorFocused[] = {0, 0, 0, 0.7};
+    colorBackgroundDisabled[] = {0, 0, 0, 1};
+};
+class axr_ui_spaceGarage: axr_ui_spaceArsenal {
+    text = "\a3\Ui_f\data\GUI\Rsc\RscDisplayArsenal\spaceGarage_ca.paa";
+    tooltip = "$STR_A3_Garage";
+    x = QQ(safeZoneX + safeZoneW * 0.5 + SPX(0.1));
 };
 
 // catalogue window (axr_fnc_catOpen creates the controls)
@@ -609,6 +671,7 @@ class axr_ui_catEdit: axr_ui_setEdit {
     colorBackground[] = {0, 0, 0, 0};
 };
 class axr_ui_catCombo: RscCombo {
+    AXR_TIP
     font = "RobotoCondensed";
     sizeEx = GHS(4.5);
     colorBackground[] = {0, 0, 0, 1};
@@ -646,6 +709,7 @@ class axr_ui_loWord: axr_ui_barTitle {
     colorText[] = {0.8, 0.8, 0.8, 1};
 };
 class axr_ui_loList: RscListBox {
+    AXR_TIP
     colorBackground[] = {0, 0, 0, 0};
     colorSelect[] = {1, 1, 1, 1};
     colorSelect2[] = {1, 1, 1, 1};
@@ -657,6 +721,7 @@ class axr_ui_loList: RscListBox {
     rowHeight = GHS(8);
 };
 class axr_ui_loCombo: RscCombo {
+    AXR_TIP
     sizeEx = GHS(4.5);
     font = "RobotoCondensed";
     colorBackground[] = {0, 0, 0, 1};

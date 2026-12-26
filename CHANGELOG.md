@@ -12,18 +12,26 @@ Stand-alone replacement for ACE3 Arsenal Extended - Core 0.10.0. Reads the same 
 - Setting: three small squares left of the picture of every item that has options (on by default). Setting "Group name on the right": the grey name
   a mod gave a group of variants, at the end of the row (on by default).
 - The search also finds variants that are grouped into one row, by name or class.
-- Catalog: a button with a list icon beside the search bar opens the items of the open category as large tiles, one per group of variants, with a tab
+- Catalog: a button with a list icon beside the left search bar opens the items of the open category as large tiles, one per group of variants, with a tab
   for every mod, a search, sorting, "Only with options" and one long page to scroll. A row at the top switches between all categories of the left list; the switch
-  "Gear / Contents" in the head leads to the attachments and magazines of the weapon or the contents of uniform, vest and backpack, there with the free space of each. It opens with the mods ticked in the checklist;
+  "Gear (left side panel) / Contents (right side panel)" in the head leads to the attachments and magazines of the weapon or the contents of uniform, vest and backpack, there with the free space of each. It opens with the mods ticked in the checklist;
   "All" shows everything, Ctrl + click adds or hides a mod. The item worn has a white line below it, the selected one a white outline. Author, mod, options and all stats stand on the right,
   the class name in the tooltip. "Select" or a double click puts an item on and the catalog stays open, "Back" closes it.
+- ACE's test mission ("ACE Arsenal" in the main menu): a switch at the top leads to the game's Virtual Garage and back, as in the game's own Virtual Arsenal.
+  "Try" there puts you into the vehicle, the pause menu leads back to the garage.
+- The bright bar and the squares stay on their rows at every interface size.
 - Arrow keys up and down stay in the list used last and keep the selected row in view.
 - The tooltip of an option is its name, nothing else. A blocked one says first, in amber, what to select, then a blank line and the name.
 - Every list is sorted by name, numbers by their size ("3.2 meters" before "12.2 meters"), letters with marks with their plain letter (Ü with U); "sort by checklist" by mod, then name.
 - Smoke and flare rounds of one kind are one row with their colours as options; magazines only when nothing but the magazine's own
   colour differs (same rounds, ammunition, tracers, speed and weight).
 - Space in uniform, vest and backpack in numbers (used / whole); the space an item needs is the last line of the first stats page.
-- Container list: + and - keep their place when the scroll bar comes and are there on every row, the last one too; pictures stand clear of the - button, names start behind the pictures.
+- Container list: + and - keep their place when the scroll bar comes and are there on every row, the last one too; pictures start right at the - button, names behind them, the +
+  stands at the scroll bar. Every row shows the logo of its mod on the right as in the left list (ACE's setting for mod icons counts), the selected one its + there.
+- All item lists: rows look the same whether the list scrolls or not; without a scroll bar its place stays free.
+- Extra tabs of a container (ACE's tools, medical, food, tabs of other mods) are grouped too.
+- Automatic grouping: chemlights, trip flares and magazines that differ in the colour of their tracers.
+- A click on a row no longer shows squares and the bright bar in wrong places for a frame.
 - The name of an item is no longer cut off by the model name on small screens.
 - Options that do not go with the current choice are dark with slanted stripes (setting, on).
 - The chosen value has a highlight border (setting, on) and a tick (setting, off); dark letters on light values; values without a picture are plain dark instead of see-through.

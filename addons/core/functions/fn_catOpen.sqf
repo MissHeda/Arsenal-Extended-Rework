@@ -69,7 +69,9 @@ private _navSize = ([4, 3.6] select (_navW < 22)) * _u * pixelH;
 private _navNames = _tabs apply {[(ctrlIDC _x) call _fnc_tabName, 0.95 * round (_navW * _u) * pixelW, _navSize, 2] call axr_fnc_catWrap};
 private _navLines = selectMax ([1] + (_navNames apply {count _x}));
 private _navH = 10.5 + 4.2 * _navLines;
-private _line1 = 11 + _navH + 2;    // search and sorting
+private _headH = 13;                // title, switch with two lines, X
+private _navY = _headH + 2;
+private _line1 = _navY + _navH + 2;    // search and sorting
 private _line2 = _line1 + 9;        // tabs of the mods
 private _top = _line2 + 9;
 private _areaH = _h - _top - 3;
@@ -110,32 +112,40 @@ _area ctrlCommit 0;
 ["axr_ui_catBack", [0, 0, _w, _h]] call _fnc_ctrl;
 private _category = _leftPanel call _fnc_tabName;
 if (_isRight) then {_category = format ["%1 / %2", _category, _rightPanel call _fnc_tabName]};
-["axr_ui_setHead", [0, 0, _w, 9]] call _fnc_ctrl;
+["axr_ui_setHead", [0, 0, _w, _headH]] call _fnc_ctrl;
 private _switchW = 44;
-private _switchX = 0.5 * _w - _switchW;
-private _head = ["axr_ui_catTitle", [1, 1.5, _switchX - 3, 6.5]] call _fnc_ctrl;
+private _switchGap = 4;
+private _switchX = 0.5 * (_w - _switchGap) - _switchW;
+private _head = ["axr_ui_catTitle", [1, 0.5 * (_headH - 6.5), _switchX - 3, 6.5]] call _fnc_ctrl;
 _head ctrlSetText (([format [localize "STR_axr_cat_title", _category], round ((_switchX - 3) * _u) * pixelW, 5.5 * _u * pixelH, 1] call axr_fnc_catWrap) select 0);
-private _shut = ["axr_ui_catClose", [_w - 8, 1, 7, 7], "", 9990120] call _fnc_ctrl;
+private _shut = ["axr_ui_catClose", [_w - 8, 0.5 * (_headH - 7), 7, 7], "", 9990120] call _fnc_ctrl;
 _shut ctrlSetTooltip localize "STR_axr_set_close";
 _shut ctrlAddEventHandler ["ButtonClick", {[] call axr_fnc_catClose}];
 
-// ----- switch between the two sides: the open one is white -----
+// ----- switch between the two sides: two buttons apart, each with the panel of the Arsenal it stands for; the open one is white -----
 private _switch = [];
 {
-    _x params ["_text", "_on"];
-    private _pos = [_switchX + _forEachIndex * _switchW, 1, _switchW, 7];
+    _x params ["_text", "_panel", "_on"];
+    private _gx = _switchX + _forEachIndex * (_switchW + _switchGap);
+    private _pos = [_gx, 1, _switchW, _headH - 2];
     private _plate = ["axr_ui_catPlate", _pos] call _fnc_ctrl;
     _plate ctrlSetBackgroundColor ([[0.2, 0.2, 0.2, 1], [0.9, 0.9, 0.9, 1]] select _on);
-    private _name = ["axr_ui_catCenter", _pos, localize _text] call _fnc_ctrl;
+    private _name = ["axr_ui_catCenter", [_gx, 1.3, _switchW, 5.7], localize _text] call _fnc_ctrl;
     _name ctrlSetFontHeight (5 * _u * pixelH);
     _name ctrlSetTextColor ([[1, 1, 1, 1], [0, 0, 0, 1]] select _on);
-    {_x ctrlEnable false} forEach [_plate, _name];
+    private _note = ["axr_ui_catCenter", [_gx, 7, _switchW, 4.4], localize _panel] call _fnc_ctrl;
+    _note ctrlSetFontHeight (4.2 * _u * pixelH);
+    _note ctrlSetTextColor ([[0.75, 0.75, 0.75, 1], [0.2, 0.2, 0.2, 1]] select _on);
+    {_x ctrlEnable false} forEach [_plate, _name, _note];
     private _hit = ["axr_ui_catHit", _pos] call _fnc_ctrl;
     _hit ctrlEnable !_on;
     _hit setVariable ["axr_side", ["left", "right"] select _forEachIndex];
     _hit ctrlAddEventHandler ["ButtonClick", {[(_this select 0) getVariable "axr_side"] call axr_fnc_catSwitch}];
-    _switch pushBack [_hit, _name, _plate];
-} forEach [["STR_axr_cat_gear", !_isRight], [["STR_axr_cat_contents", "STR_axr_cat_attachments"] select (_leftPanel in [2002, 2004, 2006, 2020]), _isRight]];
+    _switch pushBack [_hit, _name, _plate, _note];
+} forEach [
+    ["STR_axr_cat_gear", "STR_axr_cat_panel_left", !_isRight],
+    [["STR_axr_cat_contents", "STR_axr_cat_attachments"] select (_leftPanel in [2002, 2004, 2006, 2020]), "STR_axr_cat_panel_right", _isRight]
+];
 
 // ----- categories -----
 // plate, icon, name and line below a see-through button: the engine draws a clicked button over everything beside it
@@ -144,15 +154,15 @@ private _nav = [];
     private _idc = ctrlIDC _x;
     private _gx = 3 + _forEachIndex * (_navW + 1);
     private _on = _idc == ([_leftPanel, _rightPanel] select _isRight);
-    private _plate = ["axr_ui_catPlate", [_gx, 11, _navW, _navH]] call _fnc_ctrl;
-    private _icon = ["axr_ui_setPicture", [_gx + 0.5, 12, _navW - 1, 8], ctrlText _x] call _fnc_ctrl;
-    private _name = ["axr_ui_catName", [_gx, 20.5, _navW, 4.2 * _navLines + 0.5], (_navNames select _forEachIndex) joinString endl] call _fnc_ctrl;
+    private _plate = ["axr_ui_catPlate", [_gx, _navY, _navW, _navH]] call _fnc_ctrl;
+    private _icon = ["axr_ui_setPicture", [_gx + 0.5, _navY + 1, _navW - 1, 8], ctrlText _x] call _fnc_ctrl;
+    private _name = ["axr_ui_catName", [_gx, _navY + 9.5, _navW, 4.2 * _navLines + 0.5], (_navNames select _forEachIndex) joinString endl] call _fnc_ctrl;
     _name ctrlSetFontHeight _navSize;
-    private _line = ["axr_ui_border", [_gx, 11 + _navH - 0.7, _navW, 0.7]] call _fnc_ctrl;
+    private _line = ["axr_ui_border", [_gx, _navY + _navH - 0.7, _navW, 0.7]] call _fnc_ctrl;
     _line ctrlShow _on;
     if (_on) then {_plate ctrlSetBackgroundColor [0.3, 0.3, 0.3, 1]};
     {_x ctrlEnable false} forEach [_plate, _icon, _name, _line];
-    private _hit = ["axr_ui_catHit", [_gx, 11, _navW, _navH]] call _fnc_ctrl;
+    private _hit = ["axr_ui_catHit", [_gx, _navY, _navW, _navH]] call _fnc_ctrl;
     if (!ctrlEnabled _x) then {
         _hit ctrlEnable false;
         {_x ctrlSetTextColor [1, 1, 1, 0.3]} forEach [_icon, _name];

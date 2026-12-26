@@ -96,6 +96,16 @@
             <English>Only with options</English>
             <German>Nur mit Optionen</German>
         </Key>
+        <Key ID="STR_axr_cat_panel_left">
+            <Original>(left side panel)</Original>
+            <English>(left side panel)</English>
+            <German>(linkes Panel)</German>
+        </Key>
+        <Key ID="STR_axr_cat_panel_right">
+            <Original>(right side panel)</Original>
+            <English>(right side panel)</English>
+            <German>(rechtes Panel)</German>
+        </Key>
         <Key ID="STR_axr_cat_search">
             <Original>Search name, class or mod ...</Original>
             <English>Search name, class or mod ...</English>

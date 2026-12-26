@@ -8,7 +8,7 @@ params [["_ctrl", controlNull, [controlNull]]];
 if (isNull _ctrl || {ctrlType _ctrl == 2}) exitWith {""};   // CT_EDIT
 private _idc = ctrlIDC _ctrl;
 if (_idc == 13) exitWith {"left"};
-if (_idc in [14, 15]) exitWith {"right"};
+if (_idc in [14, 15] || {_ctrl isEqualTo ((axr_ars getOrDefault ["ends", []]) param [1, controlNull])}) exitWith {"right"};
 private _group = ctrlParentControlsGroup _ctrl;
 private _found = "";
 {

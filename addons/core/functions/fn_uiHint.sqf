@@ -158,7 +158,7 @@ if (_state == 1) then {
 _button setVariable ["axr_hinted", true];
 private _colour = [[1, 1, 1, 1], [1, 0.72, 0.2, 1]] select (_state == 1);
 _button ctrlSetTooltipColorText _colour;
-_button ctrlSetTooltipColorBox _colour;
+_button ctrlSetTooltipColorBox ([[0, 0, 0, 0], _colour] select (_state == 1));
 if (_lines isNotEqualTo []) then {_lines pushBack " "};   // the engine leaves out a line without any character
 _lines pushBack _title;
 _button ctrlSetTooltip (_lines joinString "\n");

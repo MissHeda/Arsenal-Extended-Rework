@@ -194,7 +194,7 @@ classes without explicit data.
 1. Class names are split at `_`. Classes whose token lists are equal except for one position (or where one
    class lacks that token) form a candidate group when every differing token is in the token dictionary
    (colours, camouflage patterns; `CfgAxrTokens` in config, extendable by mods). A dictionary word glued to
-   the end of a token counts when it starts with a capital after a small letter or digit and at least three
+   the end of a token counts when it starts with a capital after a small letter or digit and at least two
    characters stay in front (`ACE_ChalkRed` -> chalk + red; `Titan` is not ti + tan). The variant without the token
    is looked up by the same parts, so `x_HelmetBlack` is found as the base of `x_HelmetBlack_snow` (fixed 2026-12-17).
 2. Inside such a group the classes must be the same item otherwise: item kind (`type`, `ItemInfo >> type`),
@@ -394,15 +394,24 @@ root info for a missing class, picture file missing (checked lazily, when a butt
 - Space: `fn_itemMass` (the game's mass) always as last line of ACE's first page (`fn_statPlace`: behind the fourth line shown for the item, magazines have up to eight); `fn_layoutBars` writes used / whole.
 - `fn_tableFit`: the container list is as much narrower as the scroll bar while it has none, so + and - never move. It is a whole
   number of rows and two pixels high, and a jump to a lower row is put on the whole row: otherwise the engine draws no + and - on
-  the lowest visible row (measured with the test phase `lastrow`). The picture starts behind the - button.
+  the lowest visible row (measured with the test phase `lastrow`). The picture starts right at the - button.
+  The + and the mod logos: `fn_rowEnds` (the engine's own + is invisible, ACE still switches it on and off). Lists 13 and 14 leave the same
+  room free: `fn_listWide`. `fn_rowIcons` runs last in the frame, after the panels, else its pictures lie over them for one frame.
 - Sorting: after a fill ACE's `ace_arsenal_ignoreFirstSortPanelCall` was still set and the rows stood in config order (measured
   2026-12-25; why ACE's own handler does not run then is not known). `fn_sortRows` therefore sorts lists 13 and 14 inside ACE's
   panelFilled events, before ACE selects a row: no second selection, so a hidden CBA switch state stays and the right list is
   filled once. List 15 gets its amounts only after the event: `fn_sortFix` sorts it in the next frame. A sorting the player picks
   goes through `fn_sortNow` (ACE's `sortPanel`; keeps the switch state and the text in the right search bar).
   `fn_sortName` is the key: small letters, whole numbers filled up to six digits, digits after a point as they are.
-- `CfgMagazines` families (`fn_autoBuild`): rounds, mass, ammunition, tracers, last tracers and speed must be equal; for smoke and
-  flares the kind of ammunition and its burning time instead of the class.
+- `CfgMagazines` families (`fn_autoBuild`): rounds, mass, ammunition, tracers, last tracers and speed must be equal; the
+  ammunition counts by its name without colour words, its kind, hit and calibre (trip flares, tracers); for smoke, flares and chemlights by
+  its kind and burning time, from an hour on all alike. ACE's prefix in a class name never counts (ACE_Chemlight_White with Chemlight_Green).
 
 ## Catalogue (v12)
-Window over the Arsenal with the open category as tiles; both sides have a button with a list icon for it beside the search bar (left: between magnifier and gear, right: inner end): docs/catalog.md.
+Window over the Arsenal with the open category as tiles; a button with a list icon for it stands in the line of the left search bar, between magnifier and gear; the contents and attachments are reached by the switch in its head: docs/catalog.md.
+
+## Vehicles in ACE's test mission
+
+`fn_garageInit` (postInit) recognises the mission by its name "Arsenal" and ACE's function `ace_arsenal_fnc_createTarget`, which only it has. `BIS_fnc_garage` opens its switch, TRY and leaving the mission
+only in a mission of that name, so ACE's works for it. Ours: the switch in ACE's display (`fn_garageButton`, places and pictures of the game's), the way there and back (`fn_garageOpen`, `fn_garageBack`), hiding what stands around, and the
+button of the pause menu while the player sits in a vehicle (`fn_garagePause`). ACE opens its Arsenal only for a player on foot, so the way back takes the player out and to the start. Test: phase `garage`, runs in ACE's mission.

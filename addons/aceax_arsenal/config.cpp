@@ -82,6 +82,9 @@ class aceax_arsenal_valueCheckbox: RscCheckBox
 };
 class aceax_arsenal_valueButton: RscButton
 {
+	tooltipColorText[]={1,1,1,1};
+	tooltipColorBox[]={0,0,0,0};
+	tooltipColorShade[]={0,0,0,1};
 	text="Label";
 	sizeEx="5 * (pixelH * pixelGridNoUIScale * 0.25)";
 	x="0 * (pixelW * pixelGridNoUIScale * 0.25)";

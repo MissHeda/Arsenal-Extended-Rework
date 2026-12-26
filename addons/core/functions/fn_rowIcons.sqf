@@ -19,14 +19,19 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
     private _pool = _pools getOrDefault [_idc, [], true];
     private _show = axr_showIcon && {axr_enableArsenal} && {_bar} && {_root != ""} && {ctrlShown _list} && {ctrlFade _list < 0.5}
         && {(missionNamespace getVariable ["axr_cl_listSide", -1]) != _side};   // the open checklist covers the list
-    if (_idc == 15 && {ctrlShown _list}) then {call axr_fnc_tableFit};
+    private _there = _bar && {ctrlShown _list} && {ctrlFade _list < 0.5} && {(missionNamespace getVariable ["axr_cl_listSide", -1]) != _side};
+    if (_idc == 15) then {
+        if (ctrlShown _list) then {call axr_fnc_tableFit};
+        [_there] call axr_fnc_rowEnds;
+    };
     ([_idc] call axr_fnc_iconInset) params ["_shift", "_sq", "_gap", "_left"];
     // the setting changed, or ACE placed the list anew: move it to its place
     private _orig = if (_side == 0) then {(_ars get "left") get "orig"} else {_right get ("orig" + str _idc)};
     private _pos = ctrlPosition _list;
-    if (_idc != 15 && {!isNil "_orig"} && {abs ((_pos select 0) - (_orig select 0) - _shift) > 0.5 * pixelW}) then {
+    private _wide = if (isNil "_orig" || {_idc == 15}) then {0} else {[_list, _pos select 3, (_orig select 2) - _shift] call axr_fnc_listWide};
+    if (_idc != 15 && {!isNil "_orig"} && {abs ((_pos select 0) - (_orig select 0) - _shift) > 0.5 * pixelW || {abs ((_pos select 2) - _wide) > 0.25 * pixelW}}) then {
         _pos set [0, (_orig select 0) + _shift];
-        _pos set [2, (_orig select 2) - _shift];
+        _pos set [2, _wide];
         _list ctrlSetPosition _pos;
         _list ctrlCommit 0;
     };
