@@ -88,7 +88,7 @@ private _short = ["short list"] call _fnc_where;
 private _amountEnd = ((ctrlPosition _t) select 0) + ((lnbGetColumnsPosition _t) select 2) * ((ctrlPosition _t) select 2) + 0.0078 + ("000" getTextWidth [([15] call axr_fnc_listMetrics) select 0, ctrlFontHeight _t]);
 [_amountEnd <= ((_short select 1) select 0) + 1.5 * pixelW, "three digits fit before the + button", str [_amountEnd, _short select 1]] call axrtest_check;
 [(_long select 2) && {!(_short select 2)}, "one list scrolls, the other does not", str [_long, _short]] call axrtest_check;
-format ["cargo plusOff %1 res %2 pixelW %3 grid %4 safeZoneW %5 list %6", call axr_fnc_barWidth, getResolution select [0, 2], pixelW, pixelGridNoUIScale, safeZoneW, ctrlPosition _t] call axrtest_log;
+format ["cargo plusOff %1 res %2 pixelW %3 grid %4 safeZoneW %5 list %6", [] call axr_fnc_barWidth, getResolution select [0, 2], pixelW, pixelGridNoUIScale, safeZoneW, ctrlPosition _t] call axrtest_log;
 [abs (((_long select 1) select 0) - ((_short select 1) select 0)) < pixelW && {abs (((_long select 0) select 0) - ((_short select 0) select 0)) < pixelW}, "+ and - stay where they are when the scroll bar comes", str [_long, _short]] call axrtest_check;
 "" call _fnc_search;
 isNil {[_d, _d displayCtrl 38] call ace_arsenal_fnc_fillRightPanel};
@@ -101,7 +101,7 @@ private _fnc_ends = {
     ([_t] call axr_fnc_listView) params ["_first", "_fits", "_rowH", "", "_more"];
     private _sel = lnbCurSelRow _t;
     (ctrlPosition _t) params ["_x0", "_y0"];
-    private _edge = _x0 + (((axr_ars get "right") get "orig15") select 2) - ([0, call axr_fnc_barWidth] select (_more > 0));
+    private _edge = _x0 + (((axr_ars get "right") get "orig15") select 2) - ([0, [true] call axr_fnc_barWidth] select (_more > 0));
     private _want = [];
     for "_i" from round _first to ((round _first + floor (_fits + 0.01)) min (call _fnc_rows)) - 1 do {
         if (_i != _sel) then {private _logo = [_t lnbData [_i, 0], ace_arsenal_enableModIcons] call axr_fnc_rowLogo; if (_logo != "") then {_want pushBack [_i, _logo]}};

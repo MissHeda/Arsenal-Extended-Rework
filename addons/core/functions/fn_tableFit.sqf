@@ -11,7 +11,7 @@ private _rowH = ([15] call axr_fnc_listMetrics) select 2;
 if (_rowH <= 0) exitWith {};
 private _whole = _orig select 2;
 private _scrolls = (([_list] call axr_fnc_listView) select 4) > 0;
-private _client = _whole - call axr_fnc_barWidth;
+private _client = _whole - ([] call axr_fnc_barWidth);
 private _w = [_client, _whole] select _scrolls;
 // whole rows and two pixels: with less room below it the engine draws no + and - on the lowest row (measured 2026-12-25)
 private _h = (floor (((_pos select 3) - 2 * pixelH) / _rowH + 0.01)) * _rowH + 2 * pixelH;
