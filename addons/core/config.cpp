@@ -86,6 +86,9 @@ class CfgFunctions {
             class key {};
             class rowLabels {};
             class rowIcons {};
+            class rowEnds {};
+            class rowLogo {};
+            class barWidth {};
             class hasOptions {};
             class cargoGrey {};
             class listView {};
@@ -186,6 +189,7 @@ class Extended_PostInit_EventHandlers {
 
 // ---------------------------------------------------------------------------------------------
 // Controls created at run time inside the ACE Arsenal display (nothing of ace_arsenal_display is patched)
+class ctrlButton;
 class RscText;
 class RscPicture;
 class RscPictureKeepAspect;
@@ -408,6 +412,25 @@ class axr_ui_mark: RscPicture {
     w = GWS(1);
     h = GHS(1);
     colorText[] = {1, 1, 1, 0.7};
+};
+
+// + of the container list, as ACE's own (axr_fnc_rowEnds), and the mod logo at the end of its rows
+class axr_ui_plus: ctrlButton {
+    idc = -1;
+    text = "+";
+    colorBackground[] = {0, 0, 0, 0.8};
+    x = 0;
+    y = 0;
+    w = GWS(7);
+    h = GHS(7);
+    sizeEx = GHS(7);
+};
+class axr_ui_logo: RscPictureKeepAspect {
+    text = "";
+    x = 0;
+    y = 0;
+    w = GWS(7);
+    h = GHS(7);
 };
 
 // gear button: at the end of the left search bar, as big as ACE's magnifier; the catalogue button stands left of it

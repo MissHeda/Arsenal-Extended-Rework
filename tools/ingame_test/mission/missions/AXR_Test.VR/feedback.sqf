@@ -86,7 +86,7 @@ private _fnc_back = {
         _want set [0, (_want select 0) - _shift];
         _want set [2, (_want select 2) + _shift];
         // the container list leaves out what a scroll bar would take, when it has none (axr_fnc_tableFit)
-        if (_list == 15 && {(([_d displayCtrl 15] call axr_fnc_listView) select 4) == 0}) then {_want set [2, (_want select 2) + (missionNamespace getVariable ["axr_plusOff", 0.0404])]};
+        if (_list == 15 && {(([_d displayCtrl 15] call axr_fnc_listView) select 4) == 0}) then {_want set [2, (_want select 2) + (call axr_fnc_barWidth)]};
         {
             private _p = ctrlPosition (_d displayCtrl _x);
             if (abs ((_p select 0) - (_want select 0)) > 0.1 * _gw || {abs ((_p select 2) - (_want select 2)) > 0.1 * _gw}) then {

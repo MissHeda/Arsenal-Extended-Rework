@@ -12,8 +12,8 @@ private _sq = (round (0.13 * _rowH / pixelH)) max 2;
 private _gap = (round (1.25 * _sq)) max 3;
 private _margin = floor (0.0078 / pixelW + 0.01);   // before a picture, by the engine
 if (_idc == 15) exitWith {
-    // the first column, as axr_fnc_tableFit places it
-    private _room = (round (_rowH / pixelH)) + 2 * _gap;
+    // the first column, as axr_fnc_tableFit places it: the pictures start where the - button ends
+    private _room = round (_rowH / pixelH);
     [0, _sq, round ((_room - _sq) / 2), round ((_room - _sq) / 2)]
 };
 [((2 * _gap + _sq - _margin) max 0) * pixelW, _sq, _gap, _gap]

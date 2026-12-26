@@ -19,7 +19,10 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
     private _pool = _pools getOrDefault [_idc, [], true];
     private _show = axr_showIcon && {axr_enableArsenal} && {_bar} && {_root != ""} && {ctrlShown _list} && {ctrlFade _list < 0.5}
         && {(missionNamespace getVariable ["axr_cl_listSide", -1]) != _side};   // the open checklist covers the list
-    if (_idc == 15 && {ctrlShown _list}) then {call axr_fnc_tableFit};
+    if (_idc == 15) then {
+        if (ctrlShown _list) then {call axr_fnc_tableFit};
+        [_bar && {ctrlShown _list} && {ctrlFade _list < 0.5} && {(missionNamespace getVariable ["axr_cl_listSide", -1]) != 1}] call axr_fnc_rowEnds;
+    };
     ([_idc] call axr_fnc_iconInset) params ["_shift", "_sq", "_gap", "_left"];
     // the setting changed, or ACE placed the list anew: move it to its place
     private _orig = if (_side == 0) then {(_ars get "left") get "orig"} else {_right get ("orig" + str _idc)};
