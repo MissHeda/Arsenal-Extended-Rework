@@ -25,6 +25,10 @@ Stand-alone replacement for ACE3 Arsenal Extended - Core 0.10.0. Reads the same 
 - Space in uniform, vest and backpack in numbers (used / whole); the space an item needs is the last line of the first stats page.
 - Container list: + and - keep their place when the scroll bar comes and are there on every row, the last one too; pictures start right at the - button, names behind them, the +
   stands at the scroll bar. Every row shows the logo of its mod on the right as in the left list (ACE's setting for mod icons counts), the selected one its + there.
+- All item lists: rows look the same whether the list scrolls or not; without a scroll bar its place stays free.
+- Extra tabs of a container (ACE's tools, medical, food, tabs of other mods) are grouped too.
+- Automatic grouping: chemlights, trip flares and magazines that differ in the colour of their tracers.
+- A click on a row no longer shows squares and the bright bar in wrong places for a frame.
 - The name of an item is no longer cut off by the model name on small screens.
 - Options that do not go with the current choice are dark with slanted stripes (setting, on).
 - The chosen value has a highlight border (setting, on) and a tick (setting, off); dark letters on light values; values without a picture are plain dark instead of see-through.
