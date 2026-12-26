@@ -1,6 +1,6 @@
 /*
  * axr_fnc_layoutApply - our places for ACE's controls around the two item lists, then both option panels.
- *  - search bar, magnifier, "Catalog" and gear in one line (axr_fnc_arsenalOpened)
+ *  - search bar, magnifier, catalogue and gear button in one line (axr_fnc_arsenalOpened)
  *  - both sides end at the same height: ACE's weight field (8) gets the height of the item info (11) opposite, 12 grid,
  *    and the left list ends above it; the weight stands in it like the item's name opposite (axr_fnc_layoutBars)
  *  - both lists of the right side at their place, also the one that is not on screen

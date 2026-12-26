@@ -407,7 +407,7 @@ class axr_ui_mark: RscPicture {
     colorText[] = {1, 1, 1, 0.7};
 };
 
-// gear button: at the end of the left search bar, as big as ACE's magnifier, which stands left of it
+// gear button: at the end of the left search bar, as big as ACE's magnifier; the catalogue button stands left of it
 // (axr_fnc_arsenalOpened makes the room, axr_fnc_layoutApply places both)
 class axr_ui_gear: RscButton {
     style = 2098;   // ST_CENTER + ST_PICTURE + ST_KEEP_ASPECT_RATIO
@@ -502,19 +502,9 @@ class axr_ui_setClose: axr_ui_button {
     colorBackgroundActive[] = {0.5, 0.5, 0.5, 0.5};
 };
 
-// button "Catalog" below the sort fields, looks like them (RscCombo with a black background)
-class axr_ui_catButton: axr_ui_button {
-    shadow = 0;
-    font = "RobotoCondensed";
-    w = GWS(80);
-    h = GHS(6);
-    colorBackground[] = {0, 0, 0, 1};
-    colorFocused[] = {0, 0, 0, 1};
-    colorBackgroundActive[] = {0.15, 0.15, 0.15, 1};
-    offsetPressedX = 0;
-    offsetPressedY = 0;
-    periodFocus = 0;
-    periodOver = 0;
+// button that opens the catalogue: list icon, in the line of the search bar (axr_fnc_catButton)
+class axr_ui_catButton: axr_ui_gear {
+    text = "\axr_core\ui\list_ca.paa";
 };
 
 // catalogue window (axr_fnc_catOpen creates the controls)

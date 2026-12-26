@@ -1,6 +1,6 @@
 /*
- * axr_fnc_catButton - the buttons "Catalog" in the line of the search bars, one per side: the search bar ends with the sort
- * field below it, the button stands above the direction field, on the left side the gear button ends the line (Mia 2026-12-25).
+ * axr_fnc_catButton - the catalogue buttons (list icon) in the line of the search bars, one per side: on the left between
+ * magnifier and gear, on the right at the inner end, before the magnifier (Mia 2026-12-26).
  * With the display (once, axr_fnc_arsenalOpened, which works out the places "catalogLeft" and "catalogRight"): creates them.
  * Without (every frame, axr_fnc_tick): shows a button while ACE shows the sort field of its side.
  * Arguments: 0: Arsenal display <DISPLAY> (left out: only show / hide)
@@ -13,8 +13,8 @@ if (!isNull _display) exitWith {
         private _button = _display ctrlCreate ["axr_ui_catButton", [9990110, 9990111] select (_x == "right")];
         _button ctrlSetPosition (_base getOrDefault [["catalogLeft", "catalogRight"] select (_x == "right"), [0, 0, 0, 0]]);
         _button ctrlCommit 0;
-        _button ctrlSetText localize "STR_axr_cat_button";
-        _button ctrlSetTooltip localize "STR_axr_cat_button_tip";
+        // the icon has no label: the tooltip starts with the name
+        _button ctrlSetTooltip format ["%1\n%2", localize "STR_axr_cat_button", localize "STR_axr_cat_button_tip"];
         _button ctrlShow false;   // the first frame shows it when ACE's fields are there
         _button setVariable ["axr_side", _x];
         _button ctrlAddEventHandler ["ButtonClick", {[(_this select 0) getVariable "axr_side"] call axr_fnc_catOpen}];

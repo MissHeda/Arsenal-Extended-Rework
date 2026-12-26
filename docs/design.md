@@ -405,4 +405,4 @@ root info for a missing class, picture file missing (checked lazily, when a butt
   flares the kind of ammunition and its burning time instead of the class.
 
 ## Catalogue (v12)
-Window over the Arsenal with the open category as tiles; both sides have a button for it beside the search bar: docs/catalog.md.
+Window over the Arsenal with the open category as tiles; both sides have a button with a list icon for it beside the search bar (left: between magnifier and gear, right: inner end): docs/catalog.md.
