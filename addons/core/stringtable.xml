@@ -452,9 +452,9 @@
             <German>Gruppenname rechts</German>
         </Key>
         <Key ID="STR_axr_set_axr_showLabel_tip">
-            <Original>Mods can name a group of variants. This name is shown in grey on the right of the row, for example "Konfig." at BWSK. It is left out when the item name needs the room.</Original>
-            <English>Mods can name a group of variants. This name is shown in grey on the right of the row, for example "Konfig." at BWSK. It is left out when the item name needs the room.</English>
-            <German>Mods können einer Gruppe von Varianten einen Namen geben. Er steht dann grau rechts in der Zeile, zum Beispiel „Konfig.“ bei BWSK. Braucht der Name des Gegenstands den Platz, fällt er weg.</German>
+            <Original>Mods can name a group of variants. This name is shown in grey on the right of the row. It is left out when the item name needs the room.</Original>
+            <English>Mods can name a group of variants. This name is shown in grey on the right of the row. It is left out when the item name needs the room.</English>
+            <German>Mods können einer Gruppe von Varianten einen Namen geben. Er steht dann grau rechts in der Zeile. Braucht der Name des Gegenstands den Platz, fällt er weg.</German>
         </Key>
         <Key ID="STR_axr_set_axr_showStripes">
             <Original>Show stripes on unavailable options</Original>
