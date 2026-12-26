@@ -30,6 +30,13 @@ if (isNull _display) exitWith {[] call axr_fnc_catClosed};
 private _n = [1, 2] select ((_cat get "side") == "right");
 if (!_free || {(_panels select [0, _n]) isNotEqualTo ((_cat get "panels") select [0, _n])}) exitWith {[] call axr_fnc_catClose};
 
+// a category picked in the row at the top: now, not inside the click of a button that goes with it
+private _goto = _cat getOrDefault ["goto", -1];
+if (_goto >= 0) exitWith {
+    _cat set ["goto", -1];
+    [_goto] call axr_fnc_catGoto;
+};
+
 // search: 0.25 s after the last change
 private _text = ctrlText (_cat get "edit");
 private _hint = _cat get "hint";

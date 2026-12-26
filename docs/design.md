@@ -270,7 +270,8 @@ in whole pixels one above the other, as far from the edge as from the picture; `
 dropped: brush, sliders, corner, bar, arrow, dots at the end of the row, number of variants), placed again when list, rows or scroll position change. No tooltip, no mouse.
 Picture size (`axr_imageScale`, 0.7 to 2, default 1.2): tiles follow at once, rows at the next opening (`rowHeight` is read when the
 display is created).
-Sorting (`axr_rememberSort`, default off): every opening starts alphabetically on both sides; ticked mods stay stored.
+Sorting: kept on both sides until the game is closed (uiNamespace `axr_cl_session`, Mia 2026-12-25). First opening of a game: alphabetical, with
+`axr_rememberSort` (default off) the checklist mode from the profile; ticked mods stay stored.
 Camera (`fn_cameraBack`): `cameraEffect` with a render target, started by any script, ends the Arsenal's camera (first
 person view with HUD after TRY and back, the same with plain ACE); it is given back after a tenth of a second.
 Search (`fn_searchVariants`): ACE deletes rows that do not match; a grouped model without a matching row gets one for
@@ -404,4 +405,4 @@ root info for a missing class, picture file missing (checked lazily, when a butt
   flares the kind of ammunition and its burning time instead of the class.
 
 ## Catalogue (v12)
-Window over the Arsenal with the open category as tiles; both sides have a button for it below the sort fields: docs/catalog.md.
+Window over the Arsenal with the open category as tiles; both sides have a button with a list icon for it beside the search bar (left: between magnifier and gear, right: inner end): docs/catalog.md.

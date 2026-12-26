@@ -1,9 +1,9 @@
 /*
  * axr_fnc_layoutApply - our places for ACE's controls around the two item lists, then both option panels.
- *  - search bar, magnifier and gear in one line
+ *  - search bar, magnifier, catalogue and gear button in one line (axr_fnc_arsenalOpened)
  *  - both sides end at the same height: ACE's weight field (8) gets the height of the item info (11) opposite, 12 grid,
  *    and the left list ends above it; the weight stands in it like the item's name opposite (axr_fnc_layoutBars)
- *  - both lists of the right side at their place, also the one that is not on screen (below the button "Catalog")
+ *  - both lists of the right side at their place, also the one that is not on screen
  *  - in the container view the load bar (7) stands at the bottom, below list and option panel (axr_fnc_uiLayout, axr_fnc_layoutBack)
  * Starting point is always the position ACE gave them when the Arsenal opened, so nothing adds up.
  */
@@ -19,7 +19,7 @@ private _fnc_place = {
     _ctrl ctrlSetPosition _pos;
     _ctrl ctrlCommit 0;
 };
-{[_display displayCtrl _x, _base get _x] call _fnc_place} forEach [18, 41];
+{[_display displayCtrl _x, _base get _x] call _fnc_place} forEach [18, 19, 41, 42];
 [_ars getOrDefault ["gear", controlNull], _base get "gear"] call _fnc_place;
 
 // both list areas: from ACE's top to just above the 12 grid high boxes in the bottom row

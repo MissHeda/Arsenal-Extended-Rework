@@ -88,13 +88,13 @@ if (((axr_ars get "right") get "mode") == "cargo") then {
         private _names = (_models - [_cls]) apply {getText (configFile >> "CfgWeapons" >> _x >> "displayName")};
         if (_names isNotEqualTo []) then {
             _sb ctrlSetText (_names select 0);
-            [_d, _sb, false] call ace_arsenal_fnc_handleSearchbar;
+            isNil {[_d, _sb, false] call ace_arsenal_fnc_handleSearchbar};
             sleep 0.5;
             private _hits = 0;
             for "_i" from 0 to ((lnbSize _n15) select 0) - 1 do {if ((_n15 lnbText [_i, 1]) == (_names select 0)) then {_hits = _hits + 1}};
             [_hits == 1, format ["container search finds '%1'", _names select 0], str _hits] call axrtest_check;
             _sb ctrlSetText "";
-            [_d, _sb, false] call ace_arsenal_fnc_handleSearchbar;
+            isNil {[_d, _sb, false] call ace_arsenal_fnc_handleSearchbar};
         };
     };
 } else {

@@ -78,8 +78,6 @@ _right set ["list14", _display displayCtrl 14];
 _right set ["list15", _display displayCtrl 15];
 _right set ["orig14", ctrlPosition (_display displayCtrl 14)];
 _right set ["orig15", ctrlPosition (_display displayCtrl 15)];
-// the buttons "Catalog" right below the sort fields; everything that places a list starts from these positions
-[_display] call axr_fnc_catButton;
 
 // every opening starts with everything unfolded (Mia 2026-12-25): a click on an item always shows its options. What
 // earlier versions stored is dropped. ACE's positions as they are now are the base
@@ -89,17 +87,31 @@ private _base = createHashMap;
 {
     private _ctrl = _display displayCtrl _x;
     if (!isNull _ctrl) then {_base set [_x, ctrlPosition _ctrl]};
-} forEach [3, 4, 5, 6, 7, 8, 18, 41];
-// the gear button takes the end of the left search bar: the bar gets shorter, ACE's magnifier moves left
+} forEach [3, 4, 5, 6, 7, 8, 18, 19, 41, 42];
+// one line per side (Mia 2026-12-26), the squares at the inner end, as big as ACE's magnifier. Left: search bar, magnifier,
+// catalogue, gear. Right, mirrored: catalogue, magnifier, search bar. The search bars give up the room
+private _gap = (round (pixelGridNoUIScale * 0.125) max 1) * pixelW;
 private _search = _base get 41;
 private _searchBar = _base get 18;
 if (!isNil "_search" && {!isNil "_searchBar"}) then {
     _search params ["_sx", "_sy", "_sw", "_sh"];
+    private _step = _sw + _gap;
     _base set ["gear", [_sx, _sy, _sw, _sh]];
-    _base set [41, [_sx - _sw, _sy, _sw, _sh]];
-    _base set [18, [_searchBar select 0, _searchBar select 1, (_searchBar select 2) - _sw, _searchBar select 3]];
+    _base set ["catalogLeft", [_sx - _step, _sy, _sw, _sh]];
+    _base set [41, [_sx - 2 * _step, _sy, _sw, _sh]];
+    _base set [18, [_searchBar select 0, _searchBar select 1, (_searchBar select 2) - 2 * _step, _searchBar select 3]];
+};
+_search = _base get 42;
+_searchBar = _base get 19;
+if (!isNil "_search" && {!isNil "_searchBar"}) then {
+    _search params ["_sx", "_sy", "_sw", "_sh"];
+    private _step = _sw + _gap;
+    _base set ["catalogRight", [_sx, _sy, _sw, _sh]];
+    _base set [42, [_sx + _step, _sy, _sw, _sh]];
+    _base set [19, [(_searchBar select 0) + _step, _searchBar select 1, (_searchBar select 2) - _step, _searchBar select 3]];
 };
 axr_ars set ["base", _base];
+[_display] call axr_fnc_catButton;
 // opens our settings. Also there when the grouping is off, or it could not be switched on again from here
 private _gear = _display ctrlCreate ["axr_ui_gear", 9990100];
 _gear ctrlSetTooltip localize "STR_axr_set_open";

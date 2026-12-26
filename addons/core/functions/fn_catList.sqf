@@ -6,7 +6,7 @@ params [["_where", "top", [""]]];
 private _cat = axr_cat;
 if (count _cat == 0) exitWith {};
 private _entries = _cat get "entries";
-private _shown = [_entries, _cat get "mod", _cat get "text", _cat get "onlyOptions", _cat get "sort", _cat get "up", false] call axr_fnc_catFilter;
+private _shown = [_entries, _cat get "mod", _cat get "text", _cat get "onlyOptions", _cat get "sort", _cat get "up", false, _cat get "kept"] call axr_fnc_catFilter;
 _cat set ["shown", _shown];
 // a search shows what it finds at once; axr_fnc_catTick reads the names of the variants and calls this again
 private _data = axr_ars get ("catData" + (_cat get "side"));

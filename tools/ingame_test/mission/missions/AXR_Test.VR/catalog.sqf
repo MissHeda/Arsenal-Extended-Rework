@@ -62,45 +62,36 @@ private _fnc_tilesOk = {
     [_bad isEqualTo [], format ["tiles right: %1 (%2 tiles, %3 entries)", _name, _seen, count _shown], str (_bad select [0, 4])] call axrtest_check;
 };
 
-// ----- buttons below the sort fields -----
+// ----- one line per side without holes, above the sort fields: left search bar, magnifier, catalogue, gear; right mirrored (v13) -----
 2010 call _fnc_left;
 38 call _fnc_right;
 private _buttons = axr_ars get "catButtons";
 {
-    _x params ["_button", "_field", "_list", "_name"];
-    (ctrlPosition _button) params ["_bx", "_by", "", "_bh"];
-    (ctrlPosition (_d displayCtrl _field)) params ["_fx", "_fy", "", "_fh"];
-    private _y = (ctrlPosition (_d displayCtrl _list)) select 1;
-    [ctrlShown _button && {abs (_by - _fy - _fh) < pixelH} && {abs (_bx - _fx) < pixelW} && {_y >= _by + _bh - pixelH}, "button below the field, list below the button: " + _name,
-        str [_by, _bh, _fy, _fh, _y]] call axrtest_check;
-} forEach [[_buttons select 0, 16, 13, "left"], [_buttons select 1, 17, 15, "contents"], [_buttons select 1, 17, 14, "attachments"]];
-"70_ca_button" call axrtest_shot;   // both fields and both buttons are on it
-// a sort field that is open: the button of its side is away. The mouse press itself needs a real mouse
-isNil {
-    axr_ars deleteAt "keyList";
-    ctrlSetFocus (_d displayCtrl 16);
-    axr_ars set ["drop", [0, false, false]];
-};
-sleep 0.2;
-if (ctrlIDC focusedCtrl _d == 16) then {
-    [!ctrlShown (_buttons select 0) && {ctrlShown (_buttons select 1)}, "sort field open: button of its side away"] call axrtest_check;
-} else {"catalog, button while the sort field is open: the field did not take the keyboard" call axrtest_skip};
-isNil {ctrlSetFocus (_d displayCtrl 13)};
-sleep 0.3;
-[_buttons findIf {!ctrlShown _x} < 0, "button back when the field is left"] call axrtest_check;
+    _x params ["_line", "_field", "_list", "_name"];
+    private _pos = _line apply {ctrlPosition _x};
+    private _pf = ctrlPosition (_d displayCtrl _field);
+    private _pl = ctrlPosition (_d displayCtrl _list);
+    private _gap = 3 * pixelW * pixelGridNoUIScale * 0.25;
+    private _holes = 0;
+    for "_i" from 1 to (count _pos - 1) do {
+        private _space = (_pos select _i select 0) - (_pos select (_i - 1) select 0) - (_pos select (_i - 1) select 2);
+        if (_space < -pixelW || {_space > _gap}) then {_holes = _holes + 1};
+    };
+    [_holes == 0 && {_line findIf {!ctrlShown _x} == -1} && {_pos findIf {(_x select 1) + (_x select 3) > (_pf select 1) + pixelH} == -1}
+        && {abs ((_pl select 1) - (_pf select 1) - (_pf select 3)) < 1.5 * pixelH},
+        "search, catalogue in one line, list right below the sort fields: " + _name, str [_pos, _pf, _pl]] call axrtest_check;
+} forEach [
+    [[_d displayCtrl 18, _d displayCtrl 41, _buttons select 0, axr_ars get "gear"], 16, 13, "left"],
+    [[_buttons select 1, _d displayCtrl 42, _d displayCtrl 19], 17, 15, "contents"],
+    [[_buttons select 1, _d displayCtrl 42, _d displayCtrl 19], 17, 14, "attachments"]
+];
+"70_ca_button" call axrtest_shot;
 isNil {[_d] call ace_arsenal_fnc_buttonHide};
 sleep 0.5;
 [_buttons findIf {ctrlShown _x} < 0, "buttons gone with ACE's interface"] call axrtest_check;
 isNil {[_d] call ace_arsenal_fnc_buttonHide};
 sleep 0.5;
 [_buttons findIf {!ctrlShown _x} < 0, "buttons back with ACE's interface"] call axrtest_check;
-if (!isNil "axr_cl_fnc_openList") then {
-    isNil {[_d, 0] call axr_cl_fnc_openList};
-    sleep 0.3;
-    [!ctrlShown (_buttons select 0) && {ctrlShown (_buttons select 1)}, "button away while the mod checklist hangs over it"] call axrtest_check;
-    isNil {[_d] call axr_cl_fnc_closeList};
-    sleep 0.3;
-};
 2008 call _fnc_left;
 sleep 0.5;
 [ctrlShown (_buttons select 0) && {!ctrlShown (_buttons select 1)}, "helmets: no right list, no right button"] call axrtest_check;
@@ -131,6 +122,62 @@ sleep 0.5;
         "controls inside the window: " + _name, str (_out apply {[ctrlClassName _x, ctrlPosition _x]})] call axrtest_check;
     [_name + " open"] call _fnc_tilesOk;
     ("71_ca_" + _name) call axrtest_shot;
+    // class name, stats as ACE shows them, outlines
+    private _cls = axr_cat get "cls";
+    [[_cls in ctrlTooltip (axr_cat get "bigHit"), !(endl in ctrlTooltip (axr_cat get "bigHit"))] select (_cls == ""), "class name in the tooltip on the right: " + _name, ctrlTooltip (axr_cat get "bigHit")] call axrtest_check;
+    private _hasStats = !(_leftTab in [2033, 2035, 2037]);
+    private _names = ((axr_cat get "statPool") select {ctrlShown (_x select 0)}) apply {ctrlText (_x select 0)};
+    [count _names == (axr_cat get "statCount") && {(_names isNotEqualTo []) isEqualTo (_hasStats && {_cls != ""})}, "stats on the right: " + _name, str _names] call axrtest_check;
+    if (_side == "left" && {_hasStats} && {_cls != ""}) then {
+        // the first page of ACE's own box, line by line
+        private _aceNames = [];
+        private _all = ((_d displayCtrl 13) lbData (0 max lbCurSel (_d displayCtrl 13)));
+        private _tab = [2002, 2004, 2006, 2010, 2012, 2014, 2008] find _leftTab;
+        private _cfg = configFile >> (["CfgWeapons", "CfgVehicles"] select (_leftTab == 2014)) >> _all;
+        _aceNames = ((ace_arsenal_statsListLeftPanel select _tab) select {[_x select 1, _cfg] call ((_x select 4) param [2, {true}])}) apply {_x select 2};
+        [count _aceNames == count _names && {(_names select 0) == (_aceNames select 0)}, "stats: every line ACE has: " + _name, str [_names, _aceNames]] call axrtest_check;
+    };
+    (ctrlPosition (axr_cat get "statGroup")) params ["", "_sy", "", "_sh"];
+    private _st = axr_ars get "cat";
+    (_st get "orig") params ["", "_oy", "", "_oh"];
+    private _by = (ctrlPosition ((axr_cat get "buttons") select 0)) select 1;
+    [_oh > 0 && {_oy + _oh <= _sy + pixelH} && {_sy + _sh <= _by + pixelH}, "options, stats and button below each other: " + _name, str [_oy, _oh, _sy, _sh, _by]] call axrtest_check;
+    // stats scroll only when the options really need the room, and then the values end left of the bar
+    private _pool = (axr_cat get "statPool") select {ctrlShown (_x select 0)};
+    private _end = 0;
+    private _right = 0;
+    {
+        (ctrlPosition (_x select 1)) params ["_tx", "_ty", "_tw", "_th"];
+        _end = _end max (_ty + _th);
+        _right = _right max (_tx + _tw - 0.008);
+    } forEach _pool;
+    private _scrolls = _end > _sh + pixelH;
+    private _optH = if (isNil {_st get "rec"}) then {0} else {(_st get "height") * pixelH * pixelGridNoUIScale * 0.25};
+    private _room = (axr_cat get "statRoom") select 3;
+    [!_scrolls || {_sh >= 0.5 * _room - 2 * pixelH && {_sh + _optH >= _room - 4 * (axr_cat get "unit") * pixelH}}, "stats use the free room: " + _name, str [_scrolls, _end, _sh, _optH, _room]] call axrtest_check;
+    private _clear = ((ctrlPosition (axr_cat get "statGroup")) select 2) - _right;
+    [_pool isEqualTo [] || {_clear >= ([1.5, 5.5] select _scrolls) * (axr_cat get "unit") * pixelW}, "stat values clear of the scroll bar: " + _name, str [_scrolls, _clear]] call axrtest_check;
+    private _wornCls = axr_cat get "wornCls";
+    private _worns = !isNil "_wornCls";
+    [_worns isEqualTo (_side == "left" || {_rightTab in [22, 24, 26, 28]}) && {!_worns || {_wornCls == _cls}}, "the worn item is the one marked at first: " + _name] call axrtest_check;
+    private _ticked = {ctrlShown (axr_cat get "wornLine") && {((ctrlPosition (axr_cat get "wornLine")) select 2) > 0}};
+    private _framed = {((ctrlPosition ((axr_cat get "frame") select 0)) select 2) > 0};
+    [(call _ticked) isEqualTo (_worns && {_mark >= 0}), "line only below a worn item: " + _name] call axrtest_check;
+    if (_worns && {_mark >= 0}) then {
+        private _other = (axr_cat get "shown") findIf {_x != _mark && {_x call _fnc_inView}};
+        if (_other >= 0) then {
+            axrtest_index = (axr_cat get "shown") select _other;
+            private _pw = ctrlPosition (axr_cat get "wornLine");
+            isNil {[axrtest_index] call axr_fnc_catMark};
+            [call _framed && {call _ticked} && {(ctrlPosition (axr_cat get "wornLine")) isEqualTo _pw}, "another tile marked: the worn one keeps its line: " + _name] call axrtest_check;
+            ("71b_ca_other_" + _name) call axrtest_shot;
+            axrtest_index = _mark;
+            isNil {[axrtest_index] call axr_fnc_catMark};
+        };
+    };
+    private _sorts = [];
+    for "_i" from 0 to lbSize (axr_cat get "sortBox") - 1 do {_sorts pushBack ((axr_cat get "sortBox") lbData _i)};
+    [_sorts isNotEqualTo [] && {_sorts findIf {"checklist" in toLower _x} < 0}, "no sort by checklist in the catalogue: " + _name, str _sorts] call axrtest_check;
     // down in steps of a wheel turn, then to the end at once; the longest and the average step
     private _steps = [];
     axrtest_ms = 0;
@@ -160,6 +207,64 @@ sleep 0.5;
     call _fnc_shut;
     [count axr_cat == 0 && {!("cat" in axr_ars)} && {!isNull (call axrtest_display)}, "closed, the Arsenal stays: " + _name] call axrtest_check;
 } forEach [[2010, -1, "left", "uniforms"], [2002, -1, "left", "rifles"], [2002, 22, "right", "optics"], [2014, 32, "right", "contents"], [2033, -1, "left", "faces"], [2035, -1, "left", "voices"]];
+
+// ----- the row of categories: every tab in the same window, also from the right side; nothing changes on the unit -----
+2010 call _fnc_left;
+(_d displayCtrl 18) ctrlSetText "abc";   // ACE empties it with another tab: must not come back
+if ("left" call _fnc_open) then {
+    private _window = axr_cat get "display";
+    private _worn = call _fnc_worn;
+    private _nav = axr_cat get "nav";
+    [count _nav == 18 && {(_nav apply {_x select 0}) isEqualTo [2002, 2004, 2006, 2008, 2010, 2012, 2014, 2016, 2018, 2020, 2022, 2024, 2026, 2029, 2031, 2033, 2035, 2037]}
+        && {_nav findIf {ctrlText (_x select 2) == "" || {ctrlText (_x select 3) == ""}} < 0}, "row of all 18 categories with picture and name", str (_nav apply {[_x select 0, ctrlText (_x select 3)]})] call axrtest_check;
+    private _ids = _nav apply {_x select 0};
+    private _took = [];
+    {
+        private _idc = _x;
+        private _button = ((axr_cat get "nav") select ((axr_cat get "nav") findIf {(_x select 0) == _idc})) select 1;
+        if (!ctrlEnabled _button) then {
+            format ["catalog row: %1 is off in ACE", _idc] call axrtest_log;
+            continue;
+        };
+        private _before = ace_arsenal_currentLeftPanel;
+        axr_cat set ["goto", _idc];
+        private _t0 = diag_tickTime;
+        waitUntil {ace_arsenal_currentLeftPanel == _idc || {diag_tickTime - _t0 > 10}};
+        sleep 0.3;
+        private _ok = count axr_cat > 0 && {(axr_cat get "display") isEqualTo _window} && {!isNull _window} && {ace_arsenal_currentLeftPanel == _idc}
+            && {((axr_cat get "panels") select 0) == _idc} && {(axr_cat get "side") == "left"};
+        [_ok, format ["row: from %1 to %2 in the same window", _before, _idc], str [ace_arsenal_currentLeftPanel, count axr_cat]] call axrtest_check;
+        if (!_ok) exitWith {};
+        private _on = (axr_cat get "nav") select {ctrlShown (_x select 4)};
+        [count _on == 1 && {((_on select 0) select 0) == _idc}, format ["row: %1 is the one lit", _idc]] call axrtest_check;
+        ["category " + str _idc] call _fnc_tilesOk;
+        _took pushBack round (axr_cat get "ms");
+        if (_idc in [2002, 2008, 2020, 2037]) then {(format ["71c_ca_row_%1", _idc]) call axrtest_shot};
+    } forEach ((_ids - [2010]) + [2010]);
+    format ["catalog time per category (window only), ms: %1", _took] call axrtest_log;
+    private _controls = count allControls _window;
+    isNil {axr_cat set ["goto", 2010]};   // the open one: nothing happens
+    sleep 0.3;
+    [count allControls _window == _controls && {count axr_cat > 0}, "row: the open category again changes nothing"] call axrtest_check;
+    for "_i" from 1 to 12 do {
+        axr_cat set ["goto", [2008, 2010] select (_i % 2)];
+        sleep 0.1;
+    };
+    sleep 0.4;
+    [count axr_cat > 0 && {count allControls _window <= 1.6 * _controls}, "row: quick changes leave no old controls", str [_controls, count allControls _window]] call axrtest_check;
+    [(call _fnc_worn) isEqualTo _worn, "row: nothing changed on the unit"] call axrtest_check;
+    isNil {[axr_cat get "display", 1, false, false, false] call axr_fnc_catKey};
+    sleep 0.6;
+    [count axr_cat == 0 && {ctrlText (_d displayCtrl 18) == ""} && {!isNull (call axrtest_display)}, "row: closed afterwards, the old search text stays away", ctrlText (_d displayCtrl 18)] call axrtest_check;
+};
+2002 call _fnc_left;
+22 call _fnc_right;
+if ("right" call _fnc_open) then {
+    axr_cat set ["goto", 2002];
+    sleep 0.6;
+    [count axr_cat > 0 && {(axr_cat get "side") == "left"} && {ace_arsenal_currentLeftPanel == 2002}, "row: from the attachments to their weapon"] call axrtest_check;
+    call _fnc_shut;
+};
 
 // ----- tabs, search, filter, sorting -----
 2010 call _fnc_left;
@@ -356,11 +461,12 @@ private _withOptions = 0;
     sleep 1;
     if (_side == "left") then {
         private _now = ace_arsenal_currentItems select (ace_arsenal_idxMap get _leftTab);   // for a weapon catCurrent gives the base class
-        [count axr_cat == 0 && {_now == _new}, "Select puts the variant on and closes: " + _name, str [_new, _now]] call axrtest_check;
+        [count axr_cat > 0 && {_now == _new} && {(axr_cat get "wornCls") == _new} && {!ctrlEnabled ((axr_cat get "buttons") select 0)}, "Select puts the variant on, the window stays: " + _name, str [_new, _now]] call axrtest_check;
+        ("78_ca_taken_" + _name) call axrtest_shot;
+        call _fnc_shut;
         private _st = axr_ars get "left";
         private _panelCls = if (_leftTab == 2002) then {_new call ace_arsenal_fnc_baseWeapon} else {_new};
         [(_st getOrDefault ["cls", ""]) == _panelCls && {(_st get "cells") isNotEqualTo []}, "the Arsenal's own panel shows it: " + _name, str (_st getOrDefault ["cls", ""])] call axrtest_check;
-        ("78_ca_taken_" + _name) call axrtest_shot;
     } else {
         [count axr_cat > 0 && {(axr_cat get "cls") == _new} && {_new in (backpackItems player + backpackMagazines player)}, "+ puts the variant in, the window stays: " + _name, str _new] call axrtest_check;
         ["after + " + _name] call _fnc_tilesOk;
@@ -448,7 +554,8 @@ if ("left" call _fnc_open) then {
     [count axr_cat > 0 && {vest player != _cls}, "one click only marks"] call axrtest_check;
     isNil {[_theCtrl] call axr_fnc_catClick; [_theCtrl, true] call axr_fnc_catClick};
     sleep 1;
-    [count axr_cat == 0 && {vest player == _cls}, "double click takes and closes", str [_cls, vest player]] call axrtest_check;
+    [count axr_cat > 0 && {vest player == _cls}, "double click takes, the window stays", str [_cls, vest player]] call axrtest_check;
+    call _fnc_shut;
 };
 
 // ----- contents: + and -, amounts on the tiles, greyed when nothing fits -----

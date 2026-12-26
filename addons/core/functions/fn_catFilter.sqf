@@ -4,13 +4,15 @@
  * The search is plain text: every word has to be in the name, class or mod name, or in the names and classes of the
  * variants grouped into the entry.
  * "Ascending" is what ACE's field calls so: Z to A. The order stays while amounts change, until the next catRead.
- * Arguments: 0: entries <ARRAY>  1: mod key <STRING> ("" = all)  2: search text <STRING>  3: only with options <BOOL>
+ * Arguments: 0: entries <ARRAY>  1: mod key <STRING> ("" = all) or several keys <ARRAY>  2: search text <STRING>  3: only with options <BOOL>
  *            4: sort id <STRING> (axr_fnc_catSorts; unknown or "": order of the list)  5: ascending <BOOL>
  *            6: read the names of all variants now <BOOL> (default true). false: search what is read so far
+ *            7: classes shown with several keys although their mod is not among them <HASHMAP> lower-case class names; when it is
+ *               not empty also what belongs to no mod, as the Arsenal's list with the checklist's filter
  * Return: indices into the entries <ARRAY>
  */
-params [["_entries", [], [[]]], ["_mod", "", [""]], ["_text", "", [""]], ["_onlyOptions", false, [false]], ["_sortName", "", [""]], ["_ascending", false, [false]],
-    ["_wait", true, [false]]];
+params [["_entries", [], [[]]], ["_mod", "", ["", []]], ["_text", "", [""]], ["_onlyOptions", false, [false]], ["_sortName", "", [""]], ["_ascending", false, [false]],
+    ["_wait", true, [false]], ["_kept", axr_emptyMap, [axr_emptyMap]]];
 if (_entries isEqualTo []) exitWith {[]};
 private _ars = axr_ars;
 private _side = ["left", "right"] findIf {
@@ -81,7 +83,15 @@ if (isNil "_order") then {
 
 // ----- filters -----
 private _hits = _order;
-if (_mod != "") then {_hits = _hits select {((_entries select _x) select 3) isEqualTo _mod}};
+if (_mod isEqualType []) then {
+    private _listed = count _kept > 0;
+    _hits = _hits select {
+        (_entries select _x) params ["_cls", "", "", "_key"];
+        _key in _mod || {_listed && {_key == "" || {(toLowerANSI _cls) in _kept}}}
+    };
+} else {
+    if (_mod != "") then {_hits = _hits select {((_entries select _x) select 3) isEqualTo _mod}};
+};
 if (_onlyOptions) then {_hits = _hits select {(_entries select _x) select 5}};
 private _words = (toLower _text) splitString toString [9, 10, 13, 32];
 if (_words isEqualTo []) exitWith {+_hits};

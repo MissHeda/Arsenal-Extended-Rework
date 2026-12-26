@@ -28,7 +28,27 @@ private _size = 4.5 * _u * pixelH;
 private _lineH = round (4.7 * _u);
 private _pos = round (_cat get "scroll");
 private _first = floor (_pos / _rowH);
+private _worn = _cat get "wornCls";   // of contents: nil, nothing is worn there
+private _hasWorn = !isNil "_worn";
+private _thick = (round (0.5 * _u)) max 2;
 private _framed = false;
+private _wornLine = _cat get "wornLine";
+private _wornShown = false;
+// four strips along the edges of a tile
+private _fnc_frame = {
+    private _strips = _this;
+    private _x0 = (_c * (_tileW + (_cat get "gap"))) * pixelW;
+    private _y0 = _y * pixelH;
+    private _w = _tileW * pixelW;
+    private _h = _tileH * pixelH;
+    private _tw = _thick * pixelW;
+    private _th = _thick * pixelH;
+    private _places = [[_x0, _y0, _w, _th], [_x0, _y0 + _h - _th, _w, _th], [_x0, _y0, _tw, _h], [_x0 + _w - _tw, _y0, _tw, _h]];
+    {
+        _x ctrlSetPosition (_places select _forEachIndex);
+        _x ctrlCommit 0;
+    } forEach _strips;
+};
 for "_r" from _first to _first + _rows - 1 do {
     private _y = _r * _rowH - _pos;
     for "_c" from 0 to _cols - 1 do {
@@ -60,7 +80,9 @@ for "_r" from _first to _first + _rows - 1 do {
             _name ctrlSetText (_lines joinString endl);
             _name ctrlSetTextColor [1, 1, 1, [1, 0.35] select _grey];
             if (_hasAmount) then {_amountCtrl ctrlSetText str _amount};
-            _hit ctrlSetTooltip (if (_cls == "") then {_text} else {format ["%1\n%2", _text, _cls]});
+            private _tip = [_text, _cls] select {_x != ""};
+            if (_hasWorn && {_cls == _worn}) then {_tip pushBack localize "STR_axr_cat_worn"};
+            _hit ctrlSetTooltip (_tip joinString "\n");
             {_x ctrlShow true} forEach [_plate, _name, _hit];
             _picture ctrlShow _hasPic;
             {_x ctrlShow _hasMarks} forEach _marks;
@@ -97,15 +119,13 @@ for "_r" from _first to _first + _rows - 1 do {
         };
         if (_chosen) then {
             _framed = true;
-            private _x0 = _c * (_tileW + (_cat get "gap")) * pixelW;
-            private _y0 = _y * pixelH;
-            private _w = _tileW * pixelW;
-            private _h = _tileH * pixelH;
-            private _places = [[_x0, _y0, _w, pixelH], [_x0, _y0 + _h - pixelH, _w, pixelH], [_x0, _y0, pixelW, _h], [_x0 + _w - pixelW, _y0, pixelW, _h]];
-            {
-                _x ctrlSetPosition (_places select _forEachIndex);
-                _x ctrlCommit 0;
-            } forEach (_cat get "frame");
+            (_cat get "frame") call _fnc_frame;
+        };
+        // the worn item: a line along the lower edge, as long as the tile shows that very class
+        if (_hasWorn && {((_own getOrDefault [_index, _entries select _index]) select 0) == _worn}) then {
+            _wornShown = true;
+            private _high = round (1.2 * _u);
+            _wornLine ctrlSetPosition [_c * (_tileW + (_cat get "gap")) * pixelW, (_y + _tileH - _high) * pixelH, _tileW * pixelW, _high * pixelH];
         };
     };
 };
@@ -115,6 +135,9 @@ if (!_framed) then {
         _x ctrlCommit 0;
     } forEach (_cat get "frame");
 };
+_wornLine ctrlShow _wornShown;
+if (!_wornShown) then {_wornLine ctrlSetPosition [0, 0, 0, 0]};
+_wornLine ctrlCommit 0;
 // scroll bar, only when there is more than fits
 private _max = _cat get "max";
 private _thumb = _cat get "thumb";

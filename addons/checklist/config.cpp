@@ -34,6 +34,7 @@ class CfgFunctions {
             class getModKey {};
             class buildModList {};
             class filterPanel {};
+            class kept {};
             class refreshSide {};
             class onDisplayOpened {};
             class createControls {};

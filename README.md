@@ -34,7 +34,7 @@ mod), multiplayer, other ACEX data mods. See the test list below.
   model), click the panel header to fold the whole panel. Open again the next time the Arsenal opens.
 - Both sides of the Arsenal end at the same height; the load bar of a container stands at the bottom, as in ACE,
   with the space used in per cent.
-- Picture size from 70 to 200 % (default 120) for rows and values; "remember the last sorting" (off: always alphabetical first).
+- Picture size from 70 to 200 % (default 120) for rows and values; "remember the last sorting" (off: alphabetical first after a restart; until the game is closed the sorting is kept).
 - The Arsenal keeps its camera when another mod's picture-in-picture scope takes it (first person after TRY and back).
 - Items with options can have three small squares left of their picture, also in uniforms, vests and backpacks (setting, on by
   default). The name a mod gave a group of variants stands in grey at the end of the row (setting "Group name on the right", on by default). The search finds grouped variants.

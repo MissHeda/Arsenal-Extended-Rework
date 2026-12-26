@@ -81,7 +81,7 @@ private _fnc_search = {   // [bar, text] as typed into ACE's bar
     isNil {_sorts = ["left"] call axr_fnc_catSorts};
     private _combo = _d displayCtrl 16;
     private _inField = [];
-    for "_i" from 0 to (lbSize _combo) - 1 do {_inField pushBack [_combo lbData _i, _combo lbText _i]};
+    for "_i" from 0 to (lbSize _combo) - 1 do {if ((_combo lbData _i) find "axr_sortChecklist" != 0) then {_inField pushBack [_combo lbData _i, _combo lbText _i]}};
     [_sorts isEqualTo _inField, "sorts as in ACE's field: " + _name, str [_sorts, _inField]] call axrtest_check;
     if (_sorts isNotEqualTo []) then {
         private _id = (_sorts select 0) select 0;
@@ -344,7 +344,7 @@ if (_hidden isEqualTo []) then {"catdata, hidden switch state: no such attachmen
     isNil {axrtest_catSorts = ["right"] call axr_fnc_catSorts};
     private _combo = _d displayCtrl 17;
     private _inField = [];
-    for "_i" from 0 to (lbSize _combo) - 1 do {_inField pushBack [_combo lbData _i, _combo lbText _i]};
+    for "_i" from 0 to (lbSize _combo) - 1 do {if ((_combo lbData _i) find "axr_sortChecklist" != 0) then {_inField pushBack [_combo lbData _i, _combo lbText _i]}};
     [axrtest_catSorts isEqualTo _inField, "sorts as in ACE's field: contents " + _name, str [axrtest_catSorts, _inField]] call axrtest_check;
 } forEach [[38, "misc"], [32, "magazines"], [34, "grenades"], [36, "explosives"], [22, "optics"], [61, "tools"]];
 

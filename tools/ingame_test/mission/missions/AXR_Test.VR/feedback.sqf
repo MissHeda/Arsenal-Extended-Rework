@@ -106,8 +106,15 @@ private _fnc_back = {
     [format ["tab %1", _x], _x] call _fnc_back;
 } forEach [2010, 2014, 2002, 2010, 2002];
 
-// every row of the backpack tab that belongs to one model
+// once (2026-12-26, 1 run of 13) another backpack was worn after this part: every selection is written down, with the pointer
+[backpack player == _pack, "the backpack is still worn after the tabs", backpack player] call axrtest_check;
+axrtest_selEH = (_d displayCtrl 13) ctrlAddEventHandler ["LBSelChanged", {
+    params ["_c", "_i"];
+    format ["feedback select %1 '%2' of %3, worn '%4', pointer %5 button %6 focus %7, from %8", _i, _c lbData _i, lbSize _c, backpack player, getMousePosition, inputMouse 0,
+        isGameFocused, (diag_stacktrace select [0, 8]) apply {[(_x select 0) select [((count (_x select 0)) - 32) max 0], _x select 1]}] call axrtest_log;
+}];
 [2014] call _fnc_tab;
+[backpack player == _pack, "the backpack is still worn after its tab is opened", backpack player] call axrtest_check;
 private _l = _d displayCtrl 13;
 private _seen = createHashMap;
 for "_i" from 0 to (lbSize _l) - 1 do {
@@ -134,17 +141,19 @@ private _bar = _d displayCtrl 18;
     private _cls = _x;
     {
         _bar ctrlSetText _x;
-        [_d, _bar, false] call ace_arsenal_fnc_handleSearchbar;
+        isNil {[_d, _bar, false] call ace_arsenal_fnc_handleSearchbar};
         sleep 0.5;
         private _n = 0;
         for "_i" from 0 to (lbSize _l) - 1 do {if ((_l lbData _i) == _cls) then {_n = _n + 1}};
+        if (backpack player != _pack) then {format ["feedback WORN CHANGED at search '%1': %2", _x, backpack player] call axrtest_log};
         [_n == 1, format ["search '%1' finds %2", _x, _cls], format ["%1 rows", lbSize _l]] call axrtest_check;
     } forEach [getText (configFile >> "CfgVehicles" >> _cls >> "displayName"), _cls];
 } forEach _hidden;
 [backpack player == _pack, "the backpack is still worn after the searches", backpack player] call axrtest_check;
 "63_fb_search" call axrtest_shot;
+(_d displayCtrl 13) ctrlRemoveEventHandler ["LBSelChanged", axrtest_selEH];
 _bar ctrlSetText "";
-[_d, _bar, false] call ace_arsenal_fnc_handleSearchbar;
+isNil {[_d, _bar, false] call ace_arsenal_fnc_handleSearchbar};
 sleep 0.5;
 [backpack player == _pack, "worn after the search is empty again", format ["%1, %2 rows", backpack player, lbSize _l]] call axrtest_check;
 // squares at the left edge, at the top, in between and at the end of the list
@@ -254,12 +263,29 @@ if (!isNil "axr_fnc_rowIcons") then {
         };
     } forEach (((axr_ars get "left") getOrDefault ["cells", []]) + ((axr_ars get "right") getOrDefault ["cells", []]));
     [_strips isEqualTo [], "whole pictures fill their value", str _strips] call axrtest_check;
-    // gear and magnifier at the end of the search bar
+    // one line without holes, squares of one size: search bar, magnifier, catalogue, gear; right side mirrored (v13)
+    private _fnc_line = {
+        params ["_ctrls", "_first", "_name"];   // from left to right; index of the first square
+        private _pos = _ctrls apply {ctrlPosition _x};
+        private _hole = 3 * pixelW * pixelGridNoUIScale * 0.25;
+        private _ok = true;
+        for "_i" from 1 to (count _pos - 1) do {
+            (_pos select (_i - 1)) params ["_ax", "_ay", "_aw"];
+            (_pos select _i) params ["_bx", "_by"];
+            private _space = _bx - _ax - _aw;
+            if (_space < -pixelW || {_space > _hole} || {abs (_ay - _by) > 2 * pixelH}) then {_ok = false};
+        };
+        private _squares = _pos select [_first, 3 min (count _pos - _first)];
+        if (_first == 0) then {_squares = _pos select [0, 2]};
+        if (_squares findIf {abs ((_x select 2) - (_squares select 0 select 2)) > pixelW || {abs ((_x select 3) - (_squares select 0 select 3)) > pixelH}} != -1) then {_ok = false};
+        [_ok, _name, str _pos] call axrtest_check;
+    };
+    private _cat = axr_ars get "catButtons";
+    [[_d displayCtrl 18, _d displayCtrl 41, _cat select 0, axr_ars get "gear"], 1, "left line: search bar, magnifier, catalogue, gear"] call _fnc_line;
+    [[_cat select 1, _d displayCtrl 42, _d displayCtrl 19], 0, "right line: catalogue, magnifier, search bar"] call _fnc_line;
+    private _pL = ctrlPosition (_d displayCtrl 13);
     private _pG = ctrlPosition (axr_ars get "gear");
-    private _pM = ctrlPosition (_d displayCtrl 41);
-    private _pS = ctrlPosition (_d displayCtrl 18);
-    [abs ((_pS select 0) + (_pS select 2) - (_pM select 0)) < 2 * pixelW && {abs ((_pM select 0) + (_pM select 2) - (_pG select 0)) < 2 * pixelW}
-        && {abs ((_pG select 1) - (_pM select 1)) < 2 * pixelH}, "search bar, magnifier and gear in one line", str [_pS, _pM, _pG]] call axrtest_check;
+    [abs ((_pL select 0) + (_pL select 2) - (_pG select 0) - (_pG select 2)) < 2 * pixelW, "the line ends with the list", str [_pL, _pG]] call axrtest_check;
     // sizes: settings window, then the Arsenal opened again with them
     call axr_fnc_setOpen;
     sleep 0.6;
@@ -269,17 +295,52 @@ if (!isNil "axr_fnc_rowIcons") then {
     call axrtest_close;
 };
 call axrtest_close;
-// sorting not remembered (default): the stored choice "by checklist" does not count, also in the second opening
+// first opening of a game, sorting not remembered (default): the stored choice "by checklist" does not count
 axr_rememberSort = false;
+uiNamespace setVariable ["axr_cl_session", nil];
+private _fnc_state = {[16, 17, 161, 171] apply {(_d displayCtrl _x) lbText (lbCurSel (_d displayCtrl _x))}};
+call axrtest_open;
+_d = call axrtest_display;
+private _sorts = call _fnc_state;
+[!(axr_cl_sortName in _sorts) && {(lbCurSel (_d displayCtrl 16)) == 0}, "first opening starts alphabetically", str _sorts] call axrtest_check;
+{private _c = _d displayCtrl _x; for "_i" from 0 to (lbSize _c) - 1 do {if ((_c lbText _i) == axr_cl_sortName) then {_c lbSetCurSel _i}}} forEach [16, 17];
+sleep 0.6;
+// TRY closes the Arsenal; it and every later one keep the sorting until the game is closed (Mia 2026-12-25)
 {
+    call axrtest_close;
     call axrtest_open;
     _d = call axrtest_display;
-    private _sorts = [16, 17] apply {(_d displayCtrl _x) lbText (lbCurSel (_d displayCtrl _x))};
-    [!(axr_cl_sortName in _sorts) && {(lbCurSel (_d displayCtrl 16)) == 0}, format ["opening %1 starts alphabetically", _x], str _sorts] call axrtest_check;
-    {private _c = _d displayCtrl _x; for "_i" from 0 to (lbSize _c) - 1 do {if ((_c lbText _i) == axr_cl_sortName) then {_c lbSetCurSel _i}}} forEach [16, 17];
-    sleep 0.6;
-    call axrtest_close;
-} forEach [1, 2];
+    sleep 0.5;
+    _sorts = call _fnc_state;
+    [(_sorts select [0, 2]) isEqualTo [axr_cl_sortName, axr_cl_sortName] && {[0] call axr_cl_fnc_isActive} && {[1] call axr_cl_fnc_isActive}, format ["opening %1: still by checklist on both sides", _x], str _sorts] call axrtest_check;
+} forEach [2, 3];
+[2014] call _fnc_tab;
+[2008] call _fnc_tab;
+_sorts = call _fnc_state;
+[(_sorts select 0) == axr_cl_sortName, "still by checklist after other tabs", str _sorts] call axrtest_check;
+"68_fb_kept" call axrtest_shot;
+// another sorting and direction are kept as well, and "by checklist" does not come back
+private _c = _d displayCtrl 16;
+private _mod = 0;
+for "_i" from 1 to (lbSize _c) - 1 do {if (((_c lbData _i) find "axr_sortChecklist") != 0) exitWith {_mod = _i}};
+_c lbSetCurSel _mod;
+sleep 0.5;
+(_d displayCtrl 161) lbSetCurSel 1;
+sleep 0.5;
+private _want = call _fnc_state;
+call axrtest_close;
+call axrtest_open;
+_d = call axrtest_display;
+[2008] call _fnc_tab;
+_sorts = call _fnc_state;
+[(_sorts select 0) == (_want select 0) && {(_sorts select 2) == (_want select 2)} && {(_want select 0) != axr_cl_sortName}, "another sorting and its direction kept", str [_want, _sorts]] call axrtest_check;
+call axrtest_close;
+// a broken note counts as none
+uiNamespace setVariable ["axr_cl_session", [1, "x"]];
+call axrtest_open;
+_d = call axrtest_display;
+[(lbCurSel (_d displayCtrl 16)) == 0, "broken note: alphabetical"] call axrtest_check;
+call axrtest_close;
 // picture size: rows follow at the next opening, tiles at once
 {
     axr_imageScale = _x;

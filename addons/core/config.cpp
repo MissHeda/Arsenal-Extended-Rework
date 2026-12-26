@@ -152,6 +152,11 @@ class CfgFunctions {
             class catMouse {};
             class catWrap {};
             class catPicture {};
+            class catGoto {};
+            class catChecked {};
+            class catState {};
+            class catSwitch {};
+            class catStats {};
             // in-game menu
             class ingameActions {};
             class ingameChildren {};
@@ -405,7 +410,7 @@ class axr_ui_mark: RscPicture {
     colorText[] = {1, 1, 1, 0.7};
 };
 
-// gear button: at the end of the left search bar, as big as ACE's magnifier, which stands left of it
+// gear button: at the end of the left search bar, as big as ACE's magnifier; the catalogue button stands left of it
 // (axr_fnc_arsenalOpened makes the room, axr_fnc_layoutApply places both)
 class axr_ui_gear: RscButton {
     style = 2098;   // ST_CENTER + ST_PICTURE + ST_KEEP_ASPECT_RATIO
@@ -500,20 +505,9 @@ class axr_ui_setClose: axr_ui_button {
     colorBackgroundActive[] = {0.5, 0.5, 0.5, 0.5};
 };
 
-// button "Catalog" below the sort fields, looks like them (RscCombo with a black background)
-class axr_ui_catButton: axr_ui_button {
-    style = 0;   // ST_LEFT
-    shadow = 0;
-    font = "RobotoCondensed";
-    w = GWS(80);
-    h = GHS(6);
-    colorBackground[] = {0, 0, 0, 1};
-    colorFocused[] = {0, 0, 0, 1};
-    colorBackgroundActive[] = {0.15, 0.15, 0.15, 1};
-    offsetPressedX = 0;
-    offsetPressedY = 0;
-    periodFocus = 0;
-    periodOver = 0;
+// button that opens the catalogue: list icon, in the line of the search bar (axr_fnc_catButton)
+class axr_ui_catButton: axr_ui_gear {
+    text = "\axr_core\ui\list_ca.paa";
 };
 
 // catalogue window (axr_fnc_catOpen creates the controls)
@@ -553,6 +547,16 @@ class axr_ui_catCount: axr_ui_catGrey {
 class axr_ui_catCenter: axr_ui_catGrey {
     style = 2;   // ST_CENTER
 };
+// value of a stat (axr_fnc_catStats)
+class axr_ui_catStat: axr_ui_catText {
+    style = 529;   // ST_MULTI + ST_RIGHT + ST_NO_RECT
+    lineSpacing = 1;
+};
+class axr_ui_catClose: axr_ui_gear {
+    text = "\axr_core\ui\close_ca.paa";
+    colorBackground[] = {0, 0, 0, 0};
+    colorFocused[] = {0, 0, 0, 0};
+};
 // name of a tile, one or two lines (axr_fnc_catWrap breaks them)
 class axr_ui_catName: axr_ui_catText {
     style = 530;   // ST_MULTI + ST_CENTER + ST_NO_RECT
@@ -590,6 +594,14 @@ class axr_ui_catHit: axr_ui_button {
     offsetPressedY = 0;
     periodFocus = 0;
     periodOver = 0;
+};
+// over picture and name on the right: only a tooltip
+class axr_ui_catTip: axr_ui_catHit {
+    colorBackgroundActive[] = {0, 0, 0, 0};
+    soundEnter[] = {"", 0, 1};
+    soundPush[] = {"", 0, 1};
+    soundClick[] = {"", 0, 1};
+    soundEscape[] = {"", 0, 1};
 };
 class axr_ui_catEdit: axr_ui_setEdit {
     h = GHS(7);

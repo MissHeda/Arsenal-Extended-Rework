@@ -1,15 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project name="axr">
     <Package name="core">
-        <Key ID="STR_axr_category">
-            <Original>Arsenal Extended Rework</Original>
-            <English>Arsenal Extended Rework</English>
-            <German>Arsenal Extended Rework</German>
-        </Key>
         <Key ID="STR_axr_cat_all">
             <Original>All</Original>
             <English>All</English>
             <German>Alle</German>
+        </Key>
+        <Key ID="STR_axr_cat_attachments">
+            <Original>Attachments</Original>
+            <English>Attachments</English>
+            <German>Aufsätze</German>
+        </Key>
+        <Key ID="STR_axr_cat_author">
+            <Original>Author: %1</Original>
+            <English>Author: %1</English>
+            <German>Autor: %1</German>
+        </Key>
+        <Key ID="STR_axr_cat_back">
+            <Original>Back</Original>
+            <English>Back</English>
+            <German>Zurück</German>
+        </Key>
+        <Key ID="STR_axr_cat_back_tip">
+            <Original>Closes the catalog, back to the Arsenal</Original>
+            <English>Closes the catalog, back to the Arsenal</English>
+            <German>Schließt den Katalog, zurück ins Arsenal</German>
         </Key>
         <Key ID="STR_axr_cat_button">
             <Original>Catalog</Original>
@@ -21,10 +36,30 @@
             <English>Shows this category as large pictures, with a tab per mod, search and options</English>
             <German>Zeigt diese Kategorie mit großen Bildern, einem Tab pro Mod, Suche und Optionen</German>
         </Key>
+        <Key ID="STR_axr_cat_contents">
+            <Original>Contents</Original>
+            <English>Contents</English>
+            <German>Inhalt</German>
+        </Key>
+        <Key ID="STR_axr_cat_ctrl_tip">
+            <Original>Ctrl + click: show this mod as well or hide it</Original>
+            <English>Ctrl + click: show this mod as well or hide it</English>
+            <German>Strg + Klick: diesen Mod dazunehmen oder ausblenden</German>
+        </Key>
         <Key ID="STR_axr_cat_failed">
             <Original>This cannot be selected right now</Original>
             <English>This cannot be selected right now</English>
             <German>Das lässt sich gerade nicht auswählen</German>
+        </Key>
+        <Key ID="STR_axr_cat_free">
+            <Original>%1 free</Original>
+            <English>%1 free</English>
+            <German>%1 frei</German>
+        </Key>
+        <Key ID="STR_axr_cat_gear">
+            <Original>Gear</Original>
+            <English>Gear</English>
+            <German>Ausrüstung</German>
         </Key>
         <Key ID="STR_axr_cat_item">
             <Original>%1 item</Original>
@@ -36,10 +71,25 @@
             <English>%1 items</English>
             <German>%1 Einträge</German>
         </Key>
+        <Key ID="STR_axr_cat_mags">
+            <Original>Matching magazines</Original>
+            <English>Matching magazines</English>
+            <German>Passende Magazine</German>
+        </Key>
+        <Key ID="STR_axr_cat_mod">
+            <Original>Mod: %1</Original>
+            <English>Mod: %1</English>
+            <German>Mod: %1</German>
+        </Key>
         <Key ID="STR_axr_cat_none">
             <Original>Nothing found</Original>
             <English>Nothing found</English>
             <German>Nichts gefunden</German>
+        </Key>
+        <Key ID="STR_axr_cat_not_worn">
+            <Original>not worn</Original>
+            <English>not worn</English>
+            <German>nicht angelegt</German>
         </Key>
         <Key ID="STR_axr_cat_only">
             <Original>Only with options</Original>
@@ -65,6 +115,16 @@
             <Original>Catalog: %1</Original>
             <English>Catalog: %1</English>
             <German>Katalog: %1</German>
+        </Key>
+        <Key ID="STR_axr_cat_worn">
+            <Original>Equipped</Original>
+            <English>Equipped</English>
+            <German>Angelegt</German>
+        </Key>
+        <Key ID="STR_axr_category">
+            <Original>Arsenal Extended Rework</Original>
+            <English>Arsenal Extended Rework</English>
+            <German>Arsenal Extended Rework</German>
         </Key>
         <Key ID="STR_axr_conflict">
             <Original>Arsenal Extended Rework: the original 'ACE3 Arsenal Extended - Core' is loaded as well. Unload it - this mod replaces it. Arsenal Extended Rework is switched off for now.</Original>
@@ -131,11 +191,6 @@
             <English>Categories</English>
             <German>Kategorien</German>
         </Key>
-        <Key ID="STR_axr_load">
-            <Original>Space used</Original>
-            <English>Space used</English>
-            <German>Belegt</German>
-        </Key>
         <Key ID="STR_axr_lo_category">
             <Original>Category:</Original>
             <English>Category:</English>
@@ -191,6 +246,11 @@
             <English>Click again to delete</English>
             <German>Nochmal klicken: löschen</German>
         </Key>
+        <Key ID="STR_axr_load">
+            <Original>Space used</Original>
+            <English>Space used</English>
+            <German>Belegt</German>
+        </Key>
         <Key ID="STR_axr_lock_checklist">
             <Original>no effect here: another mod brings its own checklist</Original>
             <English>no effect here: another mod brings its own checklist</English>
@@ -225,6 +285,26 @@
             <Original>Options</Original>
             <English>Options</English>
             <German>Optionen</German>
+        </Key>
+        <Key ID="STR_axr_preview">
+            <Original>Preview</Original>
+            <English>Preview</English>
+            <German>Vorschau</German>
+        </Key>
+        <Key ID="STR_axr_preview_none">
+            <Original>Move the mouse over a setting to see what it does.</Original>
+            <English>Move the mouse over a setting to see what it does.</English>
+            <German>Fahre mit der Maus über eine Einstellung, um zu sehen, was sie macht.</German>
+        </Key>
+        <Key ID="STR_axr_preview_off">
+            <Original>Off</Original>
+            <English>Off</English>
+            <German>Aus</German>
+        </Key>
+        <Key ID="STR_axr_preview_on">
+            <Original>On</Original>
+            <English>On</English>
+            <German>An</German>
         </Key>
         <Key ID="STR_axr_set_axr_blacklistAuto">
             <Original>Blacklist: exclude from auto-detection</Original>
@@ -342,9 +422,19 @@
             <German>Letzte Sortierung merken</German>
         </Key>
         <Key ID="STR_axr_set_axr_rememberSort_tip">
-            <Original>Off: both lists are sorted alphabetically each time the Arsenal opens. On: a list left in 'by mod (checklist)' opens that way again. The ticked mods are always remembered.</Original>
-            <English>Off: both lists are sorted alphabetically each time the Arsenal opens. On: a list left in 'by mod (checklist)' opens that way again. The ticked mods are always remembered.</English>
-            <German>Aus: Beide Listen sind bei jedem Öffnen alphabetisch sortiert. An: Eine Liste, die zuletzt 'nach Mod (Checkliste)' sortiert war, öffnet wieder so. Die abgehakten Mods bleiben immer gespeichert.</German>
+            <Original>The Arsenal keeps the sorting of both lists until the game is closed. Off: after a restart both start alphabetically. On: a list left in 'by checklist' starts that way after a restart, too. The ticked mods are always remembered.</Original>
+            <English>The Arsenal keeps the sorting of both lists until the game is closed. Off: after a restart both start alphabetically. On: a list left in 'by checklist' starts that way after a restart, too. The ticked mods are always remembered.</English>
+            <German>Das Arsenal behält die Sortierung beider Listen, bis das Spiel beendet wird. Aus: Nach einem Neustart beginnen beide alphabetisch. An: Eine Liste, die zuletzt 'nach Checkliste' sortiert war, beginnt auch nach einem Neustart so. Die abgehakten Mods bleiben immer gespeichert.</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_showBorder">
+            <Original>Show highlight border</Original>
+            <English>Show highlight border</English>
+            <German>Hellen Rand anzeigen</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_showBorder_tip">
+            <Original>Draws a white border around the chosen option, as Arsenal Extended does. With this and the checkmark box both off, nothing shows which option is chosen.</Original>
+            <English>Draws a white border around the chosen option, as Arsenal Extended does. With this and the checkmark box both off, nothing shows which option is chosen.</English>
+            <German>Zeichnet einen weißen Rand um die gewählte Option, wie Arsenal Extended. Sind dies und das Häkchen beide aus, sieht man nicht, welche Option gewählt ist.</German>
         </Key>
         <Key ID="STR_axr_set_axr_showIcon">
             <Original>Squares on items with options</Original>
@@ -366,26 +456,6 @@
             <English>Mods can name a group of variants. This name is shown in grey on the right of the row, for example "Konfig." at BWSK. It is left out when the item name needs the room.</English>
             <German>Mods können einer Gruppe von Varianten einen Namen geben. Er steht dann grau rechts in der Zeile, zum Beispiel „Konfig.“ bei BWSK. Braucht der Name des Gegenstands den Platz, fällt er weg.</German>
         </Key>
-        <Key ID="STR_axr_set_axr_showTick">
-            <Original>Show checkmark box</Original>
-            <English>Show checkmark box</English>
-            <German>Häkchen anzeigen</German>
-        </Key>
-        <Key ID="STR_axr_set_axr_showTick_tip">
-            <Original>Shows a checkmark on a dark square in the corner of the chosen option. With this and the highlight border both off, nothing shows which option is chosen.</Original>
-            <English>Shows a checkmark on a dark square in the corner of the chosen option. With this and the highlight border both off, nothing shows which option is chosen.</English>
-            <German>Zeigt in der Ecke der gewählten Option ein Häkchen auf dunklem Quadrat. Sind dies und der helle Rand beide aus, sieht man nicht, welche Option gewählt ist.</German>
-        </Key>
-        <Key ID="STR_axr_set_axr_showBorder">
-            <Original>Show highlight border</Original>
-            <English>Show highlight border</English>
-            <German>Hellen Rand anzeigen</German>
-        </Key>
-        <Key ID="STR_axr_set_axr_showBorder_tip">
-            <Original>Draws a white border around the chosen option, as Arsenal Extended does. With this and the checkmark box both off, nothing shows which option is chosen.</Original>
-            <English>Draws a white border around the chosen option, as Arsenal Extended does. With this and the checkmark box both off, nothing shows which option is chosen.</English>
-            <German>Zeichnet einen weißen Rand um die gewählte Option, wie Arsenal Extended. Sind dies und das Häkchen beide aus, sieht man nicht, welche Option gewählt ist.</German>
-        </Key>
         <Key ID="STR_axr_set_axr_showStripes">
             <Original>Show stripes on unavailable options</Original>
             <English>Show stripes on unavailable options</English>
@@ -396,30 +466,15 @@
             <English>Darkens options that do not go with the current choice and draws slanted stripes over them. Off: they are only a little greyer.</English>
             <German>Dunkelt Optionen ab, die zur jetzigen Auswahl nicht passen, und legt schräge Striche darüber. Aus: Sie sind nur etwas grauer.</German>
         </Key>
-        <Key ID="STR_axr_stat_space">
-            <Original>Space needed</Original>
-            <English>Space needed</English>
-            <German>Platzbedarf</German>
+        <Key ID="STR_axr_set_axr_showTick">
+            <Original>Show checkmark box</Original>
+            <English>Show checkmark box</English>
+            <German>Häkchen anzeigen</German>
         </Key>
-        <Key ID="STR_axr_preview">
-            <Original>Preview</Original>
-            <English>Preview</English>
-            <German>Vorschau</German>
-        </Key>
-        <Key ID="STR_axr_preview_none">
-            <Original>Move the mouse over a setting to see what it does.</Original>
-            <English>Move the mouse over a setting to see what it does.</English>
-            <German>Fahre mit der Maus über eine Einstellung, um zu sehen, was sie macht.</German>
-        </Key>
-        <Key ID="STR_axr_preview_off">
-            <Original>Off</Original>
-            <English>Off</English>
-            <German>Aus</German>
-        </Key>
-        <Key ID="STR_axr_preview_on">
-            <Original>On</Original>
-            <English>On</English>
-            <German>An</German>
+        <Key ID="STR_axr_set_axr_showTick_tip">
+            <Original>Shows a checkmark on a dark square in the corner of the chosen option. With this and the highlight border both off, nothing shows which option is chosen.</Original>
+            <English>Shows a checkmark on a dark square in the corner of the chosen option. With this and the highlight border both off, nothing shows which option is chosen.</English>
+            <German>Zeigt in der Ecke der gewählten Option ein Häkchen auf dunklem Quadrat. Sind dies und der helle Rand beide aus, sieht man nicht, welche Option gewählt ist.</German>
         </Key>
         <Key ID="STR_axr_set_broad">
             <Original>Not applied: this pattern takes about %1 classes out of their groups, each would get a row of its own and the game can freeze for a long time. Press Enter in the box again to apply it anyway.</Original>
@@ -440,6 +495,11 @@
             <Original>This puts about %1 classes in single rows, the game can freeze for a long time. Click again to apply it anyway.</Original>
             <English>This puts about %1 classes in single rows, the game can freeze for a long time. Click again to apply it anyway.</English>
             <German>Damit stehen etwa %1 Klassen in einzelnen Zeilen, das Spiel kann lange einfrieren. Nochmal klicken, um es trotzdem zu übernehmen.</German>
+        </Key>
+        <Key ID="STR_axr_stat_space">
+            <Original>Space needed</Original>
+            <English>Space needed</English>
+            <German>Platzbedarf</German>
         </Key>
         <Key ID="STR_axr_sub_arsenal">
             <Original>Arsenal</Original>
