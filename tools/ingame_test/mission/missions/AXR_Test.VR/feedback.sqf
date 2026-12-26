@@ -85,8 +85,8 @@ private _fnc_back = {
         private _shift = ([_list] call axr_fnc_iconInset) select 0;   // the list alone makes room for the squares
         _want set [0, (_want select 0) - _shift];
         _want set [2, (_want select 2) + _shift];
-        // the container list leaves out what a scroll bar would take, when it has none (axr_fnc_tableFit)
-        if (_list == 15 && {(([_d displayCtrl 15] call axr_fnc_listView) select 4) == 0}) then {_want set [2, (_want select 2) + ([] call axr_fnc_barWidth)]};
+        // a list leaves out what a scroll bar would take, when it has none (axr_fnc_listBar)
+        if ((([_d displayCtrl _list] call axr_fnc_listView) select 4) == 0) then {_want set [2, (_want select 2) + ([] call axr_fnc_barWidth)]};
         {
             private _p = ctrlPosition (_d displayCtrl _x);
             if (abs ((_p select 0) - (_want select 0)) > 0.1 * _gw || {abs ((_p select 2) - (_want select 2)) > 0.1 * _gw}) then {
@@ -206,7 +206,7 @@ if (!isNil "axr_fnc_rowIcons") then {
         private _pNow = ctrlPosition _l;
         private _o = (axr_ars get "left") get "orig";
         private _d0 = ([13] call axr_fnc_iconInset) select 0;
-        [(_icon isEqualTo (_d0 > 0)) && {abs ((_pNow select 0) - (_o select 0) - _d0) < 0.5 * pixelW} && {abs ((_pNow select 0) + (_pNow select 2) - (_o select 0) - (_o select 2)) < 0.5 * pixelW},
+        [(_icon isEqualTo (_d0 > 0)) && {abs ((_pNow select 0) - (_o select 0) - _d0) < 0.5 * pixelW} && {abs ((_pNow select 0) + (_pNow select 2) + ([0, [] call axr_fnc_barWidth] select ((([_l] call axr_fnc_listView) select 4) == 0)) - (_o select 0) - (_o select 2)) < 0.5 * pixelW},
             format ["list moved for the squares: %1", _icon], str [_pNow, _o, _d0 / pixelW]] call axrtest_check;
         (format ["68_fb_mark_%1%2", parseNumber _icon, parseNumber _label]) call axrtest_shot;
     } forEach [[false, false], [true, false], [false, true], [true, true]];

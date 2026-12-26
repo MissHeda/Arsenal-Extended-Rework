@@ -2,7 +2,6 @@
  * axr_fnc_rowEnds - right end of the rows of the container list (15): the mod's logo as in the left list, on the selected row the +
  * button instead (Mia 2026-12-26). The engine keeps its own + a scroll bar's width away from the scroll bar and cannot be told
  * otherwise, so that one is made invisible and ours stands at the scroll bar; ACE enables and disables its own, ours follows.
- * Without a scroll bar the + reaches over its place to the edge, so its left side stays where it is when the bar comes.
  * Pictures on top of the list, as axr_fnc_rowIcons does it. Called by it every frame, works only when something changed.
  * Arguments: 0: whether the list is there to be seen <BOOL>
  */
@@ -22,6 +21,9 @@ if (_ends isEqualTo []) then {
     {_x ctrlShow false} forEach [_strip, _plus];
     _ends = [_strip, _plus, []];
     _ars set ["ends", _ends];
+    // faded as well: switched off (the item does not fit) it has a dark background no command changes
+    _engine ctrlSetFade 1;
+    _engine ctrlCommit 0;
     _engine ctrlSetText "";
     {_engine call _x} forEach [{_this ctrlSetBackgroundColor [0, 0, 0, 0]}, {_this ctrlSetActiveColor [0, 0, 0, 0]}];
 };
@@ -48,7 +50,7 @@ _pos params ["_lx", "_ly", "", "_lh"];
 private _row = (round (_rowH / pixelH)) * pixelW;
 private _bar = [false] call axr_fnc_barWidth;
 private _px = _lx + (_orig select 2) - _bar - _row;   // left edge of the + and of the logos
-private _pw = _row + ([_bar, (round ((_bar - ([true] call axr_fnc_barWidth)) / pixelW)) * pixelW] select (_more > 0));   // up to the scroll bar or the edge
+private _pw = _row + (round ((_bar - ([true] call axr_fnc_barWidth)) / pixelW)) * pixelW;   // up to the scroll bar
 private _in = (floor (0.5 * (_pw - _row) / pixelW)) * pixelW;   // the logos end inside the edges of the + (Mia 2026-12-26)
 private _used = 0;
 private _selShown = false;
@@ -62,9 +64,17 @@ for "_i" from floor _first to ((ceil (_first + _fits)) min _count) - 1 do {
         private _h = _rowH;
         if (abs (_ey - _y) < 3 * pixelH && {abs (_eh - _rowH) < 3 * pixelH}) then {_y = _ey; _h = _eh};
         _plus ctrlSetPosition [_px, _y, _pw, _h];
-        _from = _from + pixelW;
+        // where it stands is only right while the engine draws it: else the place it had, or the measured one
+        private _froms = _ars getOrDefault ["plusFrom", createHashMap, true];
+        _from = _from - _lx;
+        if (_px - _lx - _from > -2 * pixelW && {_px - _lx - _from < 0.03}) then {
+            _froms set [_more > 0, _from];
+        } else {
+            _from = _froms getOrDefault [_more > 0, [_px - _lx, (_orig select 2) - 2 * _bar] select (_more > 0)];
+        };
+        _from = _lx + _from + pixelW;
         private _gap = _px - _from;
-        private _fill = _gap > 0.5 * pixelW && {_gap < 0.07};
+        private _fill = _gap > 0.5 * pixelW;
         if (_fill) then {
             _strip ctrlSetBackgroundColor (([15] call axr_fnc_listMetrics) select 3);
             _strip ctrlSetPosition [_from, _y, _gap, _h];

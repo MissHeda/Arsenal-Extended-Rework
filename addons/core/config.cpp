@@ -87,6 +87,7 @@ class CfgFunctions {
             class rowLabels {};
             class rowIcons {};
             class rowEnds {};
+            class listBar {};
             class rowLogo {};
             class barWidth {};
             class hasOptions {};
@@ -198,6 +199,7 @@ class RscEdit;
 class RscCheckBox;
 class RscButton;
 class RscCombo;
+class ScrollBar;
 class RscListBox;
 class RscControlsGroupNoScrollbars;
 
@@ -424,6 +426,31 @@ class axr_ui_plus: ctrlButton {
     w = GWS(7);
     h = GHS(7);
     sizeEx = GHS(7);
+};
+// scroll bar of a list whose rows all fit (axr_fnc_listBar): the engine's, in the colours of ACE's lists
+class axr_ui_bar: RscListBox {
+    idc = -1;
+    x = 0;
+    y = 0;
+    w = GWS(7);
+    h = GHS(80);
+    sizeEx = GHS(2);
+    colorBackground[] = {0, 0, 0, 0};
+    colorSelectBackground[] = {0, 0, 0, 0};
+    colorSelectBackground2[] = {0, 0, 0, 0};
+    class ListScrollBar: ScrollBar {
+        color[] = {1, 1, 1, 1};
+        colorActive[] = {1, 1, 1, 1};
+        colorDisabled[] = {1, 1, 1, 1};
+        autoScrollEnabled = 0;
+    };
+};
+class axr_ui_barTable: axr_ui_bar {
+    class ListScrollBar: ListScrollBar {
+        color[] = {1, 1, 1, 0.6};
+        colorActive[] = {1, 1, 1, 0.6};
+        colorDisabled[] = {1, 1, 1, 0.6};
+    };
 };
 class axr_ui_logo: RscPictureKeepAspect {
     text = "";

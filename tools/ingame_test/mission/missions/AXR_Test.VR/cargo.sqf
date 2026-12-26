@@ -101,7 +101,7 @@ private _fnc_ends = {
     ([_t] call axr_fnc_listView) params ["_first", "_fits", "_rowH", "", "_more"];
     private _sel = lnbCurSelRow _t;
     (ctrlPosition _t) params ["_x0", "_y0"];
-    private _edge = _x0 + (((axr_ars get "right") get "orig15") select 2) - ([0, [true] call axr_fnc_barWidth] select (_more > 0));
+    private _edge = _x0 + (((axr_ars get "right") get "orig15") select 2) - ([true] call axr_fnc_barWidth);
     private _want = [];
     for "_i" from round _first to ((round _first + floor (_fits + 0.01)) min (call _fnc_rows)) - 1 do {
         if (_i != _sel) then {private _logo = [_t lnbData [_i, 0], ace_arsenal_enableModIcons] call axr_fnc_rowLogo; if (_logo != "") then {_want pushBack [_i, _logo]}};
@@ -135,6 +135,53 @@ sleep 1;
 _t lnbSetCurSelRow (["ACE_EarPlugs"] call _fnc_row);
 sleep 0.6;
 if ((([_t] call axr_fnc_listView) select 4) == 0) then {["no scroll bar"] call _fnc_ends};
+
+// ----- an item that does not fit: the bright bar still reaches to the + (Mia 2026-12-26), with and without a scroll bar -----
+axrtest_shotWait = 8;
+private _fnc_nofit = {
+    params ["_name"];
+    private _i = -1;
+    for "_r" from 0 to (call _fnc_rows) - 1 do {if !(uniformContainer player canAdd [_t lnbData [_r, 0], 1]) exitWith {_i = _r}};
+    if (_i < 0) exitWith {format ["cargo nofit %1: everything fits", _name] call axrtest_log};
+    _t lnbSetCurSelRow _i;
+    sleep 0.8;
+    (axr_ars get "ends") params ["_strip", "_plus"];
+    private _p = ctrlPosition _strip;
+    format ["cargo nofit %1: row %2 %3 enabled %4 strip %5 %6 plus %7 engine %8", _name, _i, _t lnbData [_i, 0], ctrlEnabled _plus, ctrlShown _strip, _p, ctrlPosition _plus, ctrlPosition (_d displayCtrl 102)] call axrtest_log;
+    [!ctrlEnabled _plus && {ctrlShown _plus} && {(([_t] call axr_fnc_listView) select 4) == 0 || {ctrlShown _strip && {abs ((_p select 0) + (_p select 2) - ((ctrlPosition _plus) select 0)) < 0.5 * pixelW}}}, "an item that does not fit: bright bar up to the +: " + _name, str [_p, ctrlPosition _plus]] call axrtest_check;
+};
+isNil {[_d, _d displayCtrl 32] call ace_arsenal_fnc_fillRightPanel};
+sleep 1;
+["magazines"] call _fnc_nofit;
+"95_cg_nofit" call axrtest_shot;
+isNil {[_d, _d displayCtrl 36] call ace_arsenal_fnc_fillRightPanel};
+sleep 1;
+["explosives"] call _fnc_nofit;
+"96_cg_nofit_short" call axrtest_shot;
+// ----- automatic families: ACE's extra tabs, chemlights, trip flares -----
+private _fnc_one = {
+    params ["_name", "_part", "_max"];
+    private _rows = [];
+    for "_r" from 0 to (call _fnc_rows) - 1 do {if ((toLowerANSI _part) in toLowerANSI (_t lnbData [_r, 0])) then {_rows pushBack (_t lnbData [_r, 0])}};
+    [_rows isNotEqualTo [] && {count _rows <= _max}, format ["grouped: %1", _name], str _rows] call axrtest_check;
+};
+["trip flares", "FlareTripMine", 1] call _fnc_one;
+isNil {[_d, _d displayCtrl 34] call ace_arsenal_fnc_fillRightPanel};
+sleep 1;
+["chemlights (all, Hi, Ultra-Hi, IR)", "chemlight", 4] call _fnc_one;
+"97_cg_throw" call axrtest_shot;
+{
+    if (!isNil "_x" && {"ChemicalDetector_01_black_F" in (_x select 0)}) then {
+        isNil {[_d, _d displayCtrl (61 + 2 * _forEachIndex)] call ace_arsenal_fnc_fillRightPanel};
+        sleep 1;
+        ["chemical detectors", "ChemicalDetector_01_", 2] call _fnc_one;
+        "97_cg_tools" call axrtest_shot;
+    };
+} forEach (missionNamespace getVariable ["ace_arsenal_customRightPanelButtons", []]);
+{if ((_x select 0) == "CfgMagazines" || {(_x select 3) findIf {"ace_" in toLowerANSI (_x select 0)} != -1}) then {format ["cargo family %1: %2", _x select 2, (_x select 3) apply {_x select 0}] call axrtest_log}} forEach (uiNamespace getVariable ["axr_auto", []]);
+isNil {[_d, _d displayCtrl 38] call ace_arsenal_fnc_fillRightPanel};
+sleep 1;
+axrtest_shotWait = 1.7;
 
 // ----- space: bottom line, stats page -----
 private _words = axr_ars getOrDefault ["loadWords", []];

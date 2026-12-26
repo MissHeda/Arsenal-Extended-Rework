@@ -19,20 +19,24 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
     private _pool = _pools getOrDefault [_idc, [], true];
     private _show = axr_showIcon && {axr_enableArsenal} && {_bar} && {_root != ""} && {ctrlShown _list} && {ctrlFade _list < 0.5}
         && {(missionNamespace getVariable ["axr_cl_listSide", -1]) != _side};   // the open checklist covers the list
+    private _there = _bar && {ctrlShown _list} && {ctrlFade _list < 0.5} && {(missionNamespace getVariable ["axr_cl_listSide", -1]) != _side};
     if (_idc == 15) then {
         if (ctrlShown _list) then {call axr_fnc_tableFit};
-        [_bar && {ctrlShown _list} && {ctrlFade _list < 0.5} && {(missionNamespace getVariable ["axr_cl_listSide", -1]) != 1}] call axr_fnc_rowEnds;
+        [_there] call axr_fnc_rowEnds;
     };
     ([_idc] call axr_fnc_iconInset) params ["_shift", "_sq", "_gap", "_left"];
     // the setting changed, or ACE placed the list anew: move it to its place
     private _orig = if (_side == 0) then {(_ars get "left") get "orig"} else {_right get ("orig" + str _idc)};
     private _pos = ctrlPosition _list;
-    if (_idc != 15 && {!isNil "_orig"} && {abs ((_pos select 0) - (_orig select 0) - _shift) > 0.5 * pixelW}) then {
+    // without a scroll bar the list is as much narrower as one takes, axr_fnc_listBar puts one there
+    private _wide = if (isNil "_orig") then {0} else {(_orig select 2) - _shift - ([0, [] call axr_fnc_barWidth] select ((([_list] call axr_fnc_listView) select 4) == 0))};
+    if (_idc != 15 && {!isNil "_orig"} && {abs ((_pos select 0) - (_orig select 0) - _shift) > 0.5 * pixelW || {abs ((_pos select 2) - _wide) > 0.25 * pixelW}}) then {
         _pos set [0, (_orig select 0) + _shift];
-        _pos set [2, (_orig select 2) - _shift];
+        _pos set [2, _wide];
         _list ctrlSetPosition _pos;
         _list ctrlCommit 0;
     };
+    if (!isNil "_orig") then {[_idc, _there, (_orig select 0) + (_orig select 2)] call axr_fnc_listBar};
     private _table = _idc == 15;
     private _fnc_data = {if (_table) then {_list lnbData [_this, 0]} else {_list lbData _this}};
     private _count = if (_table) then {(lnbSize _list) select 0} else {lbSize _list};
