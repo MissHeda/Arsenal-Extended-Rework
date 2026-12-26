@@ -58,7 +58,7 @@ if (_mod != "") then {
     _modLogo ctrlShow (_logo != "");
     if (_logo != "") then {
         _modLogo ctrlSetText _logo;
-        _modLogo ctrlSetPosition [_ax + (ctrlTextWidth _modText) + round _u * pixelW, _y + round (-0.4 * _u) * pixelH, round (7 * _u) * pixelW, round (7 * _u) * pixelH];   // its middle on the middle of the letters
+        _modLogo ctrlSetPosition [_ax + (ctrlTextWidth _modText) + round _u * pixelW, _y + round (-0.15 * _u) * pixelH, round (7 * _u) * pixelW, round (7 * _u) * pixelH];   // its middle on the middle of the letters
         _modLogo ctrlCommit 0;
     };
     _y = _y + _lineH;

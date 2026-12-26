@@ -44,6 +44,7 @@ private _items = missionNamespace getVariable ["ace_arsenal_currentItems", []];
         _part = (_part max 0) min 1;
         private _free = format [localize "STR_axr_cat_free", (_max * (1 - _part)) call _fnc_text];
         _freeText ctrlSetText ([localize "STR_axr_cat_not_worn", _free] select _on);
+        _freeText ctrlSetTextColor [1, 1, 1, [0.25, 0.8] select _on];
         if (_idc == _open) then {
             (_cat get "load") params ["_words", "_value", "_track", "_bar"];
             _words ctrlSetText format ["%1 %2 / %3 (%4%5)", localize "STR_axr_load", (_max * _part) call _fnc_text, _max call _fnc_text, round (100 * _part), "%"];
