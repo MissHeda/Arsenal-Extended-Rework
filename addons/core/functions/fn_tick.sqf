@@ -37,6 +37,7 @@ private _gear = _ars getOrDefault ["gear", controlNull];
 private _bar = ctrlShown (_display displayCtrl 10);
 if (ctrlShown _gear isNotEqualTo _bar) then {_gear ctrlShow _bar};
 [] call axr_fnc_catButton;
+[] call axr_fnc_garageButton;
 
 call axr_fnc_layoutBack;
 

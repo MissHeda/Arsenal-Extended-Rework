@@ -1,0 +1,43 @@
+/*
+ * axr_fnc_garageInit - vehicles in ACE's test mission (main menu, "ACE Arsenal"), as in the game's own Virtual Arsenal: a
+ * switch at the top leads to the Virtual Garage and back, TRY there puts the player into the vehicle (Mia 2026-12-26).
+ * The garage is the game's (BIS_fnc_garage). It takes a mission called "Arsenal" for its own, and ACE's has that name: its
+ * switch, TRY and leaving the mission work there. Here: the place for the vehicle, hiding what stands around, the way back.
+ * Called once by axr_fnc_postInit. Any other mission: does nothing, axr_garage stays false.
+ */
+axr_garage = false;
+if (isMultiplayer || {is3DEN} || {missionName != "Arsenal"} || {isNil "ace_arsenal_fnc_createTarget"} || {isNull player}) exitWith {};
+if !(isClass (configFile >> "RscDisplayGarage")) exitWith {};
+axr_garage = true;
+axr_garageStart = [getPosASL player, getDir player];
+// between the row of targets in front and the line on the left, like the game's mission: 23 m from the player
+private _pos = player getRelPos [22.6, -45];
+_pos set [2, 0];
+axr_garagePos = _pos;
+private _square = createVehicle ["VR_Area_01_square_4x4_grey_F", _pos, [], 0, "CAN_COLLIDE"];
+_square setPos _pos;
+// the garage puts its vehicle where its last one stood; the first time that is this empty object
+BIS_fnc_garage_center = createVehicle ["Land_HelipadEmpty_F", _pos, [], 0, "CAN_COLLIDE"];
+BIS_fnc_garage_center setPos _pos;
+BIS_fnc_garage_center enableSimulation false;
+
+[missionNamespace, "garageOpened", {
+    params ["_display"];
+    // only the vehicle and its crew are in the picture
+    private _center = missionNamespace getVariable ["BIS_fnc_arsenal_center", objNull];
+    {
+        _x enableSimulation false;
+        _x hideObject true;
+    } forEach (allMissionObjects "" - [_center] - crew _center);
+    // the switch leads back to ACE's Arsenal, not to the game's
+    private _button = _display displayCtrl 26803;
+    _button ctrlRemoveAllEventHandlers "ButtonClick";
+    _button ctrlAddEventHandler ["ButtonClick", {[ctrlParent (_this select 0)] call axr_fnc_garageBack; true}];
+}] call BIS_fnc_addScriptedEventHandler;
+[missionNamespace, "garageClosed", {
+    // TRY has the player in the vehicle by now, and allMissionObjects leaves out who sits in one
+    {
+        _x enableSimulation true;
+        _x hideObject false;
+    } forEach (allMissionObjects "" + [player] + crew (missionNamespace getVariable ["BIS_fnc_garage_center", objNull]));
+}] call BIS_fnc_addScriptedEventHandler;

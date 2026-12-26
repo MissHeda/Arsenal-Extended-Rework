@@ -161,6 +161,12 @@ class CfgFunctions {
             class catState {};
             class catSwitch {};
             class catStats {};
+            // vehicles in ACE's test mission
+            class garageInit {};
+            class garageOpen {};
+            class garageBack {};
+            class garageButton {};
+            class garagePause {};
             // in-game menu
             class ingameActions {};
             class ingameChildren {};
@@ -185,6 +191,11 @@ class Extended_PreInit_EventHandlers {
 class Extended_PostInit_EventHandlers {
     class axr_core {
         init = "call axr_fnc_postInit";
+    };
+};
+class Extended_DisplayLoad_EventHandlers {
+    class RscDisplayInterrupt {
+        axr_core = "_this call axr_fnc_garagePause";
     };
 };
 
@@ -537,6 +548,28 @@ class axr_ui_setClose: axr_ui_button {
 // button that opens the catalogue: list icon, in the line of the search bar (axr_fnc_catButton)
 class axr_ui_catButton: axr_ui_gear {
     text = "\axr_core\ui\list_ca.paa";
+};
+
+// switch at the top of ACE's Arsenal in its test mission (axr_fnc_garageButton): places, sizes and pictures of the one in the
+// game's Virtual Arsenal and Garage, so it stays where it is when the view changes
+#define SPX(n) ((n) * (((safeZoneW / safeZoneH) min 1.2) / 40))
+#define SPY(n) ((n) * ((((safeZoneW / safeZoneH) min 1.2) / 1.2) / 25))
+class axr_ui_spaceArsenal: axr_ui_gear {
+    text = "\a3\Ui_f\data\GUI\Rsc\RscDisplayArsenal\spaceArsenal_ca.paa";
+    tooltip = "$STR_A3_Arsenal";
+    x = QQ(safeZoneX + safeZoneW * 0.5 - SPX(4));
+    y = QQ(safeZoneY);
+    w = QQ(SPX(4));
+    h = QQ(SPY(2));
+    colorDisabled[] = {1, 1, 1, 1};
+    colorBackground[] = {0, 0, 0, 0.7};
+    colorFocused[] = {0, 0, 0, 0.7};
+    colorBackgroundDisabled[] = {0, 0, 0, 1};
+};
+class axr_ui_spaceGarage: axr_ui_spaceArsenal {
+    text = "\a3\Ui_f\data\GUI\Rsc\RscDisplayArsenal\spaceGarage_ca.paa";
+    tooltip = "$STR_A3_Garage";
+    x = QQ(safeZoneX + safeZoneW * 0.5 + SPX(0.1));
 };
 
 // catalogue window (axr_fnc_catOpen creates the controls)

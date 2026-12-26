@@ -15,7 +15,7 @@ param(
   [string]$Arma = 'C:\SteamLibrary\steamapps\common\Arma 3\arma3_x64.exe',
   [string]$Workshop = 'C:\SteamLibrary\steamapps\workshop\content\107410',
   [string]$Python = 'python',
-  [ValidateSet('main', 'reopen', 'shape', 'idle', 'probe', 'conflict', 'soak', 'probe2', 'vanilla', 'bwsk158', 'gap', 'audit', 'feedback', 'keys', 'loadouts', 'stripes', 'names', 'cargo', 'order', 'preview', 'lastrow', 'catdata', 'catalog', 'cattime', 'window', 'limited', 'again', 'searches', 'catcheck', 'calm', 'head')][string]$Phase = 'main',
+  [ValidateSet('main', 'reopen', 'shape', 'idle', 'probe', 'conflict', 'soak', 'probe2', 'vanilla', 'bwsk158', 'gap', 'audit', 'feedback', 'keys', 'loadouts', 'stripes', 'names', 'cargo', 'order', 'preview', 'lastrow', 'catdata', 'catalog', 'cattime', 'window', 'limited', 'again', 'searches', 'catcheck', 'calm', 'head', 'garage')][string]$Phase = 'main',
   # the BWSK mods: weapons from the Workshop (see -BwskWeapons), gear and vehicles from their local release folders
   [switch]$Bwsk,
   # which BWSK mods with -Bwsk (weapons, gear, vehicles)
@@ -229,7 +229,9 @@ if ($Slice) {
   if ($Slice -notmatch '^(\d+)-(\d+)$') { throw "-Slice takes a-b, e.g. 0-34" }
   $sliceSqf = "uiNamespace setVariable ['axrtest_slice',[$($Matches[1]),$($Matches[2])]]; "
 }
-$init = "uiNamespace setVariable ['axrtest_phase','$Phase']; $($sliceSqf)playMission['','\z\axr_test\missions\AXR_Test.VR']"
+# phase garage runs in ACE's own test mission (mission\config.cpp starts the test there)
+$world = @('\z\axr_test\missions\AXR_Test.VR', '\z\ace\addons\arsenal\missions\Arsenal.VR')[[int]($Phase -eq 'garage')]
+$init = "uiNamespace setVariable ['axrtest_phase','$Phase']; $($sliceSqf)playMission['','$world']"
 $argv = @('-window', '-noPause', '-noSound', '-skipIntro', '-noSplash', '-showScriptErrors', "-x=$Width", "-y=$Height",
   '-name=axrtest', "`"-profiles=$prof`"", "`"-mod=$($mods -join ';')`"", "`"-init=$init`"")
 $before = [W]::GetForegroundWindow()

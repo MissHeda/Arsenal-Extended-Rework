@@ -276,7 +276,7 @@ if (!isNil "axr_fnc_rowIcons") then {
             if (_space < -pixelW || {_space > _hole} || {abs (_ay - _by) > 2 * pixelH}) then {_ok = false};
         };
         private _squares = _pos select [_first, 3 min (count _pos - _first)];
-        if (_first == 0) then {_squares = _pos select [0, 2]};
+        if (_first == 0) then {_squares = _pos select [0, 1]};
         if (_squares findIf {abs ((_x select 2) - (_squares select 0 select 2)) > pixelW || {abs ((_x select 3) - (_squares select 0 select 3)) > pixelH}} != -1) then {_ok = false};
         [_ok, _name, str _pos] call axrtest_check;
     };

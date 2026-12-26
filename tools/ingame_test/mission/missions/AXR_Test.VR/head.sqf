@@ -38,6 +38,7 @@ _pos params ["_mag", "_bar", "_sort", "_dir"];
     str (_pos apply {[(_x select 0) call _px, (_x select 2) call _px]})] call axrtest_check;
 [allControls _d findIf {ctrlClassName _x == "axr_ui_catButton" && {((ctrlPosition _x) select 0) > safeZoneX + 0.5 * safeZoneW}} < 0
     && {{ctrlClassName _x == "axr_ui_catButton"} count allControls _d == 1}, "one catalogue button, on the left"] call axrtest_check;
+[!axr_garage && {!("space" in axr_ars)}, "no switch to the vehicles outside ACE's test mission"] call axrtest_check;
 "100_hd_arsenal" call axrtest_shot;
 
 // ----- head of the catalogue: nothing overlaps or is cut, on both sides -----

@@ -103,6 +103,7 @@ if (!isNil "_search" && {!isNil "_searchBar"}) then {
 };
 axr_ars set ["base", _base];
 [_display] call axr_fnc_catButton;
+[_display] call axr_fnc_garageButton;
 // opens our settings. Also there when the grouping is off, or it could not be switched on again from here
 private _gear = _display ctrlCreate ["axr_ui_gear", 9990100];
 _gear ctrlSetTooltip localize "STR_axr_set_open";

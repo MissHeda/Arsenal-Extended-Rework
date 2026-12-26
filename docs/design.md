@@ -409,3 +409,9 @@ root info for a missing class, picture file missing (checked lazily, when a butt
 
 ## Catalogue (v12)
 Window over the Arsenal with the open category as tiles; a button with a list icon for it stands in the line of the left search bar, between magnifier and gear; the contents and attachments are reached by the switch in its head: docs/catalog.md.
+
+## Vehicles in ACE's test mission
+
+`fn_garageInit` (postInit) recognises the mission by its name "Arsenal" and ACE's function `ace_arsenal_fnc_createTarget`, which only it has. `BIS_fnc_garage` opens its switch, TRY and leaving the mission
+only in a mission of that name, so ACE's works for it. Ours: the switch in ACE's display (`fn_garageButton`, places and pictures of the game's), the way there and back (`fn_garageOpen`, `fn_garageBack`), hiding what stands around, and the
+button of the pause menu while the player sits in a vehicle (`fn_garagePause`). ACE opens its Arsenal only for a player on foot, so the way back takes the player out and to the start. Test: phase `garage`, runs in ACE's mission.

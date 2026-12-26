@@ -17,6 +17,8 @@ Stand-alone replacement for ACE3 Arsenal Extended - Core 0.10.0. Reads the same 
   "Gear (left side panel) / Contents (right side panel)" in the head leads to the attachments and magazines of the weapon or the contents of uniform, vest and backpack, there with the free space of each. It opens with the mods ticked in the checklist;
   "All" shows everything, Ctrl + click adds or hides a mod. The item worn has a white line below it, the selected one a white outline. Author, mod, options and all stats stand on the right,
   the class name in the tooltip. "Select" or a double click puts an item on and the catalog stays open, "Back" closes it.
+- ACE's test mission ("ACE Arsenal" in the main menu): a switch at the top leads to the game's Virtual Garage and back, as in the game's own Virtual Arsenal.
+  "Try" there puts you into the vehicle, the pause menu leads back to the garage.
 - Arrow keys up and down stay in the list used last and keep the selected row in view.
 - The tooltip of an option is its name, nothing else. A blocked one says first, in amber, what to select, then a blank line and the name.
 - Every list is sorted by name, numbers by their size ("3.2 meters" before "12.2 meters"), letters with marks with their plain letter (Ü with U); "sort by checklist" by mod, then name.
