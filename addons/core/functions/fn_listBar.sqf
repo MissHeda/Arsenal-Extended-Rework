@@ -12,19 +12,19 @@ private _bar = _bars getOrDefault [_idc, controlNull];
 _show = _show && {(([_list] call axr_fnc_listView) select 4) == 0};
 if (!_show) exitWith {if (ctrlShown _bar) then {_bar ctrlShow false}};
 if (isNull _bar) then {
-    _bar = _display ctrlCreate [["axr_ui_bar", "axr_ui_barTable"] select (_idc == 15), -1];
+    _bar = _display ctrlCreate [["axr_ui_scroll", "axr_ui_scrollTable"] select (_idc == 15), -1];
     _bar ctrlEnable false;
     _bars set [_idc, _bar];
 };
 if (!ctrlShown _bar) then {_bar ctrlShow true};
 (ctrlPosition _list) params ["", "_y", "", "_h"];
-private _w = 3 * [] call axr_fnc_barWidth;
+private _w = 3 * ([] call axr_fnc_barWidth);
 private _pos = [_right - _w, _y, _w, _h];
 if ((_bar getVariable ["axr_pos", []]) isEqualTo _pos) exitWith {};
 _bar setVariable ["axr_pos", _pos];
 _bar ctrlSetPosition _pos;
 _bar ctrlCommit 0;
-private _rowH = 2 * pixelH * pixelGridNoUIScale * 0.25;   // sizeEx of axr_ui_bar
+private _rowH = 2 * pixelH * pixelGridNoUIScale * 0.25;   // sizeEx of axr_ui_scroll
 if (!finite _rowH || {_rowH <= 0}) exitWith {};
 private _rows = 1 + ceil (_h / _rowH);
 for "_i" from lbSize _bar to _rows - 1 do {_bar lbAdd ""};

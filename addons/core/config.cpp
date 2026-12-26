@@ -428,7 +428,7 @@ class axr_ui_plus: ctrlButton {
     sizeEx = GHS(7);
 };
 // scroll bar of a list whose rows all fit (axr_fnc_listBar): the engine's, in the colours of ACE's lists
-class axr_ui_bar: RscListBox {
+class axr_ui_scroll: RscListBox {
     idc = -1;
     x = 0;
     y = 0;
@@ -445,7 +445,7 @@ class axr_ui_bar: RscListBox {
         autoScrollEnabled = 0;
     };
 };
-class axr_ui_barTable: axr_ui_bar {
+class axr_ui_scrollTable: axr_ui_scroll {
     class ListScrollBar: ListScrollBar {
         color[] = {1, 1, 1, 0.6};
         colorActive[] = {1, 1, 1, 0.6};
