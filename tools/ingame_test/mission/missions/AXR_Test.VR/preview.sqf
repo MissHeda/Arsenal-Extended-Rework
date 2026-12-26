@@ -2,6 +2,7 @@
 // and ACE (Mia 2026-12-26: nothing of BWSK), both pictures of a pair show the same items in the same place. tools/preview/crop.py
 // cuts them out, the places come from the lines "pvrect" here. Mods: ready-made data 2939048233; for the checklist 1069692316
 // and 1187306764, so that it has something to list.
+axrtest_shotWait = 9;   // the picture is taken outside, up to 11 s late on a busy machine; tools/preview/crop.py refuses late ones
 player forceAddUniform "U_I_E_Uniform_01_sweater_F";
 player addVest "V_PlateCarrier1_rgr";
 player addBackpack "B_Kitbag_mcamo";
@@ -73,10 +74,8 @@ private _fnc_rows = {   // what the list shows, for choosing the items
     missionNamespace setVariable [_name, _default];
     sleep 0.6;
 } forEach [
-    ["axr_enableArsenal", "axr_enableArsenal", 2008, -1, "booniehat", "booniehat"],
-    ["b_enableArsenal", "axr_enableArsenal", 2008, -1, "combat helmet", "combat helmet"],
-    ["axr_enableRightPanel", "axr_enableRightPanel", 2002, 22, "erco", "erco"],
-    ["b_enableRightPanel", "axr_enableRightPanel", 2002, 28, "bipod", "bipod"],
+    ["axr_enableArsenal", "axr_enableArsenal", 2008, -1, "boonie hat", "boonie hat"],
+    ["axr_enableRightPanel", "axr_enableRightPanel", 2002, 28, "bipod (", "nato"],
     ["axr_enableContainerGroups", "axr_enableContainerGroups", 2014, 34, "smoke grenade", "smoke"],
     ["axr_enableAuto", "axr_enableAuto", 2014, 38, "chalk", "chalk"],
     ["axr_showIcon", "axr_showIcon", 2010, -1, "", ""],
@@ -115,6 +114,11 @@ profileNamespace setVariable ["axr_loadouts", [1, ["Infantry", "Air", "Water"], 
     axr_enableLoadouts = _x;
     createDialog "ace_arsenal_loadoutsDisplay";
     sleep 2;
+    if (_x) then {
+        private _cats = axr_lo getOrDefault ["catList", controlNull];
+        for "_i" from 0 to (lbSize _cats) - 1 do {if ((_cats lbText _i) == "Infantry") exitWith {_cats lbSetCurSel _i}};
+        sleep 1;
+    };
     [format ["pv_axr_enableLoadouts_%1", _forEachIndex]] call _fnc_shot;
     private _o = findDisplay 1127002;
     if (!isNull _o) then {
@@ -129,6 +133,7 @@ call axrtest_close;
 // the field menu: ACE's self interaction, opened by its own function, without a cursor (ACE would set the mouse). With the setting
 // "Gear change" is moved to the middle, where the menu looks for the entry pointed at: it opens and shows what can be changed
 player forceAddUniform "U_I_E_Uniform_01_shortsleeve_F";
+removeAllWeapons player;   // nothing in front of the menu
 player switchCamera "INTERNAL";
 ace_interact_menu_alwaysUseCursorSelfInteraction = false;
 {
@@ -137,8 +142,7 @@ ace_interact_menu_alwaysUseCursorSelfInteraction = false;
     [1] call ace_interact_menu_fnc_keyDown;
     sleep 1.5;
     format ["menu %1 cursor %2: %3", _x, ace_interact_menu_useCursorMenu, ace_interact_menu_currentOptions apply {[((_x select 2) select (count (_x select 2) - 1)) select 0, _x select 1]}] call axrtest_log;
-    [format ["pv_axr_enableIngame_%1", _forEachIndex]] call _fnc_shot;
-    if (_x) then {
+    if (!_x) then {["pv_axr_enableIngame_0"] call _fnc_shot} else {
         for "_k" from 1 to 6 do {
             isNil {
                 private _i = ace_interact_menu_currentOptions findIf {"gear" in toLower str ((_x select 2) select (count (_x select 2) - 1))};
@@ -159,7 +163,7 @@ ace_interact_menu_alwaysUseCursorSelfInteraction = false;
         };
         sleep 1.5;
         format ["menu open: %1", ace_interact_menu_currentOptions apply {[((_x select 2) select (count (_x select 2) - 1)) select 0, _x select 1]}] call axrtest_log;
-        ["pv_axr_enableIngame_2"] call _fnc_shot;
+        ["pv_axr_enableIngame_1"] call _fnc_shot;
     };
     [1, false] call ace_interact_menu_fnc_keyUp;
     sleep 0.5;
