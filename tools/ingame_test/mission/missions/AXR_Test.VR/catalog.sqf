@@ -124,7 +124,7 @@ sleep 0.5;
     ("71_ca_" + _name) call axrtest_shot;
     // class name, stats as ACE shows them, outlines
     private _cls = axr_cat get "cls";
-    [_cls in ctrlTooltip (axr_cat get "bigHit"), "class name in the tooltip on the right: " + _name, ctrlTooltip (axr_cat get "bigHit")] call axrtest_check;
+    [[_cls in ctrlTooltip (axr_cat get "bigHit"), ctrlTooltip (axr_cat get "bigHit") == ""] select (_cls == ""), "class name in the tooltip on the right: " + _name, ctrlTooltip (axr_cat get "bigHit")] call axrtest_check;
     private _hasStats = !(_leftTab in [2033, 2035, 2037]);
     private _names = ((axr_cat get "statPool") select {ctrlShown (_x select 0)}) apply {ctrlText (_x select 0)};
     [count _names == (axr_cat get "statCount") && {(_names isNotEqualTo []) isEqualTo (_hasStats && {_cls != ""})}, "stats on the right: " + _name, str _names] call axrtest_check;
