@@ -32,6 +32,22 @@ private _fnc_rows = {   // what the list shows, for choosing the items
     };
     _rows
 };
+// -Slice 0-1 takes only the first two again, with more time for each
+(uiNamespace getVariable ["axrtest_slice", [0, 99]]) params ["_first", "_last"];
+private _part = _last < 99;
+if (_part) then {axrtest_shotWait = 20};
+private _scenes = [
+    ["axr_enableArsenal", "axr_enableArsenal", 2008, -1, "boonie hat", "boonie hat"],
+    ["axr_enableAuto", "axr_enableAuto", 2014, 38, "chalk", "chalk"],
+    ["axr_enableRightPanel", "axr_enableRightPanel", 2002, 28, "bipod (", "nato"],
+    ["axr_enableContainerGroups", "axr_enableContainerGroups", 2014, 34, "smoke grenade", "smoke"],
+    ["axr_showIcon", "axr_showIcon", 2010, -1, "", ""],
+    ["axr_showTick", "axr_showTick", 2010, -1, "combat fatigues (mtp)", "(mtp)"],
+    ["axr_showBorder", "axr_showBorder", 2010, -1, "combat fatigues (mtp)", "(mtp)"],
+    ["axr_showStripes", "axr_showStripes", 2010, -1, "sweater", "sweater"],
+    ["axr_imageScale", "axr_imageScale", 2010, -1, "combat fatigues (mtp)", "(mtp)", 0.9, 1.5],
+    ["axr_showLabel", "axr_showLabel", 2010, -1, "", ""]   // last: the name given stays with the group
+];
 // [file name, setting, left tab, right tab or -1, search text, text of the row to select ("" = as it is), off, on]
 {
     _x params ["_file", "_name", "_left", "_right", "_search", "_row", ["_off", false], ["_on", true]];
@@ -73,18 +89,8 @@ private _fnc_rows = {   // what the list shows, for choosing the items
     } forEach [_off, _on];
     missionNamespace setVariable [_name, _default];
     sleep 0.6;
-} forEach [
-    ["axr_enableArsenal", "axr_enableArsenal", 2008, -1, "boonie hat", "boonie hat"],
-    ["axr_enableRightPanel", "axr_enableRightPanel", 2002, 28, "bipod (", "nato"],
-    ["axr_enableContainerGroups", "axr_enableContainerGroups", 2014, 34, "smoke grenade", "smoke"],
-    ["axr_enableAuto", "axr_enableAuto", 2014, 38, "chalk", "chalk"],
-    ["axr_showIcon", "axr_showIcon", 2010, -1, "", ""],
-    ["axr_showTick", "axr_showTick", 2010, -1, "combat fatigues (mtp)", "(mtp)"],
-    ["axr_showBorder", "axr_showBorder", 2010, -1, "combat fatigues (mtp)", "(mtp)"],
-    ["axr_showStripes", "axr_showStripes", 2010, -1, "sweater", "sweater"],
-    ["axr_imageScale", "axr_imageScale", 2010, -1, "combat fatigues (mtp)", "(mtp)", 0.9, 1.5],
-    ["axr_showLabel", "axr_showLabel", 2010, -1, "", ""]   // last: the name given stays with the group
-];
+} forEach (_scenes select [_first, _last - _first + 1]);
+if (_part) exitWith {call axrtest_close};
 // mod checklist: the sort field without it, the open checklist with it
 private _combo = _d displayCtrl 16;
 axr_enableChecklist = false;
