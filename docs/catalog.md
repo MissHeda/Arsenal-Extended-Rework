@@ -35,11 +35,12 @@ A child display of the Arsenal (`axr_catDisplay`); Esc closes only it. Sizes in 
 - `fn_catButton`: the buttons above the direction fields, in the line of the search bars (places: `fn_arsenalOpened`).
 - Row of categories at the top: a click notes the tab in "goto", `fn_catTick` calls `fn_catGoto` in the next frame, which opens ACE's tab and has
   `fn_catOpen` build the same window anew (a button must not delete itself).
-- Second row for weapons, binoculars, uniform, vest and backpack: the item itself, then ACE's tabs of the right side. `fn_catGoto` stays on the right side
+- One row of tabs: ACE's left ones, or on the right side its right ones. The switch in the head (`fn_catSwitch`) goes from gear to contents / attachments and back; on the right
+  side the column on the right starts with the choice of container (with free space) or weapon. `fn_catGoto` stays on the right side
   from container to container and from weapon to weapon. `fn_catState` updates which of them ACE offers, and the free space.
 - Everything with words that is pressed is a plate with words below a see-through `axr_ui_catHit`: the engine draws a clicked button over its neighbours.
 - `fn_catStats`: ACE's stats of the marked item, all pages, at the bottom of the right side; takes at most half the room when there are options.
-- "frame": white outline of the marked tile. "badge": tick on the tile that shows the class worn ("wornCls", nil for contents), follows every take.
+- "frame": white outline of the marked tile. "wornLine": line along the lower edge of the tile that shows the class worn ("wornCls", nil for contents), follows every take.
 - `fn_catOpen` creates everything, state in the hashmap `axr_cat`. `fn_catClose` / `fn_catClosed` clear it; `fn_catTick` (every frame)
   closes it when the category changes, the loadout screen opens or the interface is hidden, runs the search 0.25 s after the
   last letter, glides the tiles, reads variant names (5 ms per frame, then the tiles they add), and after closing puts ACE's search text

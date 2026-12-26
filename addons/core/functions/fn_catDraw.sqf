@@ -32,8 +32,8 @@ private _worn = _cat get "wornCls";   // of contents: nil, nothing is worn there
 private _hasWorn = !isNil "_worn";
 private _thick = (round (0.5 * _u)) max 2;
 private _framed = false;
-private _ticked = false;
-(_cat get "badge") params ["_badge", "_tick"];
+private _wornLine = _cat get "wornLine";
+private _wornShown = false;
 // four strips along the edges of a tile
 private _fnc_frame = {
     private _strips = _this;
@@ -121,14 +121,11 @@ for "_r" from _first to _first + _rows - 1 do {
             _framed = true;
             (_cat get "frame") call _fnc_frame;
         };
-        // the worn item: a tick in its corner, as long as the tile shows that very class
+        // the worn item: a line along the lower edge, as long as the tile shows that very class
         if (_hasWorn && {((_own getOrDefault [_index, _entries select _index]) select 0) == _worn}) then {
-            _ticked = true;
-            private _side = round (7 * _u);
-            private _tx = _c * (_tileW + (_cat get "gap")) + _tileW - _side - _margin;
-            private _in = round _u;
-            _badge ctrlSetPosition [_tx * pixelW, (_y + _margin) * pixelH, _side * pixelW, _side * pixelH];
-            _tick ctrlSetPosition [(_tx + _in) * pixelW, (_y + _margin + _in) * pixelH, (_side - 2 * _in) * pixelW, (_side - 2 * _in) * pixelH];
+            _wornShown = true;
+            private _high = round (1.2 * _u);
+            _wornLine ctrlSetPosition [_c * (_tileW + (_cat get "gap")) * pixelW, (_y + _tileH - _high) * pixelH, _tileW * pixelW, _high * pixelH];
         };
     };
 };
@@ -138,11 +135,9 @@ if (!_framed) then {
         _x ctrlCommit 0;
     } forEach (_cat get "frame");
 };
-{
-    _x ctrlShow _ticked;
-    if (!_ticked) then {_x ctrlSetPosition [0, 0, 0, 0]};
-    _x ctrlCommit 0;
-} forEach [_badge, _tick];
+_wornLine ctrlShow _wornShown;
+if (!_wornShown) then {_wornLine ctrlSetPosition [0, 0, 0, 0]};
+_wornLine ctrlCommit 0;
 // scroll bar, only when there is more than fits
 private _max = _cat get "max";
 private _thumb = _cat get "thumb";

@@ -160,16 +160,16 @@ sleep 0.5;
     private _wornCls = axr_cat get "wornCls";
     private _worns = !isNil "_wornCls";
     [_worns isEqualTo (_side == "left" || {_rightTab in [22, 24, 26, 28]}) && {!_worns || {_wornCls == _cls}}, "the worn item is the one marked at first: " + _name] call axrtest_check;
-    private _ticked = {ctrlShown ((axr_cat get "badge") select 0) && {((ctrlPosition ((axr_cat get "badge") select 0)) select 2) > 0}};
+    private _ticked = {ctrlShown (axr_cat get "wornLine") && {((ctrlPosition (axr_cat get "wornLine")) select 2) > 0}};
     private _framed = {((ctrlPosition ((axr_cat get "frame") select 0)) select 2) > 0};
-    [(call _ticked) isEqualTo (_worns && {_mark >= 0}), "tick only on a worn item: " + _name] call axrtest_check;
+    [(call _ticked) isEqualTo (_worns && {_mark >= 0}), "line only below a worn item: " + _name] call axrtest_check;
     if (_worns && {_mark >= 0}) then {
         private _other = (axr_cat get "shown") findIf {_x != _mark && {_x call _fnc_inView}};
         if (_other >= 0) then {
             axrtest_index = (axr_cat get "shown") select _other;
-            private _pw = ctrlPosition ((axr_cat get "badge") select 0);
+            private _pw = ctrlPosition (axr_cat get "wornLine");
             isNil {[axrtest_index] call axr_fnc_catMark};
-            [call _framed && {call _ticked} && {(ctrlPosition ((axr_cat get "badge") select 0)) isEqualTo _pw}, "another tile marked: the worn one keeps its tick: " + _name] call axrtest_check;
+            [call _framed && {call _ticked} && {(ctrlPosition (axr_cat get "wornLine")) isEqualTo _pw}, "another tile marked: the worn one keeps its line: " + _name] call axrtest_check;
             ("71b_ca_other_" + _name) call axrtest_shot;
             axrtest_index = _mark;
             isNil {[axrtest_index] call axr_fnc_catMark};

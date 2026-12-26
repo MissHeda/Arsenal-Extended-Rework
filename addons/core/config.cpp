@@ -155,6 +155,7 @@ class CfgFunctions {
             class catGoto {};
             class catChecked {};
             class catState {};
+            class catSwitch {};
             class catStats {};
             // in-game menu
             class ingameActions {};

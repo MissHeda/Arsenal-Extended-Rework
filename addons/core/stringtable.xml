@@ -6,6 +6,11 @@
             <English>All</English>
             <German>Alle</German>
         </Key>
+        <Key ID="STR_axr_cat_attachments">
+            <Original>Attachments</Original>
+            <English>Attachments</English>
+            <German>Aufsätze</German>
+        </Key>
         <Key ID="STR_axr_cat_author">
             <Original>Author: %1</Original>
             <English>Author: %1</English>
@@ -31,6 +36,11 @@
             <English>Shows this category as large pictures, with a tab per mod, search and options</English>
             <German>Zeigt diese Kategorie mit großen Bildern, einem Tab pro Mod, Suche und Optionen</German>
         </Key>
+        <Key ID="STR_axr_cat_contents">
+            <Original>Contents</Original>
+            <English>Contents</English>
+            <German>Inhalt</German>
+        </Key>
         <Key ID="STR_axr_cat_ctrl_tip">
             <Original>Ctrl + click: show this mod as well or hide it</Original>
             <English>Ctrl + click: show this mod as well or hide it</English>
@@ -45,6 +55,11 @@
             <Original>%1 free</Original>
             <English>%1 free</English>
             <German>%1 frei</German>
+        </Key>
+        <Key ID="STR_axr_cat_gear">
+            <Original>Gear</Original>
+            <English>Gear</English>
+            <German>Ausrüstung</German>
         </Key>
         <Key ID="STR_axr_cat_item">
             <Original>%1 item</Original>
@@ -70,6 +85,11 @@
             <Original>Nothing found</Original>
             <English>Nothing found</English>
             <German>Nichts gefunden</German>
+        </Key>
+        <Key ID="STR_axr_cat_not_worn">
+            <Original>not worn</Original>
+            <English>not worn</English>
+            <German>nicht angelegt</German>
         </Key>
         <Key ID="STR_axr_cat_only">
             <Original>Only with options</Original>

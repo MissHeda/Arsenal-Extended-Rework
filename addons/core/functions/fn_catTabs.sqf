@@ -113,7 +113,7 @@ for "_i" from _first to _until do {
     } forEach [
         [_button, [_x1, _y0, _w, _h]],
         [_plate, [_x1, _y0, _w, _h]],
-        [_icon, [_x1 + 1.5 * _pw, _y0 + _u * pixelH, 5 * _pw, _h - 2 * _u * pixelH]],
+        [_icon, [_x1 + 1.5 * _pw, _y0 + round (1.25 * _u) * pixelH, 5 * _pw, _h - 2 * _u * pixelH]],
         [_label, [_x1 + (1 + _iconW) * _pw, _y0, _nameW, _h]],
         [_number, [_x1 + _w - _countW - _pw, _y0, _countW, _h]],
         [_line, [_x1, _y0 + _h - 2 * pixelH, _w, 2 * pixelH]]

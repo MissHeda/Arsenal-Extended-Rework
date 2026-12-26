@@ -1,5 +1,5 @@
 /*
- * axr_fnc_catGoto - another category from the rows at the top of the catalogue: ACE's own tab is opened as by a click on it,
+ * axr_fnc_catGoto - another category from the row at the top, the switch in the head or the choice of container and weapon on the right side of the catalogue: ACE's own tab is opened as by a click on it,
  * then the same window is built again for it. Called by axr_fnc_catTick, never by the button itself: the button is deleted here.
  *  - left tab: its items. From the contents of a container to another container, from the attachments of a weapon to
  *    another weapon: again contents or attachments, when it is worn. The left tab that is open: from the right side to its items

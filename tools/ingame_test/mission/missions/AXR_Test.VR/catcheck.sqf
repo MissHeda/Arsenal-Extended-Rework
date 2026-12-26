@@ -102,13 +102,21 @@ private _bad = [];
 {
     private _idc = _x;
     _idc call _fnc_goto;
-    private _on = (axr_cat get "navRight") select {ctrlShown (_x select 4)};
+    private _on = (axr_cat get "nav") select {ctrlShown (_x select 4)};
     if !(ace_arsenal_currentRightPanel == _idc && {(axr_cat get "side") == "right"} && {(axr_cat get "display") isEqualTo _window} && {count _on == 1} && {((_on select 0) select 0) == _idc}) then {_bad pushBack _idc};
     format ["catcheck right %1: %2 entries", _idc, count (axr_cat get "entries")] call axrtest_log;
     if (_idc in [30, 34]) then {(format ["89_cc_right_%1", _idc]) call axrtest_shot};
-} forEach (((axr_cat get "navRight") select {ctrlEnabled (_x select 1)}) apply {_x select 0});
+} forEach (((axr_cat get "nav") select {ctrlEnabled (_x select 1)}) apply {_x select 0});
 [_bad isEqualTo [], "every category of the contents in the same window", str _bad] call axrtest_check;
 [(getUnitLoadout player) isEqualTo _worn, "contents: nothing changed on the unit"] call axrtest_check;
+private _ends = {
+    private _row = axr_cat get "nav";
+    private _a = ctrlPosition ((_row select 0) select 5);
+    private _b = ctrlPosition ((_row select (count _row - 1)) select 5);
+    (axr_cat get "tabPos") params ["_x0", "", "_w"];
+    abs ((_a select 0) - _x0) < 1.5 * pixelW && {abs ((_b select 0) + (_b select 2) - _x0 - _w) < 2.5 * pixelW}
+};
+[call _ends, "the row of the contents is as wide as the window"] call axrtest_check;
 34 call _fnc_goto;
 2012 call _fnc_goto;
 [(axr_cat get "side") == "right" && {ace_arsenal_currentLeftPanel == 2012} && {ace_arsenal_currentRightPanel == 34}, "from the backpack to the vest: the same category", str [axr_cat get "side", ace_arsenal_currentRightPanel]] call axrtest_check;
@@ -127,8 +135,11 @@ private _then = call _fnc_space;
 "90_cc_space" call axrtest_shot;
 isNil {axr_cat set ["shift", true]; [-1] call axr_fnc_catSelect; axr_cat set ["shift", false]};
 [(call _fnc_space) isEqualTo _before, "and after -", str (call _fnc_space)] call axrtest_check;
+isNil {["left"] call axr_fnc_catSwitch};
+sleep 0.7;
+[call _ends, "the row of the left side too"] call axrtest_check;
 2008 call _fnc_goto;
-[(axr_cat get "side") == "left" && {(axr_cat get "navRight") isEqualTo []}, "from contents to the helmets"] call axrtest_check;
+[(axr_cat get "side") == "left" && {!ctrlEnabled (((axr_cat get "switch") select 1) select 0)}, "helmets: nothing to switch to"] call axrtest_check;
 call _fnc_shut;
 [(lnbSize (_d displayCtrl 15)) select 0 >= 0 && {!axr_cl_paused}, "filter runs again"] call axrtest_check;
 2014 call _fnc_left;
@@ -143,7 +154,10 @@ axrtest_index = _rifle max 1;
 isNil {[axrtest_index, true] call axr_fnc_catMark; [1] call axr_fnc_catSelect};
 sleep 0.5;
 "91_cc_rifle" call axrtest_shot;
-[primaryWeapon player != "" && {(axr_cat get "navRight") findIf {ctrlEnabled (_x select 1)} >= 0}, "a weapon put on: its right categories are open", primaryWeapon player] call axrtest_check;
+[primaryWeapon player != "" && {ctrlEnabled (((axr_cat get "switch") select 1) select 0)}, "a weapon put on: the switch to its attachments is open", primaryWeapon player] call axrtest_check;
+isNil {["right"] call axr_fnc_catSwitch};
+sleep 0.7;
+[(axr_cat get "side") == "right" && {(axr_cat get "nav") findIf {(_x select 0) > 2000 && {(_x select 0) < 2100}} < 0}, "switch: attachments, only their tabs in the row", str ((axr_cat get "nav") apply {_x select 0})] call axrtest_check;
 _worn = getUnitLoadout player;
 {
     _x call _fnc_goto;
@@ -158,8 +172,9 @@ if (axrtest_index >= 0) then {
     [count axr_cat > 0 && {(axr_cat get "wornCls") == (axr_cat get "cls")} && {((primaryWeaponItems player) select 2) != ""}, "optic put on, the window stays", str primaryWeaponItems player] call axrtest_check;
 };
 "92_cc_optics" call axrtest_shot;
-2002 call _fnc_goto;
-[(axr_cat get "side") == "left", "back to the weapons"] call axrtest_check;
+isNil {["left"] call axr_fnc_catSwitch};
+sleep 0.7;
+[(axr_cat get "side") == "left" && {count (axr_cat get "nav") == 18}, "switch: back to the weapons"] call axrtest_check;
 [ctrlShown (axr_cat get "back") && {ctrlEnabled (axr_cat get "back")}, "Back is there"] call axrtest_check;   // scripts cannot press it: ctrlActivate raises no ButtonClick here
 call _fnc_shut;
 [count axr_cat == 0 && {!isNull (call axrtest_display)}, "closed, the Arsenal stays"] call axrtest_check;

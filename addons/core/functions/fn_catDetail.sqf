@@ -52,13 +52,13 @@ if (_by != "") then {
 {_x ctrlShow (_mod != "")} forEach [_modText, _modLogo];
 if (_mod != "") then {
     private _logo = ((uiNamespace getVariable ["axr_catLogos", axr_emptyMap]) getOrDefault [_entry select 3, ["", ""]]) select 1;
-    _modText ctrlSetText (([format [localize "STR_axr_cat_mod", _mod], _aw - round (8 * _u) * pixelW, _size, 1] call axr_fnc_catWrap) select 0);
+    _modText ctrlSetText (([format [localize "STR_axr_cat_mod", _mod], _aw - round (10 * _u) * pixelW, _size, 1] call axr_fnc_catWrap) select 0);
     _modText ctrlSetPosition [_ax, _y, _aw, _lineH];
     _modText ctrlCommit 0;
     _modLogo ctrlShow (_logo != "");
     if (_logo != "") then {
         _modLogo ctrlSetText _logo;
-        _modLogo ctrlSetPosition [_ax + (ctrlTextWidth _modText) + round _u * pixelW, _y + round (0.25 * _u) * pixelH, round (5 * _u) * pixelW, round (5 * _u) * pixelH];
+        _modLogo ctrlSetPosition [_ax + (ctrlTextWidth _modText) + round _u * pixelW, _y + round (-0.4 * _u) * pixelH, round (7 * _u) * pixelW, round (7 * _u) * pixelH]   // its middle on the middle of the letters;
         _modLogo ctrlCommit 0;
     };
     _y = _y + _lineH;
