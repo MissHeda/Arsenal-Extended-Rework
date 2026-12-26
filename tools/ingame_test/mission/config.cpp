@@ -9,6 +9,6 @@ class CfgPatches {
 };
 class Extended_PostInit_EventHandlers {
     class axr_test {
-        init = "if (missionName == 'Arsenal' && {(uiNamespace getVariable ['axrtest_phase', '']) == 'garage'}) then {call compile preprocessFileLineNumbers '\z\axr_test\missions\AXR_Test.VR\init.sqf'}";
+        init = "if (missionName == 'Arsenal' && {(uiNamespace getVariable ['axrtest_phase', '']) in ['garage', 'fresh']}) then {call compile preprocessFileLineNumbers '\z\axr_test\missions\AXR_Test.VR\init.sqf'}";
     };
 };

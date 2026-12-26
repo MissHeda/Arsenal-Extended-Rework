@@ -165,6 +165,8 @@ class CfgFunctions {
             class garageInit {};
             class garageOpen {};
             class garageBack {};
+            class garageNote {};
+            class garageFresh {};
             class garageButton {};
             class garagePause {};
             // in-game menu
