@@ -271,6 +271,7 @@ axrtest_findClass = {
         case "calm": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\calm.sqf"};
         case "head": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\head.sqf"};
         case "garage": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\garage.sqf"};
+        case "scroll": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\scroll.sqf"};
         case "cargo": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\cargo.sqf"};
         case "names": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\names.sqf"};
         case "keys": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\keys.sqf"};
