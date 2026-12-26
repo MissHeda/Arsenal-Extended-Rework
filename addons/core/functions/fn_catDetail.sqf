@@ -1,6 +1,7 @@
 /*
- * axr_fnc_catDetail - the right side of the catalogue: large picture, name, author and mod, class name, the options of the marked item
- * (side "cat" of the option panels, the same classes allowed as in the Arsenal's own panels), its stats, Select or - amount +.
+ * axr_fnc_catDetail - the right side of the catalogue: large picture, name (class in the tooltip), author, mod with its logo, right
+ * below them the options of the marked item (side "cat" of the option panels, the same classes allowed as in the Arsenal's own
+ * panels), its stats, for contents the free space, "Back" and "Select" or - amount +.
  */
 private _cat = axr_cat;
 if (count _cat == 0) exitWith {};
@@ -19,7 +20,7 @@ private _title = _cat get "bigName";
 (ctrlPosition _title) params ["", "_ty", "_tw"];
 private _lines = [_name, _tw, 5.5 * _u * pixelH, 2] call axr_fnc_catWrap;
 _title ctrlSetText (_lines joinString endl);
-_title ctrlSetTooltip _name;
+(_cat get "bigHit") ctrlSetTooltip (([_name, _cls] select {_x != ""}) joinString endl);
 
 private _cfg = switch (_root) do {
     case "": {configNull};
@@ -33,18 +34,41 @@ private _cfg = switch (_root) do {
     default {configFile >> _root >> _cls};
 };
 private _by = getText (_cfg >> "author");
-if (_mod != "" && {_mod != _by}) then {_by = [_by + "  |  " + _mod, _mod] select (_by == "")};
+private _y = _ty + round ((6 * count _lines + 1) * _u) * pixelH;   // right below the name
+private _lineH = round (5.5 * _u) * pixelH;
+private _size = 4.5 * _u * pixelH;
 private _author = _cat get "author";
-(ctrlPosition _author) params ["_ax", "", "_aw", "_ah"];
-_author ctrlSetPosition [_ax, _ty + round ((6 * count _lines + 0.5) * _u) * pixelH, _aw, _ah];   // right below the name
+private _modText = _cat get "modText";
+private _modLogo = _cat get "modLogo";
+(ctrlPosition _author) params ["_ax", "", "_aw"];
+_author ctrlSetPosition [_ax, _y, _aw, _lineH];
 _author ctrlCommit 0;
-_author ctrlSetText (([_by, _aw, 4.5 * _u * pixelH, 1] call axr_fnc_catWrap) select 0);
 _author ctrlSetTextColor [0.6, 0.6, 0.6, 1];
-private _class = _cat get "class";
-_class ctrlSetPosition [_ax, _ty + round ((6 * count _lines + 5.5) * _u) * pixelH, _aw, _ah];
-_class ctrlCommit 0;
-_class ctrlSetText (([_cls, _aw, 4.5 * _u * pixelH, 1] call axr_fnc_catWrap) select 0);
-_class ctrlSetTooltip _cls;
+_author ctrlSetText "";
+if (_by != "") then {
+    _author ctrlSetText (([format [localize "STR_axr_cat_author", _by], _aw, _size, 1] call axr_fnc_catWrap) select 0);
+    _y = _y + _lineH;
+};
+{_x ctrlShow (_mod != "")} forEach [_modText, _modLogo];
+if (_mod != "") then {
+    private _logo = ((uiNamespace getVariable ["axr_catLogos", axr_emptyMap]) getOrDefault [_entry select 3, ["", ""]]) select 1;
+    _modText ctrlSetText (([format [localize "STR_axr_cat_mod", _mod], _aw - round (8 * _u) * pixelW, _size, 1] call axr_fnc_catWrap) select 0);
+    _modText ctrlSetPosition [_ax, _y, _aw, _lineH];
+    _modText ctrlCommit 0;
+    _modLogo ctrlShow (_logo != "");
+    if (_logo != "") then {
+        _modLogo ctrlSetText _logo;
+        _modLogo ctrlSetPosition [_ax + (ctrlTextWidth _modText) + round _u * pixelW, _y + round (0.25 * _u) * pixelH, round (5 * _u) * pixelW, round (5 * _u) * pixelH];
+        _modLogo ctrlCommit 0;
+    };
+    _y = _y + _lineH;
+};
+// options and stats begin right below
+private _room = _cat get "statRoom";
+private _bottom = _cat get "statBottom";
+_y = _y + round (1.5 * _u) * pixelH;
+_room set [1, _y];
+_room set [3, _bottom - _y];
 
 // ----- options: record and allowed classes as in axr_fnc_leftSync / axr_fnc_rightSync -----
 private _ars = axr_ars;
@@ -71,7 +95,7 @@ if (_cls != "") then {
 if (_show isNotEqualTo [] && {((_show select 1) get "options") isEqualTo []}) then {_show = []};
 // the options first with all of the room, that tells their height; the stats get what they leave
 private _st = _ars get "cat";
-_st set ["orig", _cat get "statRoom"];
+_st set ["orig", +_room];
 private _high = 0;
 if (_show isEqualTo []) then {["cat"] call axr_fnc_uiShow} else {
     _show call axr_fnc_uiShow;
@@ -91,5 +115,10 @@ if (_cat get "cargo") then {
     // as ACE's own +: off without space and for what is carried but not offered by this Arsenal
     _plus ctrlEnable (_mark >= 0 && {_cls in ace_arsenal_virtualItemsFlat} && {!((_entries select ([_at, _mark] select (_at < 0))) select 8)});
 } else {
-    (_buttons select 0) ctrlEnable (_mark >= 0);
+    // what is worn already says so
+    private _worn = _cat get "wornCls";
+    private _on = _mark >= 0 && {!isNil "_worn"} && {_cls == _worn};
+    (_buttons select 0) ctrlSetText localize (["STR_axr_cat_select", "STR_axr_cat_worn"] select _on);
+    (_buttons select 0) ctrlEnable (_mark >= 0 && {!_on});
 };
+[] call axr_fnc_catState;

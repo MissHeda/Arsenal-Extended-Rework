@@ -153,6 +153,8 @@ class CfgFunctions {
             class catWrap {};
             class catPicture {};
             class catGoto {};
+            class catChecked {};
+            class catState {};
             class catStats {};
             // in-game menu
             class ingameActions {};
@@ -591,6 +593,14 @@ class axr_ui_catHit: axr_ui_button {
     offsetPressedY = 0;
     periodFocus = 0;
     periodOver = 0;
+};
+// over picture and name on the right: only a tooltip
+class axr_ui_catTip: axr_ui_catHit {
+    colorBackgroundActive[] = {0, 0, 0, 0};
+    soundEnter[] = {"", 0, 1};
+    soundPush[] = {"", 0, 1};
+    soundClick[] = {"", 0, 1};
+    soundEscape[] = {"", 0, 1};
 };
 class axr_ui_catEdit: axr_ui_setEdit {
     h = GHS(7);

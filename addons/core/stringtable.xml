@@ -6,6 +6,21 @@
             <English>All</English>
             <German>Alle</German>
         </Key>
+        <Key ID="STR_axr_cat_author">
+            <Original>Author: %1</Original>
+            <English>Author: %1</English>
+            <German>Autor: %1</German>
+        </Key>
+        <Key ID="STR_axr_cat_back">
+            <Original>Back</Original>
+            <English>Back</English>
+            <German>Zurück</German>
+        </Key>
+        <Key ID="STR_axr_cat_back_tip">
+            <Original>Closes the catalog, back to the Arsenal</Original>
+            <English>Closes the catalog, back to the Arsenal</English>
+            <German>Schließt den Katalog, zurück ins Arsenal</German>
+        </Key>
         <Key ID="STR_axr_cat_button">
             <Original>Catalog</Original>
             <English>Catalog</English>
@@ -16,10 +31,20 @@
             <English>Shows this category as large pictures, with a tab per mod, search and options</English>
             <German>Zeigt diese Kategorie mit großen Bildern, einem Tab pro Mod, Suche und Optionen</German>
         </Key>
+        <Key ID="STR_axr_cat_ctrl_tip">
+            <Original>Ctrl + click: show this mod as well or hide it</Original>
+            <English>Ctrl + click: show this mod as well or hide it</English>
+            <German>Strg + Klick: diesen Mod dazunehmen oder ausblenden</German>
+        </Key>
         <Key ID="STR_axr_cat_failed">
             <Original>This cannot be selected right now</Original>
             <English>This cannot be selected right now</English>
             <German>Das lässt sich gerade nicht auswählen</German>
+        </Key>
+        <Key ID="STR_axr_cat_free">
+            <Original>%1 free</Original>
+            <English>%1 free</English>
+            <German>%1 frei</German>
         </Key>
         <Key ID="STR_axr_cat_item">
             <Original>%1 item</Original>
@@ -30,6 +55,11 @@
             <Original>%1 items</Original>
             <English>%1 items</English>
             <German>%1 Einträge</German>
+        </Key>
+        <Key ID="STR_axr_cat_mod">
+            <Original>Mod: %1</Original>
+            <English>Mod: %1</English>
+            <German>Mod: %1</German>
         </Key>
         <Key ID="STR_axr_cat_none">
             <Original>Nothing found</Original>

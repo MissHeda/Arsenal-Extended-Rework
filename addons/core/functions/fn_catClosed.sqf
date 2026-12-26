@@ -14,6 +14,10 @@ if (count axr_cat > 0) then {
     _ars set ["catBack", _side];
 };
 if (!_last) exitWith {};
+if (!isNil "axr_cl_paused") then {   // the lists go with the Arsenal: nothing to filter again
+    axr_cl_paused = false;
+    axr_cl_skipped = [false, false];
+};
 private _side = _ars get "catBack";
 if (isNil "_side") exitWith {};
 _ars deleteAt "catBack";

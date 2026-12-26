@@ -124,7 +124,7 @@ sleep 0.5;
     ("71_ca_" + _name) call axrtest_shot;
     // class name, stats as ACE shows them, outlines
     private _cls = axr_cat get "cls";
-    [ctrlText (axr_cat get "class") == _cls || {"..." in ctrlText (axr_cat get "class")}, "class name on the right: " + _name, ctrlText (axr_cat get "class")] call axrtest_check;
+    [_cls in ctrlTooltip (axr_cat get "bigHit"), "class name in the tooltip on the right: " + _name, ctrlTooltip (axr_cat get "bigHit")] call axrtest_check;
     private _hasStats = !(_leftTab in [2033, 2035, 2037]);
     private _names = ((axr_cat get "statPool") select {ctrlShown (_x select 0)}) apply {ctrlText (_x select 0)};
     [count _names == (axr_cat get "statCount") && {(_names isNotEqualTo []) isEqualTo (_hasStats && {_cls != ""})}, "stats on the right: " + _name, str _names] call axrtest_check;
@@ -157,20 +157,21 @@ sleep 0.5;
     [!_scrolls || {_sh >= 0.5 * _room - 2 * pixelH && {_sh + _optH >= _room - 4 * (axr_cat get "unit") * pixelH}}, "stats use the free room: " + _name, str [_scrolls, _end, _sh, _optH, _room]] call axrtest_check;
     private _clear = ((ctrlPosition (axr_cat get "statGroup")) select 2) - _right;
     [_pool isEqualTo [] || {_clear >= ([1.5, 5.5] select _scrolls) * (axr_cat get "unit") * pixelW}, "stat values clear of the scroll bar: " + _name, str [_scrolls, _clear]] call axrtest_check;
-    private _wornTile = axr_cat get "worn";
-    [(_wornTile >= 0 && {_wornTile == _mark}) isEqualTo (_side == "left" || {_rightTab in [22, 24, 26, 28]}), "the worn item is the one outlined at first: " + _name, str [_wornTile, _mark]] call axrtest_check;
-    private _wide = {((ctrlPosition ((axr_cat get _this) select 0)) select 2) > 0};
-    if (_wornTile >= 0) then {
-        [("frame" call _wide) && {"wornFrame" call _wide}, "both outlines on the worn tile: " + _name] call axrtest_check;
-        private _other = (axr_cat get "shown") findIf {_x != _wornTile && {_x call _fnc_inView}};
+    private _wornCls = axr_cat get "wornCls";
+    private _worns = !isNil "_wornCls";
+    [_worns isEqualTo (_side == "left" || {_rightTab in [22, 24, 26, 28]}) && {!_worns || {_wornCls == _cls}}, "the worn item is the one marked at first: " + _name] call axrtest_check;
+    private _ticked = {ctrlShown ((axr_cat get "badge") select 0) && {((ctrlPosition ((axr_cat get "badge") select 0)) select 2) > 0}};
+    private _framed = {((ctrlPosition ((axr_cat get "frame") select 0)) select 2) > 0};
+    [(call _ticked) isEqualTo (_worns && {_mark >= 0}), "tick only on a worn item: " + _name] call axrtest_check;
+    if (_worns && {_mark >= 0}) then {
+        private _other = (axr_cat get "shown") findIf {_x != _mark && {_x call _fnc_inView}};
         if (_other >= 0) then {
             axrtest_index = (axr_cat get "shown") select _other;
+            private _pw = ctrlPosition ((axr_cat get "badge") select 0);
             isNil {[axrtest_index] call axr_fnc_catMark};
-            private _pf = ctrlPosition ((axr_cat get "frame") select 0);
-            private _pw = ctrlPosition ((axr_cat get "wornFrame") select 0);
-            [(_pf select [0, 2]) isNotEqualTo (_pw select [0, 2]) && {"frame" call _wide} && {"wornFrame" call _wide}, "another tile marked: the worn one keeps its outline: " + _name, str [_pf, _pw]] call axrtest_check;
+            [call _framed && {call _ticked} && {(ctrlPosition ((axr_cat get "badge") select 0)) isEqualTo _pw}, "another tile marked: the worn one keeps its tick: " + _name] call axrtest_check;
             ("71b_ca_other_" + _name) call axrtest_shot;
-            axrtest_index = _wornTile;
+            axrtest_index = _mark;
             isNil {[axrtest_index] call axr_fnc_catMark};
         };
     };
@@ -460,11 +461,12 @@ private _withOptions = 0;
     sleep 1;
     if (_side == "left") then {
         private _now = ace_arsenal_currentItems select (ace_arsenal_idxMap get _leftTab);   // for a weapon catCurrent gives the base class
-        [count axr_cat == 0 && {_now == _new}, "Select puts the variant on and closes: " + _name, str [_new, _now]] call axrtest_check;
+        [count axr_cat > 0 && {_now == _new} && {(axr_cat get "wornCls") == _new} && {!ctrlEnabled ((axr_cat get "buttons") select 0)}, "Select puts the variant on, the window stays: " + _name, str [_new, _now]] call axrtest_check;
+        ("78_ca_taken_" + _name) call axrtest_shot;
+        call _fnc_shut;
         private _st = axr_ars get "left";
         private _panelCls = if (_leftTab == 2002) then {_new call ace_arsenal_fnc_baseWeapon} else {_new};
         [(_st getOrDefault ["cls", ""]) == _panelCls && {(_st get "cells") isNotEqualTo []}, "the Arsenal's own panel shows it: " + _name, str (_st getOrDefault ["cls", ""])] call axrtest_check;
-        ("78_ca_taken_" + _name) call axrtest_shot;
     } else {
         [count axr_cat > 0 && {(axr_cat get "cls") == _new} && {_new in (backpackItems player + backpackMagazines player)}, "+ puts the variant in, the window stays: " + _name, str _new] call axrtest_check;
         ["after + " + _name] call _fnc_tilesOk;
@@ -552,7 +554,8 @@ if ("left" call _fnc_open) then {
     [count axr_cat > 0 && {vest player != _cls}, "one click only marks"] call axrtest_check;
     isNil {[_theCtrl] call axr_fnc_catClick; [_theCtrl, true] call axr_fnc_catClick};
     sleep 1;
-    [count axr_cat == 0 && {vest player == _cls}, "double click takes and closes", str [_cls, vest player]] call axrtest_check;
+    [count axr_cat > 0 && {vest player == _cls}, "double click takes, the window stays", str [_cls, vest player]] call axrtest_check;
+    call _fnc_shut;
 };
 
 // ----- contents: + and -, amounts on the tiles, greyed when nothing fits -----

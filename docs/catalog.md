@@ -1,10 +1,11 @@
-# Catalogue (v12) - interface between data and window
+# Catalogue (v14) - interface between data and window
 
 One window over the Arsenal with the items of the open category as tiles. Entries come from ACE's own list of that side
 (left 13, right 14 for a weapon's attachments and magazines, 15 for the contents of uniform, vest, backpack) after our grouping and sorting, so a
 restricted Arsenal, blacklists and one tile per model are right by construction. Text in ACE's search bar must not thin the
-catalogue: it is ignored (list refilled without it, text put back on closing). Mods unticked in the checklist have no tile
-(a variant of theirs in a model of a ticked mod stays an option, as in the Arsenal's own panels).
+catalogue: it is ignored (list refilled without it, text put back on closing). The mods unticked in the checklist: its
+filter pauses while the catalogue is open (`axr_cl_paused`), ACE's lists hold every row, because taking an item needs its row. The window opens with the ticked
+mods lit and exactly the rows the Arsenal shows (`fn_catChecked`); "All" shows everything. Closing filters the lists again (`fn_catSearch`).
 
 ## Data (functions fn_cat*.sqf below, no controls touched except catTake and the refill in catRead)
 Entry: `[class, name, picture, mod key, mod name, has options <BOOL>, natural sort key, config root, greyed <BOOL>, amount]`
@@ -16,7 +17,7 @@ Entry: `[class, name, picture, mod key, mod name, has options <BOOL>, natural so
 - `axr_fnc_catRow [side, class]` -> `[row, whether it is the class's own]`: the row of a class or of its model, -1 none.
 - `axr_fnc_catMods [entries]` -> `[[mod key, name, logo, count], ...]`, Vanilla first, then by name; without "All" and without mods that have nothing here.
 - `axr_fnc_catSorts [side]` -> `[[id, title], ...]` ACE's sorts for the tab that apply (their own conditions), as in ACE's field, without "Sort by checklist".
-- `axr_fnc_catFilter [entries, mod key ("" = all), search text, only with options, sort id, ascending, wait (default true)]` -> indices into entries.
+- `axr_fnc_catFilter [entries, mod key ("" = all) or several keys, search text, only with options, sort id, ascending, wait (default true), kept classes]` -> indices into entries.
   Entries: the array catRead returned itself, no copy (order and search texts are kept with it). Ascending as ACE calls it: Z to A.
   Search in name, class, mod name, and in names and classes of the variants grouped into the entry; every word must match, plain text (no patterns).
   With `wait` false the variants count only as far as `axr_fnc_catNames` has read them.
@@ -34,8 +35,11 @@ A child display of the Arsenal (`axr_catDisplay`); Esc closes only it. Sizes in 
 - `fn_catButton`: the buttons above the direction fields, in the line of the search bars (places: `fn_arsenalOpened`).
 - Row of categories at the top: a click notes the tab in "goto", `fn_catTick` calls `fn_catGoto` in the next frame, which opens ACE's tab and has
   `fn_catOpen` build the same window anew (a button must not delete itself).
+- Second row for weapons, binoculars, uniform, vest and backpack: the item itself, then ACE's tabs of the right side. `fn_catGoto` stays on the right side
+  from container to container and from weapon to weapon. `fn_catState` updates which of them ACE offers, and the free space.
+- Everything with words that is pressed is a plate with words below a see-through `axr_ui_catHit`: the engine draws a clicked button over its neighbours.
 - `fn_catStats`: ACE's stats of the marked item, all pages, at the bottom of the right side; takes at most half the room when there are options.
-- Outlines: "frame" (marked, white), "wornFrame" (worn when the window opened, amber; not for contents).
+- "frame": white outline of the marked tile. "badge": tick on the tile that shows the class worn ("wornCls", nil for contents), follows every take.
 - `fn_catOpen` creates everything, state in the hashmap `axr_cat`. `fn_catClose` / `fn_catClosed` clear it; `fn_catTick` (every frame)
   closes it when the category changes, the loadout screen opens or the interface is hidden, runs the search 0.25 s after the
   last letter, glides the tiles, reads variant names (5 ms per frame, then the tiles they add), and after closing puts ACE's search text

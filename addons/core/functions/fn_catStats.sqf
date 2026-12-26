@@ -31,7 +31,7 @@ if (!isNull _cfg) then {
 
 private _size = 4.5 * _u * pixelH;
 private _font = getText (configFile >> "axr_ui_catText" >> "font");
-(_cat get "statRoom") params ["_x0", "_y0", "_w", "_h"];   // from below the class name to above the button
+(_cat get "statRoom") params ["_x0", "_y0", "_w", "_h"];   // from below author and mod to above the button (axr_fnc_catDetail)
 private _pad = round (2 * _u) * pixelW;
 private _lineH = round (4.8 * _u) * pixelH;
 private _barH = (round (0.7 * _u) max 2) * pixelH;

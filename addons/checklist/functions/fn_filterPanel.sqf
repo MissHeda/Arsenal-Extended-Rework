@@ -9,27 +9,14 @@ if !(_side in [0, 1]) exitWith {};
 
 private _active = [_side] call axr_cl_fnc_isActive;
 axr_cl_applied set [_side, _active];
+axr_cl_thin set [_side, false];
 private _unchecked = axr_cl_unchecked select _side;
 if (!_active || {count _unchecked == 0}) exitWith {};
+// the open catalogue needs every row and filters by itself (axr_fnc_catSearch pauses and fills again)
+if (axr_cl_paused) exitWith {axr_cl_skipped set [_side, true]};
+axr_cl_thin set [_side, true];
 
-// Lower case on both sides: ACE compares with == (case-insensitive), hashmap keys are case-sensitive
-private _keep = createHashMap;
-{
-    if (_x isEqualType "" && {_x != ""}) then {_keep set [toLowerANSI _x, true]};
-} forEach ((flatten (missionNamespace getVariable ["ace_arsenal_currentItems", []])) + [
-    missionNamespace getVariable ["ace_arsenal_currentFace", ""],
-    missionNamespace getVariable ["ace_arsenal_currentVoice", ""],
-    missionNamespace getVariable ["ace_arsenal_currentInsignia", ""]
-]);
-
-if (axr_cl_favorites select _side) then {
-    private _favorites = missionNamespace getVariable ["ace_arsenal_favorites", createHashMap];
-    if (_favorites isEqualType createHashMap) then {
-        {
-            if (_x isEqualType "") then {_keep set [toLowerANSI _x, true]};
-        } forEach keys _favorites;
-    };
-};
+private _keep = [_side] call axr_cl_fnc_kept;
 
 private _leftIDC = missionNamespace getVariable ["ace_arsenal_currentLeftPanel", -1];
 private _fnc_drop = {
