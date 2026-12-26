@@ -62,25 +62,28 @@ private _fnc_tilesOk = {
     [_bad isEqualTo [], format ["tiles right: %1 (%2 tiles, %3 entries)", _name, _seen, count _shown], str (_bad select [0, 4])] call axrtest_check;
 };
 
-// ----- one line per side: search bar and magnifier end with the sort field, "Catalog" (and the gear) above the direction field -----
+// ----- one line per side without holes, above the sort fields: left search bar, magnifier, catalogue, gear; right mirrored (v13) -----
 2010 call _fnc_left;
 38 call _fnc_right;
 private _buttons = axr_ars get "catButtons";
-private _fnc_end = {(_this select 0) + (_this select 2)};
 {
-    _x params ["_button", "_bar", "_glass", "_field", "_dirEnd", "_list", "_name"];
-    private _pb = ctrlPosition _button;
+    _x params ["_line", "_field", "_list", "_name"];
+    private _pos = _line apply {ctrlPosition _x};
     private _pf = ctrlPosition (_d displayCtrl _field);
-    private _searchEnd = selectMax ([_bar, _glass] apply {(ctrlPosition (_d displayCtrl _x)) call _fnc_end});
+    private _pl = ctrlPosition (_d displayCtrl _list);
     private _gap = 3 * pixelW * pixelGridNoUIScale * 0.25;
-    [ctrlShown _button && {abs (_searchEnd - (_pf call _fnc_end)) < 1.5 * pixelW} && {(_pb select 0) > _searchEnd - pixelW} && {(_pb select 0) < _searchEnd + _gap}
-        && {(_pb call _fnc_end) <= _dirEnd + pixelW} && {(_pb call _fnc_end) > _dirEnd - _gap} && {(_pb select 1) + (_pb select 3) <= (_pf select 1) + pixelH}
-        && {abs (((ctrlPosition (_d displayCtrl _list)) select 1) - (_pf select 1) - (_pf select 3)) < 1.5 * pixelH},
-        "search, Catalog in one line, list right below the sort fields: " + _name, str [_pb, _pf, _searchEnd, _dirEnd, ctrlPosition (_d displayCtrl _list)]] call axrtest_check;
+    private _holes = 0;
+    for "_i" from 1 to (count _pos - 1) do {
+        private _space = (_pos select _i select 0) - (_pos select (_i - 1) select 0) - (_pos select (_i - 1) select 2);
+        if (_space < -pixelW || {_space > _gap}) then {_holes = _holes + 1};
+    };
+    [_holes == 0 && {_line findIf {!ctrlShown _x} == -1} && {_pos findIf {(_x select 1) + (_x select 3) > (_pf select 1) + pixelH} == -1}
+        && {abs ((_pl select 1) - (_pf select 1) - (_pf select 3)) < 1.5 * pixelH},
+        "search, catalogue in one line, list right below the sort fields: " + _name, str [_pos, _pf, _pl]] call axrtest_check;
 } forEach [
-    [_buttons select 0, 18, 41, 16, (ctrlPosition (axr_ars get "gear")) select 0, 13, "left"],
-    [_buttons select 1, 19, 42, 17, (ctrlPosition (_d displayCtrl 171)) call _fnc_end, 15, "contents"],
-    [_buttons select 1, 19, 42, 17, (ctrlPosition (_d displayCtrl 171)) call _fnc_end, 14, "attachments"]
+    [[_d displayCtrl 18, _d displayCtrl 41, _buttons select 0, axr_ars get "gear"], 16, 13, "left"],
+    [[_buttons select 1, _d displayCtrl 42, _d displayCtrl 19], 17, 15, "contents"],
+    [[_buttons select 1, _d displayCtrl 42, _d displayCtrl 19], 17, 14, "attachments"]
 ];
 "70_ca_button" call axrtest_shot;
 isNil {[_d] call ace_arsenal_fnc_buttonHide};
