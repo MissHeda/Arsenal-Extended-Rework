@@ -141,7 +141,7 @@ private _bar = _d displayCtrl 18;
     private _cls = _x;
     {
         _bar ctrlSetText _x;
-        [_d, _bar, false] call ace_arsenal_fnc_handleSearchbar;
+        isNil {[_d, _bar, false] call ace_arsenal_fnc_handleSearchbar};
         sleep 0.5;
         private _n = 0;
         for "_i" from 0 to (lbSize _l) - 1 do {if ((_l lbData _i) == _cls) then {_n = _n + 1}};
@@ -153,7 +153,7 @@ private _bar = _d displayCtrl 18;
 "63_fb_search" call axrtest_shot;
 (_d displayCtrl 13) ctrlRemoveEventHandler ["LBSelChanged", axrtest_selEH];
 _bar ctrlSetText "";
-[_d, _bar, false] call ace_arsenal_fnc_handleSearchbar;
+isNil {[_d, _bar, false] call ace_arsenal_fnc_handleSearchbar};
 sleep 0.5;
 [backpack player == _pack, "worn after the search is empty again", format ["%1, %2 rows", backpack player, lbSize _l]] call axrtest_check;
 // squares at the left edge, at the top, in between and at the end of the list

@@ -70,7 +70,7 @@ private _fnc_where = {
 private _fnc_search = {
     private _sb = _d displayCtrl 19;
     _sb ctrlSetText _this;
-    [_d, _sb, false] call ace_arsenal_fnc_handleSearchbar;
+    isNil {[_d, _sb, false] call ace_arsenal_fnc_handleSearchbar};
     sleep 0.6;
 };
 // all magazines: more rows than fit
