@@ -98,10 +98,10 @@ sleep 1;
 private _fnc_ends = {
     params ["_name"];
     (axr_ars get "ends") params ["", "_plus", "_pool"];
-    ([_t] call axr_fnc_listView) params ["_first", "_fits", "_rowH"];
+    ([_t] call axr_fnc_listView) params ["_first", "_fits", "_rowH", "", "_more"];
     private _sel = lnbCurSelRow _t;
     (ctrlPosition _t) params ["_x0", "_y0"];
-    private _edge = _x0 + (((axr_ars get "right") get "orig15") select 2) - call axr_fnc_barWidth;
+    private _edge = _x0 + (((axr_ars get "right") get "orig15") select 2) - ([0, call axr_fnc_barWidth] select (_more > 0));
     private _want = [];
     for "_i" from round _first to ((round _first + floor (_fits + 0.01)) min (call _fnc_rows)) - 1 do {
         if (_i != _sel) then {private _logo = [_t lnbData [_i, 0], ace_arsenal_enableModIcons] call axr_fnc_rowLogo; if (_logo != "") then {_want pushBack [_i, _logo]}};
@@ -109,17 +109,20 @@ private _fnc_ends = {
     private _have = (_pool select {ctrlShown _x}) apply {[round (_first + (((ctrlPosition _x) select 1) - _y0) / _rowH), ctrlText _x]};
     [_have isEqualTo _want && {_want isNotEqualTo []}, "every row has its logo, the selected one none: " + _name, str [count _have, count _want, _sel, (_have - _want) select [0, 3], (_want - _have) select [0, 3]]] call axrtest_check;
     (ctrlPosition _plus) params ["_x1", "_y1", "_w1"];
-    [ctrlShown _plus && {abs (_x1 + _w1 - _edge) < 1.5 * pixelW} && {abs (_y1 - _y0 - (_sel - _first) * _rowH) < 1.5 * pixelH} && {ctrlEnabled _plus isEqualTo ctrlEnabled (_d displayCtrl 102)}, "+ at the scroll bar, on the selected row: " + _name, str [(_x1 + _w1 - _edge) / pixelW, _y1, _sel, _first]] call axrtest_check;
+    [ctrlShown _plus && {abs (_x1 + _w1 - _edge) < 1.5 * pixelW} && {abs (_y1 - ((ctrlPosition (_d displayCtrl 101)) select 1)) < 0.5 * pixelH} && {ctrlEnabled _plus isEqualTo ctrlEnabled (_d displayCtrl 102)}, "+ at the scroll bar, on the selected row: " + _name, str [(_x1 + _w1 - _edge) / pixelW, _y1, _sel, _first]] call axrtest_check;
 };
 isNil {[_d, _d displayCtrl 32] call ace_arsenal_fnc_fillRightPanel};
 sleep 1;
 _t lnbSetCurSelRow 5;
 sleep 0.6;
 ["magazines"] call _fnc_ends;
+axrtest_shotWait = 8;   // outside is late on a busy machine
 "98_cg_ends" call axrtest_shot;
 _t lnbSetCurSelRow ((call _fnc_rows) - 1);
 sleep 0.8;
 ["last row"] call _fnc_ends;
+"99_cg_last" call axrtest_shot;
+axrtest_shotWait = 1.7;
 private _icons = ace_arsenal_enableModIcons;
 ace_arsenal_enableModIcons = 0;
 sleep 0.4;
@@ -127,6 +130,9 @@ sleep 0.4;
 ace_arsenal_enableModIcons = _icons;
 isNil {[_d, _d displayCtrl 38] call ace_arsenal_fnc_fillRightPanel};
 sleep 1;
+_t lnbSetCurSelRow (["ACE_EarPlugs"] call _fnc_row);
+sleep 0.6;
+if ((([_t] call axr_fnc_listView) select 4) == 0) then {["no scroll bar"] call _fnc_ends};
 
 // ----- space: bottom line, stats page -----
 private _words = axr_ars getOrDefault ["loadWords", []];

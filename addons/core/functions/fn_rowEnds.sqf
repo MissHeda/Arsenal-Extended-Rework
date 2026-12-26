@@ -2,6 +2,7 @@
  * axr_fnc_rowEnds - right end of the rows of the container list (15): the mod's logo as in the left list, on the selected row the +
  * button instead (Mia 2026-12-26). The engine keeps its own + a scroll bar's width away from the scroll bar and cannot be told
  * otherwise, so that one is made invisible and ours stands at the scroll bar; ACE enables and disables its own, ours follows.
+ * Without a scroll bar the + reaches over its place to the edge, so its left side stays where it is when the bar comes.
  * Pictures on top of the list, as axr_fnc_rowIcons does it. Called by it every frame, works only when something changed.
  * Arguments: 0: whether the list is there to be seen <BOOL>
  */
@@ -31,21 +32,23 @@ private _count = (lnbSize _list) select 0;
 private _sel = lnbCurSelRow _list;
 private _mode = missionNamespace getVariable ["ace_arsenal_enableModIcons", 1];
 private _pos = ctrlPosition _list;
-private _sig = [_show, _pos, _count, _list lnbData [0, 0], _list lnbData [_count - 1, 0], (ctrlScrollValues _list) select 0, _ars getOrDefault ["rowGen", 0], _sel, _mode, (ctrlPosition _engine) select 0];
+private _sig = [_show, _pos, _count, _list lnbData [0, 0], _list lnbData [_count - 1, 0], (ctrlScrollValues _list) select 0, _ars getOrDefault ["rowGen", 0], _sel, _mode, ctrlPosition _engine];
 if (_sig isEqualTo (_ars getOrDefault ["endSig", []])) exitWith {};
 _ars set ["endSig", _sig];
 private _fnc_hide = {
     params ["_from"];
     for "_i" from _from to (count _pool) - 1 do {if (ctrlShown (_pool select _i)) then {(_pool select _i) ctrlShow false}};
 };
-([_list] call axr_fnc_listView) params ["_first", "_fits", "_rowH"];
+([_list] call axr_fnc_listView) params ["_first", "_fits", "_rowH", "", "_more"];
 if (!_show || {_rowH <= 0}) exitWith {
     {_x ctrlShow false} forEach [_strip, _plus];
     [0] call _fnc_hide;
 };
 _pos params ["_lx", "_ly", "", "_lh"];
 private _row = (round (_rowH / pixelH)) * pixelW;
-private _px = _lx + (_orig select 2) - ([] call axr_fnc_barWidth) - _row;   // left edge of the + and of the logos
+private _bar = call axr_fnc_barWidth;
+private _px = _lx + (_orig select 2) - _bar - _row;   // left edge of the + and of the logos
+private _pw = [_row + _bar, _row] select (_more > 0);
 private _used = 0;
 private _selShown = false;
 for "_i" from floor _first to ((ceil (_first + _fits)) min _count) - 1 do {
@@ -53,14 +56,16 @@ for "_i" from floor _first to ((ceil (_first + _fits)) min _count) - 1 do {
     if (_y < _ly - 0.1 * _rowH || {_y + 0.9 * _rowH > _ly + _lh}) then {continue};   // cut at the top or bottom
     if (_i == _sel) then {
         _selShown = true;
-        _plus ctrlSetPosition [_px, _y, _row, _rowH];
-        // the bright bar ends at the engine's +
-        private _from = (ctrlPosition _engine) select 0;
+        // the engine places its own on whole pixels, now and then one beside the row's; the bright bar ends there
+        (ctrlPosition _engine) params ["_from", "_ey", "", "_eh"];
+        private _h = _rowH;
+        if (abs (_ey - _y) < 3 * pixelH && {abs (_eh - _rowH) < 3 * pixelH}) then {_y = _ey; _h = _eh};
+        _plus ctrlSetPosition [_px, _y, _pw, _h];
         private _gap = _px - _from;
         private _fill = _gap > 0.5 * pixelW && {_gap < 0.07};
         if (_fill) then {
             _strip ctrlSetBackgroundColor (([15] call axr_fnc_listMetrics) select 3);
-            _strip ctrlSetPosition [_from, _y, _gap, _rowH];
+            _strip ctrlSetPosition [_from, _y, _gap, _h];
             _strip ctrlCommit 0;
         };
         _strip ctrlShow _fill;
@@ -77,7 +82,7 @@ for "_i" from floor _first to ((ceil (_first + _fits)) min _count) - 1 do {
     private _picture = _pool select _used;
     _used = _used + 1;
     if (ctrlText _picture != _logo) then {_picture ctrlSetText _logo};
-    _picture ctrlSetPosition [_px, _y, _row, _rowH];
+    _picture ctrlSetPosition [_px + 0.5 * (_pw - _row), _y, _row, _rowH];
     _picture ctrlCommit 0;
     if (!ctrlShown _picture) then {_picture ctrlShow true};
 };
