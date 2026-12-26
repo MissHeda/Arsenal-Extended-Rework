@@ -49,6 +49,7 @@ private _row = (round (_rowH / pixelH)) * pixelW;
 private _bar = call axr_fnc_barWidth;
 private _px = _lx + (_orig select 2) - _bar - _row;   // left edge of the + and of the logos
 private _pw = [_row + _bar, _row] select (_more > 0);
+private _in = (round (0.06 * _rowH / pixelH)) max 1;   // the logos end inside the edges of the + (Mia 2026-12-26)
 private _used = 0;
 private _selShown = false;
 for "_i" from floor _first to ((ceil (_first + _fits)) min _count) - 1 do {
@@ -82,7 +83,7 @@ for "_i" from floor _first to ((ceil (_first + _fits)) min _count) - 1 do {
     private _picture = _pool select _used;
     _used = _used + 1;
     if (ctrlText _picture != _logo) then {_picture ctrlSetText _logo};
-    _picture ctrlSetPosition [_px + 0.5 * (_pw - _row), _y, _row, _rowH];
+    _picture ctrlSetPosition [_px + 0.5 * (_pw - _row) + _in * pixelW, _y + _in * pixelH, _row - 2 * _in * pixelW, _rowH - 2 * _in * pixelH];
     _picture ctrlCommit 0;
     if (!ctrlShown _picture) then {_picture ctrlShow true};
 };

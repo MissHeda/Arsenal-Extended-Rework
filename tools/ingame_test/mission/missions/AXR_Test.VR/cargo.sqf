@@ -109,6 +109,8 @@ private _fnc_ends = {
     private _have = (_pool select {ctrlShown _x}) apply {[round (_first + (((ctrlPosition _x) select 1) - _y0) / _rowH), ctrlText _x]};
     [_have isEqualTo _want && {_want isNotEqualTo []}, "every row has its logo, the selected one none: " + _name, str [count _have, count _want, _sel, (_have - _want) select [0, 3], (_want - _have) select [0, 3]]] call axrtest_check;
     (ctrlPosition _plus) params ["_x1", "_y1", "_w1"];
+    private _over = (_pool select {ctrlShown _x}) select {(ctrlPosition _x) params ["_x2", "", "_w2"]; _x2 < _x1 + 0.5 * pixelW || {_x2 + _w2 > _x1 + _w1 - 0.5 * pixelW}};
+    [_over isEqualTo [], "logos stay inside the edges of the +: " + _name, str (_over apply {ctrlPosition _x})] call axrtest_check;
     [ctrlShown _plus && {abs (_x1 + _w1 - _edge) < 1.5 * pixelW} && {abs (_y1 - ((ctrlPosition (_d displayCtrl 101)) select 1)) < 0.5 * pixelH} && {ctrlEnabled _plus isEqualTo ctrlEnabled (_d displayCtrl 102)}, "+ at the scroll bar, on the selected row: " + _name, str [(_x1 + _w1 - _edge) / pixelW, _y1, _sel, _first]] call axrtest_check;
 };
 isNil {[_d, _d displayCtrl 32] call ace_arsenal_fnc_fillRightPanel};
