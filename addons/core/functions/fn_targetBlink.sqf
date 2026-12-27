@@ -11,7 +11,9 @@ private _places = switch (_t get "kind") do {
     case "man": {_object getVariable ["axr_hit", []]};
     case "prop": {
         private _damage = _object getVariable ["bis_fnc_VRHitParts_hitdamage", []];
-        (_object getVariable ["bis_fnc_VRHitParts_hitselections", []]) select {_x >= 0 && {(_damage param [_forEachIndex, 0]) > 0}}
+        private _hit = [];
+        {if (_x >= 0 && {(_damage param [_forEachIndex, 0]) > 0}) then {_hit pushBackUnique _x}} forEach (_object getVariable ["bis_fnc_VRHitParts_hitselections", []]);
+        _hit
     };
     default {[]};
 };
