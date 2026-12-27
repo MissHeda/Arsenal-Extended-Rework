@@ -15,7 +15,7 @@ param(
   [string]$Arma = 'C:\SteamLibrary\steamapps\common\Arma 3\arma3_x64.exe',
   [string]$Workshop = 'C:\SteamLibrary\steamapps\workshop\content\107410',
   [string]$Python = 'python',
-  [ValidateSet('main', 'reopen', 'shape', 'idle', 'probe', 'conflict', 'soak', 'probe2', 'vanilla', 'bwsk158', 'gap', 'audit', 'feedback', 'keys', 'loadouts', 'stripes', 'names', 'cargo', 'order', 'preview', 'lastrow', 'catdata', 'catalog', 'cattime', 'window', 'limited', 'again', 'searches', 'catcheck', 'calm', 'head', 'garage', 'scroll', 'fresh', 'loadmiss', 'loadmissace', 'empty', 'german', 'english', 'mp', 'mphost', 'fixes', 'shots')][string]$Phase = 'main',
+  [ValidateSet('main', 'reopen', 'shape', 'idle', 'probe', 'conflict', 'soak', 'probe2', 'vanilla', 'bwsk158', 'gap', 'audit', 'feedback', 'keys', 'loadouts', 'stripes', 'names', 'cargo', 'order', 'preview', 'lastrow', 'catdata', 'catalog', 'cattime', 'window', 'limited', 'again', 'searches', 'catcheck', 'calm', 'head', 'garage', 'scroll', 'fresh', 'loadmiss', 'loadmissace', 'empty', 'german', 'english', 'mp', 'fixes', 'shots')][string]$Phase = 'main',
   # the BWSK mods: weapons from the Workshop (see -BwskWeapons), gear and vehicles from their local release folders
   [switch]$Bwsk,
   # which BWSK mods with -Bwsk (weapons, gear, vehicles)
@@ -239,12 +239,10 @@ $argv = @('-window', '-noPause', '-noSound', '-skipIntro', '-noSplash', '-showSc
   '-name=axrtest', "`"-profiles=$prof`"", "`"-mod=$($mods -join ';')`"", "`"-init=$init`"")
 # case-sensitive; English is named too, so that a German run leaves nothing behind in the test profile
 $argv += "-language=$(if ($Language) { $Language } else { 'English' })"
-# phase mp: a dedicated server of our own that listens on this computer only, the test game joins it
+# phase mp: a dedicated server of our own that listens on this computer only, the test game joins it.
+# Start it from a terminal of the desktop: a game started by a Claude session does not see the running Steam and is refused
+# ("Player without identity").
 $server = $null
-if ($Phase -eq 'mphost') {   # the test game is server and player in one: mission\menu.sqf hosts the mission from the main menu and presses the lobby's OK
-  $sqf = "uiNamespace setVariable ['axrtest_phase','$Phase']; diag_log text 'AXRTEST init'; true"
-  $argv = @($argv | Where-Object { $_ -notlike '"-init=*' }) + @('-port=2602', "`"-init=$sqf`"")
-}
 if ($Phase -eq 'mp') {
   $sprof = Join-Path $S 'server_profile'
   New-Item -ItemType Directory -Force $sprof | Out-Null
@@ -412,7 +410,6 @@ while ((Get-Date) -lt $deadline -and -not $p.HasExited) {
   if (-not $missionSeen -and $age -gt $nextStatus) {
     $p.Refresh()
     "STATUS after $([int]$age) s: processor $([Math]::Round($p.TotalProcessorTime.TotalSeconds)) s, RAM $([Math]::Round($p.WorkingSet64 / 1GB, 2)) GB, window answers: $($p.Responding)"
-    if ($Phase -eq 'mphost' -and $age -lt 400) { Shot "menu_$([int]$age)" }
     $nextStatus += 60
   }
   $lines = @(NewLines | Where-Object { $_ -match 'AXRTEST|Error|File z\\axr|\[AXR\]|Warning Message:' })
