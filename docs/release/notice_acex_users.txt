@@ -1,4 +1,0 @@
-[b]Using ACE3 Arsenal Extended?[/b]
-Arsenal Extended Rework replaces "ACE3 Arsenal Extended - Core". Unload the original Core and load the Rework instead - never both: the Rework notices the original, shows a message and switches itself off.
-
-Your data mods stay as they are (anything made for Arsenal Extended works unchanged). If the launcher pulls the original Core in as a dependency of a data mod, untick it there. Saved loadouts and texture choices carry over.

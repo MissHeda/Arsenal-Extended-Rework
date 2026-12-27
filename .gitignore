@@ -8,3 +8,5 @@ local/
 __pycache__/
 *.pyc
 docs/release/workshop/out/
+/tools/
+/docs/release/

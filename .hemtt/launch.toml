@@ -16,30 +16,3 @@ extends = "default"
 workshop = [
     "2939048233", # ACE3 Arsenal Extended - Vanilla (and ACE): data only, requires aceax_gearinfo
 ]
-
-# `hemtt launch bwsk` -> plus the three BWSK mods (weapons, gear, vehicles) from their local release builds
-# (`hemtt release` in each checkout) and BWMod. Arsenal Extended Core is left out on purpose: this mod stands in for it.
-# BWMod: BWSK's rifles list BWMod lights and lasers in their slots; without BWMod every BWSK rifle raises a game
-# message box ("No entry ... BWA3_acc_VarioRay_flash", in-game test 2026-12-19).
-# The gear release did not reach the main menu within 60 minutes on 2026-12-19 (also without this mod).
-[bwsk]
-extends = "default"
-workshop = [
-    "1200127537", # BWMod
-]
-parameters = [
-    "-mod=C:\\Users\\Heda\\GitHub Repos\\Bundeswehr-Spezialkraefte\\.hemttout\\release",
-    "-mod=C:\\Users\\Heda\\GitHub Repos\\Bundeswehr-Spezialkraefte-gear\\.hemttout\\release",
-    "-mod=C:\\Users\\Heda\\GitHub Repos\\Bundeswehr-Spezialkraefte-vehicles\\.hemttout\\release",
-]
-
-# `hemtt launch bwsklight` -> BWSK weapons and vehicles with BWMod, without the gear mod: starts in under a minute
-[bwsklight]
-extends = "default"
-workshop = [
-    "1200127537", # BWMod
-]
-parameters = [
-    "-mod=C:\\Users\\Heda\\GitHub Repos\\Bundeswehr-Spezialkraefte\\.hemttout\\release",
-    "-mod=C:\\Users\\Heda\\GitHub Repos\\Bundeswehr-Spezialkraefte-vehicles\\.hemttout\\release",
-]

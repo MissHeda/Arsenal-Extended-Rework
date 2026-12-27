@@ -9,7 +9,7 @@ Everything another mod, mission or profile can depend on, enumerated from the AC
 
 Not supported. This mod provides the `aceax_*` addons, so the original must be unloaded.
 If both are loaded the mod writes `[AXR] ERROR` lines to the RPT, shows a message at mission
-start and registers no Arsenal handlers (see docs/design.md section 10).
+start and registers no Arsenal handlers.
 
 ## CfgPatches and PBO prefixes
 
@@ -123,12 +123,12 @@ start and registers no Arsenal handlers (see docs/design.md section 10).
 | variable | status |
 |---|---|
 | `aceax_gearinfo`, `aceax_arsenal`, `aceax_ingame` (CBA "addon loaded" flags, true) | kept |
-| `aceax_arsenal_currentModel`, `aceax_arsenal_currentConfig` (root name), `aceax_arsenal_currentModelOptions` | kept, maintained (BWSK gear_patches reads the first two) |
+| `aceax_arsenal_currentModel`, `aceax_arsenal_currentConfig` (root name), `aceax_arsenal_currentModelOptions` | kept, maintained |
 | `aceax_arsenal_edenEntity`, `aceax_arsenal_textureOptions` | kept |
 | `aceax_arsenal_meta`, `aceax_ingame_layout` | kept (constants) |
 | `aceax_arsenal_idcToConfig`, `aceax_arsenal_valuesIdc`, `aceax_arsenal_adjustedHeight` | kept, maintained |
 | `aceax_arsenal_initialVirtualItems`, `aceax_arsenal_filteredVirtualItems` | kept |
-| `aceax_arsenal_itemsPerModel`, `aceax_arsenal_itemsPerModelHidden`, `aceax_arsenal_hiddenOptions` | dropped: lists of every class per model, the cause of ACEX's per-click cost. Code that checks their shape (BWSK `fn_acexFast`) finds nothing and does nothing |
+| `aceax_arsenal_itemsPerModel`, `aceax_arsenal_itemsPerModelHidden`, `aceax_arsenal_hiddenOptions` | dropped: lists of every class per model, the cause of ACEX's per-click cost. |
 | `aceax_arsenal_unsupported`, `aceax_arsenal_valuesIdx` | dropped (internal, and wrong against ACE 3.21) |
 | `aceax_gearinfo_variationCache`, `aceax_gearinfo_weakMatchesCache` | kept as empty hashmaps (internal caches) |
 | unit variable `<model>_<textureoption>` (public) | kept |
@@ -147,49 +147,21 @@ start and registers no Arsenal handlers (see docs/design.md section 10).
 
 ## Intentional differences in behaviour
 
-Named as the offline comparison (`tools/verify/compare.py`) reports them.
-
 | name | ACEX | this mod |
 |---|---|---|
 | `root-wins` | a class with a root info and a per-class info is listed under both models | the root info decides |
 | `missing-class` | a root info for a class that does not exist is stored as a null config and can shadow a real class with the same values | skipped and reported |
 | `weak-deterministic` | weak match = first hit of a hashmap iteration | closest variant, else first in index order |
 | `whitelist` | in a restricted Arsenal a click can equip a class the Arsenal does not contain | the value is grey and a click does nothing |
-| `blocked-hint` (not part of the comparison) | the button of a greyed value is disabled, no tooltip | the button stays enabled but does nothing, its tooltip names the blocker |
+| `blocked-hint` | the button of a greyed value is disabled, no tooltip | the button stays enabled but does nothing, its tooltip names the blocker |
 | `hidden-per-root` | hidden options are keyed by model name across the three roots | per root and model |
 | `model-case` | models spelled with different case are one model for matching but separate for the list of allowed items | one model |
 | `representative` | row shown for a model = hashmap order | worn, else last picked, else first in index order |
 | `unused-values` | when the Arsenal holds no class of a model (attachments, items outside the ten tabs), the panel lists all of `values[]`, also values no class has | a value without a class is never listed |
-| `picture-only-action` (in-game menu, not part of the comparison) | a value with `label = ""` and no `actionLabel` gives an action named after the option alone ("Hood "), the same for every value | the `description` of the value is added, else its class name ("Hood Up") |
+| `picture-only-action` (in-game menu) | a value with `label = ""` and no `actionLabel` gives an action named after the option alone ("Hood "), the same for every value | the `description` of the value is added, else its class name ("Hood Up") |
 | `checked-never-grey` | the value of the item itself is greyed when the item cannot find itself (a later class has the same values, or a restricted Arsenal does not hold the item) | the item's own value is always shown as available |
-| `layout` (not part of the comparison) | fixed sizes, nothing can be folded | option blocks and panels can be folded until the Arsenal closes. Default = nothing folded. Title controls and their IDCs are unchanged, folding only hides values |
+| `layout` | fixed sizes, nothing can be folded | option blocks and panels can be folded until the Arsenal closes. Default = nothing folded. Title controls and their IDCs are unchanged, folding only hides values |
 
 `whitelist` also covers the list row: ACEX shows the worn class as the row of its model even when a restricted
 Arsenal does not hold it; this mod keeps the row of a class the Arsenal holds (ACE itself does not list the worn
 class either). The option panel still appears for the worn item.
-
-Result of the offline comparison on 2026-12-17 at commit 4eb6f1d (sampled mode, see `tools/verify/README.md`; the
-BWSK datasets rebuilt from the sources of that day): no unexplained difference in all seven datasets, 4,267,449
-comparisons.
-
-| dataset | models | classes | comparisons | intentional |
-|---|---|---|---|---|
-| `acex_core` | 1 | 7 | 197 | 1 `whitelist` |
-| `compat_acebi` | 191 | 818 | 45,498 | 355 `whitelist` |
-| `compat_rhs` | 158 | 1,115 | 68,685 | 4,271 `whitelist`, 2 `checked-never-grey` |
-| `compat_usp` | 86 | 26,459 | 1,669,869 | 217,819 `whitelist` |
-| `bwsk_weapons` (with the attachment models, commit 179a7d64) | 134 | 506 | 19,350 | 79 `whitelist`, 47 `unused-values` |
-| `bwsk_gear` (with the call sign helmets including AMP, commit 502cedf2) | 61 | 708,326 | 2,463,847 | 203,182 `whitelist`, 72 `model-case` |
-| `bwsk_vehicles` | 0 | 0 | 3 | - |
-
-`whitelist` is only counted when ACEX gives the answer this mod gives without a whitelist, the class behind that
-answer is not in the Arsenal, and this mod's own answer is.
-
-## BWSK on day one (before the BWSK session removes its copies)
-
-| BWSK piece | what happens |
-|---|---|
-| `bwsk_arsenal_filter` (checklist) | when its CfgPatches entry exists, this mod's checklist stays off (its sort entry is hidden by condition); profile data `bwsk_af_*` is read as the starting state once it is gone |
-| `bwsk_gear_patches` `fn_acexFast` | finds no `aceax_arsenal_itemsPerModel`, exits |
-| `bwsk_gear_patches` `fn_uiOrder` | this mod lays the blocks out in `bwsk_uiOrder[]` order itself and marks the first title control (`bwsk_patches_ordered`), so the BWSK function exits |
-| `bwsk_gear_patches` patch colour resolver, `fn_selfTest` | unchanged: they use `aceax_gearinfo` in CfgPatches, the unit variables, `aceax_arsenal_currentModel` / `currentConfig`, `aceax_arsenal_edenEntity`, `aceax_ingame_optionChanged`, the title IDCs, all kept |

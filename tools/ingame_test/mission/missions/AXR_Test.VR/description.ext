@@ -1,5 +1,0 @@
-briefing = 0;
-debriefing = 0;
-enableDebugConsole = 2;
-class Header {gameType = "Coop"; minPlayers = 1; maxPlayers = 4;};
-respawn = 1;
