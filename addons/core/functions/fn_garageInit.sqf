@@ -35,7 +35,7 @@ BIS_fnc_garage_center setPos axr_garagePos;
 BIS_fnc_garage_center enableSimulation false;
 call axr_fnc_rangeInit;
 call axr_fnc_targetWatch;
-["ace_arsenal_displayOpened", {[true] call axr_fnc_garageCrews}] call CBA_fnc_addEventHandler;
+["ace_arsenal_displayOpened", {[axr_fnc_garageCrews, [true]] call CBA_fnc_execNextFrame}] call CBA_fnc_addEventHandler;   // after the mission's own
 ["ace_arsenal_displayClosed", {[false] call axr_fnc_garageCrews}] call CBA_fnc_addEventHandler;
 
 [missionNamespace, "garageOpened", {

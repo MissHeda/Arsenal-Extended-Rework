@@ -42,6 +42,7 @@ A child display of the Arsenal (`axr_catDisplay`); Esc closes only it. Sizes in 
 - `fn_catStats`: ACE's stats of the marked item, all pages, at the bottom of the right side; takes at most half the room when there are options.
 - "frame": white outline of the marked tile. "wornLine": line along the lower edge of the tile that shows the class worn ("wornCls", nil for contents), follows every take.
 - `fn_catChecks`: with "Sort by checklist" the field "Mods (x/y)" and the checklist itself stand in the place of the direction; ticks go through `axr_cl_fnc_onListSel`, ACE's lists follow on closing.
+- Setting `axr_catOneClick` (off): `fn_catClick` and `fn_catVariant` go on to `fn_catSelect` at once; not for the contents of a container, where every click would add a piece.
 - `fn_catOver`: setting `axr_searchAll`, a search text shows all matches; the filters from before ("before") return with the empty text.
 - `fn_catOpen` creates everything, state in the hashmap `axr_cat`. `fn_catClose` / `fn_catClosed` clear it; `fn_catTick` (every frame)
   closes it when the category changes, the loadout screen opens or the interface is hidden, runs the search 0.25 s after the
