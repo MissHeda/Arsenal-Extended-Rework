@@ -26,16 +26,17 @@ private _mB = ["CfgWeapons", _b] call axr_fnc_modelOf;
 [[_a, "V_PlateCarrier1_rgr", "B_Kitbag_mcamo", "FirstAidKit", "SmokeShell"]] call _fnc_open;
 2010 call axrtest_tab;
 sleep 1;
+private _kept = uniformItems player;   // ACE turns first aid kits into its own things
 isNil {["left", _b] call axr_fnc_uiPick};
 sleep 0.6;
-[uniform player == _b && {count uniformItems player == 2}, "the hidden one is put on with its contents", str [uniform player, uniformItems player]] call axrtest_check;
+[uniform player == _b && {_kept isNotEqualTo []} && {uniformItems player isEqualTo _kept}, "the hidden one is put on with its contents", str [uniform player, uniformItems player]] call axrtest_check;
 createDialog "ace_arsenal_loadoutsDisplay";
 sleep 1.2;
 (findDisplay 1127002) closeDisplay 2;
 sleep 1;
-[uniform player == _b && {count uniformItems player == 2}, "it stays on after the loadout screen", str [uniform player, uniformItems player]] call axrtest_check;
+[uniform player == _b && {_kept isNotEqualTo []} && {uniformItems player isEqualTo _kept}, "it stays on after the loadout screen", str [uniform player, uniformItems player]] call axrtest_check;
 {_x call axrtest_tab; sleep 0.5} forEach [2012, 2010];
-[uniform player == _b && {count uniformItems player == 2}, "and after other tabs", str [uniform player, uniformItems player]] call axrtest_check;
+[uniform player == _b && {_kept isNotEqualTo []} && {uniformItems player isEqualTo _kept}, "and after other tabs", str [uniform player, uniformItems player]] call axrtest_check;
 
 // ----- 2: favourites -----
 [[]] call _fnc_open;

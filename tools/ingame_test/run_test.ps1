@@ -237,12 +237,8 @@ $world = if ($Phase -in $inAceMission) { '\z\ace\addons\arsenal\missions\Arsenal
 $init = "uiNamespace setVariable ['axrtest_phase','$Phase']; $($sliceSqf)playMission['','$world']"
 $argv = @('-window', '-noPause', '-noSound', '-skipIntro', '-noSplash', '-showScriptErrors', "-x=$Width", "-y=$Height",
   '-name=axrtest', "`"-profiles=$prof`"", "`"-mod=$($mods -join ';')`"", "`"-init=$init`"")
-if ($Language) {
-  $cfg = Join-Path $S 'arma3_language.cfg'
-  $src = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Arma 3\Arma3.cfg'
-  [IO.File]::WriteAllText($cfg, ([IO.File]::ReadAllText($src) -replace '(?m)^language="[^"]*";', "language=`"$Language`";" -replace '(?m)^steamLanguage="[^"]*";', 'steamLanguage="english";'))   # an unknown Steam language would set the game's again
-  $argv += "`"-cfg=$cfg`""
-}
+# case-sensitive; English is named too, so that a German run leaves nothing behind in the test profile
+$argv += "-language=$(if ($Language) { $Language } else { 'English' })"
 # phase mp: a dedicated server of our own that listens on this computer only, the test game joins it
 $server = $null
 if ($Phase -eq 'mphost') {   # the test game is server and player in one

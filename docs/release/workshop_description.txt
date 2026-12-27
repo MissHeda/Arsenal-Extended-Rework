@@ -9,9 +9,12 @@ A faster, fuller replacement for [b]ACE3 Arsenal Extended - Core[/b]. Gear that 
 [*][b]Fast with big mods[/b] - the Arsenal opens and switches items quickly, even with thousands of variants loaded.
 [*][b]Automatic grouping[/b] - colour variants without Arsenal Extended data are grouped by themselves (can be switched off).
 [*][b]Grouped containers[/b] - variants in your uniform, vest and backpack inventory are grouped as well.
+[*][b]Catalog[/b] - the list button beside the search shows a whole category as large tiles, with a tab for every mod, search and sorting.
+[*][b]Space in numbers[/b] - how full a uniform, vest or backpack is, and how much space an item needs.
 [*][b]Mod checklist[/b] - sort by mod and tick whole mods on or off in the item lists.
 [*][b]Loadout categories[/b] - sort your saved loadouts into categories of your own. Your loadouts stay as they are.
-[*][b]Tidy panel[/b] - fold options you never use. Remembered per player.
+[*][b]Clear hints[/b] - an option you can't pick yet is striped, and its tooltip says what to select first.
+[*][b]Vehicles in the test mission[/b] - the ACE Arsenal in the main menu gets a switch to the Virtual Garage, as in the game's own Arsenal.
 [*][b]Settings in the Arsenal[/b] - the gear button at the end of the search bar: every feature has its own switch.
 [/list]
 [h1] Requirements [/h1]
