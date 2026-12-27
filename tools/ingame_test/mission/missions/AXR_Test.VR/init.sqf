@@ -219,6 +219,10 @@ axrtest_findClass = {
         format ["RESULT %1 passed, %2 failed", axrtest_pass, axrtest_fail] call axrtest_log;
         "DONE" call axrtest_log;
     };
+    if (_phase == "bench") exitWith {
+        call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\bench.sqf";
+        "DONE" call axrtest_log;
+    };
     if (_phase == "vanilla") exitWith {
         call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\vanilla.sqf";
         "DONE" call axrtest_log;
