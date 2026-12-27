@@ -13,7 +13,7 @@ Needs CBA_A3. Without ACE3 it loads and does nothing.
 
 Status: 1.0.0, not published yet. All scripted in-game tests pass (2026-12-27): English and German, 1024x768 to 2560x1440 and small to large
 interface size, with and without BWSK Weapons, empty and restricted boxes, a player on a dedicated server, the Virtual Garage with
-drones. Not tested: a real mouse (see "Only by hand") and two players at the same time.
+drones and Zeus (phase `zeus`). v23 to v30 (checklist in the catalog, search over filter, one click, respawning targets) ran only partly in the scripted tests, Mia played them. Not tested: a real mouse (see "Only by hand") and two players at the same time.
 
 ## What is different from ACEX
 
