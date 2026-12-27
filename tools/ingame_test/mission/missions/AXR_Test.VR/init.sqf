@@ -207,7 +207,7 @@ axrtest_findClass = {
     private _phase = uiNamespace getVariable ["axrtest_phase", "main"];
     format ["phase %1 res %2 safeZone %3 tick %4", _phase, getResolution, [safeZoneX, safeZoneY, safeZoneW, safeZoneH], diag_tickTime] call axrtest_log;
     if (_phase == "idle") exitWith {"DONE" call axrtest_log};
-    if (_phase in ["bwsk158", "order"] && {!isClass (configFile >> "CfgPatches" >> "axr_core")}) exitWith {
+    if (_phase in ["bwsk158", "order", "loadmiss"] && {!isClass (configFile >> "CfgPatches" >> "axr_core")}) exitWith {
         call compile preprocessFileLineNumbers format ["\z\axr_test\missions\AXR_Test.VR\%1.sqf", _phase];
         format ["RESULT %1 passed, %2 failed", axrtest_pass, axrtest_fail] call axrtest_log;
         "DONE" call axrtest_log;
@@ -272,6 +272,8 @@ axrtest_findClass = {
         case "head": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\head.sqf"};
         case "garage": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\garage.sqf"};
         case "fresh": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\fresh.sqf"};
+        case "loadmissace";
+        case "loadmiss": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\loadmiss.sqf"};
         case "scroll": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\scroll.sqf"};
         case "cargo": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\cargo.sqf"};
         case "names": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\names.sqf"};
