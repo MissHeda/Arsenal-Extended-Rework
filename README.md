@@ -37,6 +37,8 @@ drones. Not tested: a real mouse (see "Only by hand") and two players at the sam
 - Items with options can have three small squares left of their picture, also in uniforms, vests and backpacks (setting, on by
   default). The name a mod gave a group of variants stands in grey at the end of the row (setting "Group name on the right", on by default). The search finds grouped variants.
 - Setting "Search overrides filter" (on by default): a search shows every match, also of mods unticked in the checklist.
+- Setting "One click equips in the catalog" (off by default).
+- Zeus in ACE's Arsenal mission (setting, on by default); what belongs to the mission cannot be deleted.
 - Catalog: the list icon beside the left search bar shows a category as large tiles, one per group of variants, with tabs
   for every mod, search and sorting; a switch leads from the left side of the Arsenal to the contents of the right one.
 - Container lists: every row shows the logo of its mod, free space stands in numbers, + and - keep their place.

@@ -371,6 +371,26 @@
             <English>A search shows every match, also of mods that are unticked in the checklist, in the item lists and in the catalog. With the search empty the filters count again.</English>
             <German>Eine Suche zeigt alle Treffer, auch von Mods, die in der Checkliste abgehakt sind, in den Listen und im Katalog. Ist die Suche leer, gelten die Filter wieder.</German>
         </Key>
+        <Key ID="STR_axr_set_axr_catOneClick">
+            <Original>One click equips in the catalog</Original>
+            <English>One click equips in the catalog</English>
+            <German>Ein Klick rüstet im Katalog aus</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_catOneClick_tip">
+            <Original>On: one click on a tile of the catalog puts the item on at once, and so does a click on one of its options. Off: a click only shows the item; a double click or 'Select' puts it on. The contents of uniform, vest and backpack are not affected.</Original>
+            <English>On: one click on a tile of the catalog puts the item on at once, and so does a click on one of its options. Off: a click only shows the item; a double click or 'Select' puts it on. The contents of uniform, vest and backpack are not affected.</English>
+            <German>An: Ein Klick auf eine Kachel im Katalog legt den Gegenstand sofort an, ein Klick auf eine seiner Optionen auch. Aus: Ein Klick zeigt ihn nur an, angelegt wird er mit Doppelklick oder 'Auswählen'. Für den Inhalt von Uniform, Weste und Rucksack gilt das nicht.</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_zeus">
+            <Original>Zeus in ACE's Arsenal mission</Original>
+            <English>Zeus in ACE's Arsenal mission</English>
+            <German>Zeus in der Arsenal-Mission von ACE</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_zeus_tip">
+            <Original>In the mission 'ACE Arsenal' of the main menu you are Zeus (the game's Zeus key opens it outside the Arsenal). The mission's own targets, vehicles and marks cannot be edited or deleted. No effect in other missions.</Original>
+            <English>In the mission 'ACE Arsenal' of the main menu you are Zeus (the game's Zeus key opens it outside the Arsenal). The mission's own targets, vehicles and marks cannot be edited or deleted. No effect in other missions.</English>
+            <German>In der Mission 'ACE Arsenal' aus dem Hauptmenü bist du Zeus (die Zeus-Taste des Spiels öffnet es außerhalb des Arsenals). Die eigenen Ziele, Fahrzeuge und Markierungen der Mission lassen sich nicht bearbeiten oder löschen. In anderen Missionen ohne Wirkung.</German>
+        </Key>
         <Key ID="STR_axr_set_axr_showBorder">
             <Original>Show highlight border</Original>
             <English>Show highlight border</English>

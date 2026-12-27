@@ -13,9 +13,6 @@ for "_n" from 0 to 1200 step 50 do {
         _mark setPos ([_x, _n] call _fnc_at);
     } forEach [-20, 20];
 };
-private _marker = createMarkerLocal ["axr_range_start", axr_garagePos];
-_marker setMarkerTypeLocal "mil_start";
-_marker setMarkerTextLocal localize "STR_A3_Garage";
 
 private _props = ["Land_VR_Target_MRAP_01_F", "Land_VR_Target_APC_Wheeled_01_F", "Land_VR_Target_MBT_01_cannon_F"];
 {
@@ -40,7 +37,7 @@ private _props = ["Land_VR_Target_MRAP_01_F", "Land_VR_Target_APC_Wheeled_01_F",
             axr_targets pushBack _t;
         } forEach _props;
     };
-    _marker = createMarkerLocal [format ["axr_range_%1", _forEachIndex], [_east, _north] call _fnc_at];
+    private _marker = createMarkerLocal [format ["axr_range_%1", _forEachIndex], [_east, _north] call _fnc_at];
     _marker setMarkerTypeLocal "mil_dot";
     _marker setMarkerColorLocal "ColorOrange";
     _marker setMarkerTextLocal format ["%1 m", round (([_east, _north] call _fnc_at) distance2D axr_garagePos)];

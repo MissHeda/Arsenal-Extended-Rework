@@ -13,19 +13,30 @@ axr_garageBusy = false;
 axr_garageCar = createHashMap;
 axr_garageOwn = [];   // groups of our crews (drones); empty ones go
 axr_garageStart = [getPosASL player, getDir player];
-// 54 m north-east of the player's start, clear of the line of soldiers in the east (Mia 2026-12-27: close to the Arsenal). The garage turns its vehicles
-// to the north: nothing stands in that way, so jets can take off (axr_fnc_rangeInit)
-private _pos = (getPosATL player) vectorAdd [50, 20, 0];
-_pos set [2, 0];
-axr_garagePos = _pos;
-private _square = createVehicle ["VR_Area_01_square_4x4_grey_F", _pos, [], 0, "CAN_COLLIDE"];
-_square setPos _pos;
+// the places of the vehicles (axr_fnc_garageSpot), north of the soldiers: helicopters 60 m west, planes 54 m east on the runway, the others
+// 100 m east. All look north, nothing stands in the way of the planes (axr_fnc_rangeInit)
+axr_garageSpots = [[-55, 25, 0], [50, 20, 0], [100, 20, 0]] apply {
+    private _at = (getPosATL player) vectorAdd _x;
+    _at set [2, 0];
+    _at
+};
+{
+    private _square = createVehicle ["VR_Area_01_square_4x4_grey_F", _x, [], 0, "CAN_COLLIDE"];
+    _square setPos _x;
+    private _marker = createMarkerLocal [format ["axr_spot_%1", _forEachIndex], _x];
+    _marker setMarkerTypeLocal "mil_start";
+    private _kind = ["EdSubcat_Helicopters", "EdSubcat_Planes", "EdSubcat_Cars"] select _forEachIndex;
+    _marker setMarkerTextLocal getText (configFile >> "CfgEditorSubcategories" >> _kind >> "displayName");
+} forEach axr_garageSpots;
+axr_garagePos = axr_garageSpots select 1;   // the runway: the range is laid out from here
 // the garage puts its vehicle where its last one stood; the first time that is this empty object
-BIS_fnc_garage_center = createVehicle ["Land_HelipadEmpty_F", _pos, [], 0, "CAN_COLLIDE"];
-BIS_fnc_garage_center setPos _pos;
+BIS_fnc_garage_center = createVehicle ["Land_HelipadEmpty_F", axr_garagePos, [], 0, "CAN_COLLIDE"];
+BIS_fnc_garage_center setPos axr_garagePos;
 BIS_fnc_garage_center enableSimulation false;
 call axr_fnc_rangeInit;
 call axr_fnc_targetWatch;
+["ace_arsenal_displayOpened", {[true] call axr_fnc_garageCrews}] call CBA_fnc_addEventHandler;
+["ace_arsenal_displayClosed", {[false] call axr_fnc_garageCrews}] call CBA_fnc_addEventHandler;
 
 [missionNamespace, "garageOpened", {
     params ["_display"];
@@ -35,7 +46,8 @@ call axr_fnc_targetWatch;
     {
         _x enableSimulation false;
         _x hideObject true;
-    } forEach (allMissionObjects "" - [_center] - crew _center);
+    } forEach (allMissionObjects "" - [_center, curatorCamera, getAssignedCuratorLogic player] - crew _center);
+    [true, _center] call axr_fnc_garageCrews;
     // the switch leads back to ACE's Arsenal, not to the game's, and so does "Close" (Mia 2026-12-27)
     {
         private _button = _display displayCtrl _x;
@@ -54,4 +66,14 @@ call axr_fnc_targetWatch;
         _x enableSimulation true;
         _x hideObject false;
     } forEach (allMissionObjects "" + [player] + crew (missionNamespace getVariable ["BIS_fnc_garage_center", objNull]));
+    [false] call axr_fnc_garageCrews;
+    // the garage puts every vehicle where the last one stood: to the place of its kind
+    private _car = missionNamespace getVariable ["BIS_fnc_garage_center", objNull];
+    if (_car isKindOf "AllVehicles") then {
+        _car setDir 0;
+        _car setPos ([typeOf _car] call axr_fnc_garageSpot);
+        _car setVelocity [0, 0, 0];
+        // TRY (the way back to the Arsenal sets axr_garageBusy): nobody can sit in a drone
+        if (!axr_garageBusy && {getNumber (configOf _car >> "isUAV") > 0}) then {[_car] call axr_fnc_drone};
+    };
 }] call BIS_fnc_addScriptedEventHandler;

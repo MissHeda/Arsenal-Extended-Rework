@@ -28,8 +28,10 @@
         };
     } forEach allMissionObjects "";
 
+    [true] call axr_fnc_zeusGuard;
     axr_wreckSince = -1;
     [{
+        call axr_fnc_zeusGuard;
         if (!isNil "ace_arsenal_camera" || {!isNull (uiNamespace getVariable ["BIS_fnc_arsenal_cam", objNull])} || {axr_garageBusy}) exitWith {};
         {
             private _t = _x;
@@ -82,7 +84,7 @@
         if (count axr_garageCar == 0 || {!isNull _car && {alive _car}}) exitWith {axr_wreckSince = -1};
         if (axr_wreckSince < 0) then {axr_wreckSince = time};
         // not on top of the player
-        if (time - axr_wreckSince < 10 || {isNull objectParent player && {player distance axr_garagePos < 12}}) exitWith {};
+        if (time - axr_wreckSince < 10 || {isNull objectParent player && {player distance ([axr_garageCar get "class"] call axr_fnc_garageSpot) < 12}}) exitWith {};
         axr_wreckSince = -1;
         axr_garageBusy = true;
         [{axr_garageBusy = false}, true] call axr_fnc_garageFresh;

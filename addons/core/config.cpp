@@ -158,6 +158,11 @@ class CfgFunctions {
             class targetNew {};
             class targetSetup {};
             class targetBlink {};
+            class garageSpot {};
+            class drone {};
+            class zeus {};
+            class zeusGuard {};
+            class garageCrews {};
             class rangeInit {};
             // in-game menu
             class ingameActions {};

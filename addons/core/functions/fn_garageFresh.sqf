@@ -6,13 +6,14 @@
  *               are, one in the wreck stands beside the place of the vehicle
  */
 params [["_then", {}, [{}]], ["_stay", false, [false]]];
+[] call axr_fnc_drone;
 if (!_stay || {!isNull objectParent player}) then {
     if (!isNull objectParent player) then {moveOut player};
     // also on foot: thrown out of a wreck the player stands where the new vehicle comes
     player setVelocity [0, 0, 0];
     if (_stay) then {
         player setDir 0;
-        player setPosATL (axr_garagePos vectorAdd [0, -25, 0]);
+        player setPosATL (([axr_garageCar getOrDefault ["class", ""]] call axr_fnc_garageSpot) vectorAdd [0, -25, 0]);
     } else {
         player setDir (axr_garageStart select 1);
         player setPosASL (axr_garageStart select 0);
@@ -44,10 +45,11 @@ if (!_stay || {!isNull objectParent player}) then {
         axr_garageOwn = (_groups + axr_garageOwn) select {!isNull _x};
         private _note = axr_garageCar;
         private _class = _note get "class";
-        private _new = _class createVehicleLocal axr_garagePos;   // as the garage does it
+        private _spot = [_class] call axr_fnc_garageSpot;
+        private _new = _class createVehicleLocal _spot;   // as the garage does it
         _new allowDamage false;
         _new setDir (_note get "dir");
-        _new setPos axr_garagePos;
+        _new setPos _spot;
         _new setVelocity [0, 0, 0];
         (_note get "custom") params [["_paint", []], ["_parts", []]];
         [_new, [_paint, ""] select (_paint isEqualTo []), _parts, true] call BIS_fnc_initVehicle;
@@ -63,7 +65,7 @@ if (!_stay || {!isNull objectParent player}) then {
         } else {
             {
                 _x params ["_type", "_role", "_seat", "_turret"];
-                private _unit = createAgent [_type, axr_garagePos, [], 0, "NONE"];
+                private _unit = createAgent [_type, _spot, [], 0, "NONE"];
                 _units pushBack _unit;
                 _unit call BIS_fnc_VRHitpart;
                 _unit setBehaviour "CARELESS";

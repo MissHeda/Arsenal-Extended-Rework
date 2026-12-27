@@ -277,6 +277,7 @@ axrtest_findClass = {
         case "calm": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\calm.sqf"};
         case "head": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\head.sqf"};
         case "garage": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\garage.sqf"};
+        case "zeus": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\zeus.sqf"};
         case "fresh": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\fresh.sqf"};
         case "empty";
         case "german";

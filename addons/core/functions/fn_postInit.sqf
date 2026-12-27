@@ -23,6 +23,10 @@ call axr_fnc_garageInit;
 // CBA may have initialised the settings already (its own postInit runs first): then the event is over
 private _fnc_warm = {
     if (axr_enableArsenal) then {[true] call axr_fnc_filterVirtual};
+    if (missionNamespace getVariable ["axr_garage", false]) then {
+        axr_zeusUp = true;
+        call axr_fnc_zeus;
+    };
 };
 if (missionNamespace getVariable ["cba_settings_ready", false]) then {
     call _fnc_warm;
