@@ -93,15 +93,15 @@ cameraEffectEnableHUD false;
         _x params ["_white", "_hidden", "_tag"];
         [_white] call _fnc_wall;
         {_x hideObject _hidden} forEach _men;
-        sleep 0.4;
+        sleep 1;
         (_name + _tag) call axrtest_shot;
     } forEach [[0, false, "_b"], [1, false, "_w"], [1, true, "_e"], [0, true, "_f"]];
     {_x hideObject false} forEach _men;
 } forEach [
-    ["400_low", ["AmovPercMstpSlowWrflDnon"], [[-0.6, 0.35, 158], [0, 0, 165], [0.62, 0.4, 172]], [0.3, -4.2, 1.3], [0, 0, 1.2], 0.24, 5000, 1800, 4],
-    ["401_low_bright", ["AmovPercMstpSlowWrflDnon"], [[-0.6, 0.35, 158], [0, 0, 165], [0.62, 0.4, 172]], [0.3, -4.2, 1.3], [0, 0, 1.2], 0.24, 11000, 3000, 4],
-    ["402_low_deep", ["AmovPercMstpSlowWrflDnon"], [[-0.6, 0.35, 158], [0, 0, 165], [0.62, 0.4, 172]], [0.3, -4.2, 0.9], [0, 0, 1.22], 0.24, 8000, 4000, 4],
-    ["403_ready", ["AidlPercMstpSrasWrflDnon_G01"], [[-0.7, 0.45, 155], [0, 0, 160], [0.72, 0.5, 165]], [0.3, -4.2, 1.2], [0, 0, 1.2], 0.25, 8000, 3000, 4]
+    ["400_low", ["AmovPercMstpSlowWrflDnon"], [[-0.6, 0.35, 158], [0, 0, 165], [0.62, 0.4, 172]], [0.3, -4.2, 1.1], [0, 0, 1.28], 0.19, 1500, 4500, 4],
+    ["401_low_key", ["AmovPercMstpSlowWrflDnon"], [[-0.6, 0.35, 158], [0, 0, 165], [0.62, 0.4, 172]], [0.3, -4.2, 1.1], [0, 0, 1.28], 0.19, 2400, 6000, 4],
+    ["402_ready", ["AidlPercMstpSrasWrflDnon_G01"], [[-0.66, 0.4, 158], [0, 0, 163], [0.68, 0.45, 168]], [0.3, -4.2, 1.1], [0, 0, 1.28], 0.19, 1500, 4500, 4],
+    ["403_ready_key", ["AidlPercMstpSrasWrflDnon_G01"], [[-0.66, 0.4, 158], [0, 0, 163], [0.68, 0.45, 168]], [0.3, -4.2, 1.1], [0, 0, 1.28], 0.19, 2400, 6000, 4]
 ];
 _cam cameraEffect ["Terminate", "Back"];
 camDestroy _cam;
