@@ -117,7 +117,7 @@ axrtest_screen = _fnc_screen;
     format ["%1 %2 at %3 from the start %4, dir %5, crew %6, uav %7, terminal %8, connected %9, control %10", _what, typeOf _v, getPosATL _v, ((getPosATL _v) vectorDiff [4271.28, 4170.25, 0]) apply {round _x}, getDir _v, crew _v apply {[typeOf _x, side _x]}, _uav, player getSlotItemName 612, getConnectedUAV player, UAVControl _v] call axrtest_log;
     private _feet = boundingBoxReal [_v, "LandContact"];
     private _pad = axr_garagePad;
-    [abs (getDir _v - ([0, 90] select (_v isKindOf "Plane"))) < 2, _what + ": looks the right way", str getDir _v] call axrtest_check;
+    [abs ((getDir _v - ([0, 90] select (_v isKindOf "Plane")) + 540) % 360 - 180) < 2, _what + ": looks the right way", str getDir _v] call axrtest_check;
     private _middle = _v modelToWorld [((_feet select 0 select 0) + (_feet select 1 select 0)) / 2, ((_feet select 0 select 1) + (_feet select 1 select 1)) / 2, 0];
     [_middle distance2D _pad < 0.3, _what + ": in the middle of its square", str [_middle distance2D _pad, getObjectScale _pad, boundingBoxReal _pad, boundingBoxReal _v, _feet]] call axrtest_check;
     if (_uav) then {
