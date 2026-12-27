@@ -1,6 +1,6 @@
 /*
- * ace_arsenal_displayOpened: collapse the item lists, create the two option panels, the gear button and the two catalogue
- * buttons, start the frame handler.
+ * ace_arsenal_displayOpened: collapse the item lists, create the two option panels, the gear button and the catalogue
+ * button, start the frame handler.
  * ACE fills the left panel after this event, so the collapsed lists are in place before any row is created.
  * Arguments: 0: Arsenal display <DISPLAY>
  */
@@ -55,9 +55,8 @@ if (axr_enableArsenal) then {[false] call axr_fnc_filterVirtual};
     ["right", 9600000, 14, 9610000, 9620000, 9660000]
 ];
 // ACE's sorting empties the right-hand text of every row: write the model labels again afterwards
-{
-    (_display displayCtrl _x) ctrlAddEventHandler ["LBSelChanged", {axr_ars set ["decorate", true]}];
-} forEach [16, 161, 17, 171];
+{(_display displayCtrl _x) ctrlAddEventHandler ["LBSelChanged", {axr_ars set ["decorateLeft", true]}]} forEach [16, 161];
+{(_display displayCtrl _x) ctrlAddEventHandler ["LBSelChanged", {axr_ars set ["decorateRight", true]}]} forEach [17, 171];
 {
     (_display displayCtrl _x) ctrlAddEventHandler ["LBSelChanged", {if (!axr_sortFilling) then {axr_sortDirty set [0, true]}}];
 } forEach [16, 161];
@@ -88,8 +87,8 @@ private _base = createHashMap;
     private _ctrl = _display displayCtrl _x;
     if (!isNull _ctrl) then {_base set [_x, ctrlPosition _ctrl]};
 } forEach [3, 4, 5, 6, 7, 8, 18, 19, 41, 42];
-// one line per side (Mia 2026-12-26), the squares at the inner end, as big as ACE's magnifier. Left: search bar, magnifier,
-// catalogue, gear. Right, mirrored: catalogue, magnifier, search bar. The search bars give up the room
+// one line per side (Mia 2026-12-26), the squares at the inner end, as big as the magnifier of ACE. Left: search bar, magnifier,
+// catalogue, gear. Right: as ACE has it. The left search bar gives up the room
 private _gap = (round (pixelGridNoUIScale * 0.125) max 1) * pixelW;
 private _search = _base get 41;
 private _searchBar = _base get 18;

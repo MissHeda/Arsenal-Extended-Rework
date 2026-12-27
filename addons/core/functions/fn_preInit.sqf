@@ -74,7 +74,9 @@ if (axr_hasAce) then {
         call axr_fnc_loClose;
         if (axr_ars getOrDefault ["loadouts", false]) then {
             axr_ars set ["loadouts", false];
-            // ACE updated the worn (unique) items of the full list meanwhile: collapse again from it
+            // the full list does not know what was put on since the Arsenal opened (a hidden option is in no list of ACE's):
+            // ACE adds every worn item it does not hold, without a row it would select <Empty> and take the item off
+            [] call ace_arsenal_fnc_updateUniqueItemsList;
             [false] call axr_fnc_filterVirtual;
         };
     }] call CBA_fnc_addEventHandler;

@@ -1,5 +1,10 @@
 // axr_cl_mods = [[key, name, logo, itemCount], ...]: Vanilla first, then by name.
 // Only mods that own at least one item of the open arsenal (after ACE Arsenal Extended's variant filter).
+// Counted once for each content of the lists: every item is looked at, with a large mod that takes a moment.
+private _virtual = missionNamespace getVariable ["ace_arsenal_virtualItems", createHashMap];
+private _gen = if (isNil "axr_ars") then {0} else {axr_ars getOrDefault ["fgen", 0]};
+if (!isNil "axr_cl_mods" && {!isNil "axr_cl_modsOf"} && {(axr_cl_modsOf select 1) == _gen} && {(axr_cl_modsOf select 0) isEqualRef _virtual}) exitWith {};
+axr_cl_modsOf = [_virtual, _gen];
 private _counts = createHashMap;
 private _info = createHashMap;
 private _fnc_count = {
@@ -21,7 +26,6 @@ private _fnc_walk = {
         };
     } forEach _map;
 };
-private _virtual = missionNamespace getVariable ["ace_arsenal_virtualItems", createHashMap];
 if (_virtual isEqualType createHashMap) then {[_virtual] call _fnc_walk};
 
 {

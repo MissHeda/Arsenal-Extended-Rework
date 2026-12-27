@@ -11,11 +11,9 @@ unchanged.
 
 Needs CBA_A3. Without ACE3 it loads and does nothing.
 
-Status: tested in the game on 2026-12-19 with a scripted test (`tools/ingame_test`, pictures; real mouse input
-until the evening, since then clicks and drags only through their handlers): CBA + ACE + ACEX Vanilla data, two screen shapes, together with the original ACEX Core (conflict
-message), and BWSK Weapons 1.5.7 + Vehicles + BWMod (all 419 attachment entries grouped, 79 attachment models
-clicked). Not tested in the game: the BWSK gear mod (its release did not finish loading, also without this
-mod), multiplayer, other ACEX data mods. See the test list below.
+Status: 1.0.0, not published yet. All scripted in-game tests pass (2026-12-27): English and German, 1024x768 to 2560x1440 and small to large
+interface size, with and without BWSK Weapons, empty and restricted boxes, a player on a dedicated server, the Virtual Garage with
+drones. Not tested: a real mouse (see "Only by hand") and two players at the same time.
 
 ## What is different from ACEX
 
@@ -40,6 +38,11 @@ mod), multiplayer, other ACEX data mods. See the test list below.
   default). The name a mod gave a group of variants stands in grey at the end of the row (setting "Group name on the right", on by default). The search finds grouped variants.
 - Loadout screen with categories of your own on the left and the loadouts on the right (setting "Loadout screen with categories"): new, rename, delete, a
   category field per loadout, search at the top. ACE's saved loadouts are not changed.
+- Catalog: the list icon beside the left search bar shows a category as large tiles, one per group of variants, with tabs
+  for every mod, search and sorting; a switch leads from the left side of the Arsenal to the contents of the right one.
+- Container lists: every row shows the logo of its mod, free space stands in numbers, + and - keep their place.
+- ACE's test mission (main menu, "ACE Arsenal"): a switch at the top leads to the game's Virtual Garage and back; the vehicle
+  stands anew on every way back.
 - The option panel behaves like Arsenal Extended's. Under the hood: deterministic weak match (closest variant).
 - Intended differences in behaviour, with names: [docs/compat.md](docs/compat.md). Design: [docs/design.md](docs/design.md).
 

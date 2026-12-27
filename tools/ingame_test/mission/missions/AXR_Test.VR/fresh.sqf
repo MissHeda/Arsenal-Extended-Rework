@@ -48,10 +48,12 @@ private _shot = 130;
     private _v = missionNamespace getVariable ["BIS_fnc_arsenal_center", objNull];
     // the crew as clicked: every seat once more or less than now
     private _seats = [["Driver", "Turret", "Cargo"]] call _fnc_list;
-    {if (!isPlayer _x) then {_v deleteVehicleCrew _x}} forEach crew _v;
+    private _drone = getNumber (configOf _v >> "isUAV") > 0;   // its crew is no soldier and comes with it
+    if (!_drone) then {{if (!isPlayer _x) then {_v deleteVehicleCrew _x}} forEach crew _v};
     sleep 0.2;
     isNil {with uiNamespace do {["SetCrewStatus", [_g]] call BIS_fnc_garage}};
-    private _n = if (_fill < 0) then {lbSize _seats} else {_fill min lbSize _seats};
+    private _n = if (_drone) then {0} else {if (_fill < 0) then {lbSize _seats} else {_fill min lbSize _seats}};
+    if (_drone) then {format ["fresh %1: drone %2 crew %3 seats listed %4", _name, typeOf _v, _v call _fnc_seats, lbSize _seats] call axrtest_log};
     for "_s" from 0 to _n - 1 do {_seats lbSetCurSel _s; sleep 0.03};
     // another paint and the first attachment
     private _paints = [configProperties [configOf _v >> "textureSources", "isClass _x && {getText (_x >> 'displayName') != ''}", true] apply {configName _x}] call _fnc_list;
@@ -120,7 +122,10 @@ private _shot = 130;
     ["jet", 3, "plane", 0, "fly", "arsenal"],
     ["boat", 4, "boat_armed", 1, "drive", "garage"],
     ["car, wreck", 0, "mrap_01", 1, "wreck", "garage"],
-    ["car, empty", 0, "offroad", 0, "drive", "arsenal"]
+    ["car, empty", 0, "offroad", 0, "drive", "arsenal"],
+    ["drone, small", 2, "uav", -1, "fly", "garage"],
+    ["drone, plane", 3, "uav", -1, "fly", "arsenal"],
+    ["drone, car", 0, "ugv", -1, "wreck", "garage"]
 ];
 // ten times back and forth
 for "_i" from 1 to 10 do {
@@ -135,4 +140,5 @@ for "_i" from 1 to 10 do {
 isNil {[call _fnc_screen] call axr_fnc_garageBack};
 [_fnc_ace] call _fnc_until;
 sleep 0.5;
-[count allGroups <= _groups0, "no groups left over", str [_groups0, count allGroups]] call axrtest_check;
+private _more = allGroups select {units _x isEqualTo []};   // the last vehicle is a drone: its own crew stands beside the ones of the mission
+[count _more == 0 && {count allGroups <= _groups0 + 1}, "no groups left over", str [_groups0, count allGroups, _more, allGroups apply {count units _x}]] call axrtest_check;

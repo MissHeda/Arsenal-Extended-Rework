@@ -15,7 +15,7 @@ param(
   [string]$Arma = 'C:\SteamLibrary\steamapps\common\Arma 3\arma3_x64.exe',
   [string]$Workshop = 'C:\SteamLibrary\steamapps\workshop\content\107410',
   [string]$Python = 'python',
-  [ValidateSet('main', 'reopen', 'shape', 'idle', 'probe', 'conflict', 'soak', 'probe2', 'vanilla', 'bwsk158', 'gap', 'audit', 'feedback', 'keys', 'loadouts', 'stripes', 'names', 'cargo', 'order', 'preview', 'lastrow', 'catdata', 'catalog', 'cattime', 'window', 'limited', 'again', 'searches', 'catcheck', 'calm', 'head', 'garage', 'scroll', 'fresh', 'loadmiss', 'loadmissace')][string]$Phase = 'main',
+  [ValidateSet('main', 'reopen', 'shape', 'idle', 'probe', 'conflict', 'soak', 'probe2', 'vanilla', 'bwsk158', 'gap', 'audit', 'feedback', 'keys', 'loadouts', 'stripes', 'names', 'cargo', 'order', 'preview', 'lastrow', 'catdata', 'catalog', 'cattime', 'window', 'limited', 'again', 'searches', 'catcheck', 'calm', 'head', 'garage', 'scroll', 'fresh', 'loadmiss', 'loadmissace', 'empty', 'german', 'english', 'mp', 'fixes', 'shots')][string]$Phase = 'main',
   # the BWSK mods: weapons from the Workshop (see -BwskWeapons), gear and vehicles from their local release folders
   [switch]$Bwsk,
   # which BWSK mods with -Bwsk (weapons, gear, vehicles)
@@ -23,6 +23,8 @@ param(
   # BWSK weapons from: the Workshop item (default, the published release) or a folder (e.g. a local .hemttout\release)
   [string]$BwskWeapons = 'workshop',
   # leave Arsenal Extended Rework out (start-time baseline; use with -Phase idle)
+  # language of the game (Arma's own name for it, e.g. German); a copy of the user's Arma3.cfg, that one stays as it is
+  [string]$Language = '',
   [switch]$NoAxr,
   # further mod folders (full paths) or Workshop ids
   [string[]]$Extra = @(),
@@ -235,6 +237,32 @@ $world = if ($Phase -in $inAceMission) { '\z\ace\addons\arsenal\missions\Arsenal
 $init = "uiNamespace setVariable ['axrtest_phase','$Phase']; $($sliceSqf)playMission['','$world']"
 $argv = @('-window', '-noPause', '-noSound', '-skipIntro', '-noSplash', '-showScriptErrors', "-x=$Width", "-y=$Height",
   '-name=axrtest', "`"-profiles=$prof`"", "`"-mod=$($mods -join ';')`"", "`"-init=$init`"")
+# case-sensitive; English is named too, so that a German run leaves nothing behind in the test profile
+$argv += "-language=$(if ($Language) { $Language } else { 'English' })"
+# phase mp: a dedicated server of our own that listens on this computer only, the test game joins it.
+# Start it from a terminal of the desktop: a game started by a Claude session does not see the running Steam and is refused
+# ("Player without identity").
+$server = $null
+if ($Phase -eq 'mp') {
+  $sprof = Join-Path $S 'server_profile'
+  New-Item -ItemType Directory -Force $sprof | Out-Null
+  Get-ChildItem $sprof -Filter *.rpt | Remove-Item -Force
+  $scfg = Join-Path $S 'server.cfg'
+  [IO.File]::WriteAllText($scfg, @"
+hostname = "axrtest"; password = "axrtest"; maxPlayers = 4; loopback = 1; upnp = 0; persistent = 1; BattlEye = 0;
+verifySignatures = 0; kickDuplicate = 0; skipLobby = 1; autoInit = 1; allowedFilePatching = 0; voteThreshold = 1; disableVoN = 1;
+class Missions { class Test { template = "AXR_Test.VR"; difficulty = "Regular"; }; };
+"@)
+  $sargs = @('-port=2502', "`"-config=$scfg`"", "`"-profiles=$sprof`"", '-name=axrtest_server', "`"-mod=$($mods -join ';')`"")
+  $sid = [W]::Start((Join-Path (Split-Path -Parent $Arma) 'arma3server_x64.exe'), ($sargs -join ' '), (Get-Location).Path, 4)
+  if ($sid -le 0) { throw "Could not start the server (Windows error $(-$sid))" }
+  $server = Get-Process -Id $sid
+  $null = $server.Handle
+  "server PID $sid"
+  $until = (Get-Date).AddSeconds(600)
+  while ((Get-Date) -lt $until -and -not (Select-String -Path (Join-Path $sprof '*.rpt') -Pattern 'AXRTEST server ready' -Quiet -ErrorAction SilentlyContinue)) { Start-Sleep 2 }
+  $argv = @($argv | Where-Object { $_ -notlike '"-init=*' }) + @('-connect=127.0.0.1', '-port=2502', '-password=axrtest')
+}
 $before = [W]::GetForegroundWindow()
 $started = Get-Date
 $id = [W]::Start($Arma, ($argv -join ' '), (Get-Location).Path, 4)
@@ -409,6 +437,11 @@ while ((Get-Date) -lt $deadline -and -not $p.HasExited) {
       break
     }
   }
+}
+if ($server) {
+  if ($server.HasExited) { "RESULT: the server ended by itself" } else { Stop-Process -Id $server.Id -Force; "stopped server $($server.Id)" }
+  $server.WaitForExit(15000) | Out-Null
+  Get-ChildItem $sprof -Filter *.rpt | Sort-Object LastWriteTime | Select-Object -Last 1 | Copy-Item -Destination (Join-Path $S 'server.rpt') -Force
 }
 if ($front) { GoBack }
 if ($p.HasExited) { "the game ended by itself, exit code 0x$('{0:X}' -f $p.ExitCode)" }

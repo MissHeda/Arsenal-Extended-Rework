@@ -7,6 +7,14 @@ class CfgPatches {
         requiredAddons[] = {"cba_main", "cba_xeh"};
     };
 };
+class CfgMissions {
+    class MPMissions {
+        class AXR_Test {
+            briefingName = "AXR Test";
+            directory = "z\axr_test\missions\AXR_Test.VR";
+        };
+    };
+};
 class Extended_PostInit_EventHandlers {
     class axr_test {
         init = "if (missionName == 'Arsenal' && {(uiNamespace getVariable ['axrtest_phase', '']) in ['garage', 'fresh', 'loadmissace']}) then {call compile preprocessFileLineNumbers '\z\axr_test\missions\AXR_Test.VR\init.sqf'}";

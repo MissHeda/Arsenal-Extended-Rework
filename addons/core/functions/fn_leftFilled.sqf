@@ -27,6 +27,16 @@ if !(ace_arsenal_virtualItems isEqualRef (_ars get "filtered")) exitWith {
 private _tab = _ars get ("tab" + str ace_arsenal_currentLeftPanel);
 if (!isNil "_tab") then {
     _tab params ["_root", "_cur", "_source", "", "_collapsed", "_rep"];
+    // ACE's view of the favourites: one that shares its row with other variants gets a row of its own there
+    if (missionNamespace getVariable ["ace_arsenal_favoritesOnly", false]) then {
+        private _list = _display displayCtrl 13;
+        private _shown = createHashMap;
+        for "_i" from 0 to (lbSize _list) - 1 do {_shown set [_list lbData _i, true]};
+        {
+            private _class = configName (configFile >> _root >> _x);
+            if (_class != "" && {_class in _source} && {!(_class in _shown)}) then {[_root, _class, _list] call ace_arsenal_fnc_addListBoxItem};
+        } forEach (missionNamespace getVariable ["ace_arsenal_favorites", createHashMap]);
+    };
     private _worn = ace_arsenal_currentItems param [_cur, ""];
     if (_worn isEqualType "" && {_worn != ""}) then {
         if (_cur in [0, 1, 2, 9]) then {_worn = _worn call ace_arsenal_fnc_baseWeapon};

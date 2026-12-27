@@ -6,7 +6,7 @@
  */
 private _ars = axr_ars;
 private _display = _ars getOrDefault ["display", displayNull];
-if (isNull _display || {!axr_enableArsenal} || {_ars getOrDefault ["loadouts", false]}) exitWith {};
+if (isNull _display || {_ars getOrDefault ["loadouts", false]}) exitWith {};
 {
     _x params ["_side", "_idc", "_combo", "_var", "_panel"];
     private _text = missionNamespace getVariable [_var, ""];
@@ -19,8 +19,8 @@ if (isNull _display || {!axr_enableArsenal} || {_ars getOrDefault ["loadouts", f
     if (_sig isEqualTo (_ars getOrDefault ["searchSig" + str _side, []])) then {continue};
     _ars set ["searchSig" + str _side, _sig];
     if !(_text isEqualType "" && {_text != ""} && {ctrlShown _list}) then {continue};
-    // the text in the bar was not searched for yet, or ACE looks for the weapons of a magazine
-    if (_text isNotEqualTo ctrlText (_display displayCtrl ([18, 19] select _side)) || {isClass (configFile >> "CfgMagazines" >> _text)}) then {continue};
+    // the text in the bar was not searched for yet, or ACE looks for the weapons of a magazine (left only)
+    if (_text isNotEqualTo ctrlText (_display displayCtrl ([18, 19] select _side)) || {_side == 0 && {isClass (configFile >> "CfgMagazines" >> _text)}}) then {continue};
 
     // the models of this list: [classes, ...]
     private _root = "CfgWeapons";

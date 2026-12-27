@@ -15,3 +15,4 @@ axr_cl_refreshPending = false;
 axr_cl_refreshSides = [];
 axr_cl_dragLock = -1;
 axr_cl_mods = nil;
+axr_cl_modsOf = nil;

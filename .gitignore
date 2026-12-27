@@ -7,3 +7,4 @@ local/
 *.hemttprivatekey
 __pycache__/
 *.pyc
+docs/release/workshop/out/

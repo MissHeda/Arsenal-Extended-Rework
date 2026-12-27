@@ -51,7 +51,8 @@ axr_fnc_recordByName = {
 // ------------------------------------------------------------------------------------------- gearinfo
 aceax_gearinfo_fnc_getConfigModel = {
     params [["_classRoot", "", [""]], ["_config", "", [""]]];
-    private _m = [_classRoot, _config] call axr_fnc_modelOf;
+    // a dedicated server asks here for every loadout it saves: reading the config is enough, no index for it
+    private _m = if (axr_indexLazy) then {nil} else {[_classRoot, _config] call axr_fnc_modelOf};
     if (!isNil "_m" && {!((_m select 0) get "auto")}) exitWith {(_m select 0) get "name"};
     private _model = configFile >> "XtdGearInfos" >> _classRoot >> _config >> "model";
     if (isText _model) exitWith {getText _model};

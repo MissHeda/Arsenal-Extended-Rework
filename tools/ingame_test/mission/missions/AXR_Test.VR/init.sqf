@@ -10,6 +10,12 @@
 // Phase (uiNamespace axrtest_phase, set by -init): "main" (first start: everything, saves a layout),
 // "reopen" (second start on the same profile: the saved layout is back, broken stored values, the BWSK
 // attachments), "shape" (other resolution / interface size: the lists stay on the screen).
+if (isServer && {isMultiplayer}) then {   // phase mp: a box every client sees
+    axrtest_box = "Box_NATO_Ammo_F" createVehicle [4099, 4096, 0];
+    [axrtest_box, ["U_B_CombatUniform_mcam", "U_B_CombatUniform_mcam_tshirt", "V_PlateCarrier1_rgr", "arifle_MX_F", "optic_Aco", "30Rnd_65x39_caseless_mag", "FirstAidKit"], true] call ace_arsenal_fnc_initBox;
+    publicVariable "axrtest_box";
+    diag_log text format ["AXRTEST server ready, axr_active %1, index built %2", missionNamespace getVariable ["axr_active", "-"], !isNil {uiNamespace getVariable "axr_index"}];
+};
 if (!hasInterface) exitWith {};
 
 axrtest_pass = 0;
@@ -205,6 +211,7 @@ axrtest_findClass = {
 [] spawn {
     waitUntil {!isNull player && {time > 1}};
     private _phase = uiNamespace getVariable ["axrtest_phase", "main"];
+    if (isMultiplayer) then {_phase = "mp"};
     format ["phase %1 res %2 safeZone %3 tick %4", _phase, getResolution, [safeZoneX, safeZoneY, safeZoneW, safeZoneH], diag_tickTime] call axrtest_log;
     if (_phase == "idle") exitWith {"DONE" call axrtest_log};
     if (_phase in ["bwsk158", "order", "loadmiss"] && {!isClass (configFile >> "CfgPatches" >> "axr_core")}) exitWith {
@@ -272,6 +279,12 @@ axrtest_findClass = {
         case "head": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\head.sqf"};
         case "garage": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\garage.sqf"};
         case "fresh": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\fresh.sqf"};
+        case "empty";
+        case "german";
+        case "english";
+        case "mp": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\visit.sqf"};
+        case "fixes": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\fixes.sqf"};
+        case "shots": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\shots.sqf"};
         case "loadmissace";
         case "loadmiss": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\loadmiss.sqf"};
         case "scroll": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\scroll.sqf"};

@@ -1,6 +1,6 @@
 // Phase audit: the findings of the code audit 2026-12-22, also run against the build before (-Build) as counter-check.
 // 1 the checklist's row filter keeps the mounted attachment, 2 a model without options does not swallow its classes,
-// 3 the lookup index of a machine without interface is built by the first lookup.
+// 3 a machine without interface answers a name from the config, and builds the lookup index only for a lookup that needs it.
 private _optic = call axrtest_optic;
 private _rifle = ["bwsk_mcc_HK416A8_556_11_BLK_HK", "arifle_MX_F"] select {isClass (configFile >> "CfgWeapons" >> _x)} select 0;
 removeAllWeapons player;
@@ -91,5 +91,7 @@ if (!isNil "axr_indexLazy") then {
     axr_seqKey = [];
     axr_indexLazy = true;
     private _again = ["CfgWeapons", "H_HelmetB"] call aceax_gearinfo_fnc_getConfigModel;
-    [_again == _name && {_name != ""} && {count axr_models > 0} && {!axr_indexLazy}, "lookup on a machine without interface loads the index", format ["%1, %2 models", _again, count axr_models]] call axrtest_check;
+    [_again == _name && {_name != ""} && {count axr_models == 0} && {axr_indexLazy}, "without interface: a model's name comes without an index", format ["%1, %2 models", _again, count axr_models]] call axrtest_check;
+    private _m = ["CfgWeapons", "H_HelmetB"] call axr_fnc_modelOf;
+    [!isNil "_m" && {((_m select 0) get "name") == _name} && {count axr_models > 0} && {!axr_indexLazy}, "without interface: a lookup that needs the index loads it", str count axr_models] call axrtest_check;
 };
