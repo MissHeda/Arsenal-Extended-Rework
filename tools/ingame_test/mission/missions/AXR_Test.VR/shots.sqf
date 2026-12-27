@@ -67,30 +67,44 @@ sleep 1;
 "145_settings" call axrtest_shot;
 (axr_ars get "settings") closeDisplay 2;
 sleep 1;
-private _old = profileNamespace getVariable ["ace_arsenal_saved_loadouts", []];
-private _oldCats = profileNamespace getVariable ["axr_loadouts", nil];
-private _fnc_kit = {
-    params ["_weapon", "_uniform", "_vest", "_pack", "_helmet"];
-    [[[_weapon, "", "", "", [], [], ""], [], [], [_uniform, []], [_vest, []], [[_pack, []], []] select (_pack == ""), _helmet, "", [], ["ItemMap", "", "ItemRadio", "ItemCompass", "ItemWatch", ""]], createHashMap]
-};
-private _kits = [
-    ["Rifleman", "Infantry", "arifle_MX_F", "U_B_CombatUniform_mcam", "V_PlateCarrier1_rgr", "B_AssaultPack_mcamo", "H_HelmetB"],
-    ["Medic", "Infantry", "arifle_MXC_F", "U_B_CombatUniform_mcam_tshirt", "V_PlateCarrier2_rgr", "B_Kitbag_mcamo", "H_HelmetB_light"],
-    ["Machine gunner", "Infantry", "arifle_MX_SW_F", "U_B_CombatUniform_mcam_vest", "V_PlateCarrierGL_rgr", "B_Carryall_mcamo", "H_HelmetB_grass"],
-    ["Marksman", "Recon", "srifle_EBR_F", "U_B_GhillieSuit", "V_Chestrig_rgr", "", ""],
-    ["Jungle recon", "Recon", "arifle_MX_khk_F", "U_B_T_Soldier_F", "V_PlateCarrier1_tna_F", "B_AssaultPack_tna_F", "H_HelmetB_tna_F"],
-    ["Helicopter crew", "Pilots", "SMG_01_F", "U_B_HeliPilotCoveralls", "V_TacVest_blk", "", "H_PilotHelmetHeli_B"],
-    ["Jet pilot", "Pilots", "SMG_05_F", "U_B_PilotCoveralls", "", "B_Parachute", "H_PilotHelmetFighter_B"],
-    ["Diver", "", "arifle_SDAR_F", "U_B_Wetsuit", "V_RebreatherB", "B_AssaultPack_blk", ""]
-];
-profileNamespace setVariable ["ace_arsenal_saved_loadouts", _kits apply {[_x select 0, (_x select [2]) call _fnc_kit]}];
-profileNamespace setVariable ["axr_loadouts", [1, ["Infantry", "Pilots", "Recon"], (_kits select {(_x select 1) != ""}) apply {_x select [0, 2]}]];
-createDialog "ace_arsenal_loadoutsDisplay";
-sleep 2;
-"146_loadouts" call axrtest_shot;
-(findDisplay 1127002) closeDisplay 2;
+// the mod checklist, on the left list and open in the catalogue
+2010 call axrtest_tab;
 sleep 1;
-profileNamespace setVariable ["ace_arsenal_saved_loadouts", _old];
-profileNamespace setVariable ["axr_loadouts", if (isNil "_oldCats") then {nil} else {_oldCats}];
+{private _c = _d displayCtrl _x; for "_i" from 0 to (lbSize _c) - 1 do {if ((_c lbText _i) == axr_cl_sortName) then {_c lbSetCurSel _i}}} forEach [16];
+sleep 1.5;
+isNil {["left"] call axr_fnc_catOpen};
+sleep 2.5;
+isNil {["toggle"] call axr_fnc_catChecks};
+sleep 0.5;
+"146_checklist" call axrtest_shot;
+(axr_cat getOrDefault ["display", displayNull]) closeDisplay 2;
+sleep 1;
+{private _c = _d displayCtrl _x; _c lbSetCurSel 0} forEach [16];
+sleep 1;
+// one frame per version for the moving pictures: the same uniform in every colour, the same rifle in every colour
+{
+    _x params ["_idc", "_class", "_name"];
+    [_idc, _class] call _fnc_worn;
+    private _model = ["CfgWeapons", _class] call aceax_gearinfo_fnc_getConfigModel;
+    private _root = configFile >> "XtdGearModels" >> "CfgWeapons" >> _model;
+    private _n = 0;
+    {
+        private _oi = _forEachIndex;
+        private _option = _x;
+        {
+            private _was = _list lbData lbCurSel _list;
+            isNil {[_d, [_oi, _option, _forEachIndex, _x, "options"]] call aceax_arsenal_fnc_changeCurrentConfig};
+            sleep 1.5;
+            private _is = _list lbData lbCurSel _list;
+            if (_is != _was) then {
+                format ["shots gif %1 %2: %3=%4 -> %5", _name, _n, _option, _x, _is] call axrtest_log;
+                (format ["15%1_%2", _n, _name]) call axrtest_shot;
+                _n = _n + 1;
+            };
+            if (_n >= 9) exitWith {};
+        } forEach getArray (_root >> _option >> "values");
+        if (_n >= 9) exitWith {};
+    } forEach getArray (_root >> "options");
+} forEach [[2010, "U_B_T_Soldier_F", "uniform"], [2012, "V_PlateCarrier1_tna_F", "vest"], [2002, primaryWeapon player, "rifle"]];
 call axrtest_close;
 [true, "pictures taken"] call axrtest_check;

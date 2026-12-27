@@ -219,8 +219,8 @@ axrtest_findClass = {
         format ["RESULT %1 passed, %2 failed", axrtest_pass, axrtest_fail] call axrtest_log;
         "DONE" call axrtest_log;
     };
-    if (_phase == "bench") exitWith {
-        call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\bench.sqf";
+    if (_phase in ["bench", "cmp", "title"]) exitWith {
+        call compile preprocessFileLineNumbers format ["\z\axr_test\missions\AXR_Test.VR\%1.sqf", _phase];
         "DONE" call axrtest_log;
     };
     if (_phase == "vanilla") exitWith {
@@ -289,6 +289,7 @@ axrtest_findClass = {
         case "mp": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\visit.sqf"};
         case "fixes": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\fixes.sqf"};
         case "shots": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\shots.sqf"};
+        case "shotsace": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\shotsace.sqf"};
         case "loadmissace";
         case "loadmiss": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\loadmiss.sqf"};
         case "scroll": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\scroll.sqf"};
