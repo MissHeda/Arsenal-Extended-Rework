@@ -283,6 +283,7 @@ axrtest_findClass = {
         case "german";
         case "english";
         case "mp": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\visit.sqf"};
+        case "fixes": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\fixes.sqf"};
         case "loadmissace";
         case "loadmiss": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\loadmiss.sqf"};
         case "scroll": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\scroll.sqf"};
