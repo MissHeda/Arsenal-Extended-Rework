@@ -15,7 +15,7 @@ param(
   [string]$Arma = 'C:\SteamLibrary\steamapps\common\Arma 3\arma3_x64.exe',
   [string]$Workshop = 'C:\SteamLibrary\steamapps\workshop\content\107410',
   [string]$Python = 'python',
-  [ValidateSet('main', 'reopen', 'shape', 'idle', 'probe', 'conflict', 'soak', 'probe2', 'vanilla', 'bwsk158', 'gap', 'audit', 'feedback', 'keys', 'loadouts', 'stripes', 'names', 'cargo', 'order', 'preview', 'lastrow', 'catdata', 'catalog', 'cattime', 'window', 'limited', 'again', 'searches', 'catcheck', 'calm', 'head', 'garage', 'scroll', 'fresh', 'loadmiss', 'loadmissace', 'empty', 'german', 'english', 'mp', 'fixes', 'shots')][string]$Phase = 'main',
+  [ValidateSet('zeus', 'main', 'reopen', 'shape', 'idle', 'probe', 'conflict', 'soak', 'probe2', 'vanilla', 'bwsk158', 'gap', 'audit', 'feedback', 'keys', 'stripes', 'names', 'cargo', 'order', 'preview', 'lastrow', 'catdata', 'catalog', 'cattime', 'window', 'limited', 'again', 'searches', 'catcheck', 'calm', 'head', 'garage', 'scroll', 'fresh', 'loadmiss', 'loadmissace', 'empty', 'german', 'english', 'mp', 'fixes', 'shots')][string]$Phase = 'main',
   # the BWSK mods: weapons from the Workshop (see -BwskWeapons), gear and vehicles from their local release folders
   [switch]$Bwsk,
   # which BWSK mods with -Bwsk (weapons, gear, vehicles)
@@ -232,7 +232,7 @@ if ($Slice) {
   $sliceSqf = "uiNamespace setVariable ['axrtest_slice',[$($Matches[1]),$($Matches[2])]]; "
 }
 # phase garage runs in ACE's own test mission (mission\config.cpp starts the test there)
-$inAceMission = 'garage', 'fresh', 'loadmissace'   # a list of its own: adding a phase to the ValidateSet must not reach it
+$inAceMission = 'garage', 'fresh', 'zeus', 'loadmissace'   # a list of its own: adding a phase to the ValidateSet must not reach it
 $world = if ($Phase -in $inAceMission) { '\z\ace\addons\arsenal\missions\Arsenal.VR' } else { '\z\axr_test\missions\AXR_Test.VR' }
 $init = "uiNamespace setVariable ['axrtest_phase','$Phase']; $($sliceSqf)playMission['','$world']"
 $argv = @('-window', '-noPause', '-noSound', '-skipIntro', '-noSplash', '-showScriptErrors', "-x=$Width", "-y=$Height",

@@ -2,14 +2,24 @@
  * axr_fnc_garageFresh - the vehicle of the garage anew at its place, as it was chosen there: engine off, full, undamaged, its
  * crew back in their seats (Mia 2026-12-26). The one that was driven goes, with its crew wherever they are; the player gets out
  * first and stands at the start. Takes a few frames.
- * Arguments: 0: what comes then <CODE>
+ * Arguments: 0: what comes then <CODE>  1: only the vehicle <BOOL> (default false, axr_fnc_targetWatch): a player on foot stays where they
+ *               are, one in the wreck stands beside the place of the vehicle
  */
-params [["_then", {}, [{}]]];
-if (!isNull objectParent player) then {moveOut player};
-// also on foot: thrown out of a wreck the player stands where the new vehicle comes
-player setVelocity [0, 0, 0];
-player setDir (axr_garageStart select 1);
-player setPosASL (axr_garageStart select 0);
+params [["_then", {}, [{}]], ["_stay", false, [false]]];
+[] call axr_fnc_drone;
+axr_droneOut = false;
+if (!_stay || {!isNull objectParent player}) then {
+    if (!isNull objectParent player) then {moveOut player};
+    // also on foot: thrown out of a wreck the player stands where the new vehicle comes
+    player setVelocity [0, 0, 0];
+    if (_stay) then {
+        player setDir 0;
+        player setPosATL (axr_garagePos vectorAdd [-15, 0, 0]);
+    } else {
+        player setDir (axr_garageStart select 1);
+        player setPosASL (axr_garageStart select 0);
+    };
+};
 [{isNull objectParent player}, {
     params ["_then"];
     private _note = missionNamespace getVariable ["axr_garageCar", createHashMap];
@@ -38,9 +48,6 @@ player setPosASL (axr_garageStart select 0);
         private _class = _note get "class";
         private _new = _class createVehicleLocal axr_garagePos;   // as the garage does it
         _new allowDamage false;
-        _new setDir (_note get "dir");
-        _new setPos axr_garagePos;
-        _new setVelocity [0, 0, 0];
         (_note get "custom") params [["_paint", []], ["_parts", []]];
         [_new, [_paint, ""] select (_paint isEqualTo []), _parts, true] call BIS_fnc_initVehicle;
         if (_new isKindOf "C_Kart_01_F") then {[_new] call BIS_fnc_initVehicleKart};
@@ -48,6 +55,7 @@ player setPosASL (axr_garageStart select 0);
         _new setVehicleTIPars [0.5, 0.5, 0.5];
         _new setVariable ["bis_fnc_arsenal_isGarageCenter", true];
         _new setVariable ["bis_fnc_arsenal_idc", _note get "tab"];
+        [_new] call axr_fnc_garagePlace;   // with its attachments
         private _units = [];
         if (getNumber (configFile >> "CfgVehicles" >> _class >> "isUAV") > 0) then {
             createVehicleCrew _new;

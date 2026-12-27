@@ -7,6 +7,7 @@
 params [["_last", false, [false]]];
 private _ars = axr_ars;
 if (count axr_cat > 0) then {
+    if (!isNil "axr_cl_listSide") then {axr_cl_listSide = -1};   // its checklist goes with the window
     private _side = axr_cat get "side";
     axr_cat = createHashMap;
     _ars deleteAt "cat";

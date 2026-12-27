@@ -262,7 +262,6 @@ axrtest_findClass = {
         case "gap": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\gap.sqf"};
         case "audit": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\audit.sqf"};
         case "feedback": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\feedback.sqf"};
-        case "loadouts": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\loadouts.sqf"};
         case "stripes": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\stripes.sqf"};
         case "catdata": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\catdata.sqf"};
         case "order": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\order.sqf"};
@@ -278,6 +277,7 @@ axrtest_findClass = {
         case "calm": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\calm.sqf"};
         case "head": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\head.sqf"};
         case "garage": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\garage.sqf"};
+        case "zeus": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\zeus.sqf"};
         case "fresh": {call compile preprocessFileLineNumbers "\z\axr_test\missions\AXR_Test.VR\fresh.sqf"};
         case "empty";
         case "german";

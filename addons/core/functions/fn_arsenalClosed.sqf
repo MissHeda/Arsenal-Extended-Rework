@@ -4,6 +4,11 @@
  * Arguments: 0: exit code <NUMBER>
  */
 params [["_exitCode", 0, [0]]];
+// ACE puts Zeus's camera back to where it was when the Arsenal opened. Was Zeus opened only after that, there is nothing noted: its
+// handler stops with an error, its own camera stays and the Arsenal does not open any more (Mia 2026-12-27)
+if (!isNull curatorCamera && {isNil "ace_arsenal_curatorCameraData"}) then {
+    ace_arsenal_curatorCameraData = [getPosASL curatorCamera, [vectorDir curatorCamera, vectorUp curatorCamera]];
+};
 private _ars = axr_ars;
 if (isNil {_ars get "display"}) exitWith {};
 

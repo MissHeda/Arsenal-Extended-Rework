@@ -7,7 +7,7 @@
 params [["_display", displayNull, [displayNull]]];
 if (!axr_active || {isNull _display}) exitWith {};
 
-axr_ars = createHashMapFromArray [["display", _display], ["loadouts", false], ["decorate", false], ["presentCache", createHashMap]];
+axr_ars = createHashMapFromArray [["display", _display], ["loadouts", false], ["fromZeus", !isNull findDisplay 312], ["decorate", false], ["presentCache", createHashMap]];
 
 if (is3DEN) then {
     aceax_arsenal_edenEntity = (uiNamespace getVariable ["bis_fnc_3DENEntityMenu_data", []]) param [1, objNull];

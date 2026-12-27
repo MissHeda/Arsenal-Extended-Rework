@@ -14,6 +14,8 @@ private _unchecked = axr_cl_unchecked select _side;
 if (!_active || {count _unchecked == 0}) exitWith {};
 // the open catalogue needs every row and filters by itself (axr_fnc_catSearch pauses and fills again)
 if (axr_cl_paused) exitWith {axr_cl_skipped set [_side, true]};
+// "Search overrides filter": with a text in this side's search bar every mod counts
+if (axr_searchAll && {ctrlText (_display displayCtrl ([18, 19] select _side)) != ""}) exitWith {};
 axr_cl_thin set [_side, true];
 
 private _keep = [_side] call axr_cl_fnc_kept;

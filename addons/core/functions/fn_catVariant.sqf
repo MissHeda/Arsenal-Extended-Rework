@@ -1,6 +1,7 @@
 /*
  * axr_fnc_catVariant - an option was picked in the catalogue (axr_fnc_uiPick): the marked tile becomes that variant, as the
- * row does in the Arsenal's list. Nothing is put on before "Select".
+ * row does in the Arsenal's list. Nothing is put on before "Select",
+ * unless one click does that (setting axr_catOneClick).
  * Arguments: 0: class <STRING>
  */
 params [["_cls", "", [""]]];
@@ -22,5 +23,6 @@ if ((_entry select 0) == _cls) then {(_cat get "own") deleteAt _mark} else {
     (_cat get "own") set [_mark, _entry];
 };
 _cat set ["cls", _cls];
+if (axr_catOneClick && {!(_cat get "cargo")}) exitWith {[1] call axr_fnc_catSelect};
 [true] call axr_fnc_catDraw;
 [] call axr_fnc_catDetail;

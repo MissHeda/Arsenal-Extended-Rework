@@ -8,6 +8,11 @@ params ["_display", ["_key", -1, [0]], ["_shift", false], ["_ctrl", false]];
 private _cat = axr_cat;
 if (count _cat == 0) exitWith {false};
 _cat set ["shift", _shift];
+// the open checklist: Esc closes it alone, the other keys are its own
+if ((missionNamespace getVariable ["axr_cl_listSide", -1]) >= 0) exitWith {
+    if (_key == 1) then {["close"] call axr_fnc_catChecks; ctrlSetFocus (_cat get "park")};
+    _key == 1
+};
 if (_key == 1) exitWith {[] call axr_fnc_catClose; true};
 if (_key == 33 && {_ctrl}) exitWith {ctrlSetFocus (_cat get "edit"); true};
 private _type = ctrlType focusedCtrl _display;

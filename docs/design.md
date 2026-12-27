@@ -228,7 +228,10 @@ Dump: `[] call axr_fnc_dumpAuto` writes every family to the RPT and the clipboar
 detection), `axr_blacklistGroup` (wildcards, never grouped at all), `axr_showIcon` (squares on rows with options, on by default), `axr_showLabel` ("Group name on the right": grey model name, only where the entry comes from an addon other than `aceax_*` / `axr_*`),
 `axr_debug`. Wildcards: `*` and `?`, comma or space separated, case-insensitive.
 
-`axr_enableLoadouts` (loadout screen, see below).
+`axr_searchAll` ("Search overrides filter", on by default): with a text in the search bar `axr_cl_fnc_filterPanel` drops nothing and `fn_searchVariants` fills a
+thinned list again; catalogue: `fn_catOver`.
+
+Removed 2026-12-27 (Mia): our loadout screen with categories (`fn_lo*`, `axr_enableLoadouts`); ACE's own screen is untouched.
 
 Removed 2026-12-23 (Mia): `axr_rememberVariant`, `axr_textScale`, `axr_pictureScale`, `axr_enableLayout` and the button
 "Unfold everything". Folding is always there, pictures are 120 %, text 100 %, nothing is remembered; values CBA still
@@ -284,15 +287,6 @@ engine scrolls in whole rows (`fn_listView`).
 Hidden (folded) controls stand at
 the top of the panel so they do not stretch its scroll range. The fold button lies over each title: a tooltip or mouse
 handler another mod puts on a title control no longer gets the mouse.
-
-Loadout screen (`fn_lo*`, 2026-12-23): `ace_arsenal_loadoutsDisplayOpened` runs before ACE fills its list. ACE's controls
-are only moved and recoloured, its functions do the saving, loading, sharing; new are the category panel (on the left edge, where the
-Arsenal has its item list, so the unit stays free) and field.
-Store: `profileNamespace "axr_loadouts"` = `[1, categories, [[loadout name, category], ...]]`, checked by `fn_loClean`,
-saved when the screen closes. ACE knows a loadout only by its name and raises no event for a rename, so `fn_loSync`
-compares the names after every selection and button: one gone and one new = renamed, gone = deleted, new = saved into
-the category in the field. `fn_loFilled` deletes the rows of other categories after ACE's fill (ten per frame);
-`fn_loFill` never starts a second fill while one runs. Behind the screen `fn_hideAll` hides all of ours every frame.
 
 Gear button (`fn_arsenalOpened`) and window (`fn_setOpen`, a display of its own over the Arsenal): reads and writes
 CBA's values, no copy. Source as in CBA's menu: "server" in single player / as host, else "client" (`fn_setSource`).
@@ -414,4 +408,6 @@ Window over the Arsenal with the open category as tiles; a button with a list ic
 
 `fn_garageInit` (postInit) recognises the mission by its name "Arsenal" and ACE's function `ace_arsenal_fnc_createTarget`, which only it has. `BIS_fnc_garage` opens its switch, TRY and leaving the mission
 only in a mission of that name, so ACE's works for it. Ours: the switch in ACE's display (`fn_garageButton`, places and pictures of the game's), the way there and back (`fn_garageOpen`, `fn_garageBack`), hiding what stands around, and the
-button of the pause menu while the player sits in a vehicle (`fn_garagePause`). ACE opens its Arsenal only for a player on foot, so the way back takes the player out and to the start. On both ways `fn_garageFresh` replaces the vehicle by a new one at its place, from what `fn_garageNote` noted when the garage closed (class, paint, attachments, crew by seat). Test: phase `garage`, runs in ACE's mission.
+button of the pause menu while the player sits in a vehicle (`fn_garagePause`). ACE opens its Arsenal only for a player on foot, so the way back takes the player out and to the start. On both ways `fn_garageFresh` replaces the vehicle by a new one at its place, from what `fn_garageNote` noted when the garage closed (class, paint, attachments, crew by seat). All vehicles stand at `axr_garagePos`, `fn_garageSpot` gives the direction by kind. The garage itself shows every vehicle where the last one stood, looking north, so it is placed anew when the garage closes (`fn_garagePlace`: wheels or skids in the middle of a square scaled to the vehicle; a scale needs a simple object). Drones (`fn_drone`; the garage locks TRY for them, `fn_garageInit` unlocks it):
+crew, the player at the start with a terminal of their side, connected; ended by disconnecting and before every way back. Zeus (`fn_zeus`, setting `axr_zeus`) with `fn_zeusEdit` each second: the mission's targets, cover and garage vehicle are not editable and so not shown, with `axr_zeusObjects` they are and `axr_targets` follows what Zeus does. Zeus opened over Arsenal or garage: the game drops the display without its unload event, `fn_tick` / `fn_garageInit` run the clean-up. The Zeus module starts only when it is made with the mission running (time > 0) and has its simulation on; the mission turns that off for everything when its Arsenal opens, so it is made after that.
+The way to the garage closes Zeus, its display would stay over the vehicle. `fn_arsenalClosed` notes Zeus's camera for ACE when it was opened after the Arsenal. Tests: phases `garage` and `zeus`, run in ACE's mission.

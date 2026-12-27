@@ -13,7 +13,7 @@ Needs CBA_A3. Without ACE3 it loads and does nothing.
 
 Status: 1.0.0, not published yet. All scripted in-game tests pass (2026-12-27): English and German, 1024x768 to 2560x1440 and small to large
 interface size, with and without BWSK Weapons, empty and restricted boxes, a player on a dedicated server, the Virtual Garage with
-drones. Not tested: a real mouse (see "Only by hand") and two players at the same time.
+drones and Zeus (phase `zeus`). v23 to v30 (checklist in the catalog, search over filter, one click, respawning targets) ran only partly in the scripted tests, Mia played them. Not tested: a real mouse (see "Only by hand") and two players at the same time.
 
 ## What is different from ACEX
 
@@ -36,8 +36,9 @@ drones. Not tested: a real mouse (see "Only by hand") and two players at the sam
 - The Arsenal keeps its camera when another mod's picture-in-picture scope takes it (first person after TRY and back).
 - Items with options can have three small squares left of their picture, also in uniforms, vests and backpacks (setting, on by
   default). The name a mod gave a group of variants stands in grey at the end of the row (setting "Group name on the right", on by default). The search finds grouped variants.
-- Loadout screen with categories of your own on the left and the loadouts on the right (setting "Loadout screen with categories"): new, rename, delete, a
-  category field per loadout, search at the top. ACE's saved loadouts are not changed.
+- Setting "Search overrides filter" (on by default): a search shows every match, also of mods unticked in the checklist.
+- Setting "One click equips in the catalog" (off by default).
+- Zeus in ACE's Arsenal mission (setting, on by default).
 - Catalog: the list icon beside the left search bar shows a category as large tiles, one per group of variants, with tabs
   for every mod, search and sorting; a switch leads from the left side of the Arsenal to the contents of the right one.
 - Container lists: every row shows the logo of its mod, free space stands in numbers, + and - keep their place.
@@ -55,7 +56,7 @@ the mouse, for most with two pictures from the game (off and on, picture size: 9
 Auto-detection and the two blacklists stand last, under a heading of their own.
 
 Every feature has a switch: option panel, right panel, container groups, mod checklist,
-loadout screen, auto-detection, in-game menu, debug timings. Two blacklists take class names with wildcards
+search over the filter, auto-detection, in-game menu, debug timings. Two blacklists take class names with wildcards
 (`*` any text, `?` one character, comma separated):
 
 - **exclude from auto-detection**: `ACE_Flag_*, *_tna_F`
@@ -154,18 +155,15 @@ Core is never loaded: this mod stands in for it.
 16. **Fold.** Click an option title: its values go, the title stays, its arrow turns; click again. Click the model
     label at the top of the panel: only the header stays. Pick another item with the same option: still folded.
 17. **Open again.** Close the Arsenal, open it again: everything is unfolded.
-18. **Loadouts.** New category, put a loadout into it with the category field, save one while the category is open,
-    rename and delete loadouts and categories, restart the game: everything is where it was. Names typed on the
-    keyboard, Enter in the category box.
+18. **Search and checklist.** Untick a mod, search for one of its items: it is found, in the lists and in the catalog; empty the search: it is gone.
+    In the catalog, "Mods (x/y)" beside "Sort by checklist" ticks mods as in the Arsenal.
 
 ### Only by hand (the test rig sends no real mouse input)
 
-The scripted test drives clicks through the same handlers the mouse runs (`axr_fnc_uiFold`, `axr_fnc_setOpen`,
-`axr_fnc_loEdit`), so these need a real pointer and keyboard once:
+The scripted test drives clicks through the same handlers the mouse runs (`axr_fnc_uiFold`, `axr_fnc_setOpen`), so these need a real pointer and keyboard once:
 
 - clicks on a block title, the panel header and the gear button landing on the right control;
 - a click and the wheel on a picture with a mark (they belong to the list below);
-- typing, Backspace and Enter in the loadout screen's boxes;
 - the arrow keys up and down in every list, held down as well (the tests call the function behind them).
 
 ## Offline verification

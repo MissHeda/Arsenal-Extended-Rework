@@ -16,6 +16,22 @@ private _fnc_shut = {isNil {[] call axr_fnc_catClose}; sleep 0.8};
 private _fnc_goto = {axr_cat set ["goto", _this]; sleep 0.7};
 private _fnc_rows = {private _l = _d displayCtrl 13; private _r = []; for "_i" from 0 to (lbSize _l) - 1 do {_r pushBack (_l lbData _i)}; _r sort true; _r};
 private _fnc_list = {private _r = (axr_cat get "shown") apply {((axr_cat get "entries") select _x) select 0}; _r sort true; _r};
+private _fnc_order = {(axr_cat get "shown") apply {((axr_cat get "entries") select _x) select 0}};
+private _fnc_rowsOf = {   // the Arsenal's rows in their order, only those the catalogue shows; "Empty" first
+    params ["_idc"];
+    private _l = _d displayCtrl _idc;
+    private _table = _idc == 15;
+    private _r = [];
+    for "_i" from 0 to (if (_table) then {(lnbSize _l) select 0} else {lbSize _l}) - 1 do {_r pushBack (if (_table) then {_l lnbData [_i, 0]} else {[_l lbData _i, ""] select ((_l lbValue _i) == -1)})};
+    private _in = call _fnc_order;
+    _r select {_x in _in}
+};
+private _fnc_sort = {   // [offered, selected]
+    private _b = axr_cat get "sortBox";
+    private _ids = [];
+    for "_i" from 0 to (lbSize _b) - 1 do {_ids pushBack (_b lbData _i)};
+    [_ids findIf {(_x find "axr_sortChecklist") == 0} >= 0, ((_b lbData lbCurSel _b) find "axr_sortChecklist") == 0 && {((axr_cat get "sort") find "axr_sortChecklist") == 0}, _ids]
+};
 private _fnc_lit = {((axr_cat get "tabPool") select {ctrlShown (_x select 0) && {ctrlShown (_x select 4)}}) apply {(_x select 0) getVariable "axr_mod"}};
 
 // ----- a clicked button lies over everything beside it: the words have to stay -----
@@ -42,6 +58,7 @@ isNil {[axrtest_key0, true] call axr_fnc_catTab};
 [!(axrtest_key0 in (call _fnc_lit)) && {count (axr_cat get "shown") < _whole}, "Ctrl takes a mod out", str (call _fnc_lit)] call axrtest_check;
 isNil {[axrtest_key0, true] call axr_fnc_catTab};
 [(call _fnc_lit) isEqualTo [""] && {count (axr_cat get "shown") == _whole}, "Ctrl again: all", str (call _fnc_lit)] call axrtest_check;
+[!((call _fnc_sort) select 0), "Arsenal not sorted by checklist: not in the sort field", str (call _fnc_sort)] call axrtest_check;
 call _fnc_shut;
 
 // ----- the mods of the checklist, one unticked -----
@@ -56,8 +73,40 @@ private _worn = getUnitLoadout player;
 [(call _fnc_list) isEqualTo _thin, "the catalogue opens with exactly the Arsenal's rows", str [count _thin, count (call _fnc_list), (call _fnc_list) - _thin, _thin - (call _fnc_list)]] call axrtest_check;
 [!("" in (call _fnc_lit)) && {!("#vanilla" in (call _fnc_lit))} && {(call _fnc_lit) isNotEqualTo []}, "the ticked mods are lit, All is not", str (call _fnc_lit)] call axrtest_check;
 "87_cc_checklist" call axrtest_shot;
+[(call _fnc_sort) select 0 && {(call _fnc_sort) select 1}, "the sort field shows Sort by checklist, selected", str (call _fnc_sort)] call axrtest_check;
+[(call _fnc_order) isEqualTo ([13] call _fnc_rowsOf), "same order as the Arsenal"] call axrtest_check;
+private _litBefore = call _fnc_lit;
+private _orderBefore = call _fnc_order;
+private _field = axr_cat getOrDefault ["checkField", []];
+[count _field == 3 && {ctrlShown (_field select 2)} && {!ctrlShown (axr_cat get "dirBox")} && {ctrlText (_field select 2) != ""}, "field Mods (x/y) in the place of the direction", str (_field apply {ctrlText _x})] call axrtest_check;
+isNil {["toggle"] call axr_fnc_catChecks};
+sleep 0.3;
+axrtest_list = (axr_cat get "display") getVariable ["axr_cl_list", controlNull];
+"87b_cc_checklist_open" call axrtest_shot;
+[ctrlShown axrtest_list && {lbSize axrtest_list == count axr_cl_mods + 7}, "the checklist opens in the catalogue", str lbSize axrtest_list] call axrtest_check;
+private _fnc_tick = {isNil {axr_cl_dragLock = -1; for "_i" from 0 to (lbSize axrtest_list) - 1 do {if ((axrtest_list lbData _i) == "#vanilla") exitWith {axrtest_list lbSetCurSel _i}}}; sleep 0.3};
+call _fnc_tick;
+[count (call _fnc_list) > count _thin && {!("#vanilla" in (axr_cl_unchecked select 0))}, "a tick there shows the mod at once", str count (call _fnc_list)] call axrtest_check;
+call _fnc_tick;
+[(call _fnc_list) isEqualTo _thin && {axr_cl_listSide == 0}, "and takes it away again, the list stays open"] call axrtest_check;
+isNil {["close"] call axr_fnc_catChecks};
+// search overrides the filter
+isNil {(axr_cat get "edit") ctrlSetText "combat"};
+sleep 1;
+[(call _fnc_list) findIf {!(_x in _thin)} >= 0 && {(call _fnc_lit) isEqualTo [""]}, "a search shows matches of unticked mods", str [count (call _fnc_list), call _fnc_lit]] call axrtest_check;
+isNil {(axr_cat get "edit") ctrlSetText ""};
+sleep 1;
+[(call _fnc_list) isEqualTo _thin && {(call _fnc_lit) isEqualTo _litBefore}, "search empty: the ticked mods again", str (call _fnc_lit)] call axrtest_check;
+isNil {(axr_cat get "sortBox") lbSetCurSel 0};
+sleep 0.3;
+[(call _fnc_lit) isEqualTo _litBefore && {(call _fnc_list) isEqualTo _thin} && {!((call _fnc_sort) select 1)}, "another sorting: the mods stay", str [_litBefore, call _fnc_lit, call _fnc_sort]] call axrtest_check;
+[(call _fnc_order) isNotEqualTo _orderBefore, "and the order is another one"] call axrtest_check;
+isNil {private _b = axr_cat get "sortBox"; for "_i" from 0 to (lbSize _b) - 1 do {if (((_b lbData _i) find "axr_sortChecklist") == 0) then {_b lbSetCurSel _i}}};
+sleep 0.3;
+[(call _fnc_order) isEqualTo _orderBefore, "back to the checklist: its order"] call axrtest_check;
 2008 call _fnc_goto;
 [!("" in (call _fnc_lit)) && {!("#vanilla" in (call _fnc_lit))}, "another category: still the checklist", str (call _fnc_lit)] call axrtest_check;
+[(call _fnc_sort) select 1, "another category: the sort field too", str (call _fnc_sort)] call axrtest_check;
 2010 call _fnc_goto;
 isNil {[""] call axr_fnc_catTab};
 [(call _fnc_list) isEqualTo _full, "All shows everything", str [count _full, count (call _fnc_list)]] call axrtest_check;
@@ -93,6 +142,14 @@ sleep 1.5;
 private _thinRight = (lnbSize (_d displayCtrl 15)) select 0;
 "right" call _fnc_open;
 [count (axr_cat get "shown") == _thinRight && {_thinRight < count (axr_cat get "entries")}, "contents open with the Arsenal's rows", str [_thinRight, count (axr_cat get "shown"), count (axr_cat get "entries")]] call axrtest_check;
+[(call _fnc_sort) select 1 && {!("#vanilla" in (call _fnc_lit))}, "contents: Sort by checklist selected, its mods lit", str [call _fnc_sort, call _fnc_lit]] call axrtest_check;
+[(call _fnc_order) isEqualTo ([15] call _fnc_rowsOf), "contents: same order as the Arsenal"] call axrtest_check;
+isNil {["left"] call axr_fnc_catSwitch};
+sleep 0.7;
+[!((call _fnc_sort) select 0), "only the right side is sorted by checklist: not in the field of the left", str (call _fnc_sort)] call axrtest_check;
+isNil {["right"] call axr_fnc_catSwitch};
+sleep 0.7;
+[(call _fnc_sort) select 1, "and back on the right"] call axrtest_check;
 isNil {[""] call axr_fnc_catTab};
 
 // ----- every right category in the same window, nothing changes -----

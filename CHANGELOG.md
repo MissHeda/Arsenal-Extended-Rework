@@ -17,7 +17,15 @@ Stand-alone replacement for ACE3 Arsenal Extended - Core 0.10.0. Reads the same 
   "Gear (left side panel) / Contents (right side panel)" in the head leads to the attachments and magazines of the weapon or the contents of uniform, vest and backpack, there with the free space of each. It opens with the mods ticked in the checklist;
   "All" shows everything, Ctrl + click adds or hides a mod. The item worn has a white line below it, the selected one a white outline. Author, mod, options and all stats stand on the right,
   the class name in the tooltip. "Select" or a double click puts an item on and the catalog stays open, "Back" closes it.
+  While the Arsenal sorts by checklist, the catalog does too: same order, and the same "Mods (x/y)" list with all its ticks beside it.
+- Setting "Search overrides filter" (on by default): a search in the Arsenal and in the catalog shows every match, also of mods that are unticked.
+- Setting "One click equips in the catalog" (off by default): a click on a tile or on an option puts the item on at once.
 - ACE's test mission ("ACE Arsenal" in the main menu): a switch at the top leads to the game's Virtual Garage and back, as in the game's own Virtual Arsenal.
+  "Close" there leads back too, targets and target vehicles blink and stand up again after a few seconds. The vehicle stands
+  47 m from the start, in the middle of a square that fits it; planes look east for the take-off, everything else north to the targets.
+  "Try" works for drones too: you stand at the start, connected to the drone with a terminal, which goes again when you disconnect.
+  You are Zeus there (setting, on by default). The mission's own objects are not shown in Zeus unless a setting says so.
+- Opening Zeus while the Arsenal is up closes the Arsenal properly (with plain ACE its camera stays and it cannot be opened any more).
   "Try" there puts you into the vehicle, the pause menu leads back to the garage, where the vehicle stands anew: engine off, full, undamaged, with its crew.
 - The bright bar and the squares stay on their rows at every interface size and picture size.
 - The bright bar of an item that does not fit any more has no dark line in it.
@@ -46,8 +54,6 @@ Stand-alone replacement for ACE3 Arsenal Extended - Core 0.10.0. Reads the same 
   per cent.
 - Settings for the picture size (70 to 200 %, default 120 %) and for remembering the last sorting after a restart (off: alphabetical first). Until the game is closed the Arsenal keeps the sorting either way.
 - The Arsenal gets its camera back when a picture-in-picture script of another mod took it.
-- Loadout screen with categories of your own, larger pictures and the search at the top. ACE's saved loadouts are not
-  changed; the categories are stored beside them.
 - Settings window behind the gear button at the end of the left search bar; every feature has a CBA setting.
 - Preview box in the settings window instead of tooltips: point at a setting and it says what it does, for most with two
   pictures from the game, off and on. The blacklists stand last, under a heading of their own.

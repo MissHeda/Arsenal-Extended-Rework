@@ -12,8 +12,8 @@ private _tabIdc = missionNamespace getVariable ["ace_arsenal_currentLeftPanel", 
 if (_tabIdc < 0) exitWith {};   // ACE has not filled the lists yet: next frame
 _ars set ["setSig", _new];
 [] call axr_fnc_catClose;   // its entries and tiles belong to the old settings
-_old params ["_left0", "_checklist0", "_auto0", "_blackA0", "_blackG0", "_attachments0", "_container0", "_icon0", "_label0", "_size0", "_tick0", "_border0", "_stripes0"];
-_new params ["_left1", "_checklist1", "_auto1", "_blackA1", "_blackG1", "_attachments1", "_container1", "_icon1", "_label1", "_size1", "_tick1", "_border1", "_stripes1"];
+_old params ["_left0", "_checklist0", "_auto0", "_blackA0", "_blackG0", "_attachments0", "_container0", "_icon0", "_label0", "_size0", "_tick0", "_border0", "_stripes0", "_over0"];
+_new params ["_left1", "_checklist1", "_auto1", "_blackA1", "_blackG1", "_attachments1", "_container1", "_icon1", "_label1", "_size1", "_tick1", "_border1", "_stripes1", "_over1"];
 
 // in 3DEN CBA does not run the settings' own scripts (fn_settings)
 if (axr_cacheStamp isNotEqualTo format ["%1|%2|%3", _auto1, _blackA1, _blackG1]) then {call axr_fnc_autoApply};
@@ -70,6 +70,11 @@ if (_grouping && {_left0 || _left1}) exitWith {
     [19, "ace_arsenal_lastSearchTextRight"] call _fnc_search;
     {(_ars get _x) set ["sig", ""]} forEach ["left", "right"];
     _ars set ["decorate", true];
+};
+
+// "Search overrides filter": a text in a search bar finds more or less
+if (_over0 isNotEqualTo _over1 && {!isNil "axr_cl_thin"}) then {
+    {if (ctrlText (_display displayCtrl _x) != "" && {[_forEachIndex] call axr_cl_fnc_isActive}) then {[_display, _forEachIndex] call axr_cl_fnc_refreshSide}} forEach [18, 19];
 };
 
 if (_checklist0 isNotEqualTo _checklist1) then {

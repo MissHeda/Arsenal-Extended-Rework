@@ -17,7 +17,8 @@ if (_what == "up") exitWith {_cat set ["drag", []]};
 if (_what == "wheel") exitWith {
     // window and tiles both report the same turn
     if (_turn == 0 || {(_cat get "wheelFrame") == diag_frameNo}) exitWith {};
-    // an open sort field scrolls its own list
+    // an open sort field and the open checklist scroll their own list
+    if ((missionNamespace getVariable ["axr_cl_listSide", -1]) >= 0) exitWith {};
     if (ctrlType focusedCtrl (_cat get "display") == 4) exitWith {};
     _cat set ["wheelFrame", diag_frameNo];
     private _way = [1, -1] select (_turn > 0);

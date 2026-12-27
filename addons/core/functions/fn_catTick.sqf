@@ -47,6 +47,7 @@ if (_text isNotEqualTo (_cat get "typed")) then {
 };
 if (_text isNotEqualTo (_cat get "text") && {diag_tickTime - (_cat get "typedAt") >= 0.25}) then {
     _cat set ["text", _text];
+    ["text"] call axr_fnc_catOver;
     ["top"] call axr_fnc_catList;
 };
 // names of the variants for it: 5 ms per frame, then the tiles they add

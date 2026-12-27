@@ -108,23 +108,6 @@ class CfgFunctions {
             class catSearch {};
             class catNames {};
             class catGrey {};
-            // loadout screen
-            class loOpen {};
-            class loClose {};
-            class loClean {};
-            class loCatName {};
-            class loNames {};
-            class loCats {};
-            class loCombo {};
-            class loSelected {};
-            class loAssign {};
-            class loSet {};
-            class loSync {};
-            class loSaved {};
-            class loFill {};
-            class loFilled {};
-            class loTab {};
-            class loEdit {};
             // settings window in the Arsenal
             class setOpen {};
             class setRefresh {};
@@ -161,6 +144,8 @@ class CfgFunctions {
             class catState {};
             class catSwitch {};
             class catStats {};
+            class catChecks {};
+            class catOver {};
             // vehicles in ACE's test mission
             class garageInit {};
             class garageOpen {};
@@ -169,6 +154,16 @@ class CfgFunctions {
             class garageFresh {};
             class garageButton {};
             class garagePause {};
+            class targetWatch {};
+            class targetNew {};
+            class targetSetup {};
+            class targetBlink {};
+            class garageSpot {};
+            class garagePlace {};
+            class drone {};
+            class zeus {};
+            class zeusEdit {};
+            class garageCrews {};
             // in-game menu
             class ingameActions {};
             class ingameChildren {};
@@ -689,57 +684,6 @@ class axr_ui_loadWord: axr_ui_barTitle {
 class axr_ui_loadValue: axr_ui_loadWord {
     style = 1;   // ST_RIGHT
     colorText[] = {1, 1, 1, 1};
-};
-
-// loadout screen (axr_fnc_loOpen)
-class axr_ui_loGroup: RscControlsGroupNoScrollbars {
-    x = 0;
-    y = 0;
-    w = GWS(62);
-    h = GHS(100);
-    class controls {};
-};
-class axr_ui_loBack: axr_ui_plate {
-    colorBackground[] = {0.1, 0.1, 0.1, 0.8};
-};
-class axr_ui_loHead: axr_ui_barTitle {
-    h = GHS(8);
-    colorBackground[] = {0, 0, 0, 0.45};
-};
-class axr_ui_loWord: axr_ui_barTitle {
-    sizeEx = GHS(4.5);
-    colorText[] = {0.8, 0.8, 0.8, 1};
-};
-class axr_ui_loList: RscListBox {
-    AXR_TIP
-    colorBackground[] = {0, 0, 0, 0};
-    colorSelect[] = {1, 1, 1, 1};
-    colorSelect2[] = {1, 1, 1, 1};
-    colorSelectBackground[] = {1, 1, 1, 0.18};
-    colorSelectBackground2[] = {1, 1, 1, 0.18};
-    font = "RobotoCondensed";
-    shadow = 0;
-    sizeEx = GHS(4.5);
-    rowHeight = GHS(8);
-};
-class axr_ui_loCombo: RscCombo {
-    AXR_TIP
-    sizeEx = GHS(4.5);
-    font = "RobotoCondensed";
-    colorBackground[] = {0, 0, 0, 1};
-    wholeHeight = GHS(60);
-};
-class axr_ui_loButton: axr_ui_button {
-    style = 2098;   // ST_CENTER + ST_PICTURE + ST_KEEP_ASPECT_RATIO
-    colorBackground[] = {0, 0, 0, 0.8};
-    colorFocused[] = {0, 0, 0, 0.8};
-    colorBackgroundActive[] = {0.5, 0.5, 0.5, 0.5};
-    colorDisabled[] = {1, 1, 1, 0.2};
-    colorBackgroundDisabled[] = {0, 0, 0, 0.5};
-    offsetX = 0;
-    offsetY = 0;
-    offsetPressedX = 0;
-    offsetPressedY = 0;
 };
 
 // ---------------------------------------------------------------------------------------------
