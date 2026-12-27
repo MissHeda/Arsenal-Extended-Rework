@@ -159,6 +159,7 @@ class CfgFunctions {
             class targetSetup {};
             class targetBlink {};
             class garageSpot {};
+            class garagePlace {};
             class drone {};
             class zeus {};
             class zeusGuard {};

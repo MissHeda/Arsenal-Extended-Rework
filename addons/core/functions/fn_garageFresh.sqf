@@ -48,9 +48,6 @@ if (!_stay || {!isNull objectParent player}) then {
         private _spot = [_class] call axr_fnc_garageSpot;
         private _new = _class createVehicleLocal _spot;   // as the garage does it
         _new allowDamage false;
-        _new setDir (_note get "dir");
-        _new setPos _spot;
-        _new setVelocity [0, 0, 0];
         (_note get "custom") params [["_paint", []], ["_parts", []]];
         [_new, [_paint, ""] select (_paint isEqualTo []), _parts, true] call BIS_fnc_initVehicle;
         if (_new isKindOf "C_Kart_01_F") then {[_new] call BIS_fnc_initVehicleKart};
@@ -58,6 +55,7 @@ if (!_stay || {!isNull objectParent player}) then {
         _new setVehicleTIPars [0.5, 0.5, 0.5];
         _new setVariable ["bis_fnc_arsenal_isGarageCenter", true];
         _new setVariable ["bis_fnc_arsenal_idc", _note get "tab"];
+        [_new] call axr_fnc_garagePlace;   // with its attachments
         private _units = [];
         if (getNumber (configFile >> "CfgVehicles" >> _class >> "isUAV") > 0) then {
             createVehicleCrew _new;

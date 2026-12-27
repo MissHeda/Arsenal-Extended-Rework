@@ -31,7 +31,9 @@
     [true] call axr_fnc_zeusGuard;
     axr_wreckSince = -1;
     [{
-        call axr_fnc_zeusGuard;
+        [] call axr_fnc_zeusGuard;
+        // the player disconnected from the drone
+        if (!isNil "axr_droneGps" && {axr_droneGps param [2, false]} && {isNull getConnectedUAV player}) then {[] call axr_fnc_drone};
         if (!isNil "ace_arsenal_camera" || {!isNull (uiNamespace getVariable ["BIS_fnc_arsenal_cam", objNull])} || {axr_garageBusy}) exitWith {};
         {
             private _t = _x;

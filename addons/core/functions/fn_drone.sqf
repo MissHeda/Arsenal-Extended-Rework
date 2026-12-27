@@ -1,6 +1,7 @@
 /*
- * axr_fnc_drone - TRY with a drone (Mia 2026-12-27): nobody can sit in it, so it gets its crew, the player stands beside it with a
- * terminal of their side, connected, and flies or drives it at once. The way back takes the terminal away again, before ACE saves the gear.
+ * axr_fnc_drone - TRY with a drone (Mia 2026-12-27): nobody can sit in it, so it gets its crew, the player stands at the start with their gear and
+ * a terminal of their side, connected, and flies or drives it at once. Disconnecting (axr_fnc_targetWatch) and the way back take the
+ * terminal away again, before ACE saves the gear.
  * Arguments: 0: drone <OBJECT> (default objNull: end)
  */
 params [["_drone", objNull, [objNull]]];
@@ -28,8 +29,8 @@ if (isNull _drone) exitWith {
         createVehicleCrew _drone;
     };
     player setVelocity [0, 0, 0];
-    player setPosATL ((getPosATL _drone) vectorAdd [-3 - (sizeOf typeOf _drone) / 2, -6, 0]);
-    player setDir 45;
+    player setDir (axr_garageStart select 1);
+    player setPosASL (axr_garageStart select 0);
     // a terminal reaches drones of its own side only
     private _side = side group player;
     private _group = createGroup [_side, true];
@@ -46,7 +47,7 @@ if (isNull _drone) exitWith {
     private _fnc_seat = {["SwitchToUAVDriver", "SwitchToUAVGunner"] select (isNull driver _this)};
     [
         {!isNil "axr_droneGps" && {(player connectTerminalToUAV (_this select 0)) || {getConnectedUAV player == (_this select 0)}}},
-        {params ["_drone", "_fnc_seat"]; player action [_drone call _fnc_seat, _drone]},
+        {params ["_drone", "_fnc_seat"]; axr_droneGps set [2, true]; player action [_drone call _fnc_seat, _drone]},
         [_drone, _fnc_seat], 5
     ] call CBA_fnc_waitUntilAndExecute;
 }, [_drone], 5] call CBA_fnc_waitUntilAndExecute;

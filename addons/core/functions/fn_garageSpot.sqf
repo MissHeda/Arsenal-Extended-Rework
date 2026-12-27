@@ -1,6 +1,6 @@
 /*
- * axr_fnc_garageSpot - where a vehicle of the garage stands outside, facing north (Mia 2026-12-27): helicopters on their own pad in the
- * west, planes on the runway, everything else in the east before the target vehicles. Drones go by what they are, too.
+ * axr_fnc_garageSpot - where a vehicle of the garage stands outside, facing north (Mia 2026-12-27): everything on the
+ * ground next to the Arsenal, then helicopters, then planes on their runway. Drones go by what they are, too.
  * Arguments: 0: class <STRING>
  * Return: position ATL <ARRAY>
  */

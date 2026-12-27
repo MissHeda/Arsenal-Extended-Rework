@@ -96,6 +96,8 @@ axrtest_screen = _fnc_screen;
     private _v = [_tab, _part] call _fnc_pick;
     if (isNull _v) then {continue};
     if (_forEachIndex == 2 && {isNull findDisplay 312}) then {openCuratorInterface; uiSleep 1; _what + ": Zeus over the garage" call _fnc_state};
+    private _try = (call _fnc_screen) displayCtrl 44347;
+    [ctrlEnabled _try, _what + ": TRY can be clicked", ctrlText _try] call axrtest_check;
     isNil {with uiNamespace do {["buttonTry", [[] call (missionNamespace getVariable "axrtest_screen")]] call BIS_fnc_garage}};
     [_fnc_noGarage, 10] call _fnc_until;
     uiSleep 3;
@@ -103,13 +105,24 @@ axrtest_screen = _fnc_screen;
     _v = missionNamespace getVariable ["BIS_fnc_garage_center", objNull];
     private _uav = getNumber (configOf _v >> "isUAV") > 0;
     format ["%1 %2 at %3 from the start %4, dir %5, crew %6, uav %7, terminal %8, connected %9, control %10", _what, typeOf _v, getPosATL _v, ((getPosATL _v) vectorDiff [4271.28, 4170.25, 0]) apply {round _x}, getDir _v, crew _v apply {[typeOf _x, side _x]}, _uav, player getSlotItemName 612, getConnectedUAV player, UAVControl _v] call axrtest_log;
+    private _feet = boundingBoxReal [_v, "LandContact"];
+    private _pad = axr_garagePads select (axr_garageSpots findIf {_x isEqualTo ([typeOf _v] call axr_fnc_garageSpot)});
+    private _middle = _v modelToWorld [((_feet select 0 select 0) + (_feet select 1 select 0)) / 2, ((_feet select 0 select 1) + (_feet select 1 select 1)) / 2, 0];
+    [_middle distance2D _pad < 0.3, _what + ": in the middle of its square", str [_middle distance2D _pad, getObjectScale _pad, boundingBoxReal _pad, boundingBoxReal _v, _feet]] call axrtest_check;
     if (_uav) then {
+        [(getPosASL player) distance (axr_garageStart select 0) < 0.5, _what + ": the player stands at the start"] call axrtest_check;
         [getConnectedUAV player == _v && {(UAVControl _v) select 0 == player} && {cameraOn == _v}, _what + ": the player flies the drone", str [getConnectedUAV player, UAVControl _v, cameraOn]] call axrtest_check;
     } else {
         [objectParent player == _v && {cameraOn == _v}, _what + ": the player sits in it"] call axrtest_check;
     };
     [isNull findDisplay 312, _what + ": no Zeus over it"] call axrtest_check;
     ("21" + str _forEachIndex + "_ze_" + _what) call axrtest_shot;
+    if (_uav) then {
+        player connectTerminalToUAV objNull;
+        uiSleep 2;
+        [cameraOn == player && {!("UavTerminal" in (player getSlotItemName 612))}, _what + ": disconnected, the terminal is gone", str [cameraOn, player getSlotItemName 612]] call axrtest_check;
+        ("21" + str _forEachIndex + "b_ze_" + _what) call axrtest_shot;
+    };
 } forEach [[0, "mrap_01", "car"], [2, "heli", "heli"], [3, "plane", "jet"], [2, "uav_01", "quad"], [3, "uav_02", "wingdrone"], [0, "ugv_01", "ugv"], [1, "mbt", "tank"]];
 
 // ----- back to the Arsenal, the terminal is gone -----
