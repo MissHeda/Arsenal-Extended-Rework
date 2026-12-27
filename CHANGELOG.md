@@ -57,7 +57,7 @@ Stand-alone replacement for ACE3 Arsenal Extended - Core 0.10.0. Reads the same 
 - ACE's favourites view: every favourite has a row of its own, also when its group shares one in the full list.
 - Gear change in the field: when the time is over it checks again that the item is still worn and what it uses is still there; an item
   that comes back and fits nowhere is put into the vehicle or on the ground instead of being lost.
-- The search on the right finds grouped variants also when grouping on the left is off.
+- The search on the right finds grouped variants also when grouping on the left is off, and magazines by their exact class name.
 - Eden Editor: a texture option goes to every selected unit.
 - Broken data in other mods is tolerated and listed once (`[] call axr_fnc_validate`).
 - Loaded together with the original ACEX Core it reports the conflict and switches itself off.
