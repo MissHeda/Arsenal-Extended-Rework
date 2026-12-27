@@ -11,6 +11,7 @@ if !(isClass (configFile >> "RscDisplayGarage")) exitWith {};
 axr_garage = true;
 axr_garageBusy = false;
 axr_garageCar = createHashMap;
+axr_garageOwn = [];   // groups of our crews (drones); empty ones go
 axr_garageStart = [getPosASL player, getDir player];
 // between the row of targets in front and the line on the left, like the game's mission: 23 m from the player
 private _pos = player getRelPos [22.6, -45];
@@ -40,7 +41,7 @@ BIS_fnc_garage_center enableSimulation false;
 [missionNamespace, "garageClosed", {
     call axr_fnc_garageNote;
     // the garage makes a group each time it opens and one per crew it moves to another vehicle, and leaves them behind
-    {if (units _x isEqualTo [] && {!(_x in axr_garageGroups)}) then {deleteGroup _x}} forEach allGroups;
+    {if (units _x isEqualTo [] && {!(_x in axr_garageGroups) || {_x in axr_garageOwn}}) then {deleteGroup _x}} forEach allGroups;
     private _own = missionNamespace getVariable ["BIS_fnc_arsenal_group", grpNull];
     if (!isNull _own && {units _own isEqualTo []}) then {deleteGroup _own};
     // TRY has the player in the vehicle by now, and allMissionObjects leaves out who sits in one

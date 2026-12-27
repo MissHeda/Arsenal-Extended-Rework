@@ -5,11 +5,25 @@
  * Arguments: 0, 1: unused  2: [player, layout, action label, class, give back, consume, delay, [model, option, value]]
  */
 params ["", "", "_params"];
-_params params ["_player", "", "_actionLabel", "", "", "", ["_delay", 2]];
+_params params ["_player", "_layout", "_actionLabel", "", "", "", ["_delay", 2]];
+
+// class worn in the slot, "" when there is none
+axr_ingameWorn = {
+    params ["_player", "_layout"];
+    _layout params ["", "_index", "_second"];
+    private _in = (getUnitLoadout _player) param [_index, ""];
+    if (_second != -1) then {_in = if (_in isEqualType []) then {_in param [_second, ""]} else {""}};
+    if (_in isEqualType "") then {_in} else {""}
+};
+_params = +_params;
+_params set [8, [_player, _layout] call axr_ingameWorn];
 
 private _callback = {
     params ["_args"];
-    _args params ["_player", "_layout", "", "_config", "_giveBack", "_consume", "", ["_optionInfos", []]];
+    _args params ["_player", "_layout", "", "_config", "_giveBack", "_consume", "", ["_optionInfos", []], ["_was", ""]];
+    // taken off, changed or used up while the action ran: nothing is swapped, nothing is doubled
+    if (!alive _player || {_was == ""} || {([_player, _layout] call axr_ingameWorn) != _was}) exitWith {};
+    if (_consume != "" && {(itemsWithMagazines _player) findIf {_x == _consume} < 0}) exitWith {};
     private _insignia = [_player] call BIS_fnc_getUnitInsignia;
     // setUnitLoadout clears the insignia without BIS_fnc_setUnitInsignia knowing: reset its cache first
     [_player, ""] call BIS_fnc_setUnitInsignia;
@@ -34,7 +48,13 @@ private _callback = {
     [_player] call aceax_gearinfo_fnc_applyTextureOptions;
     [_player, _insignia] call BIS_fnc_setUnitInsignia;
     if (_consume != "") then {_player removeItem _consume};
-    if (_giveBack != "") then {_player addItem _giveBack};
+    if (_giveBack != "") then {
+        if (_player canAdd _giveBack) then {_player addItem _giveBack} else {   // no space: into the vehicle or on the ground
+            private _holder = objectParent _player;
+            if (isNull _holder) then {_holder = createVehicle ["GroundWeaponHolder", getPosATL _player, [], 0, "CAN_COLLIDE"]; _holder setPosASL getPosASL _player};
+            _holder addItemCargoGlobal [_giveBack, 1];
+        };
+    };
 
     if (_tfar && {_lrSettings isNotEqualTo []} && {[backpack _player] call TFAR_fnc_isLRRadio}) then {
         [_player call TFAR_fnc_backpackLr, +_lrSettings] call TFAR_fnc_setLrSettings;

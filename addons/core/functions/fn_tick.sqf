@@ -60,15 +60,17 @@ if (axr_enableArsenal) then {
     // list and in the attachment list (ACE draws the right-hand text of a row invisibly and empties it when it sorts;
     // a refill - search, tab, sorting - shows as another row count or first row)
     private _list14 = _right getOrDefault ["list14", controlNull];
-    private _decoSig = format ["%1|%2|%3|%4|%5", lbSize _list, _list lbData 0, lbSize _list14, _list14 lbData 0, format ["%1|%2|%3", _right get "mode", _right get "gen", (lnbSize (_display displayCtrl 15)) select 0]];
-    if (_decoSig isNotEqualTo (_ars getOrDefault ["decoSig", ""])) then {
-        _ars set ["decoSig", _decoSig];
-        _ars set ["decorate", true];
-    };
-    if (_ars getOrDefault ["decorate", false]) then {
-        _ars set ["decorate", false];
+    // each side by itself: ACE fills the right list at every click on the left, the left one (thousands of rows) keeps its labels
+    private _decoLeft = format ["%1|%2|%3", _tabIdc, lbSize _list, _list lbData 0];
+    private _decoRight = format ["%1|%2|%3|%4|%5", lbSize _list14, _list14 lbData 0, _right get "mode", _right get "gen", (lnbSize (_display displayCtrl 15)) select 0];
+    private _all = _ars getOrDefault ["decorate", false];
+    private _doLeft = _all || {_ars getOrDefault ["decorateLeft", false]} || {_decoLeft isNotEqualTo (_ars getOrDefault ["decoLeft", ""])};
+    if (_doLeft || {_ars getOrDefault ["decorateRight", false]} || {_decoRight isNotEqualTo (_ars getOrDefault ["decoRight", ""])}) then {
+        {_ars set [_x, false]} forEach ["decorate", "decorateLeft", "decorateRight"];
+        _ars set ["decoLeft", _decoLeft];
+        _ars set ["decoRight", _decoRight];
         _ars set ["rowGen", (_ars getOrDefault ["rowGen", 0]) + 1];
-        if (!isNil "_tab") then {[_list, _tab select 0] call axr_fnc_rowLabels};
+        if (_doLeft && {!isNil "_tab"}) then {[_list, _tab select 0] call axr_fnc_rowLabels};
         if ((_right get "mode") == "att" && {ctrlShown _list14}) then {[_list14, "CfgWeapons"] call axr_fnc_rowLabels};
     };
 };

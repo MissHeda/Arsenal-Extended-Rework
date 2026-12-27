@@ -140,4 +140,5 @@ for "_i" from 1 to 10 do {
 isNil {[call _fnc_screen] call axr_fnc_garageBack};
 [_fnc_ace] call _fnc_until;
 sleep 0.5;
-[count allGroups <= _groups0, "no groups left over", str [_groups0, count allGroups]] call axrtest_check;
+private _more = allGroups select {units _x isEqualTo []};   // the last vehicle is a drone: its own crew stands beside the ones of the mission
+[count _more == 0 && {count allGroups <= _groups0 + 1}, "no groups left over", str [_groups0, count allGroups, _more, allGroups apply {count units _x}]] call axrtest_check;

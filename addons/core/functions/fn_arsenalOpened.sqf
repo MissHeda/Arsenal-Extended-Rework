@@ -55,9 +55,8 @@ if (axr_enableArsenal) then {[false] call axr_fnc_filterVirtual};
     ["right", 9600000, 14, 9610000, 9620000, 9660000]
 ];
 // ACE's sorting empties the right-hand text of every row: write the model labels again afterwards
-{
-    (_display displayCtrl _x) ctrlAddEventHandler ["LBSelChanged", {axr_ars set ["decorate", true]}];
-} forEach [16, 161, 17, 171];
+{(_display displayCtrl _x) ctrlAddEventHandler ["LBSelChanged", {axr_ars set ["decorateLeft", true]}]} forEach [16, 161];
+{(_display displayCtrl _x) ctrlAddEventHandler ["LBSelChanged", {axr_ars set ["decorateRight", true]}]} forEach [17, 171];
 {
     (_display displayCtrl _x) ctrlAddEventHandler ["LBSelChanged", {if (!axr_sortFilling) then {axr_sortDirty set [0, true]}}];
 } forEach [16, 161];

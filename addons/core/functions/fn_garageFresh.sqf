@@ -32,7 +32,8 @@ player setPosASL (axr_garageStart select 0);
     deleteVehicle _old;
     [{isNull (_this select 1)}, {
         params ["_then", "", "_groups"];
-        {if (!isNull _x && {units _x isEqualTo []}) then {deleteGroup _x}} forEach _groups;
+        {if (!isNull _x && {units _x isEqualTo []}) then {deleteGroup _x}} forEach (_groups + axr_garageOwn);
+        axr_garageOwn = (_groups + axr_garageOwn) select {!isNull _x};
         private _note = axr_garageCar;
         private _class = _note get "class";
         private _new = _class createVehicleLocal axr_garagePos;   // as the garage does it
@@ -70,6 +71,7 @@ player setPosASL (axr_garageStart select 0);
         _new setCollisionLight false;
         _note set ["units", _units];
         _note set ["groups", (_units apply {group _x}) select {!isNull _x}];
+        {axr_garageOwn pushBackUnique _x} forEach (_note get "groups");
         BIS_fnc_garage_center = _new;
         call _then;
     }, [_then, _old, _groups]] call CBA_fnc_waitUntilAndExecute;

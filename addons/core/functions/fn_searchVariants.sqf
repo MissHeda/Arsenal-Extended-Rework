@@ -6,7 +6,7 @@
  */
 private _ars = axr_ars;
 private _display = _ars getOrDefault ["display", displayNull];
-if (isNull _display || {!axr_enableArsenal} || {_ars getOrDefault ["loadouts", false]}) exitWith {};
+if (isNull _display || {_ars getOrDefault ["loadouts", false]}) exitWith {};
 {
     _x params ["_side", "_idc", "_combo", "_var", "_panel"];
     private _text = missionNamespace getVariable [_var, ""];
