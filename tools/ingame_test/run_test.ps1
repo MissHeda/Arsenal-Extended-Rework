@@ -240,7 +240,7 @@ $argv = @('-window', '-noPause', '-noSound', '-skipIntro', '-noSplash', '-showSc
 if ($Language) {
   $cfg = Join-Path $S 'arma3_language.cfg'
   $src = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Arma 3\Arma3.cfg'
-  [IO.File]::WriteAllText($cfg, ([IO.File]::ReadAllText($src) -replace '(?m)^language="[^"]*";', "language=`"$Language`";"))
+  [IO.File]::WriteAllText($cfg, ([IO.File]::ReadAllText($src) -replace '(?m)^language="[^"]*";', "language=`"$Language`";" -replace '(?m)^steamLanguage="[^"]*";', 'steamLanguage="english";'))   # an unknown Steam language would set the game's again
   $argv += "`"-cfg=$cfg`""
 }
 # phase mp: a dedicated server of our own that listens on this computer only, the test game joins it
