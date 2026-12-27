@@ -13,7 +13,10 @@ private _fnc_in = {
     params ["_x", "_y", "_w", "_h"];
     _mx >= _x && {_mx <= _x + _w} && {_my >= _y} && {_my <= _y + _h}
 };
-if (_what == "up") exitWith {_cat set ["drag", []]};
+if (_what == "up") exitWith {
+    _cat set ["drag", []];
+    if ("takeAt" in _cat) then {_cat set ["takeAt", -1]};   // a double click let go: axr_fnc_catTick takes the item
+};
 if (_what == "wheel") exitWith {
     // window and tiles both report the same turn
     if (_turn == 0 || {(_cat get "wheelFrame") == diag_frameNo}) exitWith {};

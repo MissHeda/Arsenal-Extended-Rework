@@ -564,7 +564,9 @@ if ("left" call _fnc_open) then {
     private _cls = ((axr_cat get "entries") select _index) select 0;
     isNil {[_theCtrl] call axr_fnc_catClick};
     [count axr_cat > 0 && {vest player != _cls}, "one click only marks"] call axrtest_check;
-    isNil {[_theCtrl] call axr_fnc_catClick; [_theCtrl, true] call axr_fnc_catClick};
+    axrtest_took = true;
+    isNil {[_theCtrl, true] call axr_fnc_catClick; axrtest_took = count axr_cat == 0; [_theCtrl] call axr_fnc_catClick};
+    [!axrtest_took, "double click: not before the button is up"] call axrtest_check;
     sleep 1;
     [count axr_cat == 0 && {isNull (findDisplay 9990102)} && {vest player == _cls}, "double click takes, the window closes", str [_cls, vest player]] call axrtest_check;
     [13, _cls] call _fnc_listed;
@@ -630,10 +632,24 @@ if ("left" call _fnc_open) then {
 if ("left" call _fnc_open) then {
     axrtest_index = (axr_cat get "entries") findIf {(_x select 0) != "" && {!("combat" in toLower ((_x select 0) + (_x select 1)))} && {!(_x select 5)}};
     private _cls = ((axr_cat get "entries") select axrtest_index) select 0;
+    private _worn0 = call _fnc_worn;
     isNil {[axrtest_index, true] call axr_fnc_catMark; [1] call axr_fnc_catSelect};
     sleep 0.8;
+    private _now0 = call _fnc_worn;
+    [(_now0 select [0, 3]) isEqualTo (_worn0 select [0, 3]) && {(_now0 select [4, 6]) isEqualTo (_worn0 select [4, 6])}, "nothing else changed on the unit"] call axrtest_check;
     [count axr_cat == 0 && {uniform player == _cls} && {ctrlText _bar == ""} && {lbSize _l >= _rows - 1}, "taken item not found by ACE's search text: the text goes", str [_cls, uniform player, ctrlText _bar, lbSize _l, _rows]] call axrtest_check;
     [13, _cls] call _fnc_listed;
+    // a rifle the text finds: the text stays
+    2002 call _fnc_left;
+    "mx" call _fnc_bar;
+    "left" call _fnc_open;
+    axrtest_index = (axr_cat get "entries") findIf {"mx" in toLower (_x select 1) && {(_x select 0) != (axr_cat get "wornCls")}};
+    private _rifle = ((axr_cat get "entries") select axrtest_index) select 0;
+    isNil {[axrtest_index, true] call axr_fnc_catMark; [1] call axr_fnc_catSelect};
+    sleep 0.8;
+    [count axr_cat == 0 && {ctrlText _bar == "mx"} && {(primaryWeapon player call ace_arsenal_fnc_baseWeapon) == (_rifle call ace_arsenal_fnc_baseWeapon)}, "rifle found by the search text: the text stays", str [_rifle, primaryWeapon player, ctrlText _bar]] call axrtest_check;
+    [13, _rifle] call _fnc_listed;
+    2010 call _fnc_left;
     "combat" call _fnc_bar;
 };
 

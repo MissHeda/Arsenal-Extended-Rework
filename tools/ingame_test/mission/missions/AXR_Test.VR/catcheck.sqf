@@ -32,6 +32,14 @@ private _fnc_sort = {   // [offered, selected]
     for "_i" from 0 to (lbSize _b) - 1 do {_ids pushBack (_b lbData _i)};
     [_ids findIf {(_x find "axr_sortChecklist") == 0} >= 0, ((_b lbData lbCurSel _b) find "axr_sortChecklist") == 0 && {((axr_cat get "sort") find "axr_sortChecklist") == 0}, _ids]
 };
+private _fnc_listed = {   // list: its selected row is whole in view
+    params ["_idc"];
+    private _l = _d displayCtrl _idc;
+    private _rowH = call compile getText (configFile >> "ace_arsenal_display" >> "controls" >> "leftTabContent" >> "rowHeight");
+    private _high = (ctrlPosition _l) select 3;
+    private _top = (lbCurSel _l) * _rowH - ((ctrlScrollValues _l) select 0) * ((lbSize _l * _rowH - _high) max 0);
+    [_top > -2 * pixelH && {_top + _rowH < _high + 2 * pixelH}, format ["selected row in view in list %1", _idc], str [lbCurSel _l, lbSize _l, _top / _rowH, ctrlScrollValues _l]] call axrtest_check;
+};
 private _fnc_lit = {((axr_cat get "tabPool") select {ctrlShown (_x select 0) && {ctrlShown (_x select 4)}}) apply {(_x select 0) getVariable "axr_mod"}};
 
 // ----- a clicked button lies over everything beside it: the words have to stay -----
@@ -104,6 +112,7 @@ private _vanilla = (axr_cat get "shown") select {((axr_cat get "entries") select
     sleep 0.8;
     private _l = _d displayCtrl 13;
     [uniform player == _cls && {count axr_cat == 0} && {isNull (findDisplay 9990102)} && {(_l lbData lbCurSel _l) == _cls}, "item of an unticked mod put on, the window closes, selected in the list", str [_cls, uniform player, _l lbData lbCurSel _l]] call axrtest_check;
+    [13] call _fnc_listed;
 } forEach ((_vanilla select [0, 2]) apply {((axr_cat get "entries") select _x) select 0});
 "88_cc_taken" call axrtest_shot;
 private _now = uniform player;
@@ -213,6 +222,9 @@ if (axrtest_index >= 0) then {
     sleep 0.8;
     private _l = _d displayCtrl 14;
     [count axr_cat == 0 && {_optic != ""} && {((primaryWeaponItems player) select 2) == _optic} && {(_l lbData lbCurSel _l) == _optic}, "optic put on, the window closes, selected in the list", str [_optic, primaryWeaponItems player, _l lbData lbCurSel _l]] call axrtest_check;
+    [14] call _fnc_listed;
+    private _has = [true, "CfgWeapons", _optic] call axr_fnc_hasOptions;
+    [!_has || {((axr_ars get "right") get "cells") isNotEqualTo []}, "its options stand below", str [_optic, _has]] call axrtest_check;
     "93_cc_optic_list" call axrtest_shot;
     "right" call _fnc_open;
     // an item that does not go: message, nothing closes, nothing changes
