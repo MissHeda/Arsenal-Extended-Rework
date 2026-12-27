@@ -241,8 +241,8 @@ $argv = @('-window', '-noPause', '-noSound', '-skipIntro', '-noSplash', '-showSc
 $argv += "-language=$(if ($Language) { $Language } else { 'English' })"
 # phase mp: a dedicated server of our own that listens on this computer only, the test game joins it
 $server = $null
-if ($Phase -eq 'mphost') {   # the test game is server and player in one: a button of the main menu hosts the mission, then the script presses the lobby's OK
-  $sqf = "uiNamespace setVariable ['axrtest_phase','$Phase']; [] spawn {disableSerialization; waitUntil {uiSleep 1; !isNull findDisplay 0}; uiSleep 5; private _b = (findDisplay 0) ctrlCreate ['RscButton', 98765]; _b ctrlSetPosition [0,0,0.1,0.1]; _b ctrlCommit 0; _b ctrlAddEventHandler ['ButtonClick', {hostMission [configFile >> 'CfgMissions' >> 'MPMissions' >> 'AXR_Test', findDisplay 0]}]; ctrlActivate _b; while {true} do {uiSleep 3; diag_log text format ['AXRTEST menu %1', allDisplays]; {private _d = findDisplay _x; if (!isNull _d) then {ctrlActivate (_d displayCtrl 1)}} forEach [70, 52, 53]}}"
+if ($Phase -eq 'mphost') {   # the test game is server and player in one: mission\menu.sqf hosts the mission from the main menu and presses the lobby's OK
+  $sqf = "uiNamespace setVariable ['axrtest_phase','$Phase']; diag_log text 'AXRTEST init'; true"
   $argv = @($argv | Where-Object { $_ -notlike '"-init=*' }) + @('-port=2602', "`"-init=$sqf`"")
 }
 if ($Phase -eq 'mp') {
@@ -412,6 +412,7 @@ while ((Get-Date) -lt $deadline -and -not $p.HasExited) {
   if (-not $missionSeen -and $age -gt $nextStatus) {
     $p.Refresh()
     "STATUS after $([int]$age) s: processor $([Math]::Round($p.TotalProcessorTime.TotalSeconds)) s, RAM $([Math]::Round($p.WorkingSet64 / 1GB, 2)) GB, window answers: $($p.Responding)"
+    if ($Phase -eq 'mphost' -and $age -lt 400) { Shot "menu_$([int]$age)" }
     $nextStatus += 60
   }
   $lines = @(NewLines | Where-Object { $_ -match 'AXRTEST|Error|File z\\axr|\[AXR\]|Warning Message:' })

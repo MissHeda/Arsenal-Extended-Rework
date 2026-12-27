@@ -31,5 +31,14 @@
   {"type": "letter", "slug": "license", "title": "License", "text": ["**GPL-2.0**. The parts taken from the original's MIT-licensed addons keep the MIT license."]},
   {"type": "footer"}
  ],
- "title_image": {"image": "img/hero.png", "title": ["Arsenal", "Extended"]}
+ "title_image": {"image": "img/hero.png", "title": ["Arsenal Extended", "Rework"]},
+ "gallery": {"dir": "C:/Users/Heda/Pictures/Arsenal Extended Rework Workshop/raw", "shots": [
+  ["01_uniforms.jpg", "one row, every version"],
+  ["02_optics.jpg", "optics and attachments too"],
+  ["03_backpack.jpg", "grouped in uniform, vest and backpack"],
+  ["04_catalog.jpg", "the catalog: big tiles, a tab per mod"],
+  ["05_catalog_rifles.jpg", "all stats beside the picture"],
+  ["06_catalog_contents.jpg", "fill your backpack from the catalog"],
+  ["07_loadouts.jpg", "folders for your loadouts"],
+  ["08_settings.jpg", "every feature has its own switch"]]}
 }
