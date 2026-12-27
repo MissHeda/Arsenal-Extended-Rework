@@ -1,5 +1,9 @@
 // Phase shots: pictures for the Workshop page, without BWSK: game, ACE and the ready-made data for both
 private _d = displayNull;
+// the pointer rests somewhere over the window: no tooltips in the pictures
+addMissionEventHandler ["EachFrame", {
+    {if (!isNull _x) then {{if (ctrlTooltip _x != "") then {_x ctrlSetTooltip ""}} forEach allControls _x}} forEach [axr_cat getOrDefault ["display", displayNull]];
+}];
 setDate [2035, 6, 28, 13, 0];
 0 setOvercast 0;
 forceWeatherChange;
@@ -69,11 +73,12 @@ sleep 1;
 sleep 1;
 // the mod checklist, on the left list and open in the catalogue
 2010 call axrtest_tab;
-sleep 1;
+uiSleep 3;
 {private _c = _d displayCtrl _x; for "_i" from 0 to (lbSize _c) - 1 do {if ((_c lbText _i) == axr_cl_sortName) then {_c lbSetCurSel _i}}} forEach [16];
-sleep 1.5;
+uiSleep 2;
 isNil {["left"] call axr_fnc_catOpen};
-sleep 2.5;
+uiSleep 3;
+format ["shots checklist: sort '%1', catalog %2, settings %3, fps %4", (_d displayCtrl 16) lbText lbCurSel (_d displayCtrl 16), "cat" in axr_ars, axr_ars getOrDefault ["settings", displayNull], diag_fps] call axrtest_log;
 isNil {["toggle"] call axr_fnc_catChecks};
 sleep 0.5;
 "146_checklist" call axrtest_shot;
