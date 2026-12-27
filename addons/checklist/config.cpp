@@ -4,7 +4,7 @@
 class CfgPatches {
     class axr_checklist {
         name = "Arsenal Extended Rework - Mod Checklist";
-        author = "BWSK";
+        author = "Miss Heda";
         units[] = {};
         weapons[] = {};
         requiredVersion = 2.18;

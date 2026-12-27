@@ -93,6 +93,19 @@ Measured on 2026-12-16 (RPT, BWSK release builds of 2026-12-13): 104,567 classes
 almost three times the estimate; auto-detection 152 ms. At that rate the BWSK Gear source of 2026-12-17 (708,326
 classes with the AMP call sign helmets) would add about 35 s to every game start. Extrapolated, not measured.
 
+Measured against the original on 2026-12-27 (test phase `bench`, same actions, same mods, 70,165 classes with BWSK Gear):
+
+| action | ACEX 0.10.0 | this mod |
+|---|---|---|
+| open the Arsenal, longest frame | 1,890 to 2,036 ms | 234 to 258 ms |
+| click a value, uniform with 18,360 classes | 365 to 511 ms | 10 to 13 ms |
+| click a value, helmet with 4,608 classes | 136 to 323 ms | 2 to 5 ms |
+| once at game start | - | 3,862 ms |
+
+Without the clicks that load a model the game has not shown yet (up to 2.2 s here, up to 0.85 s in the original's run: the disk, in both).
+One run each, other programs beside it. With the data for the base game and ACE only (21 classes in the largest
+helmet model) a click costs the original 1 to 15 ms: no difference to feel.
+
 ### 4.3 Lookups at run time (all O(options x values) or better)
 
 - Current tuple of a class: read its option strings from config (one `getText` per option), intern.
