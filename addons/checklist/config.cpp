@@ -117,18 +117,28 @@ class axr_checklist_list: ctrlListbox {
 // No command changes it at run time: it is read here when the display is created.
 // In whole pixels: the engine rounds a row (33.6 to 34), marks and scroll position would drift away from the rows.
 #define AXR_ROW "(round (7 * (missionNamespace getVariable ['axr_imageScale', 1.2]) * pixelGridNoUIScale * 0.25)) * pixelH"
+// The engine makes no row lower than sizeEx (ACE: 7 grid): below 100 % it has to shrink with the row. The letters keep the size of ACE's setting.
+#define AXR_SIZE "(7 * pixelGridNoUIScale * 0.25 * pixelH) min ((round (7 * (missionNamespace getVariable ['axr_imageScale', 1.2]) * pixelGridNoUIScale * 0.25)) * pixelH)"
 class RscListBox;
 class RscListNBox;
 class ace_arsenal_display {
     class controls {
+        // axr_fnc_rowEnds draws the + itself; for an item that does not fit the engine's kept a dark field, which cut the bright bar
+        class ArrowLeft;
+        class ArrowRight: ArrowLeft {
+            colorBackgroundDisabled[] = {0, 0, 0, 0};
+        };
         class leftTabContent: RscListBox {
             rowHeight = AXR_ROW;
+            sizeEx = AXR_SIZE;
         };
         class rightTabContent: leftTabContent {
             rowHeight = AXR_ROW;
+            sizeEx = AXR_SIZE;
         };
         class rightTabContentListnBox: RscListNBox {
             rowHeight = AXR_ROW;
+            sizeEx = AXR_SIZE;
         };
     };
 };
