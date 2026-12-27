@@ -11,8 +11,8 @@ if (!_stay || {!isNull objectParent player}) then {
     // also on foot: thrown out of a wreck the player stands where the new vehicle comes
     player setVelocity [0, 0, 0];
     if (_stay) then {
-        player setDir 270;
-        player setPosATL (axr_garagePos vectorAdd [25, 0, 0]);
+        player setDir 0;
+        player setPosATL (axr_garagePos vectorAdd [0, -25, 0]);
     } else {
         player setDir (axr_garageStart select 1);
         player setPosASL (axr_garageStart select 0);

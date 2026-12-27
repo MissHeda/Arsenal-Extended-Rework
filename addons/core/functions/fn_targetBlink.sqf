@@ -7,15 +7,10 @@ params ["_t"];
 private _object = _t get "object";
 private _grey = "\A3\Structures_F_Mark\VR\Targets\Data\VR_Target_MBT_01_cannon_destroy.rvmat";
 private _materials = getObjectMaterials _object;
-private _places = switch (_t get "kind") do {
-    case "man": {_object getVariable ["axr_hit", []]};
-    case "prop": {
-        private _damage = _object getVariable ["bis_fnc_VRHitParts_hitdamage", []];
-        private _hit = [];
-        {if (_x >= 0 && {(_damage param [_forEachIndex, 0]) > 0}) then {_hit pushBackUnique _x}} forEach (_object getVariable ["bis_fnc_VRHitParts_hitselections", []]);
-        _hit
-    };
-    default {[]};
+private _places = _object getVariable ["axr_hit", []];
+if ((_t get "kind") == "prop") then {
+    private _damage = _object getVariable ["bis_fnc_VRHitParts_hitdamage", []];
+    {if (_x >= 0 && {(_damage param [_forEachIndex, 0]) > 0}) then {_places pushBackUnique _x}} forEach (_object getVariable ["bis_fnc_VRHitParts_hitselections", []]);
 };
 for "_i" from 1 to 15 do {
     if (isNull _object) exitWith {};
@@ -25,9 +20,7 @@ for "_i" from 1 to 15 do {
     sleep 0.05;
 };
 if (!isNull _object) then {
-    if ((_t get "kind") == "man") then {removeBackpack _object} else {
-        {if (isPlayer _x) then {moveOut _x} else {_object deleteVehicleCrew _x}} forEach crew _object;
-    };
+    if ((_t get "kind") == "man") then {removeBackpack _object};
     deleteVehicle _object;
 };
 _t set ["busy", false];

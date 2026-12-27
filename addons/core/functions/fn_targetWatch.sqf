@@ -10,7 +10,7 @@
 [{
     // ACE's own targets
     private _start = axr_garageStart select 0;
-    private _known = (axr_targets select {(_x get "kind") == "man"}) apply {_x get "object"};
+    private _known = axr_targets apply {_x get "object"};
     {
         private _pos = _x getVariable "origin";
         if (_x == player || {_x in _known} || {isNil "_pos"}) then {continue};
@@ -23,7 +23,7 @@
         axr_targets pushBack _t;
     } forEach allMissionObjects "CAManBase";
     {
-        if (((typeOf _x) find "Land_VR_Target_") == 0 && {_x distance2D _start < 200}) then {
+        if (((typeOf _x) find "Land_VR_Target_") == 0 && {!(_x in _known)}) then {
             axr_targets pushBack createHashMapFromArray [["kind", "prop"], ["object", _x], ["class", typeOf _x], ["pos", getPosATL _x], ["dir", getDir _x]];
         };
     } forEach allMissionObjects "";
@@ -49,7 +49,6 @@
                 case (!alive _object): {"dead"};
                 case (_kind == "man" && {_object getVariable ["ACE_isUnconscious", false] || {lifeState _object == "INCAPACITATED"}}): {"down"};
                 case (_kind == "prop" && {_damage > 0}): {"hit"};
-                case (_kind == "car" && {_damage > 0 || {!canMove _object}}): {"hit"};
                 default {""};
             };
             if (_why != (_t getOrDefault ["why", ""]) || {_why == "hit" && {_damage != (_t getOrDefault ["damage", 0])}}) then {
@@ -59,10 +58,6 @@
             };
             if (_why == "") then {
                 if (_kind == "man" && {!(_t get "patrol")} && {abs (((getDir _object) - (_t get "dir") + 540) % 360 - 180) > 15}) then {_object setDir (_t get "dir")};
-                if (_kind == "car" && {!isEngineOn _object}) then {
-                    _object setFuel 1;
-                    _object engineOn true;
-                };
                 continue;
             };
             // gone: after our blinking at once, else ACE is given a moment to make the new soldier
