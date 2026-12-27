@@ -6,6 +6,8 @@ Stand-alone replacement for **ACE3 Arsenal Extended - Core** (ACEX 0.10.0) for A
 **Do not load it together with the original ACEX Core.** Both provide the `aceax_*` addons: this mod then writes
 `[AXR] ERROR` lines to the RPT, shows a message at mission start and switches itself off.
 
+Steam Workshop: [3864326132](https://steamcommunity.com/sharedfiles/filedetails/?id=3864326132)
+
 ## Requirements
 
 - CBA_A3
