@@ -16,5 +16,6 @@ if (_toggle && {_mod != ""}) then {
 };
 if (_new isEqualTo _now) exitWith {};
 {_cat set _x} forEach [["mod", _new], ["choice", ["own", "all"] select (_new isEqualTo "")], ["kept", createHashMap]];
+["note"] call axr_fnc_catOver;
 ["show"] call axr_fnc_catTabs;
 ["top"] call axr_fnc_catList;

@@ -191,71 +191,6 @@
             <English>! Select in this order first !</English>
             <German>! Erst der Reihe nach wählen !</German>
         </Key>
-        <Key ID="STR_axr_lo_all">
-            <Original>All loadouts</Original>
-            <English>All loadouts</English>
-            <German>Alle Loadouts</German>
-        </Key>
-        <Key ID="STR_axr_lo_categories">
-            <Original>Categories</Original>
-            <English>Categories</English>
-            <German>Kategorien</German>
-        </Key>
-        <Key ID="STR_axr_lo_category">
-            <Original>Category:</Original>
-            <English>Category:</English>
-            <German>Kategorie:</German>
-        </Key>
-        <Key ID="STR_axr_lo_category_tip">
-            <Original>Category of the selected loadout, or of the one you save next.</Original>
-            <English>Category of the selected loadout, or of the one you save next.</English>
-            <German>Kategorie des ausgewählten Loadouts oder des nächsten, das du speicherst.</German>
-        </Key>
-        <Key ID="STR_axr_lo_delete">
-            <Original>Delete the selected category (its loadouts stay)</Original>
-            <English>Delete the selected category (its loadouts stay)</English>
-            <German>Ausgewählte Kategorie löschen (ihre Loadouts bleiben)</German>
-        </Key>
-        <Key ID="STR_axr_lo_exists">
-            <Original>Name already exists</Original>
-            <English>Name already exists</English>
-            <German>Name gibt es schon</German>
-        </Key>
-        <Key ID="STR_axr_lo_full">
-            <Original>No more than 100</Original>
-            <English>No more than 100</English>
-            <German>Höchstens 100</German>
-        </Key>
-        <Key ID="STR_axr_lo_name_tip">
-            <Original>Name for a new category, or the new name of the selected one.</Original>
-            <English>Name for a new category, or the new name of the selected one.</English>
-            <German>Name für eine neue Kategorie oder der neue Name der ausgewählten.</German>
-        </Key>
-        <Key ID="STR_axr_lo_new">
-            <Original>New category</Original>
-            <English>New category</English>
-            <German>Neue Kategorie</German>
-        </Key>
-        <Key ID="STR_axr_lo_noname">
-            <Original>Type a name first</Original>
-            <English>Type a name first</English>
-            <German>Erst Namen eingeben</German>
-        </Key>
-        <Key ID="STR_axr_lo_none">
-            <Original>No category</Original>
-            <English>No category</English>
-            <German>Ohne Kategorie</German>
-        </Key>
-        <Key ID="STR_axr_lo_rename">
-            <Original>Rename the selected category</Original>
-            <English>Rename the selected category</English>
-            <German>Ausgewählte Kategorie umbenennen</German>
-        </Key>
-        <Key ID="STR_axr_lo_sure">
-            <Original>Click again to delete</Original>
-            <English>Click again to delete</English>
-            <German>Nochmal klicken: löschen</German>
-        </Key>
         <Key ID="STR_axr_load">
             <Original>Space used</Original>
             <English>Space used</English>
@@ -396,16 +331,6 @@
             <English>ACE self interaction to change gear in the field (sleeves, visor...) where the item's data allows it.</English>
             <German>ACE-Selbstinteraktion, um Ausrüstung im Feld umzustellen (Ärmel, Visier...), wo die Daten des Gegenstands es erlauben.</German>
         </Key>
-        <Key ID="STR_axr_set_axr_enableLoadouts">
-            <Original>Loadout screen with categories</Original>
-            <English>Loadout screen with categories</English>
-            <German>Loadout-Ansicht mit Kategorien</German>
-        </Key>
-        <Key ID="STR_axr_set_axr_enableLoadouts_tip">
-            <Original>New layout for the loadout screen, with categories of your own for your loadouts. Your saved loadouts stay as they are. Shows the next time you open it.</Original>
-            <English>New layout for the loadout screen, with categories of your own for your loadouts. Your saved loadouts stay as they are. Shows the next time you open it.</English>
-            <German>Neuer Aufbau der Loadout-Ansicht mit eigenen Kategorien für deine Loadouts. Deine gespeicherten Loadouts bleiben, wie sie sind. Wirkt beim nächsten Öffnen.</German>
-        </Key>
         <Key ID="STR_axr_set_axr_enableRightPanel">
             <Original>Right list: group weapon attachments</Original>
             <English>Right list: group weapon attachments</English>
@@ -435,6 +360,16 @@
             <Original>The Arsenal keeps the sorting of both lists until the game is closed. Off: after a restart both start alphabetically. On: a list left in 'by checklist' starts that way after a restart, too. The ticked mods are always remembered.</Original>
             <English>The Arsenal keeps the sorting of both lists until the game is closed. Off: after a restart both start alphabetically. On: a list left in 'by checklist' starts that way after a restart, too. The ticked mods are always remembered.</English>
             <German>Das Arsenal behält die Sortierung beider Listen, bis das Spiel beendet wird. Aus: Nach einem Neustart beginnen beide alphabetisch. An: Eine Liste, die zuletzt 'nach Checkliste' sortiert war, beginnt auch nach einem Neustart so. Die abgehakten Mods bleiben immer gespeichert.</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_searchAll">
+            <Original>Search overrides filter</Original>
+            <English>Search overrides filter</English>
+            <German>Suche übergeht Filter</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_searchAll_tip">
+            <Original>A search shows every match, also of mods that are unticked in the checklist, in the item lists and in the catalog. With the search empty the filters count again.</Original>
+            <English>A search shows every match, also of mods that are unticked in the checklist, in the item lists and in the catalog. With the search empty the filters count again.</English>
+            <German>Eine Suche zeigt alle Treffer, auch von Mods, die in der Checkliste abgehakt sind, in den Listen und im Katalog. Ist die Suche leer, gelten die Filter wieder.</German>
         </Key>
         <Key ID="STR_axr_set_axr_showBorder">
             <Original>Show highlight border</Original>

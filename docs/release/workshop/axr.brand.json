@@ -16,7 +16,6 @@
             ["Automatic grouping", "Colour variants without any data, can be switched off."],
             ["Grouped containers", "The same in uniform, vest and backpack, free space in numbers."],
             ["Mod checklist", "Tick whole mods on or off, sort by mod."],
-            ["Loadout categories", "Folders for your saved loadouts, which stay as they are."],
             ["Clear hints", "Options you can't pick yet are striped and say why."],
             ["Your choice", "Every feature has its own switch, right in the Arsenal."]]},
   {"type": "letter", "slug": "original", "title": "Coming from Arsenal Extended?",
@@ -39,6 +38,5 @@
   ["04_catalog.jpg", "the catalog: big tiles, a tab per mod"],
   ["05_catalog_rifles.jpg", "all stats beside the picture"],
   ["06_catalog_contents.jpg", "fill your backpack from the catalog"],
-  ["07_loadouts.jpg", "folders for your loadouts"],
   ["08_settings.jpg", "every feature has its own switch"]]}
 }

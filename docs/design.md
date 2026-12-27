@@ -228,7 +228,10 @@ Dump: `[] call axr_fnc_dumpAuto` writes every family to the RPT and the clipboar
 detection), `axr_blacklistGroup` (wildcards, never grouped at all), `axr_showIcon` (squares on rows with options, on by default), `axr_showLabel` ("Group name on the right": grey model name, only where the entry comes from an addon other than `aceax_*` / `axr_*`),
 `axr_debug`. Wildcards: `*` and `?`, comma or space separated, case-insensitive.
 
-`axr_enableLoadouts` (loadout screen, see below).
+`axr_searchAll` ("Search overrides filter", on by default): with a text in the search bar `axr_cl_fnc_filterPanel` drops nothing and `fn_searchVariants` fills a
+thinned list again; catalogue: `fn_catOver`.
+
+Removed 2026-12-27 (Mia): our loadout screen with categories (`fn_lo*`, `axr_enableLoadouts`); ACE's own screen is untouched.
 
 Removed 2026-12-23 (Mia): `axr_rememberVariant`, `axr_textScale`, `axr_pictureScale`, `axr_enableLayout` and the button
 "Unfold everything". Folding is always there, pictures are 120 %, text 100 %, nothing is remembered; values CBA still
@@ -284,15 +287,6 @@ engine scrolls in whole rows (`fn_listView`).
 Hidden (folded) controls stand at
 the top of the panel so they do not stretch its scroll range. The fold button lies over each title: a tooltip or mouse
 handler another mod puts on a title control no longer gets the mouse.
-
-Loadout screen (`fn_lo*`, 2026-12-23): `ace_arsenal_loadoutsDisplayOpened` runs before ACE fills its list. ACE's controls
-are only moved and recoloured, its functions do the saving, loading, sharing; new are the category panel (on the left edge, where the
-Arsenal has its item list, so the unit stays free) and field.
-Store: `profileNamespace "axr_loadouts"` = `[1, categories, [[loadout name, category], ...]]`, checked by `fn_loClean`,
-saved when the screen closes. ACE knows a loadout only by its name and raises no event for a rename, so `fn_loSync`
-compares the names after every selection and button: one gone and one new = renamed, gone = deleted, new = saved into
-the category in the field. `fn_loFilled` deletes the rows of other categories after ACE's fill (ten per frame);
-`fn_loFill` never starts a second fill while one runs. Behind the screen `fn_hideAll` hides all of ours every frame.
 
 Gear button (`fn_arsenalOpened`) and window (`fn_setOpen`, a display of its own over the Arsenal): reads and writes
 CBA's values, no copy. Source as in CBA's menu: "server" in single player / as host, else "client" (`fn_setSource`).

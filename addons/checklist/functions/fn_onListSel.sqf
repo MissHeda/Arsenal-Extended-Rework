@@ -84,6 +84,8 @@ _list lbSetCurSel -1;
 axr_cl_ignoreSel = false;
 [ctrlParent _list] call axr_cl_fnc_updateButtons;
 if (_sides isEqualTo []) exitWith {};
+// the checklist of the catalogue: its tiles follow, the lists of the Arsenal when it closes
+if (count axr_cat > 0 && {(axr_cat get "display") isEqualTo ctrlParent _list}) exitWith {["changed", _sides] call axr_fnc_catChecks};
 
 // Refill the changed sides in checklist mode, at most once per frame (sides of several clicks are merged)
 private _pending = missionNamespace getVariable ["axr_cl_refreshSides", []];

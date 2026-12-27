@@ -2,7 +2,8 @@
  * axr_fnc_searchVariants - ACE's search only looks at the rows of a list, and grouping leaves one row per model: a
  * search for another variant ("Flecktarn", or its class name) found nothing. After ACE has searched, every model
  * without a matching row gets one for its first variant that matches (same rules as fnc_handleSearchbar: name or
- * class, words in order). Called every frame by axr_fnc_tick, works only after a search or refill.
+ * class, words in order). With "Search overrides filter" the list is first filled again with the mods unticked in the
+ * checklist: ACE only takes rows out of what is there. Called every frame by axr_fnc_tick, works only after a search or refill.
  */
 private _ars = axr_ars;
 private _display = _ars getOrDefault ["display", displayNull];
@@ -19,8 +20,14 @@ if (isNull _display || {_ars getOrDefault ["loadouts", false]}) exitWith {};
     if (_sig isEqualTo (_ars getOrDefault ["searchSig" + str _side, []])) then {continue};
     _ars set ["searchSig" + str _side, _sig];
     if !(_text isEqualType "" && {_text != ""} && {ctrlShown _list}) then {continue};
-    // the text in the bar was not searched for yet, or ACE looks for the weapons of a magazine (left only)
-    if (_text isNotEqualTo ctrlText (_display displayCtrl ([18, 19] select _side)) || {_side == 0 && {isClass (configFile >> "CfgMagazines" >> _text)}}) then {continue};
+    if (_text isNotEqualTo ctrlText (_display displayCtrl ([18, 19] select _side))) then {continue};   // not searched for yet
+    if (axr_searchAll && {!isNil "axr_cl_thin"} && {axr_cl_thin select _side}) then {
+        _ars set ["searchSig" + str _side, []];   // the variants in the next frame
+        [_display, _side] call axr_cl_fnc_refreshSide;
+        continue;
+    };
+    // ACE looks for the weapons of a magazine (left only)
+    if (_side == 0 && {isClass (configFile >> "CfgMagazines" >> _text)}) then {continue};
 
     // the models of this list: [classes, ...]
     private _root = "CfgWeapons";

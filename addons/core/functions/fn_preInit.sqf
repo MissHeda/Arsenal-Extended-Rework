@@ -28,7 +28,6 @@ axr_autoActive = createHashMap;   // filled by axr_fnc_autoApply once the settin
 axr_groupRx = "";
 axr_cacheStamp = "";
 axr_ars = createHashMap;          // state of the open Arsenal
-axr_lo = createHashMap;           // state of the open loadout screen
 axr_cat = createHashMap;          // state of the open catalogue
 axr_layout = [[]] call axr_fnc_layoutClean;
 axr_sortFilling = false;
@@ -61,7 +60,6 @@ if (axr_hasAce) then {
     ["ace_arsenal_displayStats", {_this call axr_fnc_statPlace}] call CBA_fnc_addEventHandler;
     ["ace_arsenal_rightPanelFilled", {_this call axr_fnc_rightFilled; [_this select 0, true] call axr_fnc_sortRows}] call CBA_fnc_addEventHandler;
     ["ace_arsenal_loadoutsDisplayOpened", {
-        _this call axr_fnc_loOpen;
         // the loadout screen checks items against the full list (Arsenal Extended does the same)
         if (!isNil {axr_ars get "initial"}) then {
             ace_arsenal_virtualItems = axr_ars get "initial";
@@ -71,7 +69,6 @@ if (axr_hasAce) then {
         };
     }] call CBA_fnc_addEventHandler;
     ["ace_arsenal_loadoutsDisplayClosed", {
-        call axr_fnc_loClose;
         if (axr_ars getOrDefault ["loadouts", false]) then {
             axr_ars set ["loadouts", false];
             // the full list does not know what was put on since the Arsenal opened (a hidden option is in no list of ACE's):
@@ -80,12 +77,6 @@ if (axr_hasAce) then {
             [false] call axr_fnc_filterVirtual;
         };
     }] call CBA_fnc_addEventHandler;
-};
-
-if (axr_hasAce) then {
-    ["ace_arsenal_loadoutsTabChanged", {call axr_fnc_loTab}] call CBA_fnc_addEventHandler;
-    ["ace_arsenal_loadoutsListFilled", {call axr_fnc_loFilled}] call CBA_fnc_addEventHandler;
-    ["ace_arsenal_onLoadoutSave", {call axr_fnc_loSaved}] call CBA_fnc_addEventHandler;
 };
 
 // loadouts saved with texture options (CBA extended loadouts), as Arsenal Extended does

@@ -12,16 +12,6 @@ if (count _cat == 0) exitWith {
     if (!isNil "_side" && {_free}) then {
         _ars deleteAt "catBack";
         [_side, true] call axr_fnc_catSearch;
-        // an item taken has to be in the list: a text in ACE's search bar that does not find it goes
-        private _taken = _ars getOrDefault ["catTaken", ""];
-        _ars deleteAt "catTaken";
-        if (_taken != "" && {ctrlText (_parent displayCtrl ([18, 19] select (_side == "right"))) != ""} && {!(([_side, _taken] call axr_fnc_catRow) select 1)}
-            // weapons and attachments: ACE's row can carry the base class
-            && {!((missionNamespace getVariable ["ace_arsenal_currentLeftPanel", -1]) in [2002, 2004, 2006, 2020]) || {!(([_side, _taken call ace_arsenal_fnc_baseWeapon] call axr_fnc_catRow) select 1)}}) then {
-            [_side] call axr_fnc_catSearch;
-            _ars deleteAt ("catText" + _side);
-            [_side, true] call axr_fnc_catSearch;
-        };
         // the arrow keys go to the list the catalogue belongs to (axr_fnc_focus let go of it). "listAt": the click that
         // closed the window is not one of the player into the Arsenal
         private _cargo = (missionNamespace getVariable ["ace_arsenal_currentLeftPanel", -1]) in [2010, 2012, 2014];
@@ -40,13 +30,6 @@ if (isNull _display) exitWith {[] call axr_fnc_catClosed};
 private _n = [1, 2] select ((_cat get "side") == "right");
 if (!_free || {(_panels select [0, _n]) isNotEqualTo ((_cat get "panels") select [0, _n])}) exitWith {[] call axr_fnc_catClose};
 
-// a double click: with the button up, after 0.4 s at the latest (whether inputMouse knows the button here is not sure)
-private _takeAt = _cat get "takeAt";
-if (!isNil "_takeAt" && {(inputMouse 0) == 0 && {diag_tickTime - _takeAt > 0.15} || {diag_tickTime - _takeAt > 0.4}}) exitWith {
-    _cat deleteAt "takeAt";
-    [1] call axr_fnc_catSelect;
-};
-
 // a category picked in the row at the top: now, not inside the click of a button that goes with it
 private _goto = _cat getOrDefault ["goto", -1];
 if (_goto >= 0) exitWith {
@@ -64,6 +47,7 @@ if (_text isNotEqualTo (_cat get "typed")) then {
 };
 if (_text isNotEqualTo (_cat get "text") && {diag_tickTime - (_cat get "typedAt") >= 0.25}) then {
     _cat set ["text", _text];
+    ["text"] call axr_fnc_catOver;
     ["top"] call axr_fnc_catList;
 };
 // names of the variants for it: 5 ms per frame, then the tiles they add

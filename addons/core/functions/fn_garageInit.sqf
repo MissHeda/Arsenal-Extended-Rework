@@ -23,6 +23,7 @@ _square setPos _pos;
 BIS_fnc_garage_center = createVehicle ["Land_HelipadEmpty_F", _pos, [], 0, "CAN_COLLIDE"];
 BIS_fnc_garage_center setPos _pos;
 BIS_fnc_garage_center enableSimulation false;
+call axr_fnc_targetWatch;
 
 [missionNamespace, "garageOpened", {
     params ["_display"];
@@ -33,10 +34,12 @@ BIS_fnc_garage_center enableSimulation false;
         _x enableSimulation false;
         _x hideObject true;
     } forEach (allMissionObjects "" - [_center] - crew _center);
-    // the switch leads back to ACE's Arsenal, not to the game's
-    private _button = _display displayCtrl 26803;
-    _button ctrlRemoveAllEventHandlers "ButtonClick";
-    _button ctrlAddEventHandler ["ButtonClick", {[ctrlParent (_this select 0)] call axr_fnc_garageBack; true}];
+    // the switch leads back to ACE's Arsenal, not to the game's, and so does "Close" (Mia 2026-12-27)
+    {
+        private _button = _display displayCtrl _x;
+        _button ctrlRemoveAllEventHandlers "ButtonClick";
+        _button ctrlAddEventHandler ["ButtonClick", {[ctrlParent (_this select 0)] call axr_fnc_garageBack; true}];
+    } forEach [26803, 44346];
 }] call BIS_fnc_addScriptedEventHandler;
 [missionNamespace, "garageClosed", {
     call axr_fnc_garageNote;

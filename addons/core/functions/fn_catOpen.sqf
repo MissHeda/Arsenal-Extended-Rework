@@ -19,7 +19,7 @@ private _start = diag_tickTime;
 private _entries = [_side] call axr_fnc_catRead;   // takes the text out of ACE's search bar, pauses the checklist's filter
 private _picked = ["list", ""];
 if (_again) then {
-    _picked = [axr_cat get "choice", axr_cat get "mod"];   // the mods picked in this window stay
+    _picked = (axr_cat getOrDefault ["before", [axr_cat get "choice", axr_cat get "mod"]]) select [0, 2];   // the mods picked in this window stay
     axr_cat = createHashMap;
     {_ars deleteAt _x} forEach ["cat", "hover"];
     {if (!isNull _x) then {ctrlDelete _x}} forEach allControls _display;
@@ -225,6 +225,7 @@ _sortBox ctrlAddEventHandler ["LBSelChanged", {
     axr_cat set ["focus", diag_frameNo + 2];
     if ((_box lbData _i) isEqualTo (axr_cat get "sort")) exitWith {};
     axr_cat set ["sort", _box lbData _i];
+    ["field"] call axr_fnc_catChecks;
     ["top"] call axr_fnc_catList;
 }];
 _dirBox ctrlAddEventHandler ["LBSelChanged", {
@@ -242,6 +243,7 @@ _only ctrlAddEventHandler ["ButtonClick", {
     (axr_cat get "onlyLine") ctrlShow _on;
     (axr_cat get "onlyPlate") ctrlSetBackgroundColor ([[0.15, 0.15, 0.15, 1], [0.3, 0.3, 0.3, 1]] select _on);
     axr_cat set ["focus", diag_frameNo + 1];
+    ["note"] call axr_fnc_catOver;
     ["top"] call axr_fnc_catList;
 }];
 
@@ -423,6 +425,12 @@ if (!_again) then {   // a window that changes its category has them
     _display displayAddEventHandler ["MouseZChanged", {["wheel", _this select 1] call axr_fnc_catMouse; false}];
     _display displayAddEventHandler ["MouseButtonDown", {
         params ["", "_button", "_mx", "_my"];
+        // beside the open checklist: it closes, the click counts for nothing else on the scroll bar
+        if (count axr_cat > 0 && {(missionNamespace getVariable ["axr_cl_listSide", -1]) >= 0}) exitWith {
+            private _parts = [(axr_cat get "display") getVariable ["axr_cl_list", controlNull], (axr_cat getOrDefault ["checkField", []]) param [2, controlNull]];
+            if (_parts findIf {!isNull _x && {[_x, [_mx, _my]] call axr_cl_fnc_isInside}} < 0) then {["close"] call axr_fnc_catChecks};
+            false
+        };
         if (_button == 0 && {count axr_cat > 0}) then {
             (axr_cat get "barPos") params ["_bx", "_by", "_bw", "_bh"];
             if (_mx >= _bx && {_mx <= _bx + _bw} && {_my >= _by} && {_my <= _by + _bh}) then {["down"] call axr_fnc_catMouse};
@@ -437,6 +445,7 @@ if (!_again) then {   // a window that changes its category has them
 };
 
 // ----- content: the item worn is marked and in view -----
+["make"] call axr_fnc_catChecks;
 _picked call axr_fnc_catChecked;
 ["new"] call axr_fnc_catTabs;
 ["show"] call axr_fnc_catTabs;

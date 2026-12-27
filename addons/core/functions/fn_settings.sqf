@@ -12,7 +12,7 @@
     ["axr_enableArsenal", true], ["axr_enableRightPanel", true], ["axr_enableContainerGroups", true],
     ["axr_enableAuto", true], ["axr_enableChecklist", true], ["axr_enableIngame", true],
     ["axr_blacklistAuto", ""], ["axr_blacklistGroup", ""],
-    ["axr_showIcon", true], ["axr_showLabel", true], ["axr_showTick", false], ["axr_showBorder", true], ["axr_showStripes", true], ["axr_imageScale", 1.2], ["axr_rememberSort", false], ["axr_enableLoadouts", true], ["axr_debug", false]
+    ["axr_showIcon", true], ["axr_showLabel", true], ["axr_showTick", false], ["axr_showBorder", true], ["axr_showStripes", true], ["axr_imageScale", 1.2], ["axr_rememberSort", false], ["axr_searchAll", true], ["axr_debug", false]
 ];
 
 private _cat = localize "STR_axr_category";
@@ -40,7 +40,7 @@ private _subOther = localize "STR_axr_sub_other";
 ["axr_showStripes", "CHECKBOX", true, _subArsenal] call _fnc_add;
 // a new name: values stored for the earlier axr_pictureScale (removed in between) do not count
 ["axr_imageScale", "SLIDER", [0.7, 2, 1.2, 0, true], _subArsenal] call _fnc_add;
-["axr_enableLoadouts", "CHECKBOX", true, _subArsenal] call _fnc_add;
+["axr_searchAll", "CHECKBOX", true, _subArsenal] call _fnc_add;
 ["axr_enableIngame", "CHECKBOX", true, _subOther] call _fnc_add;
 ["axr_debug", "CHECKBOX", false, _subOther] call _fnc_add;
 ["axr_enableAuto", "CHECKBOX", true, _subAuto, {call axr_fnc_autoApply}] call _fnc_add;
