@@ -4,7 +4,7 @@
  "out": "out",
  "blocks": [
   {"type": "header"},
-  {"type": "hero", "image": "img/hero.png", "title": ["Arsenal", "Extended Rework"], "title_size": 58, "chips": ["Uniforms", "Vests", "Weapons", "Optics"]},
+  {"type": "hero", "image": "img/hero.png", "title": ["Arsenal", "Extended Rework"], "title_size": 54, "chips": ["Uniforms", "Vests", "Weapons", "Optics"]},
   {"type": "hook", "line": "One row. Every version.", "note": "...pick colour, camo and sleeves with a click."},
   {"type": "link", "to": "discord", "slug": "discord_top", "y": "first looks, bug reports and help"},
   {"type": "letter", "slug": "about", "title": "What it does",
@@ -18,7 +18,7 @@
             ["Mod checklist", "Tick whole mods on or off, sort by mod."],
             ["Loadout categories", "Folders for your saved loadouts, which stay as they are."],
             ["Clear hints", "Options you can't pick yet are striped and say why."],
-            ["Your choice", "Every feature has a switch, with a picture of what it does."]]},
+            ["Your choice", "Every feature has its own switch, right in the Arsenal."]]},
   {"type": "letter", "slug": "original", "title": "Coming from Arsenal Extended?",
    "list": [["Load this one instead", "Unload \"ACE3 Arsenal Extended - Core\". With both loaded this mod says so and switches itself off."],
             ["Data mods stay", "If the launcher pulls the original Core in for a data mod, untick it there."],
