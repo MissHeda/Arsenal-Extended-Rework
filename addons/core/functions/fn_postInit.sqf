@@ -25,7 +25,7 @@ private _fnc_warm = {
     if (axr_enableArsenal) then {[true] call axr_fnc_filterVirtual};
     if (missionNamespace getVariable ["axr_garage", false]) then {
         axr_zeusUp = true;
-        call axr_fnc_zeus;
+        [] call axr_fnc_zeus;
     };
 };
 if (missionNamespace getVariable ["cba_settings_ready", false]) then {

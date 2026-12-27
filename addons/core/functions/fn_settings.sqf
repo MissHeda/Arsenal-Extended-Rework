@@ -43,7 +43,7 @@ private _subOther = localize "STR_axr_sub_other";
 ["axr_searchAll", "CHECKBOX", true, _subArsenal] call _fnc_add;
 ["axr_catOneClick", "CHECKBOX", false, _subArsenal] call _fnc_add;
 ["axr_enableIngame", "CHECKBOX", true, _subOther] call _fnc_add;
-["axr_zeus", "CHECKBOX", true, _subOther, {if (missionNamespace getVariable ["axr_zeusUp", false]) then {call axr_fnc_zeus}}] call _fnc_add;
+["axr_zeus", "CHECKBOX", true, _subOther, {if (missionNamespace getVariable ["axr_zeusUp", false]) then {[] call axr_fnc_zeus}}] call _fnc_add;
 ["axr_debug", "CHECKBOX", false, _subOther] call _fnc_add;
 ["axr_enableAuto", "CHECKBOX", true, _subAuto, {call axr_fnc_autoApply}] call _fnc_add;
 ["axr_blacklistAuto", "EDITBOX", "", _subAuto, {call axr_fnc_autoApply}] call _fnc_add;

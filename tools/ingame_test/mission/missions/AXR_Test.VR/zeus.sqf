@@ -20,7 +20,7 @@ private _fnc_state = {
 private _fnc_zeus = {!isNull findDisplay 312 && {!isNull curatorCamera}};
 private _fnc_at = {(getPosASL _this) distance2D (AGLToASL positionCameraToWorld [0, 0, 0])};
 [[_fnc_ace] call _fnc_until, "ACE's Arsenal opens by itself"] call axrtest_check;
-uiSleep 4;
+[{!isNull getAssignedCuratorLogic player}, 20] call _fnc_until;
 // ----- Zeus is there -----
 private _own = !isNull getAssignedCuratorLogic player;
 [_own, "Zeus is on by itself"] call axrtest_check;

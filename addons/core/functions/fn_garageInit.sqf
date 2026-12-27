@@ -51,7 +51,7 @@ call axr_fnc_targetWatch;
     {
         _x enableSimulation false;
         _x hideObject true;
-    } forEach (allMissionObjects "" - [_center, curatorCamera, getAssignedCuratorLogic player] - crew _center);
+    } forEach (allMissionObjects "" - [_center, curatorCamera, getAssignedCuratorLogic player, missionNamespace getVariable ["axr_zeusLogic", objNull]] - crew _center);
     [true, _center] call axr_fnc_garageCrews;
     // the switch leads back to ACE's Arsenal, not to the game's, and so does "Close" (Mia 2026-12-27)
     {

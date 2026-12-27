@@ -16,4 +16,4 @@ params [["_hide", false, [false]], ["_except", objNull, [objNull]]];
     };
 } forEach vehicles;
 {_x hideObject _hide} forEach axr_garagePads;
-if (_hide) then {{if (!isNull _x) then {_x enableSimulation true}} forEach [curatorCamera, getAssignedCuratorLogic player]};
+if (_hide) then {{if (!isNull _x) then {_x enableSimulation true}} forEach [curatorCamera, getAssignedCuratorLogic player, missionNamespace getVariable ["axr_zeusLogic", objNull]]};
