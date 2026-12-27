@@ -63,6 +63,8 @@ private _list = _d displayCtrl 13;
         // clicks: the option with most values, every other value in turn
         private _options = getArray (configFile >> "XtdGearModels" >> "CfgWeapons" >> _model >> "options");
         private _values = _options apply {getArray (configFile >> "XtdGearModels" >> "CfgWeapons" >> _model >> _x >> "values")};
+        // round 1 loads models and textures the game has not shown yet, round 2 is the price of the click alone
+        for "_round" from 1 to 2 do {
         private _done = 0;
         private _moved = 0;
         {
@@ -72,12 +74,13 @@ private _list = _d displayCtrl 13;
                 if (_done >= 10) exitWith {};
                 private _data = [_oi, _option, _forEachIndex, _x, "options"];
                 private _was = _list lbData lbCurSel _list;
-                [format ["%1: click %2 %3=%4", _tab, _done + 1, _option, _x], {[_d, _data] call aceax_arsenal_fnc_changeCurrentConfig}] call _fnc_time;
+                [format ["%1: round %5 click %2 %3=%4", _tab, _done + 1, _option, _x, _round], {[_d, _data] call aceax_arsenal_fnc_changeCurrentConfig}] call _fnc_time;
                 _done = _done + 1;
                 if ((_list lbData lbCurSel _list) != _was) then {_moved = _moved + 1};
             } forEach (_x select [0, 4]);
         } forEach _values;
         format ["BENCH %1 | %2 | %3 of %4 clicks changed the item", _mod, _tab, _moved, _done] call axrtest_log;
+        };
     };
 } forEach [[2002, "weapon"], [2008, "helmet"], [2010, "uniform"], [2012, "vest"]];
 ["idle", {}] call _fnc_time;
