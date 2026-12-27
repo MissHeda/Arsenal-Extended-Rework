@@ -126,7 +126,7 @@ sort combos, and one `Draw3D` handler while the Arsenal is open (CBA frame funct
   because ACE creates one row per virtual item and the list would not open otherwise).
   - Full Arsenal: the filtered maps are computed once per game session (first preInit after ACE's
     config scan) and copied per opening; cost per opening is the number of rows shown.
-  - Restricted Arsenal: one hashmap lookup per whitelisted class, cached by content hash.
+  - Restricted Arsenal: one hashmap lookup per whitelisted class, worked out again at every opening (not cached).
   - Every key of ACE's map that is not one of the ten handled tabs is passed through by
     reference, so new ACE categories cannot be dropped (ACEX copies a fixed index list that is one off
     against ACE 3.21 and loses a category).

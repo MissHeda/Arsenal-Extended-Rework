@@ -25,7 +25,7 @@ Stand-alone replacement for ACE3 Arsenal Extended - Core 0.10.0. Reads the same 
 - Every list is sorted by name, numbers by their size ("3.2 meters" before "12.2 meters"), letters with marks with their plain letter (Ü with U); "sort by checklist" by mod, then name.
 - Smoke and flare rounds of one kind are one row with their colours as options; magazines only when nothing but the magazine's own
   colour differs (same rounds, ammunition, tracers, speed and weight).
-- Space in uniform, vest and backpack in numbers (used / whole); the space an item needs is the last line of the first stats page.
+- Space in uniform, vest and backpack in numbers (used / whole); the space an item needs is the last line of the first stats page, for attachments in a container too.
 - Container list: + and - keep their place when the scroll bar comes and are there on every row, the last one too; pictures start right at the - button, names behind them, the +
   stands at the scroll bar. Every row shows the logo of its mod on the right as in the left list (ACE's setting for mod icons counts), the selected one its + there.
 - All item lists: rows look the same whether the list scrolls or not; without a scroll bar its place stays free.
@@ -52,5 +52,11 @@ Stand-alone replacement for ACE3 Arsenal Extended - Core 0.10.0. Reads the same 
   pictures from the game, off and on. The blacklists stand last, under a heading of their own.
 - Models without any option do not hide their variants behind one row.
 - No index build on dedicated servers and headless clients until a script asks for a model.
+- A worn variant that has no row of its own stays on, with everything in it, when the loadout screen closes.
+- ACE's favourites view: every favourite has a row of its own, also when its group shares one in the full list.
+- Gear change in the field: when the time is over it checks again that the item is still worn and what it uses is still there; an item
+  that comes back and fits nowhere is put into the vehicle or on the ground instead of being lost.
+- The search on the right finds grouped variants also when grouping on the left is off.
+- Eden Editor: a texture option goes to every selected unit.
 - Broken data in other mods is tolerated and listed once (`[] call axr_fnc_validate`).
 - Loaded together with the original ACEX Core it reports the conflict and switches itself off.

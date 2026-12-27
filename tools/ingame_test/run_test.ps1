@@ -247,7 +247,9 @@ if ($Phase -eq 'mphost') {   # the test game is server and player in one
 hostname = "axrtest"; password = "axrtest"; maxPlayers = 2; loopback = 1; upnp = 0; persistent = 1; BattlEye = 0; verifySignatures = 0; skipLobby = 1; autoInit = 1; voteThreshold = 1;
 class Missions { class Test { template = "AXR_Test.VR"; difficulty = "Regular"; }; };
 "@)
-  $argv = @($argv | Where-Object { $_ -notlike '"-init=*' }) + @('-host', '-port=2602', "`"-config=$scfg`"")
+  # the lobby and the map wait for a click: the menu script presses their OK
+  $init = "uiNamespace setVariable ['axrtest_phase','$Phase']; [] spawn {while {true} do {uiSleep 3; diag_log text format ['AXRTEST menu %1', allDisplays]; {private _d = findDisplay _x; if (!isNull _d) then {ctrlActivate (_d displayCtrl 1)}} forEach [70, 52, 53]}}"
+  $argv = @($argv | Where-Object { $_ -notlike '"-init=*' }) + @('-host', '-port=2602', "`"-config=$scfg`"", "`"-init=$init`"")
 }
 if ($Phase -eq 'mp') {
   $sprof = Join-Path $S 'server_profile'
