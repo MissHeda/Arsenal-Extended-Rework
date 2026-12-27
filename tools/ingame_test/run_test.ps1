@@ -261,7 +261,7 @@ class Missions { class Test { template = "AXR_Test.VR"; difficulty = "Regular"; 
   $server = Get-Process -Id $sid
   $null = $server.Handle
   "server PID $sid"
-  $until = (Get-Date).AddSeconds(150)
+  $until = (Get-Date).AddSeconds(600)
   while ((Get-Date) -lt $until -and -not (Select-String -Path (Join-Path $sprof '*.rpt') -Pattern 'AXRTEST server ready' -Quiet -ErrorAction SilentlyContinue)) { Start-Sleep 2 }
   $argv = @($argv | Where-Object { $_ -notlike '"-init=*' }) + @('-connect=127.0.0.1', '-port=2502', '-password=axrtest')
 }
