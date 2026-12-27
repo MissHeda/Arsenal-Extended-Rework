@@ -1,6 +1,6 @@
 /*
  * axr_fnc_zeus - the player is Zeus in ACE's test mission (setting axr_zeus, on by default, Mia 2026-12-27). As ACE makes one
- * (ace_zeus_createZeus), without its message; all addons, no costs. What belongs to the mission: axr_fnc_zeusGuard.
+ * (ace_zeus_createZeus), without its message; all addons, no costs. The mission's own objects: axr_fnc_zeusEdit.
  * A module that is made before the mission runs, or whose simulation is off, never starts: the mission turns everything off when its
  * Arsenal opens, so Zeus comes after that.
  * Arguments: 0: the Arsenal has opened, make it now <BOOL> (default false)

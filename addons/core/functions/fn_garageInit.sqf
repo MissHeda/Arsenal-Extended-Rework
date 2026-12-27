@@ -13,32 +13,21 @@ axr_garageBusy = false;
 axr_garageCar = createHashMap;
 axr_garageOwn = [];   // groups of our crews (drones); empty ones go
 axr_garageStart = [getPosASL player, getDir player];
-// the places of the vehicles (axr_fnc_garageSpot) in a row to the east: ground vehicles 54 m from the player's start, helicopters 150 m
-// further, planes another 200 m (Mia 2026-12-27). All look north, to their targets (axr_fnc_rangeInit). In the order helicopter, plane, others
-axr_garageSpots = [[200, 20, 0], [400, 20, 0], [50, 20, 0]] apply {
-    private _at = (getPosATL player) vectorAdd _x;
-    _at set [2, 0];
-    _at
-};
-axr_garagePads = [];
-{
-    private _pad = createSimpleObject ["VR_Area_01_square_4x4_grey_F", AGLToASL _x, true];   // only such an object takes a scale
-    _pad setPosATL _x;
-    axr_garagePads pushBack _pad;
-    (boundingBoxReal _pad) params ["_low", "_high"];
-    axr_garagePadSize = (_high select 0) - (_low select 0);
-    _pad setObjectScale (10 / axr_garagePadSize);
-    private _marker = createMarkerLocal [format ["axr_spot_%1", _forEachIndex], _x];
-    _marker setMarkerTypeLocal "mil_start";
-    private _kind = ["EdSubcat_Helicopters", "EdSubcat_Planes", "EdSubcat_Cars"] select _forEachIndex;
-    _marker setMarkerTextLocal getText (configFile >> "CfgEditorSubcategories" >> _kind >> "displayName");
-} forEach axr_garageSpots;
-axr_garagePos = axr_garageSpots select 2;   // the garage begins with a ground vehicle
+axr_droneOut = false;   // TRY with a drone, not back yet
+axr_targets = [];
+// one place for every vehicle, where Mia marked it (2026-12-27): 47 m south-east of the player's start. Its square on the ground is a simple
+// object, only such a one takes a scale (axr_fnc_garagePlace)
+axr_garagePos = (getPosATL player) vectorAdd [32.5, -34.5, 0];
+axr_garagePos set [2, 0];
+axr_garagePad = createSimpleObject ["VR_Area_01_square_4x4_grey_F", AGLToASL axr_garagePos, true];
+axr_garagePad setPosATL axr_garagePos;
+(boundingBoxReal axr_garagePad) params ["_low", "_high"];
+axr_garagePadSize = (_high select 0) - (_low select 0);
+axr_garagePad setObjectScale (8 / axr_garagePadSize);
 // the garage puts its vehicle where its last one stood; the first time that is this empty object
 BIS_fnc_garage_center = createVehicle ["Land_HelipadEmpty_F", axr_garagePos, [], 0, "CAN_COLLIDE"];
 BIS_fnc_garage_center setPos axr_garagePos;
 BIS_fnc_garage_center enableSimulation false;
-call axr_fnc_rangeInit;
 call axr_fnc_targetWatch;
 ["ace_arsenal_displayOpened", {[axr_fnc_garageCrews, [true]] call CBA_fnc_execNextFrame}] call CBA_fnc_addEventHandler;   // after the mission's own
 ["ace_arsenal_displayClosed", {[false] call axr_fnc_garageCrews}] call CBA_fnc_addEventHandler;
@@ -79,7 +68,7 @@ call axr_fnc_targetWatch;
         _x hideObject false;
     } forEach (allMissionObjects "" + [player] + crew (missionNamespace getVariable ["BIS_fnc_garage_center", objNull]));
     [false] call axr_fnc_garageCrews;
-    // the garage puts every vehicle where the last one stood: to the place of its kind
+    // the garage puts every vehicle where the last one stood: to its place, its wheels in the middle
     private _car = missionNamespace getVariable ["BIS_fnc_garage_center", objNull];
     if (_car isKindOf "AllVehicles") then {
         [_car] call axr_fnc_garagePlace;

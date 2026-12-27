@@ -5,7 +5,7 @@
  *    same way. After a death ACE makes the new one by itself, axr_fnc_targetSetup only turns it
  *  - vehicles: destroyed for 8 s, or damaged and not hit again for 20 s
  *  - the vehicle of the garage: a wreck for 10 s is replaced at its place
- * Called once by axr_fnc_garageInit, after axr_fnc_rangeInit.
+ * Called once by axr_fnc_garageInit.
  */
 [{
     // ACE's own targets
@@ -28,10 +28,10 @@
         };
     } forEach allMissionObjects "";
 
-    [true] call axr_fnc_zeusGuard;
+    axr_missionObjects = allMissionObjects "" select {"Land_VR_Cover" in typeOf _x};
     axr_wreckSince = -1;
     [{
-        [] call axr_fnc_zeusGuard;
+        call axr_fnc_zeusEdit;
         // the player disconnected from the drone
         if (!isNil "axr_droneGps" && {axr_droneGps param [2, false]} && {isNull getConnectedUAV player}) then {[] call axr_fnc_drone};
         if (!isNil "ace_arsenal_camera" || {!isNull (uiNamespace getVariable ["BIS_fnc_arsenal_cam", objNull])} || {axr_garageBusy}) exitWith {};
@@ -86,7 +86,7 @@
         if (count axr_garageCar == 0 || {!isNull _car && {alive _car}}) exitWith {axr_wreckSince = -1};
         if (axr_wreckSince < 0) then {axr_wreckSince = time};
         // not on top of the player
-        if (time - axr_wreckSince < 10 || {isNull objectParent player && {player distance ([axr_garageCar get "class"] call axr_fnc_garageSpot) < 12}}) exitWith {};
+        if (time - axr_wreckSince < 10 || {isNull objectParent player && {player distance axr_garagePos < 12}}) exitWith {};
         axr_wreckSince = -1;
         axr_garageBusy = true;
         [{axr_garageBusy = false}, true] call axr_fnc_garageFresh;

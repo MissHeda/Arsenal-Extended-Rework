@@ -21,6 +21,7 @@ if (isNull _drone) exitWith {
     };
 };
 [] call axr_fnc_drone;
+axr_droneOut = true;   // the pause menu leads back to the garage, also after the controls were released (axr_fnc_garagePause)
 [{isNull (uiNamespace getVariable ["BIS_fnc_arsenal_cam", objNull])}, {
     params ["_drone"];
     if (isNull _drone) exitWith {};

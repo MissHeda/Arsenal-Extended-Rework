@@ -1,5 +1,5 @@
 /*
- * axr_fnc_targetNew - makes the object of a target anew at its place (axr_fnc_rangeInit, axr_fnc_targetWatch).
+ * axr_fnc_targetNew - makes the object of a target anew at its place (axr_fnc_targetWatch).
  * Arguments: 0: target <HASHMAP> kind "man" (soldier) | "prop" (the game's target vehicle), class, pos ATL, dir
  */
 params ["_t"];

@@ -21,10 +21,10 @@ Stand-alone replacement for ACE3 Arsenal Extended - Core 0.10.0. Reads the same 
 - Setting "Search overrides filter" (on by default): a search in the Arsenal and in the catalog shows every match, also of mods that are unticked.
 - Setting "One click equips in the catalog" (off by default): a click on a tile or on an option puts the item on at once.
 - ACE's test mission ("ACE Arsenal" in the main menu): a switch at the top leads to the game's Virtual Garage and back, as in the game's own Virtual Arsenal.
-  "Close" there leads back too, targets and target vehicles blink and stand up again after a few seconds. Ground vehicles,
-  helicopters and planes have a place each, from the Arsenal to the east, in the middle of a square that fits them, with target vehicles before them (60 m to 600 m); planes start on a marked runway.
+  "Close" there leads back too, targets and target vehicles blink and stand up again after a few seconds. The vehicle stands
+  47 m from the start, in the middle of a square that fits it; planes look east for the take-off, everything else north to the targets.
   "Try" works for drones too: you stand at the start, connected to the drone with a terminal, which goes again when you disconnect.
-  You are Zeus there (setting, on by default); the targets, vehicles and marks of the mission itself cannot be edited or deleted.
+  You are Zeus there (setting, on by default) and can move and delete its targets.
 - The Arsenal can be opened again after Zeus was opened while it was up (with plain ACE its close handler stopped with an error).
   "Try" there puts you into the vehicle, the pause menu leads back to the garage, where the vehicle stands anew: engine off, full, undamaged, with its crew.
 - The bright bar and the squares stay on their rows at every interface size and picture size.

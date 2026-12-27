@@ -106,7 +106,8 @@ axrtest_screen = _fnc_screen;
     private _uav = getNumber (configOf _v >> "isUAV") > 0;
     format ["%1 %2 at %3 from the start %4, dir %5, crew %6, uav %7, terminal %8, connected %9, control %10", _what, typeOf _v, getPosATL _v, ((getPosATL _v) vectorDiff [4271.28, 4170.25, 0]) apply {round _x}, getDir _v, crew _v apply {[typeOf _x, side _x]}, _uav, player getSlotItemName 612, getConnectedUAV player, UAVControl _v] call axrtest_log;
     private _feet = boundingBoxReal [_v, "LandContact"];
-    private _pad = axr_garagePads select (axr_garageSpots findIf {_x isEqualTo ([typeOf _v] call axr_fnc_garageSpot)});
+    private _pad = axr_garagePad;
+    [abs (getDir _v - ([0, 90] select (_v isKindOf "Plane"))) < 2, _what + ": looks the right way", str getDir _v] call axrtest_check;
     private _middle = _v modelToWorld [((_feet select 0 select 0) + (_feet select 1 select 0)) / 2, ((_feet select 0 select 1) + (_feet select 1 select 1)) / 2, 0];
     [_middle distance2D _pad < 0.3, _what + ": in the middle of its square", str [_middle distance2D _pad, getObjectScale _pad, boundingBoxReal _pad, boundingBoxReal _v, _feet]] call axrtest_check;
     if (_uav) then {
@@ -118,6 +119,15 @@ axrtest_screen = _fnc_screen;
     [isNull findDisplay 312, _what + ": no Zeus over it"] call axrtest_check;
     ("21" + str _forEachIndex + "_ze_" + _what) call axrtest_shot;
     if (_uav) then {
+        // controls released: the pause menu still leads to the garage
+        player action ["BackFromUAV", _v];
+        uiSleep 2;
+        private _pause = (findDisplay 46) createDisplay "RscDisplayInterrupt";
+        uiSleep 1;
+        format ["%1 released: connected %2, button '%3'", _what, getConnectedUAV player, ctrlText (_pause displayCtrl 104)] call axrtest_log;
+        [ctrlText (_pause displayCtrl 104) == localize "STR_A3_Garage", _what + ": controls released, the pause menu names the garage"] call axrtest_check;
+        _pause closeDisplay 2;
+        uiSleep 0.5;
         player connectTerminalToUAV objNull;
         uiSleep 2;
         [cameraOn == player && {!("UavTerminal" in (player getSlotItemName 612))}, _what + ": disconnected, the terminal is gone", str [cameraOn, player getSlotItemName 612]] call axrtest_check;
@@ -143,20 +153,11 @@ openCuratorInterface;
 uiSleep 1;
 private _tree = (findDisplay 312) displayCtrl 270;
 format ["Zeus tree of units: %1 factions: %2", _tree tvCount [], ([1, _tree tvCount []] call {private _r = []; for "_i" from 0 to (_this select 1) - 1 do {_r pushBack (_tree tvText [_i])}; _r})] call axrtest_log;
-private _all = allMissionObjects "" + allUnits + vehicles;
 private _car = "B_MRAP_01_F" createVehicle ((getPosATL player) vectorAdd [0, -60, 0]);
 createVehicleCrew _car;
-_zeus addCuratorEditableObjects [_all, true];
-_zeus addCuratorEditableObjects [[_car], true];
 uiSleep 3;
-private _left = (curatorEditableObjects _zeus) - [_car] - crew _car;
-[_left isEqualTo [], "nothing of the mission can be edited", str (_left apply {typeOf _x})] call axrtest_check;
-[_car in curatorEditableObjects _zeus && {(crew _car) findIf {!(_x in curatorEditableObjects _zeus)} < 0}, "what Zeus placed can"] call axrtest_check;
-private _marks = allMapMarkers;
-private _one = _marks select 0;
-deleteMarker _one;
-uiSleep 3;
-[_one in allMapMarkers, "a deleted marker of the mission comes back", str [_one, count _marks, count allMapMarkers]] call axrtest_check;
+private _can = curatorEditableObjects _zeus;
+[axr_targets findIf {!((_x get "object") in _can)} < 0 && {!(player in _can)}, "the targets can be edited", str [count axr_targets, count _can]] call axrtest_check;
 "220_ze_zeus" call axrtest_shot;
 // the crew of a vehicle Zeus placed does not float in the Arsenal's picture
 isNil {[player, player, true] call ace_arsenal_fnc_openBox};

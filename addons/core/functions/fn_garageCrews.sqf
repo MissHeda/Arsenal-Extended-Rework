@@ -1,7 +1,7 @@
 /*
  * axr_fnc_garageCrews - ACE's test mission hides everything around the player in the Arsenal, and so does the garage: who sits in a
- * vehicle (one placed by Zeus) is not in allMissionObjects and stayed in the picture; nor are the squares below the
- * vehicles (axr_fnc_garagePlace). Zeus itself has to go on.
+ * vehicle (one placed by Zeus) is not in allMissionObjects and stayed in the picture; nor is the square below the
+ * vehicle (axr_fnc_garagePlace). Zeus itself has to go on.
  * Arguments: 0: hide <BOOL>  1: vehicle that stays <OBJECT> (default none)
  */
 params [["_hide", false, [false]], ["_except", objNull, [objNull]]];
@@ -15,5 +15,5 @@ params [["_hide", false, [false]], ["_except", objNull, [objNull]]];
         } forEach crew _x;
     };
 } forEach vehicles;
-{_x hideObject _hide} forEach axr_garagePads;
+axr_garagePad hideObject _hide;
 if (_hide) then {{if (!isNull _x) then {_x enableSimulation true}} forEach [curatorCamera, getAssignedCuratorLogic player, missionNamespace getVariable ["axr_zeusLogic", objNull]]};

@@ -387,9 +387,9 @@
             <German>Zeus in der Arsenal-Mission von ACE</German>
         </Key>
         <Key ID="STR_axr_set_axr_zeus_tip">
-            <Original>In the mission 'ACE Arsenal' of the main menu you are Zeus (the game's Zeus key opens it outside the Arsenal). The mission's own targets, vehicles and marks cannot be edited or deleted. No effect in other missions.</Original>
-            <English>In the mission 'ACE Arsenal' of the main menu you are Zeus (the game's Zeus key opens it outside the Arsenal). The mission's own targets, vehicles and marks cannot be edited or deleted. No effect in other missions.</English>
-            <German>In der Mission 'ACE Arsenal' aus dem Hauptmenü bist du Zeus (die Zeus-Taste des Spiels öffnet es außerhalb des Arsenals). Die eigenen Ziele, Fahrzeuge und Markierungen der Mission lassen sich nicht bearbeiten oder löschen. In anderen Missionen ohne Wirkung.</German>
+            <Original>In the mission 'ACE Arsenal' of the main menu you are Zeus (the game's Zeus key opens it outside the Arsenal). No effect in other missions.</Original>
+            <English>In the mission 'ACE Arsenal' of the main menu you are Zeus (the game's Zeus key opens it outside the Arsenal). No effect in other missions.</English>
+            <German>In der Mission 'ACE Arsenal' aus dem Hauptmenü bist du Zeus (die Zeus-Taste des Spiels öffnet es außerhalb des Arsenals). In anderen Missionen ohne Wirkung.</German>
         </Key>
         <Key ID="STR_axr_set_axr_showBorder">
             <Original>Show highlight border</Original>

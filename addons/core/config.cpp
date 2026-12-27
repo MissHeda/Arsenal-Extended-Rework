@@ -162,9 +162,8 @@ class CfgFunctions {
             class garagePlace {};
             class drone {};
             class zeus {};
-            class zeusGuard {};
+            class zeusEdit {};
             class garageCrews {};
-            class rangeInit {};
             // in-game menu
             class ingameActions {};
             class ingameChildren {};
