@@ -1,32 +1,15 @@
-[h1] Arsenal Extended Rework [/h1]
-[hr][/hr]
-A faster, fuller replacement for [b]ACE3 Arsenal Extended - Core[/b]. Gear that comes in many colours, sizes and versions shows up as one entry in the ACE Arsenal, and you pick the version with buttons. Every mod that already ships Arsenal Extended data works as it is - nothing to change, nothing to convert.
-
-[h1] Features [/h1]
-[hr][/hr][list]
-[*][b]Variant buttons[/b] - uniforms, vests, helmets, weapons and more: one row in the list, the colour, camo or version picked with buttons.
-[*][b]Attachments too[/b] - optics, lights, lasers, muzzle devices and bipods / grips get the same buttons on the right side.
-[*][b]Fast with big mods[/b] - the Arsenal opens and switches items quickly, even with thousands of variants loaded.
-[*][b]Automatic grouping[/b] - colour variants without Arsenal Extended data are grouped by themselves (can be switched off).
-[*][b]Grouped containers[/b] - variants in your uniform, vest and backpack inventory are grouped as well.
-[*][b]Catalog[/b] - the list button beside the search shows a whole category as large tiles, with a tab for every mod, search and sorting.
-[*][b]Space in numbers[/b] - how full a uniform, vest or backpack is, and how much space an item needs.
-[*][b]Mod checklist[/b] - sort by mod and tick whole mods on or off in the item lists.
-[*][b]Clear hints[/b] - an option you can't pick yet is striped, and its tooltip says what to select first.
-[*][b]Vehicles in the test mission[/b] - the ACE Arsenal in the main menu gets a switch to the Virtual Garage, as in the game's own Arsenal.
-[*][b]Settings in the Arsenal[/b] - the gear button at the end of the search bar: every feature has its own switch.
-[/list]
-[h1] Requirements [/h1]
-[hr][/hr][list]
-[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=450814997]CBA_A3[/url]
-[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=463939057]ACE3[/url]
-[/list]
-[h1] Coming from ACE3 Arsenal Extended? [/h1]
-[hr][/hr]
-[b]Unload "ACE3 Arsenal Extended - Core" and load this mod instead.[/b] Don't run both: this mod notices the original, shows a message and switches itself off, so you get plain ACE Arsenal behaviour.
-
-All data mods for Arsenal Extended keep working (the ones that list "ACE3 Arsenal Extended - Core" as a requirement): the Steam launcher may still want to load the original with them - untick it there, this mod takes its place. Saved loadouts, texture options and 3DEN loadouts carry over.
-
-[h1] Credits [/h1]
-[hr][/hr]
-Based on [b]ACE3 Arsenal Extended[/b] by GrueArbre (Julien Etelain). Released under the GPL-2.0; the parts taken from the original's MIT-licensed addons keep the MIT licence. Not affiliated with the ACE3 team.
+[img]https://raw.githubusercontent.com/MissHeda/Workshop-Banners/main/default/mh_header.png[/img]
+[img]https://raw.githubusercontent.com/MissHeda/Workshop-Banners/main/arsenal-extended-rework/mh_hero.png[/img]
+[img]https://raw.githubusercontent.com/MissHeda/Workshop-Banners/main/arsenal-extended-rework/mh_hook.png[/img]
+[url=https://discord.gg/Jud6gyzFYx][img]https://raw.githubusercontent.com/MissHeda/Workshop-Banners/main/default/mh_discord_top.png[/img][/url]
+[img]https://raw.githubusercontent.com/MissHeda/Workshop-Banners/main/arsenal-extended-rework/mh_about.png[/img]
+[img]https://raw.githubusercontent.com/MissHeda/Workshop-Banners/main/arsenal-extended-rework/mh_gif_uniform.gif[/img]
+[img]https://raw.githubusercontent.com/MissHeda/Workshop-Banners/main/arsenal-extended-rework/mh_different.png[/img]
+[img]https://raw.githubusercontent.com/MissHeda/Workshop-Banners/main/arsenal-extended-rework/mh_story.png[/img]
+[img]https://raw.githubusercontent.com/MissHeda/Workshop-Banners/main/arsenal-extended-rework/mh_features.png[/img]
+[img]https://raw.githubusercontent.com/MissHeda/Workshop-Banners/main/arsenal-extended-rework/mh_original.png[/img]
+[img]https://raw.githubusercontent.com/MissHeda/Workshop-Banners/main/arsenal-extended-rework/mh_info.png[/img]
+[img]https://raw.githubusercontent.com/MissHeda/Workshop-Banners/main/arsenal-extended-rework/mh_license.png[/img]
+[url=https://github.com/MissHeda/Arsenal-Extended-Rework][img]https://raw.githubusercontent.com/MissHeda/Workshop-Banners/main/default/mh_github.png[/img][/url]
+[url=https://discord.gg/Jud6gyzFYx][img]https://raw.githubusercontent.com/MissHeda/Workshop-Banners/main/default/mh_discord.png[/img][/url]
+[url=https://ko-fi.com/missheda][img]https://raw.githubusercontent.com/MissHeda/Workshop-Banners/main/default/mh_kofi.png[/img][/url]
