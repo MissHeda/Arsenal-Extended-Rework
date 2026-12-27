@@ -245,7 +245,7 @@ if ($Language) {
 }
 # phase mp: a dedicated server of our own that listens on this computer only, the test game joins it
 $server = $null
-if ($Phase -eq 'mphost') {   // the test game is server and player in one
+if ($Phase -eq 'mphost') {   # the test game is server and player in one
   $scfg = Join-Path $S 'host.cfg'
   [IO.File]::WriteAllText($scfg, @"
 hostname = "axrtest"; password = "axrtest"; maxPlayers = 2; loopback = 1; upnp = 0; persistent = 1; BattlEye = 0; verifySignatures = 0; skipLobby = 1; autoInit = 1; voteThreshold = 1;
