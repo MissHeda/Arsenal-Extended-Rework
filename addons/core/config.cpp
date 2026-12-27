@@ -9,7 +9,7 @@
 class CfgPatches {
     class axr_core {
         name = "Arsenal Extended Rework - Core";
-        author = "BWSK";
+        author = "Miss Heda";
         requiredVersion = 2.14;
         requiredAddons[] = {"cba_main", "cba_xeh", "cba_settings"};
         units[] = {};

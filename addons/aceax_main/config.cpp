@@ -3,7 +3,7 @@
 class CfgPatches {
     class aceax_main {
         name = "Arsenal Extended Rework - main (ACEX name)";
-        author = "BWSK, GrueArbre";
+        author = "Miss Heda, GrueArbre";
         units[] = {};
         weapons[] = {};
         requiredVersion = 2.18;

@@ -1,5 +1,5 @@
 name = "Arsenal Extended Rework"
-author = "BWSK"
+author = "Miss Heda"
 # PBO file names are "axr_<folder>.pbo"; the in-game paths come from each addon's $PBOPREFIX$
 # (the aceax_* addons keep the prefixes of ACE3 Arsenal Extended, see docs/compat.md)
 prefix = "axr"
