@@ -12,7 +12,7 @@
     ["axr_enableArsenal", true], ["axr_enableRightPanel", true], ["axr_enableContainerGroups", true],
     ["axr_enableAuto", true], ["axr_enableChecklist", true], ["axr_enableIngame", true],
     ["axr_blacklistAuto", ""], ["axr_blacklistGroup", ""],
-    ["axr_showIcon", true], ["axr_showLabel", true], ["axr_showTick", false], ["axr_showBorder", true], ["axr_showStripes", true], ["axr_imageScale", 1.2], ["axr_rememberSort", false], ["axr_searchAll", true], ["axr_catOneClick", false], ["axr_zeus", true], ["axr_debug", false]
+    ["axr_showIcon", true], ["axr_showLabel", true], ["axr_showTick", false], ["axr_showBorder", true], ["axr_showStripes", true], ["axr_imageScale", 1.2], ["axr_rememberSort", false], ["axr_searchAll", true], ["axr_catOneClick", false], ["axr_zeus", true], ["axr_zeusObjects", false], ["axr_debug", false]
 ];
 
 private _cat = localize "STR_axr_category";
@@ -44,6 +44,7 @@ private _subOther = localize "STR_axr_sub_other";
 ["axr_catOneClick", "CHECKBOX", false, _subArsenal] call _fnc_add;
 ["axr_enableIngame", "CHECKBOX", true, _subOther] call _fnc_add;
 ["axr_zeus", "CHECKBOX", true, _subOther, {if (missionNamespace getVariable ["axr_zeusUp", false]) then {[] call axr_fnc_zeus}}] call _fnc_add;
+["axr_zeusObjects", "CHECKBOX", false, _subOther] call _fnc_add;
 ["axr_debug", "CHECKBOX", false, _subOther] call _fnc_add;
 ["axr_enableAuto", "CHECKBOX", true, _subAuto, {call axr_fnc_autoApply}] call _fnc_add;
 ["axr_blacklistAuto", "EDITBOX", "", _subAuto, {call axr_fnc_autoApply}] call _fnc_add;

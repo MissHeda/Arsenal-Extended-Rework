@@ -52,7 +52,20 @@ call axr_fnc_targetWatch;
     [{
         params ["_args", "_handle"];
         _args params ["_display", "_try"];
-        if (isNull _display) exitWith {[_handle] call CBA_fnc_removePerFrameHandler};
+        if (isNull _display) exitWith {
+            [_handle] call CBA_fnc_removePerFrameHandler;
+            // Zeus opened over the garage: as in axr_fnc_tick
+            if (!isNull (uiNamespace getVariable ["BIS_fnc_arsenal_cam", objNull])) then {
+                axr_garageBusy = true;   // no TRY
+                with uiNamespace do {["Exit", [displayNull, 2]] call BIS_fnc_garage};
+                axr_garageBusy = false;
+            };
+        };
+        if (!isNull findDisplay 312 && {!axr_garageBusy}) exitWith {
+            axr_garageBusy = true;
+            _display closeDisplay 2;
+            [{axr_garageBusy = false}] call CBA_fnc_execNextFrame;
+        };
         if (!ctrlEnabled _try && {getNumber (configOf (missionNamespace getVariable ["BIS_fnc_arsenal_center", objNull]) >> "isUAV") > 0}) then {_try ctrlEnable true};
     }, 0, [_display, _display displayCtrl 44347]] call CBA_fnc_addPerFrameHandler;
 }] call BIS_fnc_addScriptedEventHandler;

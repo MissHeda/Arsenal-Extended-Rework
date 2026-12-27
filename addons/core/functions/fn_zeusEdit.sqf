@@ -1,6 +1,6 @@
 /*
- * axr_fnc_zeusEdit - Zeus can move and delete what stands in ACE's test mission, too (Mia 2026-12-27): targets, cover, the vehicle of the
- * garage. A target Zeus moved stands up again at its new place, one Zeus deleted does not come back, nor does the vehicle before the next visit to the garage. Every second (axr_fnc_targetWatch).
+ * axr_fnc_zeusEdit - what stands in ACE's test mission (targets, cover, the vehicle of the garage) is not shown in Zeus: no marks, no entries in
+ * its list (Mia 2026-12-27). With the setting axr_zeusObjects it is, and Zeus can move and delete it: a target Zeus moved stands up again at its new place, one Zeus deleted does not come back, nor does the vehicle before the next visit to the garage. Every second (axr_fnc_targetWatch).
  */
 private _logic = getAssignedCuratorLogic player;
 if (isNull _logic) exitWith {};
@@ -28,5 +28,11 @@ if !(_logic getVariable ["axr_edit", false]) then {
     }];
 };
 private _can = curatorEditableObjects _logic;
-private _new = (axr_missionObjects + (axr_targets apply {_x get "object"}) + [missionNamespace getVariable ["BIS_fnc_garage_center", objNull]]) select {!isNull _x && {!(_x in _can)}};
-if (_new isNotEqualTo []) then {_logic addCuratorEditableObjects [_new, true]};
+private _own = (axr_missionObjects + (axr_targets apply {_x get "object"}) + [missionNamespace getVariable ["BIS_fnc_garage_center", objNull]]) select {!isNull _x};
+if (axr_zeusObjects) then {
+    _own = _own select {!(_x in _can)};
+    if (_own isNotEqualTo []) then {_logic addCuratorEditableObjects [_own, true]};
+} else {
+    _own = _own arrayIntersect _can;
+    if (_own isNotEqualTo []) then {_logic removeCuratorEditableObjects [_own, true]};
+};

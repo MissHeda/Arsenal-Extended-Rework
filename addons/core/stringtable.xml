@@ -391,6 +391,16 @@
             <English>In the mission 'ACE Arsenal' of the main menu you are Zeus (the game's Zeus key opens it outside the Arsenal). No effect in other missions.</English>
             <German>In der Mission 'ACE Arsenal' aus dem Hauptmenü bist du Zeus (die Zeus-Taste des Spiels öffnet es außerhalb des Arsenals). In anderen Missionen ohne Wirkung.</German>
         </Key>
+        <Key ID="STR_axr_set_axr_zeusObjects">
+            <Original>Zeus shows the mission's objects</Original>
+            <English>Zeus shows the mission's objects</English>
+            <German>Zeus zeigt die Objekte der Mission</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_zeusObjects_tip">
+            <Original>In the mission 'ACE Arsenal': Zeus shows the targets, the cover and the vehicle of the garage, with their marks and in its list, and can move and delete them. Off: only what you place yourself.</Original>
+            <English>In the mission 'ACE Arsenal': Zeus shows the targets, the cover and the vehicle of the garage, with their marks and in its list, and can move and delete them. Off: only what you place yourself.</English>
+            <German>In der Mission 'ACE Arsenal': Zeus zeigt die Ziele, die Deckungen und das Fahrzeug der Garage mit Symbolen und in der Liste und kann sie verschieben und löschen. Aus: nur, was du selbst platzierst.</German>
+        </Key>
         <Key ID="STR_axr_set_axr_showBorder">
             <Original>Show highlight border</Original>
             <English>Show highlight border</English>

@@ -4,7 +4,13 @@
  */
 private _ars = axr_ars;
 private _display = _ars getOrDefault ["display", displayNull];
-if (isNull _display) exitWith {removeMissionEventHandler ["Draw3D", _thisEventHandler]};
+if (isNull _display) exitWith {
+    removeMissionEventHandler ["Draw3D", _thisEventHandler];
+    // Zeus opened over the Arsenal: the game throws the Arsenal's display away without telling ACE. Its camera stays, what it hid stays
+    // hidden, and it never opens again (Mia 2026-12-27). ACE's own clean-up, late
+    if (!isNil "ace_arsenal_camera" && {!is3DEN}) then {["onUnload", [displayNull, 2], "ace_arsenal_display"] call ace_arsenal_fnc_onArsenalClose};
+};
+if (!isNull findDisplay 312 && {!(_ars getOrDefault ["fromZeus", true])}) exitWith {_display closeDisplay 2};
 call axr_fnc_cameraBack;
 call axr_fnc_catTick;   // before the loadout screen ends this frame's work
 call axr_fnc_sortFix;

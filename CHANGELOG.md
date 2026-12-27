@@ -24,8 +24,8 @@ Stand-alone replacement for ACE3 Arsenal Extended - Core 0.10.0. Reads the same 
   "Close" there leads back too, targets and target vehicles blink and stand up again after a few seconds. The vehicle stands
   47 m from the start, in the middle of a square that fits it; planes look east for the take-off, everything else north to the targets.
   "Try" works for drones too: you stand at the start, connected to the drone with a terminal, which goes again when you disconnect.
-  You are Zeus there (setting, on by default) and can move and delete its targets.
-- The Arsenal can be opened again after Zeus was opened while it was up (with plain ACE its close handler stopped with an error).
+  You are Zeus there (setting, on by default). The mission's own objects are not shown in Zeus unless a setting says so.
+- Opening Zeus while the Arsenal is up closes the Arsenal properly (with plain ACE its camera stays and it cannot be opened any more).
   "Try" there puts you into the vehicle, the pause menu leads back to the garage, where the vehicle stands anew: engine off, full, undamaged, with its crew.
 - The bright bar and the squares stay on their rows at every interface size and picture size.
 - The bright bar of an item that does not fit any more has no dark line in it.
