@@ -2,15 +2,21 @@
  * axr_fnc_garageFresh - the vehicle of the garage anew at its place, as it was chosen there: engine off, full, undamaged, its
  * crew back in their seats (Mia 2026-12-26). The one that was driven goes, with its crew wherever they are; the player gets out
  * first and stands at the start. Takes a few frames.
- * Arguments: 0: what comes then <CODE>  1: the player on foot stays where they are <BOOL> (default false, axr_fnc_targetWatch)
+ * Arguments: 0: what comes then <CODE>  1: only the vehicle <BOOL> (default false, axr_fnc_targetWatch): a player on foot stays where they
+ *               are, one in the wreck stands beside the place of the vehicle
  */
 params [["_then", {}, [{}]], ["_stay", false, [false]]];
 if (!_stay || {!isNull objectParent player}) then {
     if (!isNull objectParent player) then {moveOut player};
     // also on foot: thrown out of a wreck the player stands where the new vehicle comes
     player setVelocity [0, 0, 0];
-    player setDir (axr_garageStart select 1);
-    player setPosASL (axr_garageStart select 0);
+    if (_stay) then {
+        player setDir 270;
+        player setPosATL (axr_garagePos vectorAdd [25, 0, 0]);
+    } else {
+        player setDir (axr_garageStart select 1);
+        player setPosASL (axr_garageStart select 0);
+    };
 };
 [{isNull objectParent player}, {
     params ["_then"];

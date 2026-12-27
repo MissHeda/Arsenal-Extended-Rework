@@ -20,7 +20,8 @@ Stand-alone replacement for ACE3 Arsenal Extended - Core 0.10.0. Reads the same 
   While the Arsenal sorts by checklist, the catalog does too: same order, and the same "Mods (x/y)" list with all its ticks beside it.
 - Setting "Search overrides filter" (on by default): a search in the Arsenal and in the catalog shows every match, also of mods that are unticked.
 - ACE's test mission ("ACE Arsenal" in the main menu): a switch at the top leads to the game's Virtual Garage and back, as in the game's own Virtual Arsenal.
-  "Close" there leads back too, targets and target vehicles stand up again after a while.
+  "Close" there leads back too, targets and target vehicles blink and stand up again after a few seconds. The vehicle stands
+  500 m away at a marked runway, with targets of its own from 200 m to 2800 m beside it: target vehicles, real vehicles with the engine on, soldiers.
   "Try" there puts you into the vehicle, the pause menu leads back to the garage, where the vehicle stands anew: engine off, full, undamaged, with its crew.
 - The bright bar and the squares stay on their rows at every interface size and picture size.
 - The bright bar of an item that does not fit any more has no dark line in it.

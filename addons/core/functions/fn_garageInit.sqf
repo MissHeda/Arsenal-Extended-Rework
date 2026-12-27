@@ -13,8 +13,9 @@ axr_garageBusy = false;
 axr_garageCar = createHashMap;
 axr_garageOwn = [];   // groups of our crews (drones); empty ones go
 axr_garageStart = [getPosASL player, getDir player];
-// between the row of targets in front and the line on the left, like the game's mission: 23 m from the player
-private _pos = player getRelPos [22.6, -45];
+// 500 m from the player's start (it looks south, the soldiers stand there): room for a runway to the north, the way the garage
+// turns its vehicles, with targets beside it (axr_fnc_rangeInit)
+private _pos = (getPosATL player) vectorAdd [-400, 300, 0];
 _pos set [2, 0];
 axr_garagePos = _pos;
 private _square = createVehicle ["VR_Area_01_square_4x4_grey_F", _pos, [], 0, "CAN_COLLIDE"];
@@ -23,6 +24,7 @@ _square setPos _pos;
 BIS_fnc_garage_center = createVehicle ["Land_HelipadEmpty_F", _pos, [], 0, "CAN_COLLIDE"];
 BIS_fnc_garage_center setPos _pos;
 BIS_fnc_garage_center enableSimulation false;
+call axr_fnc_rangeInit;
 call axr_fnc_targetWatch;
 
 [missionNamespace, "garageOpened", {
@@ -34,6 +36,7 @@ call axr_fnc_targetWatch;
         _x enableSimulation false;
         _x hideObject true;
     } forEach (allMissionObjects "" - [_center] - crew _center);
+    true call axr_rangeHide;
     // the switch leads back to ACE's Arsenal, not to the game's, and so does "Close" (Mia 2026-12-27)
     {
         private _button = _display displayCtrl _x;
@@ -52,4 +55,5 @@ call axr_fnc_targetWatch;
         _x enableSimulation true;
         _x hideObject false;
     } forEach (allMissionObjects "" + [player] + crew (missionNamespace getVariable ["BIS_fnc_garage_center", objNull]));
+    false call axr_rangeHide;
 }] call BIS_fnc_addScriptedEventHandler;

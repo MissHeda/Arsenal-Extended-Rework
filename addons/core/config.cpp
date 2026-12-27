@@ -155,6 +155,10 @@ class CfgFunctions {
             class garageButton {};
             class garagePause {};
             class targetWatch {};
+            class targetNew {};
+            class targetSetup {};
+            class targetBlink {};
+            class rangeInit {};
             // in-game menu
             class ingameActions {};
             class ingameChildren {};
