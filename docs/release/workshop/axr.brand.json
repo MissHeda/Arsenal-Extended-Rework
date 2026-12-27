@@ -3,40 +3,188 @@
  "banner_dir": "arsenal-extended-rework",
  "out": "out",
  "blocks": [
-  {"type": "header"},
-  {"type": "hero", "image": "img/hero.png", "title": ["Arsenal", "Extended Rework"], "title_size": 54, "chips": ["Uniforms", "Vests", "Weapons", "Optics"]},
-  {"type": "hook", "line": "One row. Every version.", "note": "...pick colour, camo and sleeves with a click."},
-  {"type": "link", "to": "discord", "slug": "discord_top", "y": "first looks, bug reports and help"},
-  {"type": "letter", "slug": "about", "title": "What it does",
-   "text": ["Gear that comes in many colours, sizes and versions shows up as **one entry** in the ACE Arsenal. You pick the version with **buttons** below the list.",
-            "Every mod that ships data for ACE3 Arsenal Extended works **as it is**."], "sig": true},
-  {"type": "letter", "slug": "features", "title": "What you get", "columns": 2,
-   "list": [["Variant buttons", "Uniforms, vests, helmets, weapons and attachments."],
-            ["Catalog", "A whole category as large tiles, a tab for every mod."],
-            ["Automatic grouping", "Colour variants without any data, can be switched off."],
-            ["Grouped containers", "The same in uniform, vest and backpack, free space in numbers."],
-            ["Mod checklist", "Tick whole mods on or off, sort by mod."],
-            ["Clear hints", "Options you can't pick yet are striped and say why."],
-            ["Your choice", "Every feature has its own switch, right in the Arsenal."]]},
-  {"type": "letter", "slug": "original", "title": "Coming from Arsenal Extended?",
-   "list": [["Load this one instead", "Unload \"ACE3 Arsenal Extended - Core\". With both loaded this mod says so and switches itself off."],
-            ["Data mods stay", "If the launcher pulls the original Core in for a data mod, untick it there."],
-            ["Nothing is lost", "Saved loadouts and texture choices carry over."]]},
-  {"type": "letter", "slug": "info", "title": "Good to know",
-   "facts": [["Requires", "CBA_A3 and ACE3."],
-             ["Settings", "The gear button beside the search in the Arsenal, or CBA's addon options."],
-             ["Languages", "English and German."],
-             ["Credit", "Based on ACE3 Arsenal Extended by GrueArbre (Julien Etelain). Not affiliated with the ACE3 team."]]},
-  {"type": "letter", "slug": "license", "title": "License", "text": ["**GPL-2.0**. The parts taken from the original's MIT-licensed addons keep the MIT license."]},
-  {"type": "footer"}
+  {
+   "type": "header"
+  },
+  {
+   "type": "hero",
+   "image": "img/hero.png",
+   "title": [
+    "Arsenal",
+    "Extended Rework"
+   ],
+   "title_size": 54,
+   "chips": [
+    "Uniforms",
+    "Weapons",
+    "Attachments",
+    "Backpacks"
+   ]
+  },
+  {
+   "type": "hook",
+   "line": "One row. Every version.",
+   "note": "...pick colour, camo and sleeves with a click."
+  },
+  {
+   "type": "link",
+   "to": "discord",
+   "slug": "discord_top",
+   "y": "first looks, bug reports and help"
+  },
+  {
+   "type": "letter",
+   "slug": "about",
+   "title": "What it does",
+   "text": [
+    "Gear that comes in many colours, sizes and versions shows up as **one entry** in the ACE Arsenal. You pick the version with **buttons** below the list.",
+    "Every mod that ships data for ACE3 Arsenal Extended works **as it is**."
+   ]
+  },
+  {
+   "type": "polaroids",
+   "slug": "gif_uniform",
+   "items": [
+    {
+     "gif": "img/uniform.gif",
+     "caption": "one row, every version"
+    },
+    {
+     "gif": "img/catalog.gif",
+     "caption": "the catalog"
+    }
+   ]
+  },
+  {
+   "type": "letter",
+   "slug": "different",
+   "title": "What is different from the normal ACEX?",
+   "facts": []
+  },
+  {
+   "type": "letter",
+   "slug": "story",
+   "title": "Where the idea came from",
+   "text": [
+    "I love what Arsenal Extended does: one row, a few buttons, no endless list. My own gear mod is built on it.",
+    "Then my mod grew. One helmet alone had **over 47,000 versions**, and every click on a button froze the game for **almost a second**. So I read the code to see why.",
+    "The original goes through **every single version** of an item again on **every click**, and through every item in the Arsenal again each time you open it. With a handful of versions you never notice. With thousands your game stands still.",
+    "First I patched around it. Then I rebuilt it."
+   ],
+   "note": "...and while I was at it, I added everything I always missed.",
+   "sig": true
+  },
+  {
+   "type": "letter",
+   "slug": "features",
+   "title": "What you get",
+   "columns": 2,
+   "list": [
+    [
+     "Variant buttons",
+     "Uniforms, vests, helmets, weapons and backpacks: one row, all versions."
+    ],
+    [
+     "Attachments too",
+     "Optics, lights, lasers, muzzles and bipods get the same buttons."
+    ],
+    [
+     "Catalog",
+     "A whole category as large tiles, with a tab for every mod, search and all stats."
+    ],
+    [
+     "Automatic grouping",
+     "Colour variants of mods without any Arsenal Extended data."
+    ],
+    [
+     "Tidy backpacks",
+     "Grouped in uniform, vest and backpack too, with the space left in numbers."
+    ],
+    [
+     "Mod checklist",
+     "Tick whole mods on or off, sort by mod."
+    ],
+    [
+     "Clear hints",
+     "An option you can't pick yet is striped and says what to change first."
+    ],
+    [
+     "Vehicles too",
+     "The ACE Arsenal in the main menu gets a switch to the Virtual Garage. Try works for drones as well."
+    ],
+    [
+     "Zeus while testing",
+     "You are Zeus in that mission, to place whatever you want to shoot at."
+    ],
+    [
+     "Your choice",
+     "Every feature has its own switch, right in the Arsenal."
+    ]
+   ]
+  },
+  {
+   "type": "letter",
+   "slug": "original",
+   "title": "Coming from Arsenal Extended?",
+   "list": [
+    [
+     "Load this one instead",
+     "Unload \"ACE3 Arsenal Extended - Core\". With both loaded this mod says so and switches itself off."
+    ],
+    [
+     "Data mods stay",
+     "If the launcher pulls the original Core in for a data mod, untick it there."
+    ],
+    [
+     "Nothing is lost",
+     "Saved loadouts and texture choices carry over."
+    ]
+   ]
+  },
+  {
+   "type": "letter",
+   "slug": "info",
+   "title": "Good to know",
+   "facts": [
+    [
+     "Requires",
+     "CBA_A3 and ACE3."
+    ],
+    [
+     "Settings",
+     "The gear button beside the search in the Arsenal, or CBA's addon options."
+    ],
+    [
+     "Languages",
+     "English and German."
+    ],
+    [
+     "Credit",
+     "Based on ACE3 Arsenal Extended by GrueArbre (Julien Etelain). Not affiliated with the ACE3 team."
+    ]
+   ]
+  },
+  {
+   "type": "letter",
+   "slug": "license",
+   "title": "License",
+   "text": [
+    "**GPL-2.0**. The parts taken from the original's MIT-licensed addons keep the MIT license."
+   ]
+  },
+  {
+   "type": "footer"
+  }
  ],
- "title_image": {"image": "img/hero.png", "title": ["Arsenal Extended", "Rework"]},
- "gallery": {"dir": "C:/Users/Heda/Pictures/Arsenal Extended Rework Workshop/raw", "shots": [
-  ["01_uniforms.jpg", "one row, every version"],
-  ["02_optics.jpg", "optics and attachments too"],
-  ["03_backpack.jpg", "grouped in uniform, vest and backpack"],
-  ["04_catalog.jpg", "the catalog: big tiles, a tab per mod"],
-  ["05_catalog_rifles.jpg", "all stats beside the picture"],
-  ["06_catalog_contents.jpg", "fill your backpack from the catalog"],
-  ["08_settings.jpg", "every feature has its own switch"]]}
+ "title_image": {
+  "image": "img/hero.png",
+  "title": [
+   "Arsenal Extended",
+   "Rework"
+  ]
+ },
+ "gallery": {
+  "dir": "C:/Users/Heda/Pictures/Arsenal Extended Rework Workshop/raw",
+  "shots": []
+ }
 }
