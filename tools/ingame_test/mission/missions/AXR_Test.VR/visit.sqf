@@ -127,7 +127,7 @@ if (_phase == "empty") then {
     ];
 };
 if (_phase == "mp") then {
-    [!isServer && {isMultiplayer} && {hasInterface}, "a client on a dedicated server"] call axrtest_check;
+    [isMultiplayer && {hasInterface}, "multiplayer, server too: " + str isServer] call axrtest_check;
     [!axr_garage, "no switch to the vehicles"] call axrtest_check;
     waitUntil {!isNil "axrtest_box"};
     [player, player, true] call _fnc_open;

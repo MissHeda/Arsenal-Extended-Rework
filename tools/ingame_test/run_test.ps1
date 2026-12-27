@@ -15,7 +15,7 @@ param(
   [string]$Arma = 'C:\SteamLibrary\steamapps\common\Arma 3\arma3_x64.exe',
   [string]$Workshop = 'C:\SteamLibrary\steamapps\workshop\content\107410',
   [string]$Python = 'python',
-  [ValidateSet('main', 'reopen', 'shape', 'idle', 'probe', 'conflict', 'soak', 'probe2', 'vanilla', 'bwsk158', 'gap', 'audit', 'feedback', 'keys', 'loadouts', 'stripes', 'names', 'cargo', 'order', 'preview', 'lastrow', 'catdata', 'catalog', 'cattime', 'window', 'limited', 'again', 'searches', 'catcheck', 'calm', 'head', 'garage', 'scroll', 'fresh', 'loadmiss', 'loadmissace', 'empty', 'german', 'english', 'mp', 'fixes')][string]$Phase = 'main',
+  [ValidateSet('main', 'reopen', 'shape', 'idle', 'probe', 'conflict', 'soak', 'probe2', 'vanilla', 'bwsk158', 'gap', 'audit', 'feedback', 'keys', 'loadouts', 'stripes', 'names', 'cargo', 'order', 'preview', 'lastrow', 'catdata', 'catalog', 'cattime', 'window', 'limited', 'again', 'searches', 'catcheck', 'calm', 'head', 'garage', 'scroll', 'fresh', 'loadmiss', 'loadmissace', 'empty', 'german', 'english', 'mp', 'mphost', 'fixes')][string]$Phase = 'main',
   # the BWSK mods: weapons from the Workshop (see -BwskWeapons), gear and vehicles from their local release folders
   [switch]$Bwsk,
   # which BWSK mods with -Bwsk (weapons, gear, vehicles)
@@ -245,6 +245,14 @@ if ($Language) {
 }
 # phase mp: a dedicated server of our own that listens on this computer only, the test game joins it
 $server = $null
+if ($Phase -eq 'mphost') {   // the test game is server and player in one
+  $scfg = Join-Path $S 'host.cfg'
+  [IO.File]::WriteAllText($scfg, @"
+hostname = "axrtest"; password = "axrtest"; maxPlayers = 2; loopback = 1; upnp = 0; persistent = 1; BattlEye = 0; verifySignatures = 0; skipLobby = 1; autoInit = 1; voteThreshold = 1;
+class Missions { class Test { template = "AXR_Test.VR"; difficulty = "Regular"; }; };
+"@)
+  $argv = @($argv | Where-Object { $_ -notlike '"-init=*' }) + @('-host', '-port=2602', "`"-config=$scfg`"")
+}
 if ($Phase -eq 'mp') {
   $sprof = Join-Path $S 'server_profile'
   New-Item -ItemType Directory -Force $sprof | Out-Null
@@ -252,7 +260,7 @@ if ($Phase -eq 'mp') {
   $scfg = Join-Path $S 'server.cfg'
   [IO.File]::WriteAllText($scfg, @"
 hostname = "axrtest"; password = "axrtest"; maxPlayers = 4; loopback = 1; upnp = 0; persistent = 1; BattlEye = 0;
-verifySignatures = 0; kickDuplicate = 0; skipLobby = 1; autoInit = 1; allowedFilePatching = 0; voteThreshold = 2; disableVoN = 1;
+verifySignatures = 0; kickDuplicate = 0; skipLobby = 1; autoInit = 1; allowedFilePatching = 0; voteThreshold = 1; disableVoN = 1;
 class Missions { class Test { template = "AXR_Test.VR"; difficulty = "Regular"; }; };
 "@)
   $sargs = @('-port=2502', "`"-config=$scfg`"", "`"-profiles=$sprof`"", '-name=axrtest_server', "`"-mod=$($mods -join ';')`"")
