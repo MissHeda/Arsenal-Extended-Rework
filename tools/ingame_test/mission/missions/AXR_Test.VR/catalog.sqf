@@ -19,6 +19,18 @@ private _fnc_open = {   // side -> opened
 };
 private _fnc_shut = {isNil {[] call axr_fnc_catClose}; sleep 0.6};
 private _fnc_worn = {getUnitLoadout player};
+private _fnc_listed = {   // list, class: its row is selected and whole in view
+    params ["_idc", "_class"];
+    private _l = _d displayCtrl _idc;
+    private _row = lbCurSel _l;
+    private _rowH = getNumber (configFile >> "ace_arsenal_display" >> "controls" >> "leftTabContent" >> "rowHeight");
+    if (_rowH == 0) then {_rowH = call compile getText (configFile >> "ace_arsenal_display" >> "controls" >> "leftTabContent" >> "rowHeight")};
+    private _top = _row * _rowH - ((ctrlScrollValues _l) select 0) * ((lbSize _l * _rowH - ((ctrlPosition _l) select 3)) max 0);
+    private _data = _l lbData _row;
+    if (_idc == 13 && {ace_arsenal_currentLeftPanel in [2002, 2004, 2006]}) then {_class = _class call ace_arsenal_fnc_baseWeapon; _data = _data call ace_arsenal_fnc_baseWeapon};
+    [_data == _class && {_top > -2 * pixelH} && {_top + _rowH < ((ctrlPosition _l) select 3) + 2 * pixelH}, format ["taken item selected and in view in list %1", _idc],
+        str [_data, _class, _row, lbSize _l, _top / _rowH, ctrlScrollValues _l]] call axrtest_check;
+};
 private _fnc_tile = {   // entry -> its tile, [] when it has none now
     params ["_index"];
     private _tiles = axr_cat get "tiles";
@@ -461,9 +473,9 @@ private _withOptions = 0;
     sleep 1;
     if (_side == "left") then {
         private _now = ace_arsenal_currentItems select (ace_arsenal_idxMap get _leftTab);   // for a weapon catCurrent gives the base class
-        [count axr_cat > 0 && {_now == _new} && {(axr_cat get "wornCls") == _new} && {!ctrlEnabled ((axr_cat get "buttons") select 0)}, "Select puts the variant on, the window stays: " + _name, str [_new, _now]] call axrtest_check;
+        [count axr_cat == 0 && {_now == _new}, "Select puts the variant on, the window closes: " + _name, str [_new, _now]] call axrtest_check;
+        [13, _new] call _fnc_listed;
         ("78_ca_taken_" + _name) call axrtest_shot;
-        call _fnc_shut;
         private _st = axr_ars get "left";
         private _panelCls = if (_leftTab == 2002) then {_new call ace_arsenal_fnc_baseWeapon} else {_new};
         [(_st getOrDefault ["cls", ""]) == _panelCls && {(_st get "cells") isNotEqualTo []}, "the Arsenal's own panel shows it: " + _name, str (_st getOrDefault ["cls", ""])] call axrtest_check;
@@ -554,8 +566,8 @@ if ("left" call _fnc_open) then {
     [count axr_cat > 0 && {vest player != _cls}, "one click only marks"] call axrtest_check;
     isNil {[_theCtrl] call axr_fnc_catClick; [_theCtrl, true] call axr_fnc_catClick};
     sleep 1;
-    [count axr_cat > 0 && {vest player == _cls}, "double click takes, the window stays", str [_cls, vest player]] call axrtest_check;
-    call _fnc_shut;
+    [count axr_cat == 0 && {isNull (findDisplay 9990102)} && {vest player == _cls}, "double click takes, the window closes", str [_cls, vest player]] call axrtest_check;
+    [13, _cls] call _fnc_listed;
 };
 
 // ----- contents: + and -, amounts on the tiles, greyed when nothing fits -----
@@ -612,6 +624,17 @@ if ("left" call _fnc_open) then {
     [count (axr_cat get "entries") >= _rows && {_few < _rows}, "ACE's search does not thin the catalogue", str [_rows, _few, count (axr_cat get "entries")]] call axrtest_check;
     call _fnc_shut;
     [ctrlText _bar == "combat" && {abs (lbSize _l - _few) <= 1}, "text back in ACE's search bar", str [ctrlText _bar, lbSize _l, _few]] call axrtest_check;
+};
+
+// a taken item the text does not find: the text goes
+if ("left" call _fnc_open) then {
+    axrtest_index = (axr_cat get "entries") findIf {(_x select 0) != "" && {!("combat" in toLower ((_x select 0) + (_x select 1)))} && {!(_x select 5)}};
+    private _cls = ((axr_cat get "entries") select axrtest_index) select 0;
+    isNil {[axrtest_index, true] call axr_fnc_catMark; [1] call axr_fnc_catSelect};
+    sleep 0.8;
+    [count axr_cat == 0 && {uniform player == _cls} && {ctrlText _bar == ""} && {lbSize _l >= _rows - 1}, "taken item not found by ACE's search text: the text goes", str [_cls, uniform player, ctrlText _bar, lbSize _l, _rows]] call axrtest_check;
+    [13, _cls] call _fnc_listed;
+    "combat" call _fnc_bar;
 };
 
 // ----- something else takes over while it is open -----

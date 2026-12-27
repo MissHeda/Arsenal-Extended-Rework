@@ -12,6 +12,14 @@ if (count _cat == 0) exitWith {
     if (!isNil "_side" && {_free}) then {
         _ars deleteAt "catBack";
         [_side, true] call axr_fnc_catSearch;
+        // an item taken has to be in the list: a text in ACE's search bar that does not find it goes
+        private _taken = _ars getOrDefault ["catTaken", ""];
+        _ars deleteAt "catTaken";
+        if (_taken != "" && {ctrlText (_parent displayCtrl ([18, 19] select (_side == "right"))) != ""} && {!(([_side, _taken] call axr_fnc_catRow) select 1)}) then {
+            [_side] call axr_fnc_catSearch;
+            _ars deleteAt ("catText" + _side);
+            [_side, true] call axr_fnc_catSearch;
+        };
         // the arrow keys go to the list the catalogue belongs to (axr_fnc_focus let go of it). "listAt": the click that
         // closed the window is not one of the player into the Arsenal
         private _cargo = (missionNamespace getVariable ["ace_arsenal_currentLeftPanel", -1]) in [2010, 2012, 2014];

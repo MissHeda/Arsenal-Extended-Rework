@@ -1,5 +1,5 @@
 /*
- * axr_fnc_catClick - a click on a tile marks it, a second one right after it takes the item; the window stays open.
+ * axr_fnc_catClick - a click on a tile marks it, a second one right after it takes the item (axr_fnc_catSelect).
  * The engine can report the second press as a click, as a double click or as both: it counts once.
  * Arguments: 0: button over the tile <CONTROL>  1: the engine called it a double click <BOOL> (default false)
  */

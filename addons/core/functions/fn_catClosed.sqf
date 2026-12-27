@@ -18,6 +18,7 @@ if (!isNil "axr_cl_paused") then {   // the lists go with the Arsenal: nothing t
     axr_cl_paused = false;
     axr_cl_skipped = [false, false];
 };
+_ars deleteAt "catTaken";
 private _side = _ars get "catBack";
 if (isNil "_side") exitWith {};
 _ars deleteAt "catBack";

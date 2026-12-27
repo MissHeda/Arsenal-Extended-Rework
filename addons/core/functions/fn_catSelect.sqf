@@ -1,7 +1,7 @@
 /*
- * axr_fnc_catSelect - takes the marked item. Weapons, gear and attachments: put on. Contents of a uniform, vest or
- * backpack: one more or one less (five with Shift, as in the list). The catalogue
- * stays open (Mia 2026-12-26), "Back", the X and Esc close it.
+ * axr_fnc_catSelect - takes the marked item. Weapons, gear and attachments: put on, the catalogue closes
+ * (Mia 2026-12-27) and axr_fnc_catTick shows the item in the Arsenal's list. Contents of a uniform, vest or backpack: one more
+ * or one less (five with Shift, as in the list), the catalogue stays open. It also stays with a message when it did not work.
  * Arguments: 0: amount <NUMBER> 1 or -1
  */
 params [["_amount", 1, [0]]];
@@ -16,9 +16,8 @@ if (_cargo && {_cat get "shift"}) then {_amount = 5 * _amount};
 private _done = [_side, _cls, _amount] call axr_fnc_catTake;
 if (count axr_cat == 0) exitWith {};
 if (!_cargo && {_done}) exitWith {
-    _cat set ["wornCls", _cls];
-    [true] call axr_fnc_catDraw;
-    [] call axr_fnc_catDetail;
+    axr_ars set ["catTaken", _cls];
+    [] call axr_fnc_catClose;
 };
 if (_cargo) then {
     if (_done && {(_cat get "entries") findIf {(_x select 0) == _cls} < 0}) then {

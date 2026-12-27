@@ -16,7 +16,7 @@ Entry: `[class, name, picture, mod key, mod name, has options <BOOL>, natural so
   after a change of the tab. Does nothing without an Arsenal display.
 - `axr_fnc_catRow [side, class]` -> `[row, whether it is the class's own]`: the row of a class or of its model, -1 none.
 - `axr_fnc_catMods [entries]` -> `[[mod key, name, logo, count], ...]`, Vanilla first, then by name; without "All" and without mods that have nothing here.
-- `axr_fnc_catSorts [side]` -> `[[id, title], ...]` ACE's sorts for the tab that apply (their own conditions), as in ACE's field, without "Sort by checklist".
+- `axr_fnc_catSorts [side]` -> `[[id, title], ...]` ACE's sorts for the tab that apply (their own conditions), as in ACE's field; "Sort by checklist" only while the Arsenal sorts that side by it (then it is the one selected).
 - `axr_fnc_catFilter [entries, mod key ("" = all) or several keys, search text, only with options, sort id, ascending, wait (default true), kept classes]` -> indices into entries.
   Entries: the array catRead returned itself, no copy (order and search texts are kept with it). Ascending as ACE calls it: Z to A.
   Search in name, class, mod name, and in names and classes of the variants grouped into the entry; every word must match, plain text (no patterns).
@@ -40,7 +40,7 @@ A child display of the Arsenal (`axr_catDisplay`); Esc closes only it. Sizes in 
   from container to container and from weapon to weapon. `fn_catState` updates which of them ACE offers, and the free space.
 - Everything with words that is pressed is a plate with words below a see-through `axr_ui_catHit`: the engine draws a clicked button over its neighbours.
 - `fn_catStats`: ACE's stats of the marked item, all pages, at the bottom of the right side; takes at most half the room when there are options.
-- "frame": white outline of the marked tile. "wornLine": line along the lower edge of the tile that shows the class worn ("wornCls", nil for contents), follows every take.
+- "frame": white outline of the marked tile. "wornLine": line along the lower edge of the tile that shows the class worn ("wornCls", nil for contents).
 - `fn_catOpen` creates everything, state in the hashmap `axr_cat`. `fn_catClose` / `fn_catClosed` clear it; `fn_catTick` (every frame)
   closes it when the category changes, the loadout screen opens or the interface is hidden, runs the search 0.25 s after the
   last letter, glides the tiles, reads variant names (5 ms per frame, then the tiles they add), and after closing puts ACE's search text
@@ -48,7 +48,7 @@ A child display of the Arsenal (`axr_catDisplay`); Esc closes only it. Sizes in 
 - `fn_catList` (filter) -> `fn_catDraw` (tiles). Only the rows in view and one more exist; row r of the list always uses tile row
   r mod rows, so scrolling fills only what comes in. `fn_catScroll`, `fn_catMouse` (wheel, scroll bar), `fn_catKey`.
 - `fn_catTabs` draws the mod tabs (whole tabs only, arrows and wheel move them), `fn_catTab` picks one.
-- `fn_catMark` -> `fn_catDetail` (right side), `fn_catVariant` (option picked), `fn_catClick`, `fn_catSelect` (takes).
+- `fn_catMark` -> `fn_catDetail` (right side), `fn_catVariant` (option picked), `fn_catClick`, `fn_catSelect` (takes; closes the window except for contents or when it did not work. `catTaken`: `fn_catTick` then drops a search text that would hide the item).
 - The options are the panel functions `axr_fnc_ui*` with a third side: `axr_ars "cat"` holds what "left" and "right" hold, plus
   "display" (the window) and "folded" (own folds, until the window closes). `fn_uiPick` only changes the marked class there.
   IDCs 9500000 to 9599999. Texture options are left out: they change the unit at once.

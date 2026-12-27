@@ -1,6 +1,6 @@
 /*
- * axr_fnc_catSorts - ACE's sorts for the open tab of a side, as its own field offers them, without "Sort by checklist": the
- * catalogue has a tab per mod (Mia 2026-12-25). For the tabs
+ * axr_fnc_catSorts - ACE's sorts for the open tab of a side, as its own field offers them. "Sort by checklist" only while
+ * it is the Arsenal's sorting of that side (Mia 2026-12-27): the catalogue has a tab per mod (Mia 2026-12-25). For the tabs
  * added on the right (ACE's tools, other mods) that field itself is read.
  * Arguments: 0: side <STRING> "left" / "right"
  * Return: [[id, title], ...]
@@ -8,7 +8,8 @@
 params [["_side", "left", [""]]];
 private _left = missionNamespace getVariable ["ace_arsenal_currentLeftPanel", -1];
 private _isRight = _side == "right";
-private _fnc_offered = {(_this find "axr_sortChecklist") != 0};
+private _checklist = !isNil "axr_cl_fnc_isActive" && {!isNil "axr_cl_sortName"} && {[parseNumber _isRight] call axr_cl_fnc_isActive};
+private _fnc_offered = {_checklist || {(_this find "axr_sortChecklist") != 0}};
 private _tab = if (_isRight) then {
     private _panel = missionNamespace getVariable ["ace_arsenal_currentRightPanel", -1];
     [[22], [24], [26], [28], [3002, 3004, 30, 32], [34], [36], [38]] findIf {_panel in _x}
