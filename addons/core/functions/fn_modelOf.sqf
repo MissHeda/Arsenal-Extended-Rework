@@ -1,6 +1,6 @@
 /*
  * axr_fnc_modelOf - the model record a class is grouped under, or nil.
- * Explicit XtdGear data first, then (setting) an auto-detected family. Classes that match the
+ * Explicit XtdGear data first, then a group of the whitelist "always group", then (setting) an auto-detected family. Classes that match the
  * "never group" blacklist have no model.
  * A class no Arsenal lists (scope below 2, not a hidden option) is not in the index but can still be worn:
  * its model is read from the config then, as Arsenal Extended does (skipped with deep = false).

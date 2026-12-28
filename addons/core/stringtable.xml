@@ -271,6 +271,16 @@
             <English>Matching classes always keep their own list row and get no option panel, even when a mod ships Arsenal Extended data for them. * and ? are wildcards here too.</English>
             <German>Passende Klassen behalten immer ihre eigene Zeile und bekommen kein Options-Panel, auch wenn ein Mod Arsenal-Extended-Daten dafür mitbringt. * und ? sind auch hier Platzhalter.</German>
         </Key>
+        <Key ID="STR_axr_set_axr_whitelistGroup">
+            <Original>Whitelist: always group</Original>
+            <English>Whitelist: always group</English>
+            <German>Whitelist: immer gruppieren</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_whitelistGroup_tip">
+            <Original>Parts of class names, separated by comma. Every entry puts all items with it in their class name into one row, for each list of the Arsenal. With * or ? it has to match the whole name. Groups made by mods stay as they are; if several entries match, the first one counts. Goes before auto-detection, &quot;never group&quot; goes before this. Example: H_HelmetB, V_PlateCarrier*_rgr</Original>
+            <English>Parts of class names, separated by comma. Every entry puts all items with it in their class name into one row, for each list of the Arsenal. With * or ? it has to match the whole name. Groups made by mods stay as they are; if several entries match, the first one counts. Goes before auto-detection, &quot;never group&quot; goes before this. Example: H_HelmetB, V_PlateCarrier*_rgr</English>
+            <German>Teile von Klassennamen, durch Komma getrennt. Jeder Eintrag fasst alle Items, deren Klassenname ihn enthält, zu einer Zeile zusammen, je Liste im Arsenal. Mit * oder ? muss er auf den ganzen Namen passen. Gruppen von Mods bleiben, wie sie sind; passen mehrere Einträge, zählt der erste. Geht vor Auto-Erkennung, &quot;nie gruppieren&quot; geht vor. Beispiel: H_HelmetB, V_PlateCarrier*_rgr</German>
+        </Key>
         <Key ID="STR_axr_set_axr_debug">
             <Original>Write timings to the RPT</Original>
             <English>Write timings to the RPT</English>
@@ -456,6 +466,16 @@
             <English>Not applied: this pattern takes about %1 classes out of their groups, each would get a row of its own and the game can freeze for a long time. Press Enter in the box again to apply it anyway.</English>
             <German>Nicht übernommen: Dieses Muster nimmt etwa %1 Klassen aus ihren Gruppen, jede bekäme eine eigene Zeile und das Spiel kann lange einfrieren. Zum Übernehmen im Feld nochmal Enter drücken.</German>
         </Key>
+        <Key ID="STR_axr_set_white_few">
+            <Original>&quot;%1&quot; makes no group: fewer than two items of a list are left for it. Groups of mods, &quot;never group&quot; and earlier entries come first.</Original>
+            <English>&quot;%1&quot; makes no group: fewer than two items of a list are left for it. Groups of mods, &quot;never group&quot; and earlier entries come first.</English>
+            <German>&quot;%1&quot; ergibt keine Gruppe: In keiner Liste bleiben zwei Items übrig. Gruppen von Mods, &quot;nie gruppieren&quot; und frühere Einträge gehen vor.</German>
+        </Key>
+        <Key ID="STR_axr_set_white_many">
+            <Original>&quot;%1&quot; is too broad: %2 items in one list, %3 at most.</Original>
+            <English>&quot;%1&quot; is too broad: %2 items in one list, %3 at most.</English>
+            <German>&quot;%1&quot; ist zu breit: %2 Items in einer Liste, höchstens %3.</German>
+        </Key>
         <Key ID="STR_axr_set_close">
             <Original>Close</Original>
             <English>Close</English>
@@ -482,9 +502,9 @@
             <German>Arsenal</German>
         </Key>
         <Key ID="STR_axr_sub_auto">
-            <Original>Auto-detection and blacklists</Original>
-            <English>Auto-detection and blacklists</English>
-            <German>Auto-Erkennung und Blacklists</German>
+            <Original>Auto-detection, whitelist, blacklists</Original>
+            <English>Auto-detection, whitelist, blacklists</English>
+            <German>Auto-Erkennung, Whitelist, Blacklists</German>
         </Key>
         <Key ID="STR_axr_sub_other">
             <Original>Other</Original>

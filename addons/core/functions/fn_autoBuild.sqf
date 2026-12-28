@@ -22,6 +22,7 @@ private _t0 = diag_tickTime;
 private _index = uiNamespace getVariable "axr_index";
 private _log = uiNamespace getVariable "axr_fnc_log";
 private _validWeapon = uiNamespace getVariable "axr_fnc_validWeapon";
+private _familyName = uiNamespace getVariable "axr_fnc_familyName";
 if (isNil "_index") exitWith {uiNamespace setVariable ["axr_auto", []]};
 private _classSeq = _index get "classSeq";
 
@@ -65,9 +66,6 @@ private _fnc_identity = {
     toLowerANSI str _parts
 };
 
-// (the slash is written as \x2F: a "/" in a pattern starts its flags)
-private _separator = "[\s\(\)\[\]\-,:\x2F+|]";
-private _word = "[^\s\(\)\[\]\-,:\x2F+|]";
 // stem and last capitalised word of a name token; the "/" at the end: no flags, so case matters
 private _camel = "^(.+[a-z0-9])([A-Z][A-Z0-9]*[a-z0-9]*)$/";
 private _families = [];
@@ -194,27 +192,8 @@ private _families = [];
         if (_out) then {continue};
         {_taken set [_x select 0, true]} forEach _free;
 
-        // family name: what the display names have in common at the start, cut back to whole words and
-        // closed brackets ("EOTech XPS3 (Schwarz)" / "EOTech XPS3 (Sand)" -> "EOTech XPS3", not "EOTech XPS3 (S")
-        forceUnicode 0;
-        private _label = _names select 0;
-        {
-            private _n = (count _label) min (count _x);
-            private _i = 0;
-            while {_i < _n && {(_label select [_i, 1]) isEqualTo (_x select [_i, 1])}} do {_i = _i + 1};
-            _label = _label select [0, _i];
-        } forEach _names;
-        private _n = count _label;
-        private _inWord = false;
-        if (_n > 0 && {!((_label select [_n - 1, 1]) regexMatch _separator)}) then {
-            {if (count _x > _n && {!((_x select [_n, 1]) regexMatch _separator)}) exitWith {_inWord = true}} forEach _names;
-        };
-        if (_inWord) then {_label = _label regexReplace [_word + "+$", ""]};
-        _label = _label regexReplace [_separator + "+$", ""];
-        _label = _label regexReplace ["[\(\[][^\)\]]*$", ""];
-        _label = _label regexReplace [_separator + "+$", ""];
-        if (count _label < 3) then {_label = _names select 0};
-        forceUnicode -1;
+        private _label = [_names] call _familyName;
+        if (_label == "") then {_label = _names select 0};
         _families pushBack [_root, _root + "/~" + _key, _label, _members];
     } forEach _found;
 } forEach ["CfgWeapons", "CfgVehicles", "CfgGlasses", "CfgMagazines"];

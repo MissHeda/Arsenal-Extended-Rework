@@ -32,12 +32,23 @@ Public names, dropped internals and intended differences in behaviour: [docs/com
 
 ## Settings (CBA, "Arsenal Extended Rework")
 
-Also behind the gear button at the end of the left search bar. Every feature has a switch. Two blacklists take class
-names with wildcards (`*` any text, `?` one character, comma separated):
+Also behind the gear button at the end of the left search bar. Every feature has a switch. A whitelist and two blacklists
+take class names, comma separated, with wildcards (`*` any text, `?` one character):
 
+- **always group** (whitelist): `H_HelmetB, V_PlateCarrier*_rgr`. Every entry makes one row out of all items it matches,
+  separately for each list of the Arsenal. An entry without a wildcard is a part of the class name (`V_` also matches
+  `ACE_bloodIV_250`, `V_*` does not); with one it has to match the whole name. An entry that matches more than 200
+  items of a list is not applied to that list.
 - **exclude from auto-detection**: `ACE_Flag_*, *_tna_F`
 - **never group**: matching classes always keep their own row, also with XtdGear data. A pattern that matches a very
   large mod lists every class singly and can block the game for a long time.
+
+An item is in one row only. When several rules want it, the first of these counts:
+
+1. **never group** (and `axr_noGroup`)
+2. XtdGear data of a mod
+3. **always group**, the first entry that matches; an entry needs two items that are still free in a list
+4. auto-detection (**exclude from auto-detection** and `axr_autoDetect = 0` only concern this one)
 
 ## For mod authors
 
@@ -50,14 +61,14 @@ Existing ACEX data needs no change. Optional additions:
 | `XtdGearModels >> root >> model` | `axr_uiOrder[] = {"optionB", "optionA"};` | order of the option blocks |
 | `CfgAxrTokens` | `class mycamo { label = "My Camo"; };` | another word auto-detection accepts as a variant |
 
-Explicit XtdGear data always wins over auto-detection.
+Explicit XtdGear data always wins over the whitelist and auto-detection.
 
 Debug console (local exec):
 
 ```sqf
 [] call axr_fnc_validate;        // data defects of all loaded XtdGear data -> RPT, returns the list
 ["mymod"] call axr_fnc_validate; // only models / classes containing "mymod"
-[] call axr_fnc_dumpAuto;        // every auto-detected family -> RPT and clipboard
+[] call axr_fnc_dumpAuto;        // every whitelist group and auto-detected family -> RPT and clipboard
 [] call axr_fnc_selfTest;        // PASS / FAIL lines -> RPT (run again with the Arsenal open)
 ```
 

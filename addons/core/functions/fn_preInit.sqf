@@ -26,6 +26,7 @@ axr_seqKey = _index getOrDefault ["seqKey", []];
 axr_emptyMap = createHashMap;
 axr_autoActive = createHashMap;   // filled by axr_fnc_autoApply once the settings are known
 axr_groupRx = "";
+axr_groupNotes = [];                // entries of the whitelist without a group (axr_fnc_groupList)
 axr_cacheStamp = "";
 axr_ars = createHashMap;          // state of the open Arsenal
 axr_cat = createHashMap;          // state of the open catalogue

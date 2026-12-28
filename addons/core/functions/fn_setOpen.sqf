@@ -19,7 +19,7 @@ private _w = 250 min (safeZoneW / _gw - 6);
 private _wBox = 0.5 * _w - 2;
 private _wAll = _w;
 
-// [section], [setting, text box] or [size, false, least, most]; the blacklists and what belongs to them stand last, with a
+// [section], [setting, text box] or [size, false, least, most]; auto-detection, whitelist and blacklists stand last, with a
 // line and some distance (Mia 2026-12-25)
 private _plan = [
     ["STR_axr_sub_arsenal"],
@@ -30,7 +30,7 @@ private _plan = [
     ["axr_enableIngame", false], ["axr_zeus", false], ["axr_zeusObjects", false], ["axr_debug", false],
     ["-"],
     ["STR_axr_sub_auto"],
-    ["axr_enableAuto", false], ["axr_blacklistAuto", true], ["axr_blacklistGroup", true]
+    ["axr_enableAuto", false], ["axr_whitelistGroup", true], ["axr_blacklistAuto", true], ["axr_blacklistGroup", true]
 ];
 private _content = 1;
 {_content = _content + (if (count _x == 1) then {[8, 9] select (_x select 0 == "-")} else {[7, 14] select (_x select 1)})} forEach _plan;
