@@ -50,9 +50,8 @@ if (isNil "_lists") then {
     uiNamespace setVariable ["axr_groupable", _lists];
 };
 
-private _patterns = _entries apply {[_x, format ["*%1*", _x]] select (_x find "*" == -1 && {_x find "?" == -1})};
-private _regexes = _patterns apply {[_x] call axr_fnc_wild};
-private _any = [_patterns joinString ","] call axr_fnc_wild;
+private _regexes = _entries apply {[_x] call axr_fnc_wild};
+private _any = [_entries joinString ","] call axr_fnc_wild;
 private _most = _entries apply {0};      // per entry: most free classes in one list
 private _made = _entries apply {false};
 private _families = [];

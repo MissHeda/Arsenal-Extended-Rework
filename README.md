@@ -33,13 +33,13 @@ Public names, dropped internals and intended differences in behaviour: [docs/com
 ## Settings (CBA, "Arsenal Extended Rework")
 
 Also behind the gear button at the end of the left search bar. Every feature has a switch. A whitelist and two blacklists
-take class names, comma separated, with wildcards (`*` any text, `?` one character):
+take parts of class names, comma separated: `pilot` matches every class name that contains it. With a wildcard (`*` any
+text, `?` one character) the entry has to match the whole name: `H_*` is everything that starts with `H_`.
 
-- **always group** (whitelist): `pilot, H_*`. Every entry makes one row out of all items it matches,
-  separately for each list of the Arsenal (not map, GPS, radio, compass and watch). An entry without a wildcard is a part of the class name (`V_` also matches
-  `ACE_bloodIV_250`, `V_*` does not); with one it has to match the whole name. An entry that matches more than 500
-  items of a list is not applied to that list.
-- **exclude from auto-detection**: `ACE_Flag_*, *_tna_F`
+- **always group** (whitelist): `pilot, H_*`. Every entry makes one row out of all items it matches, separately for each
+  list of the Arsenal (not map, GPS, radio, compass and watch). An entry that matches more than 500 items of a list is
+  not applied to that list.
+- **exclude from auto-detection**: `ACE_Flag, *_tna_F`
 - **never group**: matching classes always keep their own row, also with XtdGear data. A pattern that matches a very
   large mod lists every class singly and can block the game for a long time.
 

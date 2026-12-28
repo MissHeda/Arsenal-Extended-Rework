@@ -257,9 +257,9 @@
             <German>Blacklist: von der Auto-Erkennung ausnehmen</German>
         </Key>
         <Key ID="STR_axr_set_axr_blacklistAuto_tip">
-            <Original>Class names, separated by comma. * stands for any text, ? for one character. Example: ACE_Flag_*, *_tna_F</Original>
-            <English>Class names, separated by comma. * stands for any text, ? for one character. Example: ACE_Flag_*, *_tna_F</English>
-            <German>Klassennamen, durch Komma getrennt. * steht für beliebigen Text, ? für ein Zeichen. Beispiel: ACE_Flag_*, *_tna_F</German>
+            <Original>Auto-detection leaves these items alone. Type a part of the class name, several separated by comma.\n\nACE_Flag = all items with &quot;ACE_Flag&quot; in the class name\n*_tna_F = all items whose class name ends with _tna_F\n\nGroups made by a mod or by the whitelist stay.</Original>
+            <English>Auto-detection leaves these items alone. Type a part of the class name, several separated by comma.\n\nACE_Flag = all items with &quot;ACE_Flag&quot; in the class name\n*_tna_F = all items whose class name ends with _tna_F\n\nGroups made by a mod or by the whitelist stay.</English>
+            <German>Diese Items lässt die Auto-Erkennung in Ruhe. Gib einen Teil des Klassennamens ein, mehrere mit Komma getrennt.\n\nACE_Flag = alle Items mit &quot;ACE_Flag&quot; im Klassennamen\n*_tna_F = alle Items, deren Klassenname mit _tna_F endet\n\nGruppen von Mods und aus der Whitelist bleiben.</German>
         </Key>
         <Key ID="STR_axr_set_axr_blacklistGroup">
             <Original>Blacklist: never group</Original>
@@ -267,9 +267,9 @@
             <German>Blacklist: nie gruppieren</German>
         </Key>
         <Key ID="STR_axr_set_axr_blacklistGroup_tip">
-            <Original>Matching classes always keep their own list row and get no option panel, even when a mod ships Arsenal Extended data for them. * and ? are wildcards here too.</Original>
-            <English>Matching classes always keep their own list row and get no option panel, even when a mod ships Arsenal Extended data for them. * and ? are wildcards here too.</English>
-            <German>Passende Klassen behalten immer ihre eigene Zeile und bekommen kein Options-Panel, auch wenn ein Mod Arsenal-Extended-Daten dafür mitbringt. * und ? sind auch hier Platzhalter.</German>
+            <Original>These items always keep a row of their own and get no option panel, even if a mod or the whitelist groups them. Type a part of the class name, several separated by comma.\n\nACE_Flag = all items with &quot;ACE_Flag&quot; in the class name\n*_tna_F = all items whose class name ends with _tna_F</Original>
+            <English>These items always keep a row of their own and get no option panel, even if a mod or the whitelist groups them. Type a part of the class name, several separated by comma.\n\nACE_Flag = all items with &quot;ACE_Flag&quot; in the class name\n*_tna_F = all items whose class name ends with _tna_F</English>
+            <German>Diese Items behalten immer eine eigene Zeile und bekommen kein Options-Panel, auch wenn ein Mod oder die Whitelist sie gruppiert. Gib einen Teil des Klassennamens ein, mehrere mit Komma getrennt.\n\nACE_Flag = alle Items mit &quot;ACE_Flag&quot; im Klassennamen\n*_tna_F = alle Items, deren Klassenname mit _tna_F endet</German>
         </Key>
         <Key ID="STR_axr_set_axr_whitelistGroup">
             <Original>Whitelist: always group</Original>
