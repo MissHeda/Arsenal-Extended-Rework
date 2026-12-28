@@ -38,10 +38,10 @@ private _subOther = localize "STR_axr_sub_other";
 ["axr_showTick", "CHECKBOX", false, _subArsenal] call _fnc_add;
 ["axr_showBorder", "CHECKBOX", true, _subArsenal] call _fnc_add;
 ["axr_showStripes", "CHECKBOX", true, _subArsenal] call _fnc_add;
-// a new name: values stored for the earlier axr_pictureScale (removed in between) do not count
-["axr_imageScale", "SLIDER", [0.7, 2, 1.2, 0, true], _subArsenal] call _fnc_add;
 ["axr_searchAll", "CHECKBOX", true, _subArsenal] call _fnc_add;
 ["axr_catOneClick", "CHECKBOX", false, _subArsenal] call _fnc_add;
+// a new name: values stored for the earlier axr_pictureScale (removed in between) do not count
+["axr_imageScale", "SLIDER", [0.7, 2, 1.2, 0, true], _subArsenal] call _fnc_add;
 ["axr_enableIngame", "CHECKBOX", true, _subOther] call _fnc_add;
 ["axr_zeus", "CHECKBOX", true, _subOther, {if (missionNamespace getVariable ["axr_zeusUp", false]) then {[] call axr_fnc_zeus}}] call _fnc_add;
 ["axr_zeusObjects", "CHECKBOX", false, _subOther] call _fnc_add;

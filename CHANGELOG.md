@@ -5,6 +5,7 @@
 - Whitelist "always group": enter parts of class names, every entry puts all matching items of a list into one row.
   Order when several rules want the same item: "never group", data of a mod, first matching entry of the whitelist,
   auto-detection. An item is never in two rows.
+- Settings: "Picture size" stands at the end of the Arsenal section.
 
 ## 1.0.0 (first release)
 
