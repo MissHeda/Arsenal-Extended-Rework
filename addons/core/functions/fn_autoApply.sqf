@@ -4,6 +4,8 @@
  * blacklist "exclude from detection" and blacklist "never group".
  * Builds the records the lookups use; the raw families from preStart are not changed.
  */
+// in one go, also when a script calls it: the open Arsenal must never read half of the groups
+if (canSuspend) exitWith {isNil {call axr_fnc_autoApply}};
 axr_groupRx = [missionNamespace getVariable ["axr_blacklistGroup", ""]] call axr_fnc_wild;
 private _autoRx = [missionNamespace getVariable ["axr_blacklistAuto", ""]] call axr_fnc_wild;
 private _stamp = format ["%1|%2|%3|%4", axr_enableAuto, axr_blacklistAuto, axr_blacklistGroup, axr_whitelistGroup];

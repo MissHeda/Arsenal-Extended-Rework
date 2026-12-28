@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
 - Whitelist "always group": enter parts of class names, every entry puts all matching items of a list into one row.
   Order when several rules want the same item: "never group", data of a mod, first matching entry of the whitelist,

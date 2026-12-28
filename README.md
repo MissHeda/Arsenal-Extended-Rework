@@ -36,7 +36,7 @@ Also behind the gear button at the end of the left search bar. Every feature has
 take class names, comma separated, with wildcards (`*` any text, `?` one character):
 
 - **always group** (whitelist): `H_HelmetB, V_PlateCarrier*_rgr`. Every entry makes one row out of all items it matches,
-  separately for each list of the Arsenal. An entry without a wildcard is a part of the class name (`V_` also matches
+  separately for each list of the Arsenal (not map, GPS, radio, compass and watch). An entry without a wildcard is a part of the class name (`V_` also matches
   `ACE_bloodIV_250`, `V_*` does not); with one it has to match the whole name. An entry that matches more than 200
   items of a list is not applied to that list.
 - **exclude from auto-detection**: `ACE_Flag_*, *_tna_F`
