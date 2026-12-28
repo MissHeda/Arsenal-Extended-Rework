@@ -189,6 +189,7 @@ _display setVariable ["axr_rows", _rows];
 
 private _note = ["axr_ui_setNote", [_x0 + 2 * _gw, _y0 + (_h - 17.5) * _gh, _w - 4, 16]] call _fnc_ctrl;
 _display setVariable ["axr_note", _note];
+_note ctrlSetText (call axr_fnc_groupSay);
 private _close = ["axr_ui_setClose", [_x0 + (_wAll - 30) * _gw, _y0 + (_h - 9) * _gh, 28, 7]] call _fnc_ctrl;
 _close ctrlSetText localize "STR_axr_set_close";
 _close ctrlAddEventHandler ["ButtonClick", {(ctrlParent (_this select 0)) closeDisplay 2}];

@@ -277,9 +277,9 @@
             <German>Whitelist: immer gruppieren</German>
         </Key>
         <Key ID="STR_axr_set_axr_whitelistGroup_tip">
-            <Original>Parts of class names, separated by comma. Every entry puts all items with it in their class name into one row, for each list of the Arsenal (not map, GPS, radio, compass, watch). With * or ? it has to match the whole name. Groups made by mods stay as they are; if several entries match, the first one counts. Goes before auto-detection, &quot;never group&quot; goes before this. Example: H_HelmetB, V_PlateCarrier*_rgr</Original>
-            <English>Parts of class names, separated by comma. Every entry puts all items with it in their class name into one row, for each list of the Arsenal (not map, GPS, radio, compass, watch). With * or ? it has to match the whole name. Groups made by mods stay as they are; if several entries match, the first one counts. Goes before auto-detection, &quot;never group&quot; goes before this. Example: H_HelmetB, V_PlateCarrier*_rgr</English>
-            <German>Teile von Klassennamen, durch Komma getrennt. Jeder Eintrag fasst alle Items, deren Klassenname ihn enthält, zu einer Zeile zusammen, je Liste im Arsenal (nicht Karte, GPS, Funk, Kompass, Uhr). Mit * oder ? muss er auf den ganzen Namen passen. Gruppen von Mods bleiben, wie sie sind; passen mehrere Einträge, zählt der erste. Geht vor Auto-Erkennung, &quot;nie gruppieren&quot; geht vor. Beispiel: H_HelmetB, V_PlateCarrier*_rgr</German>
+            <Original>Puts items into one row that are listed singly. Type a part of the class name, several separated by comma.\n\npilot = all items with &quot;pilot&quot; in the class name\nH_* = all items whose class name starts with H_\n\nEvery entry makes one row per Arsenal tab. If two entries fit an item, the first one counts. Items that a mod groups itself stay as they are.</Original>
+            <English>Puts items into one row that are listed singly. Type a part of the class name, several separated by comma.\n\npilot = all items with &quot;pilot&quot; in the class name\nH_* = all items whose class name starts with H_\n\nEvery entry makes one row per Arsenal tab. If two entries fit an item, the first one counts. Items that a mod groups itself stay as they are.</English>
+            <German>Fasst Items, die einzeln in der Liste stehen, zu einer Zeile zusammen. Gib einen Teil des Klassennamens ein, mehrere mit Komma getrennt.\n\npilot = alle Items mit &quot;pilot&quot; im Klassennamen\nH_* = alle Items, deren Klassenname mit H_ anfängt\n\nJeder Eintrag ergibt eine Zeile pro Arsenal-Reiter. Passen zwei Einträge auf ein Item, zählt der erste. Items, die ein Mod selbst gruppiert, bleiben, wie sie sind.</German>
         </Key>
         <Key ID="STR_axr_set_axr_debug">
             <Original>Write timings to the RPT</Original>
@@ -470,6 +470,11 @@
             <Original>&quot;%1&quot; makes no group: fewer than two items of a list are left for it. Groups of mods, &quot;never group&quot; and earlier entries come first.</Original>
             <English>&quot;%1&quot; makes no group: fewer than two items of a list are left for it. Groups of mods, &quot;never group&quot; and earlier entries come first.</English>
             <German>&quot;%1&quot; ergibt keine Gruppe: In keiner Liste bleiben zwei Items übrig. Gruppen von Mods, &quot;nie gruppieren&quot; und frühere Einträge gehen vor.</German>
+        </Key>
+        <Key ID="STR_axr_set_white_none">
+            <Original>&quot;%1&quot; fits no item that can be grouped. * = any text, ? = exactly one character.</Original>
+            <English>&quot;%1&quot; fits no item that can be grouped. * = any text, ? = exactly one character.</English>
+            <German>&quot;%1&quot; passt auf kein Item, das sich gruppieren lässt. * = beliebiger Text, ? = genau ein Zeichen.</German>
         </Key>
         <Key ID="STR_axr_set_white_many">
             <Original>&quot;%1&quot; is too broad: %2 items in one list, %3 at most.</Original>

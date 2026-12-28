@@ -6,11 +6,12 @@
  * auto-detection. axr_noGroup and the blacklist "never group" keep a class out. An entry needs two free classes in a
  * list, otherwise it leaves the class to the next entry or to the auto-detection.
  * More than axr_groupMax classes are not grouped: every one is a button with a picture in the option panel.
- * Sets axr_groupNotes: [[entry, classes], ...] entries that made no group (0 or 1) or were too broad (the count).
+ * Sets axr_groupNotes: [[entry, classes, fits], ...] entries that made no group (0 or 1) or were too broad (the count);
+ * fits: false when no class at all matches, also none that a mod or an earlier entry has.
  * Return: Array of [root, key, label, [[class, token, token label, display name], ...]] like axr_auto
  */
 axr_groupNotes = [];
-axr_groupMax = 200;
+axr_groupMax = 500;
 private _entries = [];
 private _known = createHashMap;
 {
@@ -108,7 +109,11 @@ private _baseLabel = localize "STR_axr_tok_base";
 {
     private _n = _most select _forEachIndex;
     if (_n > axr_groupMax || {!(_made select _forEachIndex)}) then {
-        axr_groupNotes pushBack [_x, _n];
+        private _regex = _regexes select _forEachIndex;
+        private _fits = _n > 0
+            || {_lists findIf {(_x select 1) findIf {(_x select 0) regexMatch _regex} != -1} != -1}
+            || {(values axr_classSeq) findIf {(keys _x) findIf {_x regexMatch _regex} != -1} != -1};
+        axr_groupNotes pushBack [_x, _n, _fits];
         [1, format [["whitelist: ""%1"" makes no group, %2 free classes in a list (2 are needed)",
             "whitelist: ""%1"" is too broad, %2 classes in one list (%3 at most)"] select (_n > axr_groupMax), _x, _n, axr_groupMax]] call axr_fnc_log;
     };

@@ -47,6 +47,7 @@ class CfgFunctions {
             class autoApply {};
             class familyName {};
             class groupList {};
+            class groupSay {};
             class dumpAuto {};
             // Arsenal
             class arsenalOpened {};
