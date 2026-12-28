@@ -1,11 +1,15 @@
 /*
- * axr_fnc_autoApply - applies the settings to the auto-detected families (mission start and whenever a
- * setting changes): master switch, blacklist "exclude from detection", blacklist "never group".
+ * axr_fnc_autoApply - builds the groups that come from no XtdGear data (mission start and whenever a setting
+ * changes): first the whitelist "always group" (axr_fnc_groupList), then the auto-detected families with master switch,
+ * blacklist "exclude from detection" and blacklist "never group".
  * Builds the records the lookups use; the raw families from preStart are not changed.
  */
+// in one go, also when a script calls it: the open Arsenal must never read half of the groups
+if (canSuspend) exitWith {isNil {call axr_fnc_autoApply}};
 axr_groupRx = [missionNamespace getVariable ["axr_blacklistGroup", ""]] call axr_fnc_wild;
 private _autoRx = [missionNamespace getVariable ["axr_blacklistAuto", ""]] call axr_fnc_wild;
-private _stamp = format ["%1|%2|%3", axr_enableAuto, axr_blacklistAuto, axr_blacklistGroup];
+private _stamp = format ["%1|%2|%3|%4", axr_enableAuto, axr_blacklistAuto, axr_blacklistGroup, axr_whitelistGroup];
+if (axr_cacheStamp isEqualTo _stamp) exitWith {};   // CBA runs this once per setting at the start
 if (axr_cacheStamp != "" && {axr_cacheStamp != _stamp}) then {
     // the collapsed lists of the old settings are not needed again (each one can hold a whole tab)
     private _cache = uiNamespace getVariable ["axr_collapseCache", createHashMap];
@@ -14,13 +18,10 @@ if (axr_cacheStamp != "" && {axr_cacheStamp != _stamp}) then {
 axr_cacheStamp = _stamp;
 axr_autoActive = createHashMap;
 axr_autoRecords = [];
-if (!axr_enableAuto) exitWith {};
 
 private _variantLabel = localize "STR_axr_variant";
-{
-    _x params ["_root", "_key", "_label", "_members"];
-    if (_autoRx != "") then {_members = _members select {!((toLowerANSI (_x select 0)) regexMatch _autoRx)}};
-    if (count _members < 2) then {continue};
+private _fnc_record = {
+    params ["_root", "_key", "_label", "_members", "_forced"];
     private _intern = createHashMap;
     private _strings = [];
     private _byTuple = createHashMap;
@@ -41,7 +42,7 @@ private _variantLabel = localize "STR_axr_variant";
         _values pushBack [_token, _tokenLabel, "", "", "", [], "", 0, "", 2];
     } forEach _members;
     private _rec = createHashMapFromArray [
-        ["key", _key], ["root", _root], ["name", _key], ["defined", false], ["auto", true], ["n", count _members], ["label", _label],
+        ["key", _key], ["root", _root], ["name", _key], ["defined", false], ["auto", true], ["forced", _forced], ["n", count _members], ["label", _label],
         ["options", ["variant"]], ["intern", [_intern]], ["strings", [_strings]], ["byTuple", _byTuple],
         ["hidden", createHashMap], ["first", [_first]], ["present", [_present]],
         ["valueOf", _valueOf], ["classOf", _classOf], ["members", _members apply {_x select 0}],
@@ -49,4 +50,16 @@ private _variantLabel = localize "STR_axr_variant";
     ];
     axr_autoRecords pushBack _rec;
     {axr_autoActive set [_root + "/" + toLowerANSI (_x select 0), [_rec, _forEachIndex]]} forEach _members;
+};
+
+// the player's groups first, also with the auto-detection off: what they take is missing in the detected families
+{(_x + [true]) call _fnc_record} forEach (call axr_fnc_groupList);
+if (!axr_enableAuto) exitWith {};
+private _anyForced = count axr_autoActive > 0;
+{
+    _x params ["_root", "_key", "_label", "_members"];
+    if (_autoRx != "") then {_members = _members select {!((toLowerANSI (_x select 0)) regexMatch _autoRx)}};
+    if (_anyForced) then {_members = _members select {!((_root + "/" + toLowerANSI (_x select 0)) in axr_autoActive)}};
+    if (count _members < 2) then {continue};
+    [_root, _key, _label, _members, false] call _fnc_record;
 } forEach (uiNamespace getVariable ["axr_auto", []]);

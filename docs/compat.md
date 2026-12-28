@@ -51,8 +51,8 @@ start and registers no Arsenal handlers.
 | `texture`, `material`, `textures[]`, `materials[]`, `"!DEFAULT!"` | texture option value | kept |
 | `U_C_CBRN_Suit_01` sample model | `CfgWeapons` | kept |
 | `axr_uiOrder[]`, `bwsk_uiOrder[]` | model | new / read: order of option blocks |
-| `axr_autoDetect` | class or its `CfgPatches` entry | new: 0 keeps the class out of auto-detection |
-| `axr_noGroup` | class | new: 1 keeps the class out of any grouping |
+| `axr_autoDetect` | class or its `CfgPatches` entry | new: 0 keeps the class out of auto-detection (the player's whitelist can still group it) |
+| `axr_noGroup` | class | new: 1 keeps the class out of any grouping, also the whitelist "always group" |
 
 ### `XtdGearInfos` / `XtdGearInfo`
 
@@ -87,7 +87,7 @@ start and registers no Arsenal handlers.
 
 | function | status |
 |---|---|
-| `getConfigModel [root, class]` -> model name | shim (config models only; auto-detected families are not reported here) |
+| `getConfigModel [root, class]` -> model name | shim (config models only; auto-detected families and groups of the whitelist are not reported here) |
 | `getConfigOptions [root, class, model, optionNames]` -> values | kept |
 | `getModelOptions [root, model, modelCfg, kind, allowedItems]` | kept, cached per model; the `allowedItems` restriction is computed as in ACEX |
 | `findConfig [root, model, values]` -> config | shim over the index |

@@ -14,8 +14,8 @@ class CfgPatches {
         requiredAddons[] = {"cba_main", "cba_xeh", "cba_settings"};
         units[] = {};
         weapons[] = {};
-        version = "1.0.0";
-        versionStr = "1.0.0";
+        version = "1.1.0";
+        versionStr = "1.1.0";
         versionAr[] = {1, 0, 0};
     };
 };
@@ -45,6 +45,8 @@ class CfgFunctions {
             // auto-detection
             class autoBuild {};
             class autoApply {};
+            class familyName {};
+            class groupList {};
             class dumpAuto {};
             // Arsenal
             class arsenalOpened {};

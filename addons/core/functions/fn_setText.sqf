@@ -29,6 +29,15 @@ if ((_waiting param [0, ""]) == _name) then {_display setVariable ["axr_sureText
 // the game may block now: the other changes go to CBA first (this one when the window closes)
 if (_confirmed) then {[_name] call axr_fnc_setFlush};
 if ([_name, _text] call axr_fnc_setWrite) then {
-    _note ctrlSetText "";
+    private _say = "";
+    if (_name == "axr_whitelistGroup") then {
+        // which entries made no group; the first two, the box is small
+        call axr_fnc_autoApply;
+        _say = ((axr_groupNotes select [0, 2]) apply {
+            _x params ["_entry", "_n"];
+            format [localize (["STR_axr_set_white_few", "STR_axr_set_white_many"] select (_n > axr_groupMax)), _entry, _n, axr_groupMax]
+        }) joinString " ";
+    };
+    _note ctrlSetText _say;
     _display setVariable ["axr_sure", ""];
 };

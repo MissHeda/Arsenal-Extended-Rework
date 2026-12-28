@@ -28,7 +28,11 @@ private _most = 0;
         _tried = _tried + 1;
         // only a class that is grouped now gets a row of its own
         if (
-            ((!_autoOnly && {_cls in _seqMap}) || {(_root + "/" + _cls) in axr_autoActive})
+            ((!_autoOnly && {_cls in _seqMap}) || {
+                // (a group of the whitelist is no detected family)
+                private _m = axr_autoActive get (_root + "/" + _cls);
+                !isNil "_m" && {!_autoOnly || {!((_m select 0) get "forced")}}
+            })
             && {_cls regexMatch _rx}
         ) then {_hits = _hits + 1};
     };

@@ -12,11 +12,11 @@ private _tabIdc = missionNamespace getVariable ["ace_arsenal_currentLeftPanel", 
 if (_tabIdc < 0) exitWith {};   // ACE has not filled the lists yet: next frame
 _ars set ["setSig", _new];
 [] call axr_fnc_catClose;   // its entries and tiles belong to the old settings
-_old params ["_left0", "_checklist0", "_auto0", "_blackA0", "_blackG0", "_attachments0", "_container0", "_icon0", "_label0", "_size0", "_tick0", "_border0", "_stripes0", "_over0"];
-_new params ["_left1", "_checklist1", "_auto1", "_blackA1", "_blackG1", "_attachments1", "_container1", "_icon1", "_label1", "_size1", "_tick1", "_border1", "_stripes1", "_over1"];
+_old params ["_left0", "_checklist0", "_auto0", "_blackA0", "_blackG0", "_attachments0", "_container0", "_icon0", "_label0", "_size0", "_tick0", "_border0", "_stripes0", "_over0", "_white0"];
+_new params ["_left1", "_checklist1", "_auto1", "_blackA1", "_blackG1", "_attachments1", "_container1", "_icon1", "_label1", "_size1", "_tick1", "_border1", "_stripes1", "_over1", "_white1"];
 
 // in 3DEN CBA does not run the settings' own scripts (fn_settings)
-if (axr_cacheStamp isNotEqualTo format ["%1|%2|%3", _auto1, _blackA1, _blackG1]) then {call axr_fnc_autoApply};
+if (axr_cacheStamp isNotEqualTo format ["%1|%2|%3|%4", _auto1, _blackA1, _blackG1, _white1]) then {call axr_fnc_autoApply};
 
 private _list = _display displayCtrl 13;
 if ([_icon0, _label0] isNotEqualTo [_icon1, _label1]) then {_ars set ["decorate", true]};
@@ -44,7 +44,7 @@ private _fnc_search = {
     };
 };
 
-private _grouping = [_left0, _auto0, _blackA0, _blackG0] isNotEqualTo [_left1, _auto1, _blackA1, _blackG1];
+private _grouping = [_left0, _auto0, _blackA0, _blackG0, _white0] isNotEqualTo [_left1, _auto1, _blackA1, _blackG1, _white1];
 // the left list is filled again only when its grouping is or was on: without it every class has a row, and with a
 // large mod filling the list again would block the game for a long time
 if (_grouping && {_left0 || _left1}) exitWith {
@@ -86,7 +86,7 @@ if (_checklist0 isNotEqualTo _checklist1) then {
     };
 };
 
-// auto-grouping and the blacklists group the right lists as well
+// auto-grouping, the whitelist and the blacklists group the right lists as well
 if (_grouping || {[_attachments0, _container0] isNotEqualTo [_attachments1, _container1]}) then {
     // ACE shows a right list only for weapons, binoculars and containers, and only when one is worn
     private _tab = axr_meta findIf {(_x select 0) == _tabIdc && {(_x select 0) in [2002, 2004, 2006, 2010, 2012, 2014, 2020]}};
