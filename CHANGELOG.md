@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Setting "Remember the last sorting" (on by default, as it was until now) with two settings of its own, both off by default:
+  - "Remember sorting after a restart as well": now every sorting with its direction, not only "Sort by checklist".
+  - "Own sorting per category": weapons, helmets, optics and so on each keep their own sorting and direction.
+
 ## 1.1.0
 
 - Whitelist "always group": enter parts of class names, every entry puts all matching items of a list into one row.

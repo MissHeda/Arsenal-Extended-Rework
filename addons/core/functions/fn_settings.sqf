@@ -12,7 +12,7 @@
     ["axr_enableArsenal", true], ["axr_enableRightPanel", true], ["axr_enableContainerGroups", true],
     ["axr_enableAuto", true], ["axr_enableChecklist", true], ["axr_enableIngame", true],
     ["axr_whitelistGroup", ""], ["axr_blacklistAuto", ""], ["axr_blacklistGroup", ""],
-    ["axr_showIcon", true], ["axr_showLabel", true], ["axr_showTick", false], ["axr_showBorder", true], ["axr_showStripes", true], ["axr_imageScale", 1.2], ["axr_rememberSort", false], ["axr_searchAll", true], ["axr_catOneClick", false], ["axr_zeus", true], ["axr_zeusObjects", false], ["axr_debug", false]
+    ["axr_showIcon", true], ["axr_showLabel", true], ["axr_showTick", false], ["axr_showBorder", true], ["axr_showStripes", true], ["axr_imageScale", 1.2], ["axr_keepSort", true], ["axr_rememberSort", false], ["axr_sortPerTab", false], ["axr_searchAll", true], ["axr_catOneClick", false], ["axr_zeus", true], ["axr_zeusObjects", false], ["axr_debug", false]
 ];
 
 private _cat = localize "STR_axr_category";
@@ -32,7 +32,9 @@ private _subOther = localize "STR_axr_sub_other";
 ["axr_enableRightPanel", "CHECKBOX", true, _subArsenal] call _fnc_add;
 ["axr_enableContainerGroups", "CHECKBOX", true, _subArsenal] call _fnc_add;
 ["axr_enableChecklist", "CHECKBOX", true, _subArsenal] call _fnc_add;
-["axr_rememberSort", "CHECKBOX", false, _subArsenal] call _fnc_add;
+["axr_keepSort", "CHECKBOX", true, _subArsenal] call _fnc_add;
+["axr_rememberSort", "CHECKBOX", false, _subArsenal] call _fnc_add;   // the name is older than axr_keepSort: stored values count
+["axr_sortPerTab", "CHECKBOX", false, _subArsenal] call _fnc_add;
 ["axr_showIcon", "CHECKBOX", true, _subArsenal] call _fnc_add;
 ["axr_showLabel", "CHECKBOX", true, _subArsenal] call _fnc_add;
 ["axr_showTick", "CHECKBOX", false, _subArsenal] call _fnc_add;

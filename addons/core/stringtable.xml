@@ -211,6 +211,11 @@
             <English>set by the mission</English>
             <German>von der Mission vorgegeben</German>
         </Key>
+        <Key ID="STR_axr_lock_keepSort">
+            <Original>no effect while 'Remember the last sorting' is off</Original>
+            <English>no effect while 'Remember the last sorting' is off</English>
+            <German>ohne Wirkung, solange 'Letzte Sortierung merken' aus ist</German>
+        </Key>
         <Key ID="STR_axr_lock_noeffect">
             <Original>no effect here</Original>
             <English>no effect here</English>
@@ -361,15 +366,35 @@
             <English>Size of the pictures in the lists and of the values in the option panels. The lists change the next time the Arsenal opens.</English>
             <German>Größe der Bilder in den Listen und der Felder in den Optionspanels. Die Listen ändern sich beim nächsten Öffnen des Arsenals.</German>
         </Key>
-        <Key ID="STR_axr_set_axr_rememberSort">
+        <Key ID="STR_axr_set_axr_keepSort">
             <Original>Remember the last sorting</Original>
             <English>Remember the last sorting</English>
             <German>Letzte Sortierung merken</German>
         </Key>
+        <Key ID="STR_axr_set_axr_keepSort_tip">
+            <Original>The Arsenal opens with the sorting it was closed with, until the game is closed. Off: every time the Arsenal opens, both lists start alphabetically. The ticked mods are always remembered.</Original>
+            <English>The Arsenal opens with the sorting it was closed with, until the game is closed. Off: every time the Arsenal opens, both lists start alphabetically. The ticked mods are always remembered.</English>
+            <German>Das Arsenal öffnet mit der Sortierung, mit der es geschlossen wurde, bis das Spiel beendet wird. Aus: Bei jedem Öffnen beginnen beide Listen alphabetisch. Die abgehakten Mods bleiben immer gespeichert.</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_rememberSort">
+            <Original>Remember sorting after a restart as well</Original>
+            <English>Remember sorting after a restart as well</English>
+            <German>Sortierung auch nach Neustart merken</German>
+        </Key>
         <Key ID="STR_axr_set_axr_rememberSort_tip">
-            <Original>The Arsenal keeps the sorting of both lists until the game is closed. Off: after a restart both start alphabetically. On: a list left in 'by checklist' starts that way after a restart, too. The ticked mods are always remembered.</Original>
-            <English>The Arsenal keeps the sorting of both lists until the game is closed. Off: after a restart both start alphabetically. On: a list left in 'by checklist' starts that way after a restart, too. The ticked mods are always remembered.</English>
-            <German>Das Arsenal behält die Sortierung beider Listen, bis das Spiel beendet wird. Aus: Nach einem Neustart beginnen beide alphabetisch. An: Eine Liste, die zuletzt 'nach Checkliste' sortiert war, beginnt auch nach einem Neustart so. Die abgehakten Mods bleiben immer gespeichert.</German>
+            <Original>Sorting and direction are still there after the game was restarted, with 'Own sorting per category' those of every category. Off: after a restart everything starts alphabetically. Needs 'Remember the last sorting'.</Original>
+            <English>Sorting and direction are still there after the game was restarted, with 'Own sorting per category' those of every category. Off: after a restart everything starts alphabetically. Needs 'Remember the last sorting'.</English>
+            <German>Sortierung und Richtung sind auch nach einem Neustart des Spiels noch da, mit 'Eigene Sortierung pro Kategorie' die jeder Kategorie. Aus: Nach einem Neustart beginnt alles alphabetisch. Braucht 'Letzte Sortierung merken'.</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_sortPerTab">
+            <Original>Own sorting per category</Original>
+            <English>Own sorting per category</English>
+            <German>Eigene Sortierung pro Kategorie</German>
+        </Key>
+        <Key ID="STR_axr_set_axr_sortPerTab_tip">
+            <Original>Every category keeps a sorting and direction of its own, e.g. rifles by mod and helmets by weight. On the right side optics, magazines and so on, separately for weapons and for the contents of uniform, vest and backpack. A category starts alphabetically until you pick something. Off: one sorting per side for all categories. Needs 'Remember the last sorting'.</Original>
+            <English>Every category keeps a sorting and direction of its own, e.g. rifles by mod and helmets by weight. On the right side optics, magazines and so on, separately for weapons and for the contents of uniform, vest and backpack. A category starts alphabetically until you pick something. Off: one sorting per side for all categories. Needs 'Remember the last sorting'.</English>
+            <German>Jede Kategorie behält ihre eigene Sortierung und Richtung, z. B. Gewehre nach Mod und Helme nach Gewicht. Rechts gilt das für Visiere, Magazine usw., getrennt für Waffen und für den Inhalt von Uniform, Weste und Rucksack. Eine Kategorie beginnt alphabetisch, bis du etwas auswählst. Aus: eine Sortierung pro Seite für alle Kategorien. Braucht 'Letzte Sortierung merken'.</German>
         </Key>
         <Key ID="STR_axr_set_axr_searchAll">
             <Original>Search overrides filter</Original>

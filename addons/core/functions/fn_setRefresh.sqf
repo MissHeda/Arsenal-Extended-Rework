@@ -29,6 +29,7 @@ call axr_fnc_setKeep;   // changes of the window that CBA has not got yet stay i
     if (_free && {_name == "axr_enableChecklist"} && {!(missionNamespace getVariable ["axr_cl_on", true])}) then {
         _why = "STR_axr_lock_checklist";   // not locked, but without effect here
     };
+    if (_free && {_name in ["axr_rememberSort", "axr_sortPerTab"]} && {!axr_keepSort}) then {_why = "STR_axr_lock_keepSort"};
     if ((_label getVariable ["axr_why", []]) isNotEqualTo [_why, _value]) then {
         _label setVariable ["axr_why", [_why, _value]];
         // the reason stands in the row itself: a disabled box shows no tooltip

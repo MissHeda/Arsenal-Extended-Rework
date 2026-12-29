@@ -43,6 +43,9 @@ text, `?` one character) the entry has to match the whole name: `H_*` is everyth
 - **never group**: matching classes always keep their own row, also with XtdGear data. A pattern that matches a very
   large mod lists every class singly and can block the game for a long time.
 
+"Remember the last sorting" (on) keeps the sorting until the game is closed. Two settings belong to it, both off: after a
+restart as well, and an own sorting per category (weapons, helmets, optics and so on).
+
 An item is in one row only. When several rules want it, the first of these counts:
 
 1. **never group** (and `axr_noGroup`)

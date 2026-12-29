@@ -21,6 +21,7 @@ class CfgFunctions {
             class preInit {};
             class placeSort {};
             class loadProfile {};
+            class loadSorts {};
             class saveProfile {};
             class copySide {};
             class isActive {};

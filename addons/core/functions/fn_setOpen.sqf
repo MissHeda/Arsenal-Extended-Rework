@@ -19,13 +19,14 @@ private _w = 250 min (safeZoneW / _gw - 6);
 private _wBox = 0.5 * _w - 2;
 private _wAll = _w;
 
-// [section], [setting, text box] or [size, false, least, most]; auto-detection, whitelist and blacklists stand last, with a
+// [section], [setting, text box], [size, false, least, most] or [setting, false, 0, 0, belongs to the one above it]; auto-detection, whitelist and blacklists stand last, with a
 // line and some distance (Mia 2026-12-25)
 private _plan = [
     ["STR_axr_sub_arsenal"],
     ["axr_enableArsenal", false], ["axr_enableRightPanel", false], ["axr_enableContainerGroups", false],
     ["axr_showIcon", false], ["axr_showLabel", false], ["axr_showTick", false], ["axr_showBorder", false], ["axr_showStripes", false],
-    ["axr_enableChecklist", false], ["axr_rememberSort", false], ["axr_searchAll", false], ["axr_catOneClick", false],
+    ["axr_enableChecklist", false], ["axr_keepSort", false],
+    ["axr_rememberSort", false, 0, 0, true], ["axr_sortPerTab", false, 0, 0, true], ["axr_searchAll", false], ["axr_catOneClick", false],
     ["axr_imageScale", false, 0.7, 2],
     ["STR_axr_sub_other"],
     ["axr_enableIngame", false], ["axr_zeus", false], ["axr_zeusObjects", false], ["axr_debug", false],
@@ -108,7 +109,7 @@ _group ctrlCommit 0;
 private _rows = [];
 private _y = 1;
 {
-    _x params ["_name", ["_isText", false], ["_min", 0], ["_max", 0]];
+    _x params ["_name", ["_isText", false], ["_min", 0], ["_max", 0], ["_sub", false]];
     if (_name == "-") then {
         ["axr_ui_line", [2 * _gw, (_y + 5) * _gh, _w - 8, 0.4], _group] call _fnc_ctrl;
         _y = _y + 9;
@@ -121,9 +122,10 @@ private _y = 1;
     } else {
         private _check = controlNull;
         private _edit = controlNull;
+        private _in = [0, 7] select _sub;   // set in below the setting it belongs to
         private _label = [
             ["axr_ui_setLabel", "axr_ui_setLabelText"] select (_isText || {_max > 0}),
-            [([10, 2] select _isText) * _gw, _y * _gh, _w - ([16, 8] select _isText), 6.5],
+            [(_in + ([10, 2] select _isText)) * _gw, _y * _gh, _w - _in - ([16, 8] select _isText), 6.5],
             _group
         ] call _fnc_ctrl;
         _label setVariable ["axr_name", _name];
@@ -164,7 +166,7 @@ private _y = 1;
             }];
         };
         if (!_isText && {_max == 0}) then {
-            _check = ["axr_ui_setCheck", [3 * _gw, (_y + 0.25) * _gh, 6, 6], _group] call _fnc_ctrl;
+            _check = ["axr_ui_setCheck", [(3 + _in) * _gw, (_y + 0.25) * _gh, 6, 6], _group] call _fnc_ctrl;
             _check setVariable ["axr_name", _name];
             _check ctrlAddEventHandler ["CheckedChanged", {
                 params ["_check", "_state"];
