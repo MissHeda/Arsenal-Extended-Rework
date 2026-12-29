@@ -5,6 +5,8 @@
 - Setting "Remember the last sorting" (on by default, as it was until now) with two settings of its own, both off by default:
   - "Remember sorting after a restart as well": now every sorting with its direction, not only "Sort by checklist".
   - "Own sorting per category": weapons, helmets, optics and so on each keep their own sorting and direction.
+- "Sort by checklist" picked while a list was sorted ascending: the list follows "Sort ascending" of the checklist at once,
+  not only after another category was opened.
 
 ## 1.1.0
 

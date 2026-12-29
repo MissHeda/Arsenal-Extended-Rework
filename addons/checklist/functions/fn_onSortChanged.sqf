@@ -13,4 +13,6 @@ if (_active isEqualTo (axr_cl_applied select _side)) exitWith {};
 
 axr_cl_applied set [_side, _active];
 if (_active) then {call axr_cl_fnc_applyDirection};
-axr_cl_queue pushBack [{call axr_cl_fnc_refreshSide}, [ctrlParent _combo, _side]];
+// the direction again right before the refill: until then the core lets ACE sort once more (axr_fnc_sortNow), and ACE stores
+// the direction of the parked combo, i.e. that of the sorting before
+axr_cl_queue pushBack [{call axr_cl_fnc_applyDirection; call axr_cl_fnc_refreshSide}, [ctrlParent _combo, _side]];
