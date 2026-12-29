@@ -58,6 +58,7 @@ An item is in one row only. When several rules want it, the first of these count
 
 Looks and works like the ACE Arsenal, with vehicles instead of gear. "Apply" puts the changes onto the vehicle, "Cancel" or Esc leaves it as it was.
 Another vehicle takes the place of the old one: name, place, fuel and crew group stay, in the editor also init, attributes and connections.
+The inventory is then what the new vehicle comes with. In a running mission it is a new object: damage, variables, event handlers and attached objects of the old one are gone.
 
 - Main menu > Tutorials > "ACE Vehicle Arsenal", and the switch at the top of ACE's Arsenal in that mission.
 - Editor: right click on a vehicle > "Virtual Garage" > "Vehicle Arsenal". The change goes to all marked vehicles of the same class.

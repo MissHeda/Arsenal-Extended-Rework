@@ -36,5 +36,12 @@ _pos set [2, (_pos select 2) max (0.1 + ((getTerrainHeightASL _pos) max 0))];
 private _look = vectorNormalized (_aimed vectorDiff _pos);
 private _side = [-(cos _around), sin _around, 0];
 private _camera = _s get "camera";
+// another script can take the view away, as in axr_fnc_cameraBack
+if (is3DEN || {(AGLToASL positionCameraToWorld [0, 0, 0]) distance (getPosASL _camera) < 0.2}) then {_s deleteAt "camLost"} else {
+    if (diag_tickTime - (_s getOrDefault ["camLost", diag_tickTime, true]) > 0.1) then {
+        _camera cameraEffect ["internal", "back"];
+        _s set ["camLost", diag_tickTime];
+    };
+};
 _camera setPosASL _pos;
 _camera setVectorDirAndUp [_look, _side vectorCrossProduct _look];

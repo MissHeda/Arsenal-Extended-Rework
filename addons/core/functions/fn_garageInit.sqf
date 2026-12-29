@@ -37,11 +37,11 @@ call axr_fnc_targetWatch;
 ["axr_veh_opened", {
     params ["_display", "_mode", "_center"];
     if (_mode != "mission") exitWith {};
-    // only the vehicle and its crew are in the picture
+    // only the vehicle and its crew are in the picture. The camera is a mission object too: frozen, it shows the player's view
     {
         _x enableSimulation false;
         _x hideObject true;
-    } forEach (allMissionObjects "" + [player] - [_center, curatorCamera, getAssignedCuratorLogic player, missionNamespace getVariable ["axr_zeusLogic", objNull]] - crew _center);
+    } forEach (allMissionObjects "" + [player] - [_center, axr_veh_s getOrDefault ["camera", objNull], curatorCamera, getAssignedCuratorLogic player, missionNamespace getVariable ["axr_zeusLogic", objNull]] - crew _center);
     [true, _center] call axr_fnc_garageCrews;
     // the same switch as in ACE's Arsenal, in the same place; it leads back there
     private _here = _display ctrlCreate ["axr_ui_spaceArsenal", 9990112];
