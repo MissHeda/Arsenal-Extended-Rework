@@ -23,8 +23,9 @@ if (!isNull _target) then {
     {_x hideObject true} forEach _hide;
     _s set ["hide", _hide];
     // the copy stands inside it: still simulated, the two would push and damage each other
-    if (!is3DEN && {local _target} && {simulationEnabled _target}) then {
+    if (!is3DEN && {local _target} && {simulationEnabled _target || {_target getVariable ["axr_veh_frozen", false]}}) then {
         _s set ["frozen", velocity _target];
+        _target setVariable ["axr_veh_frozen", true];
         _target enableSimulation false;
     };
 };

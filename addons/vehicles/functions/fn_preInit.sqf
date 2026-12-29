@@ -6,8 +6,52 @@ if (!isNil "axr_veh_events") exitWith {};
 axr_veh_events = true;
 ["axr_veh_write", {_this call axr_veh_fnc_write}] call CBA_fnc_addEventHandler;
 ["axr_veh_apply", {_this call axr_veh_fnc_applyHere}] call CBA_fnc_addEventHandler;
-["axr_veh_out", {moveOut (_this select 0)}] call CBA_fnc_addEventHandler;
-["axr_veh_in", {(_this select 0) moveInCargo (_this select 1)}] call CBA_fnc_addEventHandler;
+// passengers of a vehicle that is swapped. Outside they stand where the new vehicle comes, and it killed them: no damage until they sit
+axr_veh_unsafe = {
+    params ["_unit", ["_id", -1]];   // with an ID: only if no newer protection has begun
+    private _now = _unit getVariable ["axr_veh_safe", -1];
+    if (_now >= 0 && {_id < 0 || {_id == _now}}) then {
+        _unit setVariable ["axr_veh_safe", nil];
+        _unit allowDamage true;
+    };
+};
+axr_veh_safeID = 0;
+axr_veh_keepSafe = {
+    params ["_unit", "_time"];
+    if (isDamageAllowed _unit) then {
+        axr_veh_safeID = axr_veh_safeID + 1;
+        _unit setVariable ["axr_veh_safe", axr_veh_safeID];
+        _unit allowDamage false;
+        [axr_veh_unsafe, [_unit, axr_veh_safeID], _time] call CBA_fnc_waitAndExecute;
+    };
+};
+["axr_veh_out", {
+    params ["_unit"];
+    // safe already because the window has just closed: that ends too early for the swap, so anew
+    [_unit] call axr_veh_unsafe;
+    [_unit, 20] call axr_veh_keepSafe;   // 20 s: whatever happens to the swap
+    moveOut _unit;
+}] call CBA_fnc_addEventHandler;
+// who only just got out is sometimes not taken in by the game: again until the unit sits, 5 s at most
+["axr_veh_in", {
+    private _fnc_end = {
+        // no room: beside the vehicle, not inside it. A little later, the game itself still puts down who got out
+        [{
+            params ["_unit", "_vehicle"];
+            if (alive _unit && {isNull objectParent _unit} && {alive _vehicle}) then {
+                private _beside = (getPosATL _vehicle) findEmptyPosition [4, 40, typeOf _unit];
+                if (_beside isNotEqualTo []) then {_unit setPosATL _beside};
+            };
+            [axr_veh_unsafe, [_unit], 1] call CBA_fnc_waitAndExecute;
+        }, _this, 0.5] call CBA_fnc_waitAndExecute;
+    };
+    [{
+        params ["_unit", "_vehicle"];
+        if (!alive _unit || {!alive _vehicle} || {!isNull objectParent _unit} || {(_vehicle emptyPositions "cargo") == 0}) exitWith {true};
+        _unit moveInCargo _vehicle;
+        false
+    }, _fnc_end, _this, 5, _fnc_end] call CBA_fnc_waitUntilAndExecute;
+}] call CBA_fnc_addEventHandler;
 ["axr_veh_initBox", {_this call axr_veh_fnc_initBox}] call CBA_fnc_addEventHandler;
 ["axr_veh_removeBox", {_this call axr_veh_fnc_removeBox}] call CBA_fnc_addEventHandler;
 ["axr_veh_name", {
