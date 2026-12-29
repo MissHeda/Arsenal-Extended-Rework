@@ -29,6 +29,20 @@ private _fnc_crew = {
             _unit setBehaviour "CARELESS";
             [_unit, _v, _x] call axr_veh_fnc_crew;
             if (isNull objectParent _unit) then {deleteVehicle _unit};
+            if (is3DEN && {!isNull _unit}) then {
+                // nothing moves by itself in the editor: units would stand in their seats
+                _x params ["", "_role", "_index", "_path"];
+                private _cfg = configOf _v;
+                private _action = switch (true) do {
+                    case (_role == "driver"): {getText (_cfg >> "driverAction")};
+                    case (_path isNotEqualTo []): {getText ([_v, _path] call BIS_fnc_turretConfig >> "gunnerAction")};
+                    default {private _all = getArray (_cfg >> "cargoAction"); _all param [_index min (count _all - 1), ""]};
+                };
+                private _move = getText (configFile >> "CfgMovesMaleSdr" >> "ManActions" >> _action);
+                if (_move == "") then {_move = getText (configFile >> "CfgMovesBasic" >> "ManActions" >> _action)};
+                if (_move == "") then {_move = _action};
+                if (_move != "") then {_unit switchMove _move};
+            };
         };
     } forEach _seats;
 };

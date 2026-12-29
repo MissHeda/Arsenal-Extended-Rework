@@ -27,5 +27,6 @@ if (isServer) then {
 };
 if (is3DEN) then {
     axr_veh_edited = [];
-    {add3DENEventHandler [_x, {call axr_veh_fnc_undo3DEN}]} forEach ["OnUndo", "OnRedo"];
+    axr_veh_undone = [];
+    {add3DENEventHandler [_x, {0 spawn {uiSleep 0.05; isNil {call axr_veh_fnc_undo3DEN}}}]} forEach ["OnUndo", "OnRedo"];
 };

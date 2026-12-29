@@ -20,6 +20,11 @@ if (!isNull _target) then {
     private _hide = ([_target] + crew _target + attachedObjects _target) select {!isObjectHidden _x};
     {_x hideObject true} forEach _hide;
     _s set ["hide", _hide];
+    // the copy stands inside it: still simulated, the two would push and damage each other
+    if (!is3DEN && {local _target} && {simulationEnabled _target}) then {
+        _s set ["frozen", velocity _target];
+        _target enableSimulation false;
+    };
 };
 if (is3DEN) then {
     // as ACE: light for night, the editor's vision mode, no editor interface

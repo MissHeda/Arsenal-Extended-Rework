@@ -11,7 +11,7 @@ private _all = uiNamespace getVariable ["ace_arsenal_configItems", createHashMap
 private _classes = createHashMap;
 private _fnc_add = {
     if (_this isEqualType createHashMap) then {
-        {if (_y isEqualType createHashMap) then {_y call _fnc_add} else {_classes set [_x, true]}} forEach _this;
+        {if (!isNil "_y" && {_y isEqualType createHashMap}) then {_y call _fnc_add} else {_classes set [_x, true]}} forEach _this;
     };
 };
 // places in ACE's list: 0 weapons, 9 binoculars, 1 attachments, 2 magazines, 3-5 clothing, 6 backpacks, 7-8, 10-14 and 17-18 items, 15 grenades, 16 explosives

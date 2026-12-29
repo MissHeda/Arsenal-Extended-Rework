@@ -47,8 +47,14 @@ for "_i" from 0 to 4 do {
         private _ctrl = _box controlsGroupCtrl (5103 + _i * 10);
         _ctrl ctrlSetText _text;
         _ctrl ctrlSetTooltip (["", _text] select (count _text > 24));
-        // black on the bar, white beside it
-        _ctrl ctrlSetTextColor ([[1, 1, 1, 1], [0, 0, 0, 1]] select (_part * 45 > 1.9 * (count _text min 24)));
+        // black on the bar; if it is too short, white beside it
+        private _gw = pixelW * pixelGridNoUIScale * 0.25;
+        private _on = _part * 45 * _gw > ctrlTextWidth _ctrl;
+        private _x0 = [_part * 45, 0] select _on;
+        _ctrl ctrlSetTextColor ([[1, 1, 1, 1], [0, 0, 0, 1]] select _on);
+        _ctrl ctrlSetPositionX (_x0 * _gw);
+        _ctrl ctrlSetPositionW ((46 - _x0) * _gw);
+        _ctrl ctrlCommit 0;
     };
 };
 private _box2 = _display displayCtrl 11;

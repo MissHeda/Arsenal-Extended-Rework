@@ -11,7 +11,12 @@ removeMissionEventHandler ["Draw3D", _s getOrDefault ["draw", -1]];
 profileNamespace setVariable ["axr_veh_favorites", _s getOrDefault ["favorites", []]];
 private _preview = _s get "preview";
 {if (!isNull _x) then {_preview deleteVehicleCrew _x}} forEach crew _preview;
+_preview setPosASL [-5000, -5000, 5000];   // it is only gone with the next frame, and must not touch the vehicle until then
 deleteVehicle _preview;
+if ("frozen" in _s) then {
+    (_s get "target") enableSimulation true;
+    (_s get "target") setVelocity (_s get "frozen");
+};
 {if (!isNull _x) then {_x hideObject false}} forEach (_s getOrDefault ["hide", []]);
 deleteVehicle (_s getOrDefault ["light", objNull]);
 private _camera = _s getOrDefault ["camera", objNull];
