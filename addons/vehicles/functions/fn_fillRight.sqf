@@ -59,7 +59,8 @@ if (_isCargo) exitWith {
             } forEach ((_have select _kind) select 0);
         };
     } else {
-        _rows = ([_tab - 5] call axr_veh_fnc_cargoList) apply {[_tab - 5, _x]};
+        // some of ACE's items are magazines for the game (painkillers, notepad): they lie with those
+        _rows = ([_tab - 5] call axr_veh_fnc_cargoList) apply {[[_tab - 5, 1] select (_tab == 7 && {isClass (configFile >> "CfgMagazines" >> (_x select 0))}), _x]};
     };
     if (_search != "") then {_rows = _rows select {private _item = _x select 1; _search in toLower (_item select 1) || {_search in toLower (_item select 0)} || {_search in toLower (_item select 3 select 1)}}};
     _rows = _rows apply {

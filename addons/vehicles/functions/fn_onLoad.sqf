@@ -17,7 +17,9 @@ cutText ["", "PLAIN"];
 showCommandingMenu "";
 if (!is3DEN) then {["axr_vehicles", [false, true, true, true, true, true, true, false, true, true]] call ace_common_fnc_showHud};
 if (!isNull _target) then {
-    private _hide = ([_target] + crew _target + attachedObjects _target) select {!isObjectHidden _x};
+    private _hide = [_target] + crew _target + attachedObjects _target;
+    if (!is3DEN && {player distance _target < 30}) then {_hide pushBackUnique player};
+    _hide = _hide select {!isObjectHidden _x};
     {_x hideObject true} forEach _hide;
     _s set ["hide", _hide];
     // the copy stands inside it: still simulated, the two would push and damage each other

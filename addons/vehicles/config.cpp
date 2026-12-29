@@ -101,6 +101,7 @@ class ctrlEdit;
 class ctrlProgress;
 class ctrlMenu;
 class axr_ui_logo;
+class axr_ui_cellText;
 class RscText;
 class RscFrame;
 class RscCombo;
@@ -110,6 +111,12 @@ class RscButtonArsenal;
 class RscControlsGroup;
 class RscControlsGroupNoScrollbars;
 
+// text of a value, over two lines when it is long
+class axr_veh_cellText: axr_ui_cellText {
+    style = 18;   // ST_CENTER + ST_MULTI
+    lineSpacing = 0.9;
+    sizeEx = GHS(3.8);
+};
 class axr_veh_group: RscControlsGroup {
     x = 0;
     y = 0;

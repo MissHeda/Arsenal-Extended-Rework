@@ -8,7 +8,9 @@ if (_text == "") then {_text = copyFromClipboard};
 if (_text == "" && {isMultiplayer}) exitWith {[localize "STR_axr_veh_import_mp"] call axr_veh_fnc_message};
 _text = trim _text;
 private _record = createHashMap;
-if (_text select [0, 2] == "[[") then {
+// a cut text would make the game report a script error
+private _chars = toArray _text;
+if (_text select [0, 2] == "[[" && {_text select [count _text - 2] == "]]"} && {({_x == 91} count _chars) == ({_x == 93} count _chars)}) then {
     private _data = parseSimpleArray _text;
     if (!isNil "_data" && {_data isEqualType []}) then {_record = [_data] call axr_veh_fnc_check};
 };

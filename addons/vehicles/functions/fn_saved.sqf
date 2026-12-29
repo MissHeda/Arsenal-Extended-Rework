@@ -43,7 +43,7 @@ switch (_what) do {
     case "save": {
         if (_name == "") exitWith {};
         private _record = _s get "record";
-        private _entry = [_name, ["class", "paint", "textures", "parts", "pylons", "crew", "cargo"] apply {[_x, +(_record get _x)]}];
+        private _entry = +[_name, ["class", "paint", "textures", "parts", "pylons", "crew", "cargo"] apply {[_x, _record get _x]}];
         private _i = call _find;
         if (_i < 0) then {_stored pushBack _entry} else {_stored set [_i, _entry]};
         profileNamespace setVariable ["axr_veh_saved", _stored];

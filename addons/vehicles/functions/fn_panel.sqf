@@ -114,12 +114,16 @@ if (!_folded) then {
                 _image ctrlSetText _picture;
                 _image ctrlSetTextColor [0.9, 0.9, 0.9, 1];
             };
-            private _label = ["axr_ui_cellText", _box, _group] call _fnc_add;
+            private _label = ["axr_veh_cellText", _box, _group] call _fnc_add;
             _label ctrlSetText _text;
-            _label ctrlSetFontHeight (4 * _gh);
-            // long names get smaller, but stay readable
-            private _wide = ctrlTextWidth _label;
-            if (_wide > (_box select 2)) then {_label ctrlSetFontHeight ((2.8 max (4 * 0.94 * (_box select 2) / _wide)) * _gh)};
+            // in the middle of the value, however many lines it takes
+            private _tall = ctrlTextHeight _label;
+            if (_tall > (_box select 3)) then {
+                _label ctrlSetFontHeight (3 * _gh);
+                _tall = (ctrlTextHeight _label) min (_box select 3);
+            };
+            _label ctrlSetPosition [_box select 0, (_box select 1) + ((_box select 3) - _tall) / 2, _box select 2, _tall];
+            _label ctrlCommit 0;
             if (_chosen) then {
                 {
                     ["axr_ui_border", _x, _group] call _fnc_add;
