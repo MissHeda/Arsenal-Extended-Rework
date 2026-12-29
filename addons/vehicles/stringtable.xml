@@ -1,0 +1,440 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="axr">
+    <Package name="vehicles">
+        <Key ID="STR_axr_veh_added">
+            <Original>Vehicle Arsenal added</Original>
+            <English>Vehicle Arsenal added</English>
+            <German>Fahrzeug-Arsenal hinzugefügt</German>
+        </Key>
+        <Key ID="STR_axr_veh_apply">
+            <Original>Apply</Original>
+            <English>Apply</English>
+            <German>Übernehmen</German>
+        </Key>
+        <Key ID="STR_axr_veh_apply_tip">
+            <Original>Puts the changes onto the vehicle</Original>
+            <English>Puts the changes onto the vehicle</English>
+            <German>Übernimmt die Änderungen für das Fahrzeug</German>
+        </Key>
+        <Key ID="STR_axr_veh_ascending">
+            <Original>Ascending</Original>
+            <English>Ascending</English>
+            <German>Aufsteigend</German>
+        </Key>
+        <Key ID="STR_axr_veh_attr">
+            <Original>Vehicle Arsenal</Original>
+            <English>Vehicle Arsenal</English>
+            <German>Fahrzeug-Arsenal</German>
+        </Key>
+        <Key ID="STR_axr_veh_attr_list">
+            <Original>Vehicles</Original>
+            <English>Vehicles</English>
+            <German>Fahrzeuge</German>
+        </Key>
+        <Key ID="STR_axr_veh_attr_list_tip">
+            <Original>Class names or parts of them, separated by commas. Only these can be chosen; empty: all</Original>
+            <English>Class names or parts of them, separated by commas. Only these can be chosen; empty: all</English>
+            <German>Klassennamen oder Teile davon, mit Komma getrennt. Nur diese sind wählbar; leer: alle</German>
+        </Key>
+        <Key ID="STR_axr_veh_attr_mode">
+            <Original>List is a blacklist</Original>
+            <English>List is a blacklist</English>
+            <German>Liste ist eine Blacklist</German>
+        </Key>
+        <Key ID="STR_axr_veh_attr_mode_tip">
+            <Original>The vehicles in the list cannot be chosen, all others can</Original>
+            <English>The vehicles in the list cannot be chosen, all others can</English>
+            <German>Die Fahrzeuge der Liste sind nicht wählbar, alle anderen schon</German>
+        </Key>
+        <Key ID="STR_axr_veh_attr_tip">
+            <Original>The vehicle gets the entry "Vehicle Arsenal" in ACE's interaction menu</Original>
+            <English>The vehicle gets the entry "Vehicle Arsenal" in ACE's interaction menu</English>
+            <German>Das Fahrzeug bekommt den Eintrag „Fahrzeug-Arsenal“ im ACE-Interaktionsmenü</German>
+        </Key>
+        <Key ID="STR_axr_veh_back">
+            <Original>Arsenal</Original>
+            <English>Arsenal</English>
+            <German>Arsenal</German>
+        </Key>
+        <Key ID="STR_axr_veh_back_tip">
+            <Original>Back to the ACE Arsenal</Original>
+            <English>Back to the ACE Arsenal</English>
+            <German>Zurück zum ACE Arsenal</German>
+        </Key>
+        <Key ID="STR_axr_veh_busy">
+            <Original>The Vehicle Arsenal cannot open now, another Arsenal is open</Original>
+            <English>The Vehicle Arsenal cannot open now, another Arsenal is open</English>
+            <German>Das Fahrzeug-Arsenal kann gerade nicht öffnen, ein anderes Arsenal ist offen</German>
+        </Key>
+        <Key ID="STR_axr_veh_cancel">
+            <Original>Cancel</Original>
+            <English>Cancel</English>
+            <German>Abbrechen</German>
+        </Key>
+        <Key ID="STR_axr_veh_cancel_tip">
+            <Original>Closes without changing the vehicle</Original>
+            <English>Closes without changing the vehicle</English>
+            <German>Schließt, ohne das Fahrzeug zu ändern</German>
+        </Key>
+        <Key ID="STR_axr_veh_cargo">
+            <Original>Inventory</Original>
+            <English>Inventory</English>
+            <German>Inventar</German>
+        </Key>
+        <Key ID="STR_axr_veh_cargo_backpacks">
+            <Original>Inventory: backpacks</Original>
+            <English>Inventory: backpacks</English>
+            <German>Inventar: Rucksäcke</German>
+        </Key>
+        <Key ID="STR_axr_veh_cargo_items">
+            <Original>Inventory: items and clothing</Original>
+            <English>Inventory: items and clothing</English>
+            <German>Inventar: Gegenstände und Kleidung</German>
+        </Key>
+        <Key ID="STR_axr_veh_cargo_mags">
+            <Original>Inventory: magazines, grenades and explosives</Original>
+            <English>Inventory: magazines, grenades and explosives</English>
+            <German>Inventar: Magazine, Granaten und Sprengstoff</German>
+        </Key>
+        <Key ID="STR_axr_veh_cargo_weapons">
+            <Original>Inventory: weapons</Original>
+            <English>Inventory: weapons</English>
+            <German>Inventar: Waffen</German>
+        </Key>
+        <Key ID="STR_axr_veh_crew">
+            <Original>Crew</Original>
+            <English>Crew</English>
+            <German>Besatzung</German>
+        </Key>
+        <Key ID="STR_axr_veh_crew_all">
+            <Original>Full crew</Original>
+            <English>Full crew</English>
+            <German>Volle Besatzung</German>
+        </Key>
+        <Key ID="STR_axr_veh_crew_all_tip">
+            <Original>Everybody the vehicle needs, no passengers</Original>
+            <English>Everybody the vehicle needs, no passengers</English>
+            <German>Alle, die das Fahrzeug braucht, ohne Passagiere</German>
+        </Key>
+        <Key ID="STR_axr_veh_crew_none">
+            <Original>No crew</Original>
+            <English>No crew</English>
+            <German>Keine Besatzung</German>
+        </Key>
+        <Key ID="STR_axr_veh_delete">
+            <Original>Delete</Original>
+            <English>Delete</English>
+            <German>Löschen</German>
+        </Key>
+        <Key ID="STR_axr_veh_delete_tip">
+            <Original>Deletes the entry with this name</Original>
+            <English>Deletes the entry with this name</English>
+            <German>Löscht den Eintrag mit diesem Namen</German>
+        </Key>
+        <Key ID="STR_axr_veh_descending">
+            <Original>Descending</Original>
+            <English>Descending</English>
+            <German>Absteigend</German>
+        </Key>
+        <Key ID="STR_axr_veh_empty">
+            <Original>Empty</Original>
+            <English>Empty</English>
+            <German>Leer</German>
+        </Key>
+        <Key ID="STR_axr_veh_export_tip">
+            <Original>Copies the vehicle to the clipboard (Ctrl + C). With Shift: as script</Original>
+            <English>Copies the vehicle to the clipboard (Ctrl + C). With Shift: as script</English>
+            <German>Kopiert das Fahrzeug in die Zwischenablage (Strg + C). Mit Umschalt: als Skript</German>
+        </Key>
+        <Key ID="STR_axr_veh_exported">
+            <Original>Vehicle copied to the clipboard</Original>
+            <English>Vehicle copied to the clipboard</English>
+            <German>Fahrzeug in die Zwischenablage kopiert</German>
+        </Key>
+        <Key ID="STR_axr_veh_fav_all">
+            <Original>All vehicles</Original>
+            <English>All vehicles</English>
+            <German>Alle Fahrzeuge</German>
+        </Key>
+        <Key ID="STR_axr_veh_fav_only">
+            <Original>Favorites</Original>
+            <English>Favorites</English>
+            <German>Favoriten</German>
+        </Key>
+        <Key ID="STR_axr_veh_fav_tip">
+            <Original>Shows all vehicles or only the favorites. Shift + double click on a vehicle makes it a favorite</Original>
+            <English>Shows all vehicles or only the favorites. Shift + double click on a vehicle makes it a favorite</English>
+            <German>Zeigt alle Fahrzeuge oder nur die Favoriten. Umschalt + Doppelklick auf ein Fahrzeug macht es zum Favoriten</German>
+        </Key>
+        <Key ID="STR_axr_veh_fires">
+            <Original>Fired by: %1</Original>
+            <English>Fired by: %1</English>
+            <German>Feuert: %1</German>
+        </Key>
+        <Key ID="STR_axr_veh_fires_tip">
+            <Original>Click: the other one</Original>
+            <English>Click: the other one</English>
+            <German>Klick: der andere</German>
+        </Key>
+        <Key ID="STR_axr_veh_import_bad">
+            <Original>The clipboard holds no vehicle that is loaded here</Original>
+            <English>The clipboard holds no vehicle that is loaded here</English>
+            <German>In der Zwischenablage ist kein Fahrzeug, das hier geladen ist</German>
+        </Key>
+        <Key ID="STR_axr_veh_import_mp">
+            <Original>Arma does not let a mission read the clipboard in multiplayer</Original>
+            <English>Arma does not let a mission read the clipboard in multiplayer</English>
+            <German>Arma lässt im Mehrspieler kein Lesen der Zwischenablage zu</German>
+        </Key>
+        <Key ID="STR_axr_veh_import_tip">
+            <Original>Takes a vehicle from the clipboard (Ctrl + V)</Original>
+            <English>Takes a vehicle from the clipboard (Ctrl + V)</English>
+            <German>Übernimmt ein Fahrzeug aus der Zwischenablage (Strg + V)</German>
+        </Key>
+        <Key ID="STR_axr_veh_load">
+            <Original>Load</Original>
+            <English>Load</English>
+            <German>Laden</German>
+        </Key>
+        <Key ID="STR_axr_veh_loaded">
+            <Original>The vehicle carries another one or is loaded itself: it cannot become another one</Original>
+            <English>The vehicle carries another one or is loaded itself: it cannot become another one</English>
+            <German>Das Fahrzeug hat ein anderes geladen oder ist selbst verladen: Es kann nicht getauscht werden</German>
+        </Key>
+        <Key ID="STR_axr_veh_mirror">
+            <Original>Mirror pylons</Original>
+            <English>Mirror pylons</English>
+            <German>Pylone spiegeln</German>
+        </Key>
+        <Key ID="STR_axr_veh_mirror_tip">
+            <Original>The pylon on the other side gets the same</Original>
+            <English>The pylon on the other side gets the same</English>
+            <German>Der Pylon auf der anderen Seite bekommt dasselbe</German>
+        </Key>
+        <Key ID="STR_axr_veh_missing">
+            <Original>Vehicle not loaded</Original>
+            <English>Vehicle not loaded</English>
+            <German>Fahrzeug nicht geladen</German>
+        </Key>
+        <Key ID="STR_axr_veh_mission">
+            <Original>ACE VEHICLE ARSENAL</Original>
+            <English>ACE VEHICLE ARSENAL</English>
+            <German>ACE FAHRZEUG-ARSENAL</German>
+        </Key>
+        <Key ID="STR_axr_veh_mission_tip">
+            <Original>Look at every vehicle, change and drive it</Original>
+            <English>Look at every vehicle, change and drive it</English>
+            <German>Alle Fahrzeuge ansehen, umbauen und fahren</German>
+        </Key>
+        <Key ID="STR_axr_veh_module_add">
+            <Original>Add Vehicle Arsenal</Original>
+            <English>Add Vehicle Arsenal</English>
+            <German>Fahrzeug-Arsenal hinzufügen</German>
+        </Key>
+        <Key ID="STR_axr_veh_module_open">
+            <Original>Open Vehicle Arsenal</Original>
+            <English>Open Vehicle Arsenal</English>
+            <German>Fahrzeug-Arsenal öffnen</German>
+        </Key>
+        <Key ID="STR_axr_veh_module_remove">
+            <Original>Remove Vehicle Arsenal</Original>
+            <English>Remove Vehicle Arsenal</English>
+            <German>Fahrzeug-Arsenal entfernen</German>
+        </Key>
+        <Key ID="STR_axr_veh_name">
+            <Original>Name</Original>
+            <English>Name</English>
+            <German>Name</German>
+        </Key>
+        <Key ID="STR_axr_veh_no_swap">
+            <Original>The editor did not swap the vehicle</Original>
+            <English>The editor did not swap the vehicle</English>
+            <German>Der Editor hat das Fahrzeug nicht getauscht</German>
+        </Key>
+        <Key ID="STR_axr_veh_no_vehicle">
+            <Original>There is no vehicle here that the Vehicle Arsenal knows</Original>
+            <English>There is no vehicle here that the Vehicle Arsenal knows</English>
+            <German>Hier ist kein Fahrzeug, das das Fahrzeug-Arsenal kennt</German>
+        </Key>
+        <Key ID="STR_axr_veh_no_wreck">
+            <Original>The vehicle is destroyed</Original>
+            <English>The vehicle is destroyed</English>
+            <German>Das Fahrzeug ist zerstört</German>
+        </Key>
+        <Key ID="STR_axr_veh_not_allowed">
+            <Original>This vehicle cannot be chosen here</Original>
+            <English>This vehicle cannot be chosen here</English>
+            <German>Dieses Fahrzeug ist hier nicht wählbar</German>
+        </Key>
+        <Key ID="STR_axr_veh_page">
+            <Original>Page %1 of %2</Original>
+            <English>Page %1 of %2</English>
+            <German>Seite %1 von %2</German>
+        </Key>
+        <Key ID="STR_axr_veh_paint">
+            <Original>Paint</Original>
+            <English>Paint</English>
+            <German>Lackierung</German>
+        </Key>
+        <Key ID="STR_axr_veh_parts">
+            <Original>Parts</Original>
+            <English>Parts</English>
+            <German>Anbauteile</German>
+        </Key>
+        <Key ID="STR_axr_veh_passenger">
+            <Original>Passenger</Original>
+            <English>Passenger</English>
+            <German>Passagier</German>
+        </Key>
+        <Key ID="STR_axr_veh_passengers">
+            <Original>Units of another group or playable units sit in the vehicle: it cannot become another one</Original>
+            <English>Units of another group or playable units sit in the vehicle: it cannot become another one</English>
+            <German>Einheiten einer anderen Gruppe oder spielbare Einheiten sitzen im Fahrzeug: Es kann nicht getauscht werden</German>
+        </Key>
+        <Key ID="STR_axr_veh_players">
+            <Original>A player sits in the vehicle: it cannot become another one</Original>
+            <English>A player sits in the vehicle: it cannot become another one</English>
+            <German>Ein Spieler sitzt im Fahrzeug: Es kann nicht gegen ein anderes getauscht werden</German>
+        </Key>
+        <Key ID="STR_axr_veh_presets">
+            <Original>Presets</Original>
+            <English>Presets</English>
+            <German>Vorlagen</German>
+        </Key>
+        <Key ID="STR_axr_veh_pylons">
+            <Original>Pylons</Original>
+            <English>Pylons</English>
+            <German>Pylone</German>
+        </Key>
+        <Key ID="STR_axr_veh_removed">
+            <Original>Vehicle Arsenal removed</Original>
+            <English>Vehicle Arsenal removed</English>
+            <German>Fahrzeug-Arsenal entfernt</German>
+        </Key>
+        <Key ID="STR_axr_veh_rounds">
+            <Original>%1 rounds</Original>
+            <English>%1 rounds</English>
+            <German>%1 Schuss</German>
+        </Key>
+        <Key ID="STR_axr_veh_save">
+            <Original>Save</Original>
+            <English>Save</English>
+            <German>Speichern</German>
+        </Key>
+        <Key ID="STR_axr_veh_save_tip">
+            <Original>Saves the vehicle under this name; an entry with the same name is overwritten</Original>
+            <English>Saves the vehicle under this name; an entry with the same name is overwritten</English>
+            <German>Speichert das Fahrzeug unter diesem Namen; ein gleichnamiger Eintrag wird überschrieben</German>
+        </Key>
+        <Key ID="STR_axr_veh_saved">
+            <Original>Vehicles</Original>
+            <English>Vehicles</English>
+            <German>Fahrzeuge</German>
+        </Key>
+        <Key ID="STR_axr_veh_saved_tip">
+            <Original>Save the vehicle, load or delete saved ones</Original>
+            <English>Save the vehicle, load or delete saved ones</English>
+            <German>Fahrzeug speichern, gespeicherte laden oder löschen</German>
+        </Key>
+        <Key ID="STR_axr_veh_sort_amount">
+            <Original>Amount</Original>
+            <English>Amount</English>
+            <German>Anzahl</German>
+        </Key>
+        <Key ID="STR_axr_veh_sort_armor">
+            <Original>Armor</Original>
+            <English>Armor</English>
+            <German>Panzerung</German>
+        </Key>
+        <Key ID="STR_axr_veh_sort_cargo">
+            <Original>Cargo space</Original>
+            <English>Cargo space</English>
+            <German>Laderaum</German>
+        </Key>
+        <Key ID="STR_axr_veh_sort_faction">
+            <Original>Faction</Original>
+            <English>Faction</English>
+            <German>Fraktion</German>
+        </Key>
+        <Key ID="STR_axr_veh_sort_fuel">
+            <Original>Fuel capacity</Original>
+            <English>Fuel capacity</English>
+            <German>Tankgröße</German>
+        </Key>
+        <Key ID="STR_axr_veh_sort_lift">
+            <Original>Lift capacity</Original>
+            <English>Lift capacity</English>
+            <German>Traglast am Haken</German>
+        </Key>
+        <Key ID="STR_axr_veh_sort_mass">
+            <Original>Weight</Original>
+            <English>Weight</English>
+            <German>Gewicht</German>
+        </Key>
+        <Key ID="STR_axr_veh_sort_mod">
+            <Original>Mod</Original>
+            <English>Mod</English>
+            <German>Mod</German>
+        </Key>
+        <Key ID="STR_axr_veh_sort_name">
+            <Original>Name</Original>
+            <English>Name</English>
+            <German>Name</German>
+        </Key>
+        <Key ID="STR_axr_veh_sort_order">
+            <Original>Default</Original>
+            <English>Default</English>
+            <German>Standard</German>
+        </Key>
+        <Key ID="STR_axr_veh_sort_pylons">
+            <Original>Pylons</Original>
+            <English>Pylons</English>
+            <German>Pylone</German>
+        </Key>
+        <Key ID="STR_axr_veh_sort_seats">
+            <Original>Seats</Original>
+            <English>Seats</English>
+            <German>Sitze</German>
+        </Key>
+        <Key ID="STR_axr_veh_sort_size">
+            <Original>Length x width x height</Original>
+            <English>Length x width x height</English>
+            <German>Länge x Breite x Höhe</German>
+        </Key>
+        <Key ID="STR_axr_veh_sort_speed">
+            <Original>Speed</Original>
+            <English>Speed</English>
+            <German>Geschwindigkeit</German>
+        </Key>
+        <Key ID="STR_axr_veh_sort_weapons">
+            <Original>Weapons</Original>
+            <English>Weapons</English>
+            <German>Waffen</German>
+        </Key>
+        <Key ID="STR_axr_veh_sortby">
+            <Original>Sort: %1</Original>
+            <English>Sort: %1</English>
+            <German>Sortierung: %1</German>
+        </Key>
+        <Key ID="STR_axr_veh_title">
+            <Original>Vehicle Arsenal</Original>
+            <English>Vehicle Arsenal</English>
+            <German>Fahrzeug-Arsenal</German>
+        </Key>
+        <Key ID="STR_axr_veh_try_tip">
+            <Original>Take the vehicle outside</Original>
+            <English>Take the vehicle outside</English>
+            <German>Das Fahrzeug draußen ausprobieren</German>
+        </Key>
+        <Key ID="STR_axr_veh_variant">
+            <Original>Variant</Original>
+            <English>Variant</English>
+            <German>Variante</German>
+        </Key>
+        <Key ID="STR_axr_veh_variants">
+            <Original>%1 variants</Original>
+            <English>%1 variants</English>
+            <German>%1 Varianten</German>
+        </Key>
+    </Package>
+</Project>

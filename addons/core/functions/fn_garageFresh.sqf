@@ -1,5 +1,5 @@
 /*
- * axr_fnc_garageFresh - the vehicle of the garage anew at its place, as it was chosen there: engine off, full, undamaged, its
+ * axr_fnc_garageFresh - the vehicle of the garage anew at its place, as it was chosen there (axr_fnc_garageNote): engine off, full, undamaged, its
  * crew back in their seats (Mia 2026-12-26). The one that was driven goes, with its crew wherever they are; the player gets out
  * first and stands at the start. Takes a few frames.
  * Arguments: 0: what comes then <CODE>  1: only the vehicle <BOOL> (default false, axr_fnc_targetWatch): a player on foot stays where they
@@ -48,13 +48,11 @@ if (!_stay || {!isNull objectParent player}) then {
         private _class = _note get "class";
         private _new = _class createVehicleLocal axr_garagePos;   // as the garage does it
         _new allowDamage false;
-        (_note get "custom") params [["_paint", []], ["_parts", []]];
-        [_new, [_paint, ""] select (_paint isEqualTo []), _parts, true] call BIS_fnc_initVehicle;
+        private _record = _note get "record";
+        _new setVariable ["bis_fnc_arsenal_isGarageCenter", true];   // no paint by chance
+        [_new, _record] call axr_veh_fnc_write;
         if (_new isKindOf "C_Kart_01_F") then {[_new] call BIS_fnc_initVehicleKart};
-        {_new setObjectTexture [_forEachIndex, _x]} forEach (_note get "textures");   // also a paint the mod drew by chance
         _new setVehicleTIPars [0.5, 0.5, 0.5];
-        _new setVariable ["bis_fnc_arsenal_isGarageCenter", true];
-        _new setVariable ["bis_fnc_arsenal_idc", _note get "tab"];
         [_new] call axr_fnc_garagePlace;   // with its attachments
         private _units = [];
         if (getNumber (configFile >> "CfgVehicles" >> _class >> "isUAV") > 0) then {
@@ -72,7 +70,7 @@ if (!_stay || {!isNull objectParent player}) then {
                     case (_turret isNotEqualTo []): {_unit moveInTurret [_new, _turret]};
                     default {_unit moveInCargo [_new, _seat]};
                 };
-            } forEach (_note get "crew");
+            } forEach (_record get "crew");
         };
         _new engineOn false;
         _new setPilotLight false;

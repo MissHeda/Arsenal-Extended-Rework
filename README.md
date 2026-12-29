@@ -26,7 +26,8 @@ Steam Workshop: [3864326132](https://steamcommunity.com/sharedfiles/filedetails/
 | Greyed values | striped, the tooltip names what to change first |
 | Restricted Arsenal | a click never equips a class the Arsenal does not hold |
 | Broken data | skipped and listed: `[] call axr_fnc_validate` |
-| ACE Arsenal mission | switch to the Virtual Garage, "Try" for vehicles and drones, Zeus |
+| Vehicle Arsenal | vehicles in a window like the ACE Arsenal: search, sorting, stats, paint, parts, pylons, crew, inventory |
+| ACE Arsenal mission | switch to the Vehicle Arsenal, "Try" for vehicles and drones, Zeus |
 
 Public names, dropped internals and intended differences in behaviour: [docs/compat.md](docs/compat.md).
 
@@ -52,6 +53,27 @@ An item is in one row only. When several rules want it, the first of these count
 2. XtdGear data of a mod
 3. **always group**, the first entry that matches; an entry needs two items that are still free in a list
 4. auto-detection (**exclude from auto-detection** and `axr_autoDetect = 0` only concern this one)
+
+## Vehicle Arsenal
+
+Looks and works like the ACE Arsenal, with vehicles instead of gear. "Apply" puts the changes onto the vehicle, "Cancel" or Esc leaves it as it was.
+Another vehicle takes the place of the old one: name, place, fuel and crew group stay, in the editor also init, attributes and connections.
+
+- Main menu > Tutorials > "ACE Vehicle Arsenal", and the switch at the top of ACE's Arsenal in that mission.
+- Editor: right click on a vehicle > "Virtual Garage" > "Vehicle Arsenal". The change goes to all marked vehicles of the same class.
+- Editor: attributes of a vehicle > "Vehicle Arsenal" gives it the entry in ACE's interaction menu, for all or only some vehicles.
+- Zeus: modules "Open / Add / Remove Vehicle Arsenal".
+- Scripts:
+
+```sqf
+[_vehicle] call axr_veh_fnc_open;                              // opens it, for the local player
+[_vehicle] call axr_veh_fnc_initBox;                           // entry in the interaction menu, for everybody
+[_vehicle, ["B_MRAP_01", "B_LSV"]] call axr_veh_fnc_initBox;   // only these (class names or parts of them)
+[_vehicle, [["O_"], true]] call axr_veh_fnc_initBox;           // everything but these
+[_vehicle] call axr_veh_fnc_removeBox;
+```
+
+A vehicle with a player inside can be changed, but not swapped for another one.
 
 ## For mod authors
 

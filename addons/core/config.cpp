@@ -156,6 +156,7 @@ class CfgFunctions {
             class garageOpen {};
             class garageBack {};
             class garageNote {};
+            class garageTry {};
             class garageFresh {};
             class garageButton {};
             class garagePause {};

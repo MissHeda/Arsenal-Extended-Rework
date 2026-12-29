@@ -1,18 +1,13 @@
 /*
- * axr_fnc_garageNote - remembers the vehicle as it stands in the garage: class, paint, attachments, who sits where. Called when
- * the garage closes, before anybody drives it; axr_fnc_garageFresh makes it anew from this.
+ * axr_fnc_garageNote - remembers the vehicle that was chosen: axr_fnc_garageFresh makes it anew from this, however it was driven or damaged.
+ * Arguments: 0: record of the vehicle <HASHMAP> (axr_veh_fnc_read)
  */
-private _vehicle = missionNamespace getVariable ["BIS_fnc_garage_center", objNull];
-if (isNull _vehicle || {!(_vehicle isKindOf "AllVehicles")} || {_vehicle isKindOf "CAManBase"}) exitWith {};
-private _crew = (fullCrew _vehicle) select {!isPlayer (_x select 0)};
+params [["_record", createHashMap, [createHashMap]]];
+if (_record isEqualTo createHashMap) exitWith {};
 axr_garageCar = createHashMapFromArray [
-    ["class", typeOf _vehicle],
-    ["dir", getDir _vehicle],
-    ["custom", _vehicle call BIS_fnc_getVehicleCustomization],
-    ["textures", getObjectTextures _vehicle],
-    ["tab", _vehicle getVariable ["bis_fnc_arsenal_idc", -1]],
-    ["crew", _crew apply {[typeOf (_x select 0), toLower (_x select 1), _x select 2, _x select 3]}],
-    // they may get out or die outside: to be removed with the vehicle
-    ["units", _crew apply {_x select 0}],
-    ["groups", (_crew apply {group (_x select 0)}) select {!isNull _x}]
+    ["class", _record get "class"],
+    ["record", _record],
+    // the crew of the vehicle that stands outside: they may get out or die there and are removed with it
+    ["units", axr_garageCar getOrDefault ["units", []]],
+    ["groups", axr_garageCar getOrDefault ["groups", []]]
 ];

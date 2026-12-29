@@ -18,6 +18,6 @@ if (!isNull _display) then {
         if (!isNull _zeus) then {_zeus closeDisplay 2};
         isNull _zeus && {isNull curatorCamera}
     },
-    {[{axr_garageBusy = false; ["Open", true] spawn (uiNamespace getVariable "BIS_fnc_garage")}] call axr_fnc_garageFresh},
+    {[{axr_garageBusy = false; [objNull, createHashMapFromArray [["mode", "mission"], ["pos", AGLToASL axr_garagePos], ["record", axr_garageCar getOrDefault ["record", createHashMap]]]] call axr_veh_fnc_open}] call axr_fnc_garageFresh},
     [], 5, {axr_garageBusy = false}
 ] call CBA_fnc_waitUntilAndExecute;

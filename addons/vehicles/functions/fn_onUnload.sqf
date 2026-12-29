@@ -1,0 +1,46 @@
+/*
+ * axr_veh_fnc_onUnload - the window closes: everything back as it was, and the changes onto the vehicle if they are wanted.
+ * Arguments: 0: display <DISPLAY>  1: exit code <NUMBER> (1: apply)
+ */
+params ["", ["_exit", 2]];
+if (isNil "axr_veh_s") exitWith {};
+private _s = axr_veh_s;
+axr_veh_s = nil;
+removeMissionEventHandler ["Draw3D", _s getOrDefault ["draw", -1]];
+["save", _s] call axr_veh_fnc_sorts;
+profileNamespace setVariable ["axr_veh_favorites", _s getOrDefault ["favorites", []]];
+private _preview = _s get "preview";
+{if (!isNull _x) then {_preview deleteVehicleCrew _x}} forEach crew _preview;
+deleteVehicle _preview;
+{if (!isNull _x) then {_x hideObject false}} forEach (_s getOrDefault ["hide", []]);
+deleteVehicle (_s getOrDefault ["light", objNull]);
+private _camera = _s getOrDefault ["camera", objNull];
+if (is3DEN) then {
+    get3DENCamera cameraEffect ["Internal", "BACK"];
+    ["ShowInterface", true] call BIS_fnc_3DENInterface;
+    (_s getOrDefault ["vision", 0]) call BIS_fnc_3DENVisionMode;
+} else {
+    if (!isNull curatorCamera) then {
+        curatorCamera cameraEffect ["Internal", "BACK"];
+        (_s getOrDefault ["curator", []]) params ["_pos", "_dir", "_up"];
+        if (!isNil "_pos") then {
+            curatorCamera setPosASL _pos;
+            curatorCamera setVectorDirAndUp [_dir, _up];
+        };
+    } else {
+        _camera cameraEffect ["Terminate", "BACK"];
+    };
+    camUseNVG false;
+    false setCamUseTI 0;
+    (_s get "view") params ["_on", "_view"];
+    if (!isNull _on) then {_on switchCamera _view};
+    ["axr_vehicles", []] call ace_common_fnc_showHud;
+};
+camDestroy _camera;
+private _record = _s get "record";
+["axr_veh_closed", [_exit, _record, _s get "mode"]] call CBA_fnc_localEvent;
+if (_exit != 1 || {_record isEqualTo createHashMap}) exitWith {};
+switch (_s get "mode") do {
+    case "real": {[_s get "target", _s get "start", _record] call axr_veh_fnc_apply};
+    case "3den": {[_s get "target", _s get "start", _record] call axr_veh_fnc_apply3DEN};
+};
