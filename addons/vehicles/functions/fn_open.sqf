@@ -41,7 +41,8 @@ axr_veh_s = createHashMapFromArray [
     ["open", 0],
     ["mirror", true],
     ["tabL", 0],
-    ["tabR", 0]
+    ["tabR", 0],
+    ["custom", call axr_veh_fnc_custom]
 ];
 if (_mode != "mission") then {axr_veh_s set ["start", [_vehicle] call axr_veh_fnc_read]};
 if (is3DEN) then {

@@ -1,5 +1,6 @@
 /*
- * axr_veh_fnc_fillRight - right side: 0 variant and paint, 1 parts, 2 pylons, 3 crew, 4 what lies in the vehicle, 5-24 items (axr_veh_fnc_cargoList).
+ * axr_veh_fnc_fillRight - right side: 0 variant and paint, 1 parts, 2 pylons, 3 crew, 4 what lies in the vehicle, 5-38 items
+ * (axr_veh_fnc_cargoList).
  * "rightRows" says for every row of the list what a click does (axr_veh_fnc_selRight).
  * Arguments: 0: tab <NUMBER> (default: the open one)
  */
@@ -16,11 +17,13 @@ private _index = call axr_veh_fnc_index;
 private _class = typeOf _v;
 private _start = (_s get "start") getOrDefault ["class", ""];
 private _variants = ((_index get "rows") getOrDefault [((_index get "row") getOrDefault [toLowerANSI _class, ["", 0]]) select 0, []]) select {_x == _start || {_x == _class} || {[_x, _s get "filter"] call axr_veh_fnc_allowed}};
+// only another paint: that is in the list of paints
+_variants = _variants select {_x == _class || {!([_x, _class] call axr_veh_fnc_onlyPaint)}};
 // what this vehicle has
 private _has = [_info get "paints" isNotEqualTo [] || {count _variants > 1}, _info get "parts" isNotEqualTo [], _info get "pylons" > 0, _seats isNotEqualTo []];
 private _room = (_info get "values") select 4;
 private _cargo = _room > 0 || {(_record get "cargo") findIf {(_x select 0) isNotEqualTo []} >= 0};
-for "_i" from 4 to 24 do {_has pushBack _cargo};
+for "_i" from 4 to 28 + count (_s get "custom") do {_has pushBack _cargo};
 if (_tab < 0) then {_tab = _s get "tabR"};
 if !(_has select _tab) then {_tab = (_has find true) max 0};
 private _other = _tab != (_s get "tabR");
@@ -53,56 +56,12 @@ private _gh = pixelH * pixelGridNoUIScale * 0.25;
     private _ctrl = _display displayCtrl _idc;
     _ctrl ctrlSetPositionH (safeZoneH - (_less + ([0, 6.5] select _isCargo)) * _gh);
     _ctrl ctrlCommit 0;
-} forEach [[5, 30], [6, 30], [14, 30.5], [15, 30.5]];
+} forEach [[5, 30], [6, 30], [14, 30.5]];   // 15: axr_fnc_uiLayout
 
 private _was = _s get "filling";
 _s set ["filling", true];
 if (_isCargo) exitWith {
-    private _have = _record get "cargo";
-    private _amountOf = createHashMap;
-    for "_kind" from 0 to 3 do {
-        (_have select _kind) params ["_classes", "_numbers"];
-        {_amountOf set [toLowerANSI _x, (_amountOf getOrDefault [toLowerANSI _x, 0]) + (_numbers select _forEachIndex)]} forEach _classes;
-    };
-    private _rows = [];
-    if (_tab == 4) then {
-        for "_kind" from 0 to 3 do {
-            {
-                private _cfg = [_x] call axr_veh_fnc_cargo;
-                if (!isNull _cfg) then {_rows pushBack [_kind, [configName _cfg, getText (_cfg >> "displayName"), getText (_cfg >> "picture"), [_cfg] call axr_cl_fnc_configMod, [_x] call axr_fnc_itemMass]]};
-            } forEach ((_have select _kind) select 0);
-        };
-    } else {
-        _rows = ([_tab] call axr_veh_fnc_cargoList) apply {[_x select 5, _x]};
-    };
-    if (_search != "") then {_rows = _rows select {private _item = _x select 1; _search in toLower (_item select 1) || {_search in toLower (_item select 0)} || {_search in toLower (_item select 3 select 1)}}};
-    _rows = _rows apply {
-        _x params ["_kind", "_item"];
-        private _name = [_item select 1] call axr_fnc_sortName;
-        private _value = switch (_sort) do {
-            case "name": {_name};
-            case "mod": {["", toLower (_item select 3 select 1)] select ((_item select 3 select 0) != "#vanilla")};
-            case "mass": {_dir * (_item select 4)};
-            case "amount": {_dir * (_amountOf getOrDefault [toLowerANSI (_item select 0), 0])};
-        };
-        [_value, _name, _item select 0, _kind, _item]
-    };
-    _rows sort (_sort in ["mass", "amount"] || {_dir > 0});
-    // the logos are set anew, also when the first and the last row stay the same (axr_fnc_rowEnds)
-    if ("table" in _s) then {private _table = _s get "table"; _table set ["rowGen", (_table getOrDefault ["rowGen", 0]) + 1]};
-    private _row = lnbCurSelRow _amounts;
-    lnbClear _amounts;
-    {
-        _x params ["", "", "_class", "_kind", "_item"];
-        private _n = _amountOf getOrDefault [toLowerANSI _class, 0];
-        private _i = _amounts lnbAddRow ["", _item select 1, str _n];
-        _amounts lnbSetPicture [[_i, 0], _item select 2];
-        _amounts lnbSetData [[_i, 0], _class];
-        _amounts lnbSetValue [[_i, 0], _kind];
-        _amounts lnbSetTooltip [[_i, 0], format ["%1\n%2\n%3", _item select 1, _class, _item select 3 select 1]];
-        if (_n == 0) then {{_amounts lnbSetColor [[_i, _x], [1, 1, 1, 0.5]]} forEach [1, 2]};
-    } forEach _rows;
-    if (_row >= 0 && {_rows isNotEqualTo []} && {!_other}) then {_amounts lnbSetCurSelRow (_row min (count _rows - 1))};
+    [_tab, _search, _sort, _dir, _other] call axr_veh_fnc_cargoFill;
     _s set ["filling", _was];
     [0] call axr_veh_fnc_amount;
 };
@@ -170,6 +129,7 @@ switch (_tab) do {
             private _name = getText (configFile >> "CfgMagazines" >> _this >> "displayName");
             [_name, _this] select (_name == "")
         };
+        private _fnc_logo = {if (_this == "") then {""} else {([configFile >> "CfgMagazines" >> _this] call axr_cl_fnc_configMod) select 2}};
         private _fnc_count = {
             private _n = getNumber (configFile >> "CfgMagazines" >> _this >> "count");
             ["", format ["%1x", _n]] select (_this != "" && {_n > 1})
@@ -188,7 +148,7 @@ switch (_tab) do {
             _x params ["_magazine", "_turret", "_rounds"];
             if (_open == _forEachIndex) then {_mark = count _rows};
             private _who = ["", localize (["STR_GUNNER", "STR_PILOT"] select (_turret isEqualTo []))] select (_gunner && {_magazine != ""});
-            _rows pushBack [format ["%1:  %2", _forEachIndex + 1, _magazine call _fnc_magazine], "", ["open", _forEachIndex], format [localize "STR_axr_veh_rounds", _rounds], false, _who];
+            _rows pushBack [format ["%1:  %2", _forEachIndex + 1, _magazine call _fnc_magazine], "", ["open", _forEachIndex], format [localize "STR_axr_veh_rounds", _rounds], false, _who, _magazine call _fnc_logo];
         } forEach _pylons;
         switch (true) do {
             case (_open == 100): {
@@ -212,7 +172,7 @@ switch (_tab) do {
                     // on all that can take it
                     private _all = true;
                     {if ((_magazine == "" || {_magazine in (_fits select _forEachIndex)}) && {(_x select 0) != _magazine}) then {_all = false}} forEach _pylons;
-                    _rows pushBack [_magazine call _fnc_magazine, [_off, _on] select _all, ["pylonAll", _magazine], getText (configFile >> "CfgMagazines" >> _magazine >> "descriptionShort"), false, _magazine call _fnc_count];
+                    _rows pushBack [_magazine call _fnc_magazine, [_off, _on] select _all, ["pylonAll", _magazine], getText (configFile >> "CfgMagazines" >> _magazine >> "descriptionShort"), false, _magazine call _fnc_count, _magazine call _fnc_logo];
                 } forEach (_every select {(_x call _fnc_magazine) call _fnc_found});
             };
             case (_pylons isNotEqualTo []): {
@@ -223,7 +183,7 @@ switch (_tab) do {
                     _rows pushBack [format [localize "STR_axr_veh_fires", localize (["STR_GUNNER", "STR_PILOT"] select _pilot)], "\a3\Ui_f\data\IGUI\Cfg\Actions\reammo_ca.paa", ["pylon", _open, _magazine, [[], [0]] select _pilot], localize "STR_axr_veh_fires_tip", false, ""];
                 };
                 {
-                    _rows pushBack [_x call _fnc_magazine, [_off, _on] select (_x == _magazine), ["pylon", _open, _x, _turret], getText (configFile >> "CfgMagazines" >> _x >> "descriptionShort"), false, _x call _fnc_count];
+                    _rows pushBack [_x call _fnc_magazine, [_off, _on] select (_x == _magazine), ["pylon", _open, _x, _turret], getText (configFile >> "CfgMagazines" >> _x >> "descriptionShort"), false, _x call _fnc_count, _x call _fnc_logo];
                 } forEach (([""] + (_v getCompatiblePylonMagazines (_open + 1))) select {(_x call _fnc_magazine) call _fnc_found});
             };
         };
@@ -239,21 +199,25 @@ switch (_tab) do {
         _rows = _rows select {(_x select 0) call _fnc_found};
     };
 };
-private _scroll = (ctrlScrollValues _list) select 0;
+// the list stays where it is: the first row that is seen (axr_veh_fnc_tick)
+private _top = if (_other) then {0} else {(_s getOrDefault ["keepTop", [([_list] call axr_fnc_listView) select 0]]) select 0};
+_s set ["keepTop", [_top, 4]];
+private _logos = !((missionNamespace getVariable ["ace_arsenal_enableModIcons", 1]) in [0, false]);
 lbClear _list;
 {
-    _x params ["_text", "_picture", "", "_tip", "_grey", "_right"];
+    _x params ["_text", "_picture", "", "_tip", "_grey", "_right", ["_logo", ""]];
     private _i = _list lbAdd _text;
     if (_picture != "") then {_list lbSetPicture [_i, _picture]};
     if (_right != "") then {
         _list lbSetTextRight [_i, _right];
         _list lbSetColorRight [_i, [0.75, 0.75, 0.75, 1]];
     };
+    if (_logos && {_logo != ""}) then {_list lbSetPictureRight [_i, _logo]};
     _list lbSetTooltip [_i, _tip];
     if (_grey) then {_list lbSetColor [_i, [0.6, 0.6, 0.6, 1]]};
 } forEach _rows;
-_list lbSetCurSel _mark;
-if (!_other && {_scroll > 0}) then {_list ctrlSetScrollValues [_scroll, -1]};
+// nothing is selected: the engine would scroll to it. The bright bar of the marked row is ours (axr_veh_fnc_tick)
+_list lbSetCurSel -1;
 _s set ["rightRows", _rows apply {_x select 2}];
 _s set ["rightMark", _mark];
 _s set ["filling", _was];

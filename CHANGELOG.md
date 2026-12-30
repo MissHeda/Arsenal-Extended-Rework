@@ -6,8 +6,9 @@
   - Left: all vehicles of the game and of every mod (cars, armor, helicopters, planes, ships, static weapons) with search, favorites and sorting by name,
     mod, faction, speed, armor, seats, fuel, cargo space, pylons and lift capacity, ascending or descending. The three settings for remembered
     sortings apply here too. Vehicles with the same model share a row.
-  - Right, next to the list: variant and paint, parts, pylons (one or all at once, presets, mirroring, pilot or gunner), crew seat by seat, inventory.
-  - Right, at the edge: weapons, clothing, equipment, magazines and so on, each kind with a tab of its own, with - and + at the marked row and a load bar.
+  - Right, next to the list: paint (and variants that are more than a paint), parts, pylons (one or all at once, presets, mirroring, pilot or gunner), crew seat by seat, inventory.
+  - Right, two more columns: the kinds of items of the left and of the right side of the ACE Arsenal, also tabs that mods add there, with - and + at the
+    marked row and a load bar. Items of one group share a row, with the option panel below the list.
   - Stats on two pages, saved vehicles, export and import, hidden interface, night vision, as in the ACE Arsenal.
   - An entry wherever ACE has one for its Arsenal: right click in the editor (beside the game's garage), attributes of a vehicle in the
     editor, Zeus modules (open, add, remove), interaction menu of a vehicle, functions for scripts.

@@ -10,8 +10,8 @@
 #define RX(n) QQ(safeZoneX + safeZoneW - (n) * GW)
 #define TY(n) QQ(safeZoneY + (n) * GH)
 #define BY(n) QQ(safeZoneY + safeZoneH - (n) * GH)
-// between the panels: 93 on the left, 103 on the right (two columns of tabs)
-#define WTOTAL (safeZoneW - 196 * GW)
+// between the panels: 93 on the left, 113 on the right (three columns of tabs)
+#define WTOTAL (safeZoneW - 206 * GW)
 #define WX (safeZoneX + 93 * GW)
 #define WGAP (WTOTAL / 100)
 #define WONE ((WTOTAL - 8 * WGAP) / 7)
@@ -43,6 +43,10 @@ class CfgFunctions {
             class allowed {};
             class seats {};
             class cargoList {};
+            class custom {};
+            class cargoFill {};
+            class variant {};
+            class onlyPaint {};
             // a vehicle as a record: read, check, put on a vehicle
             class read {};
             class check {};
@@ -127,7 +131,7 @@ class RscControlsGroupNoScrollbars;
         colorBackground[] = {0, 0, 0, 0.5}; \
         x = LX(1); y = TY(8 + n * 10); w = GWS(9); h = GHS(9); \
     };
-// two columns on the right: next to the list what belongs to the vehicle, outside the items as in the left column of the ACE Arsenal
+// three columns on the right: what belongs to the vehicle, then the left and the right tabs of the ACE Arsenal
 #define TABRX(n, row, pic, tip, bx, bw, tx) \
     class rtabBack##n: ctrlStaticBackground { \
         idc = 2300 + n; fade = 1; enable = 0; \
@@ -140,8 +144,9 @@ class RscControlsGroupNoScrollbars;
         colorBackground[] = {0, 0, 0, 0.5}; \
         x = RX(tx); y = TY(8 + row * 10); w = GWS(9); h = GHS(9); \
     };
-#define TABR(n, pic, tip) TABRX(n,n,pic,tip,23,12,20)
-#define TABG(n, row, pic, tip) TABRX(n,row,pic,tip,11,10,10)
+#define TABR(n, pic, tip) TABRX(n,n,pic,tip,33,12,30)
+#define TABG(n, row, pic, tip) TABRX(n,row,pic,tip,20,9,20)
+#define TABH(n, row, pic, tip) TABRX(n,row,pic,tip,10,9,10)
 #define STAT(n) \
     class statTitle##n: RscText { \
         idc = 5100 + n * 10; shadow = 0; \
@@ -160,8 +165,19 @@ class RscControlsGroupNoScrollbars;
     }; \
     class statText##n: RscText { \
         idc = 5103 + n * 10; shadow = 0; \
-        colorText[] = {0, 0, 0, 1}; \
+        colorText[] = {1, 1, 1, 1}; \
         x = 0; y = GHS(10 + n * 10); w = GWS(46); h = GHS(5); sizeEx = GHS(5); text = ""; \
+    }; \
+    class statOver##n: RscControlsGroupNoScrollbars { \
+        idc = 5104 + n * 10; \
+        x = GWS(1); y = GHS(10 + n * 10); w = 0; h = GHS(5); \
+        class Controls { \
+            class text: RscText { \
+                idc = 5105 + n * 10; shadow = 0; \
+                colorText[] = {0, 0, 0, 1}; \
+                x = GWS(-1); y = 0; w = GWS(46); h = GHS(5); sizeEx = GHS(5); text = ""; \
+            }; \
+        }; \
     };
 
 class axr_veh_display {
@@ -232,17 +248,17 @@ class axr_veh_display {
         };
         class rightFrame: leftFrame {
             idc = 5;
-            x = RX(103);
+            x = RX(113);
             h = QQ(safeZoneH - 30 * GH);
         };
         class rightBack: leftBack {
             idc = 6;
-            x = RX(103);
+            x = RX(113);
             h = QQ(safeZoneH - 30 * GH);
         };
         class load: RscControlsGroupNoScrollbars {
             idc = 7;
-            x = RX(103);
+            x = RX(113);
             y = BY(22);
             w = GWS(80);
             h = GHS(6);
@@ -367,15 +383,15 @@ class axr_veh_display {
         };
         class info: RscControlsGroupNoScrollbars {
             idc = 11;
-            x = RX(103);
+            x = RX(113);
             y = BY(14);
-            w = GWS(102);
+            w = GWS(112);
             h = GHS(12);
             class Controls {
                 class back: ctrlStaticBackground {
                     x = 0;
                     y = 0;
-                    w = GWS(90);
+                    w = GWS(100);
                     h = GHS(12);
                     colorBackground[] = {0, 0, 0, 0.8};
                 };
@@ -383,7 +399,7 @@ class axr_veh_display {
                     idc = 1102;
                     x = 0;
                     y = 0;
-                    w = GWS(90);
+                    w = GWS(100);
                     h = GHS(7);
                     sizeEx = GHS(5.5);
                 };
@@ -392,13 +408,13 @@ class axr_veh_display {
                     colorText[] = {1, 1, 1, 0.5};
                     x = 0;
                     y = GHS(6);
-                    w = GWS(90);
+                    w = GWS(100);
                     h = GHS(5);
                     sizeEx = GHS(5);
                 };
                 class logoBack: ctrlStaticBackground {
                     idc = 1104;
-                    x = GWS(90);
+                    x = GWS(100);
                     y = 0;
                     w = GWS(12);
                     h = GHS(12);
@@ -406,7 +422,7 @@ class axr_veh_display {
                 };
                 class logo: axr_ui_logo {
                     idc = 1105;
-                    x = GWS(91);
+                    x = GWS(101);
                     y = GHS(1);
                     w = GWS(10);
                     h = GHS(10);
@@ -494,7 +510,7 @@ class axr_veh_display {
             idc = 14;
             onLBSelChanged = CALL(selRight);
             onLBDblClick = "";
-            x = RX(103);
+            x = RX(113);
             h = QQ(safeZoneH - 30.5 * GH);
         };
         class listAmount: RscListNBox {
@@ -512,7 +528,7 @@ class axr_veh_display {
             idcRight = 102;
             drawSideArrows = 1;
             disableOverflow = 1;
-            x = RX(103);
+            x = RX(113);
             y = TY(14);
             w = GWS(80);
             h = QQ(safeZoneH - 30.5 * GH);
@@ -534,12 +550,12 @@ class axr_veh_display {
         };
         class sortRight: sortLeft {
             idc = 17;
-            x = RX(103);
+            x = RX(113);
             onLBSelChanged = "['right', _this] call axr_veh_fnc_sorts";
         };
         class sortRightDir: sortRight {
             idc = 171;
-            x = RX(63);
+            x = RX(73);
         };
         class searchLeft: ctrlEdit {
             idc = 18;
@@ -565,12 +581,12 @@ class axr_veh_display {
             idc = 19;
             onEditChanged = "['fillRight'] call axr_veh_fnc_later";
             onMouseButtonClick = "if ((_this select 1) == 1) then {(_this select 0) ctrlSetText ''; ['fillRight'] call axr_veh_fnc_later}";
-            x = RX(97);
+            x = RX(107);
         };
         class searchRightButton: searchLeftButton {
             idc = 191;
             onButtonClick = "ctrlSetFocus ((ctrlParent (_this select 0)) displayCtrl 19)";
-            x = RX(103);
+            x = RX(113);
         };
         TABL(0,"\a3\Ui_f\data\GUI\Rsc\RscDisplayGarage\Car_ca.paa","$STR_A3_RscDisplayGarage_tab_Car")
         TABL(1,"\a3\Ui_f\data\GUI\Rsc\RscDisplayGarage\Tank_ca.paa","$STR_A3_RscDisplayGarage_tab_Tank")
@@ -598,11 +614,26 @@ class axr_veh_display {
         TABG(17,12,"\a3\Ui_f\data\GUI\Rsc\RscDisplayArsenal\Radio_ca.paa","$STR_A3_RscDisplayArsenal_tab_Radio")
         TABG(18,13,"\a3\Ui_f\data\GUI\Rsc\RscDisplayArsenal\Compass_ca.paa","$STR_A3_RscDisplayArsenal_tab_Compass")
         TABG(19,14,"\a3\Ui_f\data\GUI\Rsc\RscDisplayArsenal\Watch_ca.paa","$STR_A3_RscDisplayArsenal_tab_Watch")
-        TABG(20,15,"\a3\Ui_f\data\GUI\Rsc\RscDisplayArsenal\ItemOptic_ca.paa","$STR_axr_veh_attachments")
-        TABG(21,16,"\a3\Ui_f\data\GUI\Rsc\RscDisplayArsenal\CargoMagAll_ca.paa","$STR_A3_RscDisplayArsenal_tab_CargoMagAll")
-        TABG(22,17,"\a3\Ui_f\data\GUI\Rsc\RscDisplayArsenal\CargoThrow_ca.paa","$STR_A3_RscDisplayArsenal_tab_CargoThrow")
-        TABG(23,18,"\a3\Ui_f\data\GUI\Rsc\RscDisplayArsenal\CargoPut_ca.paa","$STR_A3_RscDisplayArsenal_tab_CargoPut")
-        TABG(24,19,"\a3\Ui_f\data\GUI\Rsc\RscDisplayArsenal\CargoMisc_ca.paa","$STR_A3_RscDisplayArsenal_tab_CargoMisc")
+        TABH(20,0,"\a3\Ui_f\data\GUI\Rsc\RscDisplayArsenal\ItemOptic_ca.paa","$STR_A3_RscDisplayArsenal_tab_ItemOptic")
+        TABH(21,1,"\a3\Ui_f\data\GUI\Rsc\RscDisplayArsenal\ItemAcc_ca.paa","$STR_A3_RscDisplayArsenal_tab_ItemAcc")
+        TABH(22,2,"\a3\Ui_f\data\GUI\Rsc\RscDisplayArsenal\ItemMuzzle_ca.paa","$STR_A3_RscDisplayArsenal_tab_ItemMuzzle")
+        TABH(23,3,"\a3\Ui_f\data\GUI\Rsc\RscDisplayArsenal\ItemBipod_ca.paa","$STR_A3_RscDisplayArsenal_tab_ItemBipod")
+        TABH(24,4,"\a3\Ui_f\data\GUI\Rsc\RscDisplayArsenal\CargoMag_ca.paa","$STR_A3_RscDisplayArsenal_tab_CargoMag")
+        TABH(25,5,"\a3\Ui_f\data\GUI\Rsc\RscDisplayArsenal\CargoMagAll_ca.paa","$STR_A3_RscDisplayArsenal_tab_CargoMagAll")
+        TABH(26,6,"\a3\Ui_f\data\GUI\Rsc\RscDisplayArsenal\CargoThrow_ca.paa","$STR_A3_RscDisplayArsenal_tab_CargoThrow")
+        TABH(27,7,"\a3\Ui_f\data\GUI\Rsc\RscDisplayArsenal\CargoPut_ca.paa","$STR_A3_RscDisplayArsenal_tab_CargoPut")
+        TABH(28,8,"\a3\Ui_f\data\GUI\Rsc\RscDisplayArsenal\CargoMisc_ca.paa","$STR_A3_RscDisplayArsenal_tab_CargoMisc")
+        // what ACE and other mods add with ace_arsenal_fnc_addRightPanelButton (axr_veh_fnc_custom)
+        TABH(29,9,"","")
+        TABH(30,10,"","")
+        TABH(31,11,"","")
+        TABH(32,12,"","")
+        TABH(33,13,"","")
+        TABH(34,14,"","")
+        TABH(35,15,"","")
+        TABH(36,16,"","")
+        TABH(37,17,"","")
+        TABH(38,18,"","")
     };
 };
 

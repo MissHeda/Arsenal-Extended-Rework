@@ -92,10 +92,31 @@ if (_class == "") then {
 _s set ["tabL", (((_index get "row") getOrDefault [toLowerANSI _class, ["", 0]]) select 1)];
 [_class, _start] call axr_veh_fnc_spawn;
 _s set ["first", +(_s get "record")];
+// tabs of other mods
+{
+    private _button = _display displayCtrl (2229 + _forEachIndex);
+    _button ctrlSetText (_x select 1);
+    _button ctrlSetTooltip (_x select 2);
+} forEach (_s get "custom");
+for "_i" from 29 + count (_s get "custom") to 38 do {{(_display displayCtrl (_x + _i)) ctrlShow false} forEach [2200, 2300]};
+// the list of items as in the Arsenal: families with the option panel below, + at the scroll bar, logos of the mods (axr_veh_fnc_tick)
+private _items = _display displayCtrl 15;
+private _st = [_display, "veh", 9600000, 15, 9610000, 9620000, 9660000] call axr_fnc_uiCreate;
+private _table = createHashMapFromArray [["display", _display], ["right", _st], ["plusClick", {[1] call axr_veh_fnc_amount}]];
+_st set ["display", _display];
+_st set ["window", _table];
+_st set ["orig15", ctrlPosition _items];
+_s set ["table", _table];
+{axr_ars set _x} forEach [["veh", _st], ["presentCache", createHashMap]];
+["veh"] call axr_fnc_uiLayout;
+// the bright bar of the marked row in the other list
+private _strip = _display ctrlCreate ["axr_ui_plate", -1];
+_strip ctrlEnable false;
+_strip ctrlShow false;
+_strip ctrlSetBackgroundColor [1, 1, 1, 0.3];
+_s set ["strip", _strip];
 [_s get "tabL"] call axr_veh_fnc_fillLeft;
 [_s get "tabR"] call axr_veh_fnc_fillRight;
-// the list of items as in the Arsenal: + at the scroll bar, logos of the mods (axr_veh_fnc_tick)
-_s set ["table", createHashMapFromArray [["display", _display], ["right", createHashMapFromArray [["orig15", ctrlPosition (_display displayCtrl 15)]]]]];
 _s set ["draw", addMissionEventHandler ["Draw3D", {call axr_veh_fnc_tick}]];
 ctrlSetFocus (_display displayCtrl 13);
 ["axr_veh_opened", [_display, _mode, _s get "preview"]] call CBA_fnc_localEvent;

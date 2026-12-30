@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project name="axr">
     <Package name="vehicles">
-        <Key ID="STR_axr_veh_attachments">
-            <Original>Attachments</Original>
-            <English>Attachments</English>
-            <German>Aufsätze</German>
-        </Key>
         <Key ID="STR_axr_veh_load_title">
             <Original>Load</Original>
             <English>Load</English>

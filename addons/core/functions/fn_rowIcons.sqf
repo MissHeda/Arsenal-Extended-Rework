@@ -3,8 +3,9 @@
  * options, as far from the edge as from the picture (setting, on by default; axr_fnc_iconInset makes the room). Called every frame by axr_fnc_tick, works only when list, rows or scroll
  * position changed. A listbox draws nothing over its rows, so the squares are pictures on top; disabled, so mouse and
  * wheel reach the list.
+ * Arguments: 0: state of the window <HASHMAP> (default: the Arsenal's)  1: its lists [[IDC, root of the classes, side], ...] (default: ACE's three)
  */
-private _ars = axr_ars;
+params [["_ars", axr_ars], ["_lists", []]];
 private _display = _ars getOrDefault ["display", displayNull];
 private _right = _ars get "right";
 if (isNull _display || {isNil "_right"}) exitWith {};
@@ -13,6 +14,13 @@ private _bar = ctrlShown (_display displayCtrl 10) && {!(_ars getOrDefault ["loa
 private _gw = pixelW * pixelGridNoUIScale * 0.25;
 private _gh = pixelH * pixelGridNoUIScale * 0.25;
 if (!finite _gw || {_gw <= 0}) exitWith {};
+if (_lists isEqualTo []) then {
+    _lists = [
+        [13, (_ars getOrDefault ["tab" + str (missionNamespace getVariable ["ace_arsenal_currentLeftPanel", -1]), [""]]) select 0, 0],
+        [14, ["", "CfgWeapons"] select (axr_enableRightPanel && {(_right get "mode") == "att"}), 1],
+        [15, ["", _right getOrDefault ["root", "CfgWeapons"]] select ((_right get "mode") == "cargo"), 1]
+    ];
+};
 {
     _x params ["_idc", "_root", "_side"];
     private _list = _display displayCtrl _idc;
@@ -21,8 +29,8 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
         && {(missionNamespace getVariable ["axr_cl_listSide", -1]) != _side};   // the open checklist covers the list
     private _there = _bar && {ctrlShown _list} && {ctrlFade _list < 0.5} && {(missionNamespace getVariable ["axr_cl_listSide", -1]) != _side};
     if (_idc == 15) then {
-        if (ctrlShown _list) then {[] call axr_fnc_tableFit};
-        [_there] call axr_fnc_rowEnds;
+        if (ctrlShown _list) then {[_ars] call axr_fnc_tableFit};
+        [_there, _ars] call axr_fnc_rowEnds;
     };
     ([_idc] call axr_fnc_iconInset) params ["_shift", "_sq", "_gap", "_left"];
     // the setting changed, or ACE placed the list anew: move it to its place
@@ -80,7 +88,7 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
         if (_y < _ly - 0.1 * _rowH || {_y + 0.9 * _rowH > _ly + _lh}) then {continue};
         // the - button of the selected row stands there
         if (_table && {_i == lnbCurSelRow _list}) then {continue};
-        if !([_side == 1, _root, _i call _fnc_data] call axr_fnc_hasOptions) then {continue};
+        if !([_side == 1, _root, _i call _fnc_data, _ars] call axr_fnc_hasOptions) then {continue};
         if (_used >= count _pool) then {
             private _squares = [0, 0, 0] apply {_display ctrlCreate ["axr_ui_mark", -1]};
             {_x ctrlEnable false} forEach _squares;
@@ -100,8 +108,4 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
     for "_i" from _used to (count _pool) - 1 do {
         if (ctrlShown (_pool select _i)) then {{_x ctrlShow false} forEach ((_pool select _i) getVariable "axr_squares")};
     };
-} forEach [
-    [13, (_ars getOrDefault ["tab" + str (missionNamespace getVariable ["ace_arsenal_currentLeftPanel", -1]), [""]]) select 0, 0],
-    [14, ["", "CfgWeapons"] select (axr_enableRightPanel && {(_right get "mode") == "att"}), 1],
-    [15, ["", _right getOrDefault ["root", "CfgWeapons"]] select ((_right get "mode") == "cargo"), 1]
-];
+} forEach _lists;

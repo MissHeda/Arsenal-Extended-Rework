@@ -10,6 +10,7 @@ private _st = _ars get _side;
 private _rec = _st get "rec";
 if (isNil "_rec") exitWith {};
 if (_side == "cat") exitWith {[_target] call axr_fnc_catVariant};
+if (_side == "veh") exitWith {[_target] call axr_veh_fnc_variant};
 private _root = _rec get "root";
 private _key = _rec get "key";
 private _cfg = configFile >> _root >> _target;

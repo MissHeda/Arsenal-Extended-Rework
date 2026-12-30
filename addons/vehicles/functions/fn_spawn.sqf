@@ -27,10 +27,14 @@ if ((_s get "mode") == "mission") then {
 deleteVehicle (_s getOrDefault ["anchor", objNull]);
 if (!is3DEN && {!isMultiplayer}) then {   // in multiplayer the copy has no crew (axr_veh_fnc_pick)
     private _place = getPosASL _new;
-    private _anchor = "Land_HelipadEmpty_F" createVehicleLocal [0, 0, 0];
+    // a small thing the game moves by itself: hanging on a dead object the crew would only be moved twice a second
+    private _anchor = "Land_Can_V1_F" createVehicleLocal [0, 0, 0];
+    _anchor hideObject true;
+    _anchor allowDamage false;
     _anchor setPosASL _place;
     _anchor setVectorDirAndUp [vectorDir _new, vectorUp _new];
     _s set ["anchor", _anchor];
+    _s set ["place", [getPosASL _anchor, vectorDir _anchor, vectorUp _anchor]];
     // attachTo counts from the middle of the model: the second time with the difference
     _new attachTo [_anchor, [0, 0, 0]];
     _new attachTo [_anchor, _anchor vectorWorldToModel (_place vectorDiff getPosASL _new)];

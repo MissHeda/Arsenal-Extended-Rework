@@ -68,7 +68,7 @@ if (axr_hasAce) then {
             ace_arsenal_virtualItems = axr_ars get "initial";
             axr_ars set ["loadouts", true];
             call axr_fnc_hideAll;
-            call axr_fnc_rowIcons;
+            [] call axr_fnc_rowIcons;
         };
     }] call CBA_fnc_addEventHandler;
     ["ace_arsenal_loadoutsDisplayClosed", {

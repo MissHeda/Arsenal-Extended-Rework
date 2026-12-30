@@ -43,5 +43,7 @@ switch (_click param [0, ""]) do {
 };
 private _was = _s get "filling";
 _s set ["filling", true];
-_list lbSetCurSel (_s getOrDefault ["rightMark", -1]);
+// without a selection the engine goes to the top of the list: axr_veh_fnc_tick puts it back
+if !("keepTop" in _s) then {_s set ["keepTop", [([_list] call axr_fnc_listView) select 0, 4]]};
+_list lbSetCurSel -1;
 _s set ["filling", _was];

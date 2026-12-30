@@ -74,8 +74,10 @@ Crew set in the editor is stored with the mission, which then needs this mod to 
 [_vehicle] call axr_veh_fnc_removeBox;
 ```
 
-On the right two columns of tabs: next to the list variant and paint, parts, pylons, crew and inventory; at the edge the kinds of items, as on the
-left of the ACE Arsenal, to put into the vehicle with - and + at the marked row, as in the ACE Arsenal (with Shift five at once). Pylons: choose one above, or all of them, and its weapon below.
+On the right three columns of tabs: next to the list paint, parts, pylons, crew and inventory; then the kinds of items from the left side of the ACE Arsenal; at the
+edge those from its right side, also the tabs that mods add there with `ace_arsenal_fnc_addRightPanelButton`. - and + at the marked row put items into the vehicle, as in the
+ACE Arsenal (with Shift five at once). Items of one group share a row, with the option panel below the list, as in the containers of the Arsenal (same settings).
+Pylons: choose one above, or all of them, and its weapon below. Classes that differ from a vehicle only in their paint are not listed as variants: the paint is in the list.
 
 A vehicle with a player inside can be changed, but not swapped for another one.
 
