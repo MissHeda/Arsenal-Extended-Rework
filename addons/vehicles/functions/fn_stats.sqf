@@ -14,8 +14,6 @@ private _index = call axr_veh_fnc_index;
 private _tab = ((_index get "row") getOrDefault [toLowerANSI _class, ["", 0]]) select 1;
 private _max = (_index get "max") select _tab;
 (_info get "values") params ["_speed", "_armor", "_seats", "_fuel", "_room", "_pylons", "_lift"];
-(boundingBoxReal _v) params ["_low", "_high"];
-private _dim = _high vectorDiff _low;
 private _weapons = _info get "weapons";
 private _fnc_n = {(round _this) toFixed 0};
 private _lines = [
@@ -27,8 +25,7 @@ private _lines = [
     ["cargo", _room / (_max select 4), _room call _fnc_n],
     ["weapons", (count _weapons) / 8, [_weapons joinString ", ", "-"] select (_weapons isEqualTo [])],
     ["pylons", _pylons / (_max select 5), str _pylons],
-    ["lift", _lift / (_max select 6), [format ["%1 kg", _lift call _fnc_n], "-"] select (_lift <= 0)],
-    ["size", (_dim select 1) / 40, format ["%1 x %2 x %3 m", (_dim select 1) toFixed 1, (_dim select 0) toFixed 1, (_dim select 2) toFixed 1]]
+    ["lift", _lift / (_max select 6), [format ["%1 kg", _lift call _fnc_n], "-"] select (_lift <= 0)]
 ];
 private _pages = ceil (count _lines / 5);
 private _page = ((_s get "page") + _by + _pages) mod _pages;

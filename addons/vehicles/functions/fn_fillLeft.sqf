@@ -72,5 +72,4 @@ lbClear _list;
     if (_current) then {_list lbSetCurSel _i};
 } forEach _rows;
 _s set ["filling", false];
-call axr_veh_fnc_panel;
 [0] call axr_veh_fnc_stats;

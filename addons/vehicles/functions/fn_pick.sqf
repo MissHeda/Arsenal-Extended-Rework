@@ -29,18 +29,27 @@ private _fnc_crew = {
             _unit setBehaviour "CARELESS";
             [_unit, _v, _x] call axr_veh_fnc_crew;
             if (isNull objectParent _unit) then {deleteVehicle _unit};
+            // the editor simulates nobody: the pose the game would give them. In a mission it does so itself (axr_veh_fnc_tick)
             if (is3DEN && {!isNull _unit}) then {
-                // nothing moves by itself in the editor: units would stand in their seats
                 _x params ["", "_role", "_index", "_path"];
                 private _cfg = configOf _v;
+                // with a hatch over the head the other pose, else they stick through it
+                private _in = _v isKindOf "Tank" || {_v isKindOf "Wheeled_APC_F"};
+                private _fnc_pose = {
+                    params ["_from", "_name"];
+                    private _inside = getText (_from >> (_name + "InAction"));
+                    [getText (_from >> (_name + "Action")), _inside] select (_inside != "" && {_in || {getNumber (_from >> ("forceHide" + _name)) == 1}})
+                };
                 private _action = switch (true) do {
-                    case (_role == "driver"): {getText (_cfg >> "driverAction")};
-                    case (_path isNotEqualTo []): {getText ([_v, _path] call BIS_fnc_turretConfig >> "gunnerAction")};
+                    case (_role == "driver"): {[_cfg, "driver"] call _fnc_pose};
+                    case (_path isNotEqualTo []): {[[_v, _path] call BIS_fnc_turretConfig, "gunner"] call _fnc_pose};
                     default {private _all = getArray (_cfg >> "cargoAction"); _all param [_index min (count _all - 1), ""]};
                 };
                 private _move = getText (configFile >> "CfgMovesMaleSdr" >> "ManActions" >> _action);
                 if (_move == "") then {_move = getText (configFile >> "CfgMovesBasic" >> "ManActions" >> _action)};
                 if (_move == "") then {_move = _action};
+                private _n = count _move - 9;
+                if (_n > 0 && {(toLowerANSI (_move select [_n])) == "_settlein"} && {isClass (configFile >> "CfgMovesMaleSdr" >> "States" >> (_move select [0, _n]))}) then {_move = _move select [0, _n]};
                 if (_move != "") then {_unit switchMove _move};
             };
         };
@@ -62,13 +71,13 @@ switch (_what) do {
         _edits set [toLowerANSI typeOf _v, _record];
         _s set ["manned", (_record get "crew") findIf {(_x select 1) != "cargo"} >= 0];
         [_a, _edits getOrDefault [toLowerANSI _a, createHashMap]] call axr_veh_fnc_spawn;
-        _s set ["open", -1];
+        _s set ["open", 0];
         ["fillLeft"] call axr_veh_fnc_later;
         ["fillRight"] call axr_veh_fnc_later;
     };
     case "record": {
         [_a get "class", _a] call axr_veh_fnc_spawn;
-        _s set ["open", -1];
+        _s set ["open", 0];
         [((((call axr_veh_fnc_index) get "row") get toLowerANSI (_a get "class")) select 1)] call axr_veh_fnc_fillLeft;
         ["fillRight"] call axr_veh_fnc_later;
     };
@@ -77,7 +86,6 @@ switch (_what) do {
         [_v, [_a, 1], false, false] call BIS_fnc_initVehicle;
         _record set ["textures", getObjectTextures _v];
         ["fillRight"] call axr_veh_fnc_later;
-        ["panel"] call axr_veh_fnc_later;
     };
     case "part": {
         private _parts = _record get "parts";
@@ -90,7 +98,6 @@ switch (_what) do {
         {if ((_x select 0) == _a) then {_x set [1, _state]}} forEach _now;
         _record set ["parts", _now];
         ["fillRight"] call axr_veh_fnc_later;
-        ["panel"] call axr_veh_fnc_later;
     };
     case "pylon": {
         [_v, _a + 1, _b, _c] call axr_veh_fnc_pylon;

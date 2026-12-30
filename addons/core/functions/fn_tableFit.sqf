@@ -2,9 +2,11 @@
  * axr_fnc_tableFit - width and columns of the container list (15). With a scroll bar the engine draws the rows that much shorter; without one the
  * list is therefore as much narrower, so that nothing moves when the option panel opens (Mia 2026-12-25). The picture starts at the - button,
  * the name behind it, the amount stands before the + and the logos at the right end (axr_fnc_rowEnds). Works only when something changed.
+ * Arguments: 0: state of the window <HASHMAP> (default: the Arsenal's), as for axr_fnc_rowEnds
  */
-private _list = (axr_ars getOrDefault ["display", displayNull]) displayCtrl 15;
-private _orig = (axr_ars getOrDefault ["right", createHashMap]) get "orig15";
+params [["_ars", axr_ars]];
+private _list = (_ars getOrDefault ["display", displayNull]) displayCtrl 15;
+private _orig = (_ars getOrDefault ["right", createHashMap]) get "orig15";
 if (isNull _list || {isNil "_orig"}) exitWith {};
 private _pos = ctrlPosition _list;
 private _rowH = ([15] call axr_fnc_listMetrics) select 2;

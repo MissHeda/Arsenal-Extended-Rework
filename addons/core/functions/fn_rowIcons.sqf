@@ -21,7 +21,7 @@ if (!finite _gw || {_gw <= 0}) exitWith {};
         && {(missionNamespace getVariable ["axr_cl_listSide", -1]) != _side};   // the open checklist covers the list
     private _there = _bar && {ctrlShown _list} && {ctrlFade _list < 0.5} && {(missionNamespace getVariable ["axr_cl_listSide", -1]) != _side};
     if (_idc == 15) then {
-        if (ctrlShown _list) then {call axr_fnc_tableFit};
+        if (ctrlShown _list) then {[] call axr_fnc_tableFit};
         [_there] call axr_fnc_rowEnds;
     };
     ([_idc] call axr_fnc_iconInset) params ["_shift", "_sq", "_gap", "_left"];

@@ -15,8 +15,19 @@ if (_queue isNotEqualTo []) then {
         if (!isNil "axr_veh_s") then {_args call (missionNamespace getVariable ("axr_veh_fnc_" + _name))};
     } forEach _queue;
 };
+if (isNil "axr_veh_s") exitWith {};
+private _table = _s get "table";
+private _seen = ctrlShown (_display displayCtrl 15);
+if (_seen) then {[_table] call axr_fnc_tableFit};
+[_seen, _table, {[1] call axr_veh_fnc_amount}] call axr_fnc_rowEnds;
 // the vehicle was destroyed or removed by somebody else
 if ((_s get "mode") == "real" && {!alive (_s get "target")}) exitWith {_display closeDisplay 2};
+// axr_fnc_garageOpen made it black until the vehicle stands there
+private _black = _s getOrDefault ["black", -1];
+if (_black >= 0) then {
+    _s set ["black", _black - 1];
+    if (_black == 0) then {"axr_veh" cutText ["", "BLACK IN", 0.25]};
+};
 private _until = _s getOrDefault ["messageUntil", -1];
 if (_until > 0 && {diag_tickTime > _until}) then {
     _s set ["messageUntil", -1];
@@ -26,6 +37,16 @@ if (_until > 0 && {diag_tickTime > _until}) then {
 };
 private _preview = _s get "preview";
 if (isNull _preview) exitWith {};
+// it hangs still (axr_veh_fnc_spawn), but the game goes on adding the speed of a fall
+if (!isNull (_s getOrDefault ["anchor", objNull])) then {_preview setVelocity [0, 0, 0]};
+// nobody is seen sitting down: at once as they sit
+if (!is3DEN) then {
+    {
+        private _move = animationState _x;
+        private _n = count _move - 9;
+        if (_n > 0 && {(_move select [_n]) == "_settlein"} && {isClass (configFile >> "CfgMovesMaleSdr" >> "States" >> (_move select [0, _n]))}) then {_x switchMove (_move select [0, _n])};
+    } forEach crew _preview;
+};
 (_s get "cam") params ["_distance", "_yaw", "_pitch", "_aim"];
 private _around = _yaw + getDirVisual _preview;
 private _away = [sin _around * cos _pitch, cos _around * cos _pitch, sin _pitch];

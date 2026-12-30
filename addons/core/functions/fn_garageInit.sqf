@@ -6,8 +6,6 @@
  * Called once by axr_fnc_postInit. Any other mission: does nothing, axr_garage stays false.
  */
 axr_garage = false;
-private _vehiclesFirst = uiNamespace getVariable ["axr_veh_start", false];
-uiNamespace setVariable ["axr_veh_start", false];
 if (isMultiplayer || {is3DEN} || {missionName != "Arsenal"} || {isNil "ace_arsenal_fnc_createTarget"} || {isNull player}) exitWith {};
 if (isNil "axr_veh_fnc_open") exitWith {};
 axr_garage = true;
@@ -75,11 +73,3 @@ call axr_fnc_targetWatch;
         default {[{axr_garageBusy = false}, true] call axr_fnc_garageFresh};
     };
 }] call CBA_fnc_addEventHandler;
-// main menu > "Vehicle Arsenal": ACE's Arsenal opens by itself, from there straight on to the vehicles
-if (_vehiclesFirst) then {
-    [
-        {!isNull (axr_ars getOrDefault ["display", displayNull]) && {!isNil "ace_arsenal_camera"}},
-        {[{call axr_fnc_garageOpen}, [], 0.2] call CBA_fnc_waitAndExecute},
-        [], 60
-    ] call CBA_fnc_waitUntilAndExecute;
-};

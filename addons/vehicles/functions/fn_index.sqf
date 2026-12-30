@@ -1,7 +1,7 @@
 /*
  * axr_veh_fnc_index - every vehicle of the game, sorted into the tabs of the window. Built when first needed, kept until the game ends.
  * The game's own garage decides the same way what is a vehicle and which kind it is. Vehicles with the same model of the same mod share a
- * row (forceInGarage: a row of its own); the classes of a row are its variants (axr_veh_fnc_panel).
+ * row (forceInGarage: a row of its own); the classes of a row are its variants (tab "paint").
  * Return: <HASHMAP> "tabs" [[row, ...] x 6]  "rows" row -> [class, ...]  "row" class (small letters) -> [row, tab]
  *         "max" [[highest speed, armour, seats, fuel, cargo, pylons, lift] x 6]
  */

@@ -31,5 +31,5 @@ private _bar = _display displayCtrl 7 controlsGroupCtrl 701;
 private _full = [_mass / (_room max 1), 1] select (_room <= 0 && {_mass > 0});
 _bar progressSetPosition (_full min 1);
 // more than fits is possible, as in the editor: shown in red
-_bar ctrlSetTextColor ([[1, 1, 1, 0.6], [0.9, 0.2, 0.1, 0.8]] select (_full > 1));
-(_display displayCtrl 7 controlsGroupCtrl 702) ctrlSetText format ["%1 / %2", round _mass, round _room];
+_bar ctrlSetTextColor ([[1, 1, 1, 0.3], [0.9, 0.2, 0.1, 0.6]] select (_full > 1));
+(_display displayCtrl 7 controlsGroupCtrl 702) ctrlSetText format ["%1 / %2   (%3%4)", round _mass, round _room, round (100 * _full), "%"];

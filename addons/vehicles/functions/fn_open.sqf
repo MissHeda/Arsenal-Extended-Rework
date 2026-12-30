@@ -38,7 +38,7 @@ axr_veh_s = createHashMapFromArray [
     ["hidden", false],
     ["filling", false],
     ["page", 0],
-    ["open", -1],
+    ["open", 0],
     ["mirror", true],
     ["tabL", 0],
     ["tabR", 0]

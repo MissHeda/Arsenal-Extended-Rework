@@ -41,6 +41,12 @@ if (is3DEN) then {
     ["ShowInterface", false] spawn BIS_fnc_3DENInterface;
     if (get3DENActionState "toggleMap" > 0) then {do3DENAction "toggleMap"};
 };
+// people in it and beside it: the copy moves a little and must not hurt them (axr_veh_fnc_onUnload ends it)
+if (_mode == "real" && {!isMultiplayer}) then {
+    private _people = crew _target + (_target nearEntities ["CAManBase", 30]);
+    {[_x, 1e7] call axr_veh_keepSafe} forEach _people;
+    _s set ["safe", _people];
+};
 private _camera = "camera" camCreate (ASLToAGL (_s get "pos"));
 _camera cameraEffect ["internal", "back"];
 _camera camPrepareFocus [-1, -1];
@@ -55,8 +61,16 @@ _s set ["cam", [0, 35, 10, [0, 0, 0]]];
 if (_mode == "mission") then {
     (_display displayCtrl 10 controlsGroupCtrl 1001) ctrlSetText localize "STR_A3_RscDisplayArsenal_ButtonOK";
     (_display displayCtrl 10 controlsGroupCtrl 1001) ctrlSetTooltip localize "STR_axr_veh_try_tip";
-    (_display displayCtrl 10 controlsGroupCtrl 1007) ctrlSetText localize "STR_axr_veh_back";
-    (_display displayCtrl 10 controlsGroupCtrl 1007) ctrlSetTooltip localize "STR_axr_veh_back_tip";
+    // the switch at the top leads back to the Arsenal, no button for it; the others close the gap
+    private _group = _display displayCtrl 10;
+    (_group controlsGroupCtrl 1007) ctrlShow false;
+    private _half = ((ctrlPosition (_group controlsGroupCtrl 1007) select 0) - (ctrlPosition (_group controlsGroupCtrl 1006) select 0)) / 2;
+    {
+        private _ctrl = _group controlsGroupCtrl _x;
+        _ctrl ctrlSetPositionX ((ctrlPosition _ctrl select 0) + ([_half, -_half] select (_x == 1001)));
+        _ctrl ctrlCommit 0;
+    } forEach [1002, 1003, 1004, 1005, 1006, 1001];
+    _s set ["black", 4];
 };
 private _favorites = profileNamespace getVariable ["axr_veh_favorites", []];
 if !(_favorites isEqualType []) then {_favorites = []};
@@ -80,6 +94,8 @@ _s set ["tabL", (((_index get "row") getOrDefault [toLowerANSI _class, ["", 0]])
 _s set ["first", +(_s get "record")];
 [_s get "tabL"] call axr_veh_fnc_fillLeft;
 [_s get "tabR"] call axr_veh_fnc_fillRight;
+// the list of items as in the Arsenal: + at the scroll bar, logos of the mods (axr_veh_fnc_tick)
+_s set ["table", createHashMapFromArray [["display", _display], ["right", createHashMapFromArray [["orig15", ctrlPosition (_display displayCtrl 15)]]]]];
 _s set ["draw", addMissionEventHandler ["Draw3D", {call axr_veh_fnc_tick}]];
 ctrlSetFocus (_display displayCtrl 13);
 ["axr_veh_opened", [_display, _mode, _s get "preview"]] call CBA_fnc_localEvent;
