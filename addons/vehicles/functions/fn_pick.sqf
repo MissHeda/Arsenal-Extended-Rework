@@ -29,22 +29,27 @@ private _fnc_crew = {
             _unit setBehaviour "CARELESS";
             [_unit, _v, _x] call axr_veh_fnc_crew;
             if (isNull objectParent _unit) then {deleteVehicle _unit};
-            if (!isNull _unit) then {
-                // not the movement of sitting down, in a vehicle without simulation (editor) it would stop there
-                private _move = animationState _unit;
-                if ((_move select [count _move - 9]) == "_settlein") then {_move = _move select [0, count _move - 9]} else {_move = ""};
-                if (_move == "" || {!isClass (configFile >> "CfgMovesMaleSdr" >> "States" >> _move)}) then {
-                    _x params ["", "_role", "_index", "_path"];
-                    private _cfg = configOf _v;
-                    private _action = switch (true) do {
-                        case (_role == "driver"): {getText (_cfg >> "driverAction")};
-                        case (_path isNotEqualTo []): {getText ([_v, _path] call BIS_fnc_turretConfig >> "gunnerAction")};
-                        default {private _all = getArray (_cfg >> "cargoAction"); _all param [_index min (count _all - 1), ""]};
-                    };
-                    _move = getText (configFile >> "CfgMovesMaleSdr" >> "ManActions" >> _action);
-                    if (_move == "") then {_move = getText (configFile >> "CfgMovesBasic" >> "ManActions" >> _action)};
-                    if (_move == "") then {_move = _action};
+            // the editor simulates nobody: the pose the game would give them. In a mission it does so itself (axr_veh_fnc_tick)
+            if (is3DEN && {!isNull _unit}) then {
+                _x params ["", "_role", "_index", "_path"];
+                private _cfg = configOf _v;
+                // with a hatch over the head the other pose, else they stick through it
+                private _in = _v isKindOf "Tank" || {_v isKindOf "Wheeled_APC_F"};
+                private _fnc_pose = {
+                    params ["_from", "_name"];
+                    private _inside = getText (_from >> (_name + "InAction"));
+                    [getText (_from >> (_name + "Action")), _inside] select (_inside != "" && {_in || {getNumber (_from >> ("forceHide" + _name)) == 1}})
                 };
+                private _action = switch (true) do {
+                    case (_role == "driver"): {[_cfg, "driver"] call _fnc_pose};
+                    case (_path isNotEqualTo []): {[[_v, _path] call BIS_fnc_turretConfig, "gunner"] call _fnc_pose};
+                    default {private _all = getArray (_cfg >> "cargoAction"); _all param [_index min (count _all - 1), ""]};
+                };
+                private _move = getText (configFile >> "CfgMovesMaleSdr" >> "ManActions" >> _action);
+                if (_move == "") then {_move = getText (configFile >> "CfgMovesBasic" >> "ManActions" >> _action)};
+                if (_move == "") then {_move = _action};
+                private _n = count _move - 9;
+                if (_n > 0 && {(toLowerANSI (_move select [_n])) == "_settlein"} && {isClass (configFile >> "CfgMovesMaleSdr" >> "States" >> (_move select [0, _n]))}) then {_move = _move select [0, _n]};
                 if (_move != "") then {_unit switchMove _move};
             };
         };

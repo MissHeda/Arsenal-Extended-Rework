@@ -88,6 +88,8 @@ if (_isCargo) exitWith {
         [_value, _name, _item select 0, _kind, _item]
     };
     _rows sort (_sort in ["mass", "amount"] || {_dir > 0});
+    // the logos are set anew, also when the first and the last row stay the same (axr_fnc_rowEnds)
+    if ("table" in _s) then {private _table = _s get "table"; _table set ["rowGen", (_table getOrDefault ["rowGen", 0]) + 1]};
     private _row = lnbCurSelRow _amounts;
     lnbClear _amounts;
     {

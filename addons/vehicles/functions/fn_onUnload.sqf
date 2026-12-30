@@ -17,6 +17,9 @@ if ((_s get "mode") == "real" && {!isNull (_s get "target")}) then {
     {[_x] call axr_veh_unsafe} forEach (_s getOrDefault ["safe", []]);
     {if (local _x) then {[_x, 2] call axr_veh_keepSafe}} forEach (crew _target + (_target nearEntities ["CAManBase", 30]) - crew _preview);
 };
+detach _preview;
+_preview enableSimulation false;
+deleteVehicle (_s getOrDefault ["anchor", objNull]);
 _preview setPosASL [-5000, -5000, 5000];
 deleteVehicle _preview;
 if ("frozen" in _s) then {

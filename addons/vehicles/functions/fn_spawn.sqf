@@ -23,11 +23,18 @@ if ((_s get "mode") == "mission") then {
     _new setPosASL (_s get "pos");
     _new setVectorUp (_s get "up");
 };
-// only a simulated vehicle has a crew that moves. Without other players (they see no crew here), and not in the air; axr_veh_fnc_tick watches it
-_s deleteAt "stand";
-if (!is3DEN && {!isMultiplayer} && {(_s get "mode") == "mission" || {((getPos (_s get "target")) select 2) < 0.5}}) then {
-    // place, frames until it wakes (the old one is still there in this frame and would push it), tries left
-    _s set ["stand", [getPosASL _new, vectorDir _new, vectorUp _new, 3, 2]];
+// only a simulated vehicle has a crew that moves. It hangs on an object nobody sees: no physics, so it does not sink into its springs, slide or fall
+deleteVehicle (_s getOrDefault ["anchor", objNull]);
+if (!is3DEN && {!isMultiplayer}) then {   // in multiplayer the copy has no crew (axr_veh_fnc_pick)
+    private _place = getPosASL _new;
+    private _anchor = "Land_HelipadEmpty_F" createVehicleLocal [0, 0, 0];
+    _anchor setPosASL _place;
+    _anchor setVectorDirAndUp [vectorDir _new, vectorUp _new];
+    _s set ["anchor", _anchor];
+    // attachTo counts from the middle of the model: the second time with the difference
+    _new attachTo [_anchor, [0, 0, 0]];
+    _new attachTo [_anchor, _anchor vectorWorldToModel (_place vectorDiff getPosASL _new)];
+    _new enableSimulation true;
 };
 if (_record isEqualTo createHashMap) then {
     _record = [_new] call axr_veh_fnc_read;

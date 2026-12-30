@@ -37,30 +37,15 @@ if (_until > 0 && {diag_tickTime > _until}) then {
 };
 private _preview = _s get "preview";
 if (isNull _preview) exitWith {};
-// it has a place: back there if it slides or falls, and after two more tries it stays frozen
-if ("stand" in _s) then {
-    private _stand = _s get "stand";
-    _stand params ["_place", "_dir", "_up", "_wait", "_tries"];
-    if (_wait > 0) exitWith {
-        _stand set [3, _wait - 1];
-        if (_wait == 1) then {
-            _preview setVelocity [0, 0, 0];
-            _preview enableSimulation true;
-        };
-    };
-    if ((getPosASL _preview) vectorDistance _place > 0.6 || {vectorUp _preview vectorDotProduct _up < 0.97}) then {
-        _preview enableSimulation false;
-        _preview setPosASL _place;
-        _preview setVectorDirAndUp [_dir, _up];
-        if (_tries > 0) exitWith {_stand set [3, 3]; _stand set [4, _tries - 1]};
-        _s deleteAt "stand";
-        // nobody stays in the middle of sitting down
-        {
-            private _move = animationState _x;
-            private _n = count _move - 9;
-            if ((_move select [_n]) == "_settlein") then {_x switchMove (_move select [0, _n])};
-        } forEach crew _preview;
-    };
+// it hangs still (axr_veh_fnc_spawn), but the game goes on adding the speed of a fall
+if (!isNull (_s getOrDefault ["anchor", objNull])) then {_preview setVelocity [0, 0, 0]};
+// nobody is seen sitting down: at once as they sit
+if (!is3DEN) then {
+    {
+        private _move = animationState _x;
+        private _n = count _move - 9;
+        if (_n > 0 && {(_move select [_n]) == "_settlein"} && {isClass (configFile >> "CfgMovesMaleSdr" >> "States" >> (_move select [0, _n]))}) then {_x switchMove (_move select [0, _n])};
+    } forEach crew _preview;
 };
 (_s get "cam") params ["_distance", "_yaw", "_pitch", "_aim"];
 private _around = _yaw + getDirVisual _preview;
