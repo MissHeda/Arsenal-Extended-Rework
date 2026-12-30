@@ -1,7 +1,7 @@
 /*
  * axr_fnc_groupList - the groups of the whitelist "always group" (setting axr_whitelistGroup).
  * One entry makes one group per list of the Arsenal (helmets and vests never share a row). An entry is a part of the
- * class name; with * or ? it has to match the whole name, as in the blacklists.
+ * class name; how * and ? work: axr_fnc_wild, as in the blacklists.
  * Who gets a class: XtdGear data of a mod, then the first entry of the whitelist that matches, then the
  * auto-detection. axr_noGroup and the blacklist "never group" keep a class out. An entry needs two free classes in a
  * list, otherwise it leaves the class to the next entry or to the auto-detection.

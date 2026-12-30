@@ -34,8 +34,9 @@ Public names, dropped internals and intended differences in behaviour: [docs/com
 ## Settings (CBA, "Arsenal Extended Rework")
 
 Also behind the gear button at the end of the left search bar. Every feature has a switch. A whitelist and two blacklists
-take parts of class names, comma separated: `pilot` matches every class name that contains it. With a wildcard (`*` any
-text, `?` one character) the entry has to match the whole name: `H_*` is everything that starts with `H_`.
+take parts of class names, comma separated: `pilot` matches every class name that contains it. Wildcards are `*`
+(any text) and `?` (one character): `AK12*545` matches every class name with `AK12` and later `545`. A `*` only at the end
+means "starts with" (`H_*`), only at the start "ends with" (`*_tna_F`).
 
 - **always group** (whitelist): `pilot, H_*`. Every entry makes one row out of all items it matches, separately for each
   list of the Arsenal (not map, GPS, radio, compass and watch). An entry that matches more than 500 items of a list is

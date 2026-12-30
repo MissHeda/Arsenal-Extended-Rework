@@ -16,6 +16,8 @@
     editor, Zeus modules (open, add, remove), interaction menu of a vehicle, functions for scripts.
   - ACE's test mission: the switch at the top leads here and back, no longer to the game's Virtual Garage.
 - ACE's test mission: time of day (dawn, morning, noon, afternoon, dusk, night) in ACE's self interaction menu, on foot and in a vehicle.
+- Whitelist and blacklists: a wildcard inside an entry works without a `*` in front: `AK12*545` finds `arifle_AK12_GL_545_F`. Until now such
+  an entry had to match the whole class name and found nothing. `H_*` (starts with) and `*_tna_F` (ends with) stay as they were.
 - Setting "Remember the last sorting" (on by default, as it was until now) with two settings of its own, both off by default:
   - "Remember sorting after a restart as well": now every sorting with its direction, not only "Sort by checklist".
   - "Own sorting per category": weapons, helmets, optics and so on each keep their own sorting and direction.
