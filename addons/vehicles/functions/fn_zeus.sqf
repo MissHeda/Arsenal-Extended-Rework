@@ -13,7 +13,8 @@ switch (_what) do {
     case "init": {
         if (!hasInterface || {isNil "zen_attributes_fnc_addButton"}) exitWith {};
         [
-            "Object", [localize "STR_axr_veh_title", localize "STR_axr_veh_zeus_tip"],
+            // (its buttons are narrow, "Vehicle Arsenal" would be cut off)
+            "Object", ["V. Arsenal", localize "STR_axr_veh_zeus_tip"],
             {["open", _this] call axr_veh_fnc_zeus},
             {_this isEqualType objNull && {!((_this isKindOf "CAManBase") && {isNull objectParent _this})} && {alive _this}
                 && {(toLowerANSI typeOf ([_this, objectParent _this] select (!isNull objectParent _this))) in ((call axr_veh_fnc_index) get "row")}},

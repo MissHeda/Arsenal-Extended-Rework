@@ -46,14 +46,26 @@ private _rows = [];
             } forEach _classes;
         };
         private _info = [_shown] call axr_veh_fnc_info;
-        private _name = [_info get "name"] call axr_fnc_sortName;
+        // several versions: what their names have in common, the marked row says which one it is
+        private _title = "";
+        if (_i < 0 && {count _classes > 1}) then {
+            private _names = _classes apply {([_x] call axr_veh_fnc_info) get "name"};
+            _title = [_names] call axr_fnc_familyName;
+            // KamAZ and Zamak are one truck: then of those that start as the shown one
+            if (_title == "") then {
+                private _first = ((([_shown] call axr_veh_fnc_info) get "name") splitString " ") param [0, ""];
+                _title = [_names select {((_x splitString " ") param [0, ""]) == _first}] call axr_fnc_familyName;
+            };
+        };
+        if (_title == "") then {_title = _info get "name"};
+        private _name = [_title] call axr_fnc_sortName;
         private _value = switch (_sort) do {
             case "name": {_name};
             case "mod": {["", toLower ((_info get "mod") select 1)] select (((_info get "mod") select 0) != "#vanilla")};
             case "faction": {toLower (_info get "faction")};
             default {_dir * ((_info get "values") select _place)};
         };
-        _rows pushBack [_value, _name, _shown, _i >= 0, _info, count _classes];
+        _rows pushBack [_value, _name, _shown, _i >= 0, _info, count _classes, _title];
     };
 } forEach ((_index get "families") select _tab);
 _rows sort (_place >= 0 || {_dir > 0});
@@ -64,8 +76,8 @@ private _logos = !((missionNamespace getVariable ["ace_arsenal_enableModIcons", 
 _s set ["filling", true];
 lbClear _list;
 {
-    _x params ["", "", "_shown", "_current", "_info", "_count"];
-    private _i = _list lbAdd (_info get "name");
+    _x params ["", "", "_shown", "_current", "_info", "_count", "_title"];
+    private _i = _list lbAdd _title;
     _list lbSetData [_i, _shown];
     _list lbSetPicture [_i, _info get "picture"];
     if (_logos) then {_list lbSetPictureRight [_i, (_info get "mod") select 2]};
