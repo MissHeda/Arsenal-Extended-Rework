@@ -18,6 +18,15 @@ if (_swap) then {
     if (count _can < count _objects) then {_why = "STR_axr_veh_passengers"};
     _objects = _can;
 };
+// the editor takes only the crew it knows along: units with a seat from axr_veh_fnc_seat3DEN would be left standing about. They go when the
+// new crew is there, so that the group with its waypoints is never empty
+private _left = [];   // [place, group, units]; a swapped vehicle has another ID, but the same place
+if (_swap) then {
+    {
+        private _units = (crew _x) select {!(((_x get3DENAttribute "axr_veh_seat") param [0, ""]) in ["", "[]"])};
+        _left pushBack [getPosWorld _x, group effectiveCommander _x, _units];
+    } forEach _objects;
+};
 collect3DENHistory {
     if (_swap && {_objects isNotEqualTo []}) then {
         private _side = [east, west, independent, civilian] select ((getNumber (configFile >> "CfgVehicles" >> _class >> "side") max 0) min 3);
@@ -31,6 +40,13 @@ collect3DENHistory {
     };
     {
         private _object = _x;
+        private _was = [[], grpNull, []];
+        if (_left isNotEqualTo []) then {
+            private _sorted = _left apply {[(_x select 0) distance2D _object, 0]};
+            {_x set [1, _forEachIndex]} forEach _sorted;
+            _sorted sort true;
+            _was = _left select (_sorted select 0 select 1);
+        };
         // a swapped one starts from what its class has, the others from what was changed in the window
         private _before = if (_swap) then {[_object] call axr_veh_fnc_read} else {_start};
         private _paint = _record get "paint";
@@ -57,6 +73,9 @@ collect3DENHistory {
         private _more = (_record get "crew") - (_before get "crew");
         if (_gone isNotEqualTo [] || {_more isNotEqualTo []}) then {
             private _group = group effectiveCommander _object;
+            // not that of a crew of another side
+            private _side = [east, west, independent, civilian] select ((getNumber (configOf _object >> "side") max 0) min 3);
+            if (isNull _group && {side (_was select 1) == _side}) then {_group = _was select 1};
             private _out = (fullCrew _object) select {
                 _x params ["_unit", "_role", "_index", "_path"];
                 [typeOf _unit, toLowerANSI _role, _index, _path] in _gone && {(_unit get3DENAttribute "ControlSP") isNotEqualTo [true]} && {(_unit get3DENAttribute "ControlMP") isNotEqualTo [true]}
@@ -76,8 +95,10 @@ collect3DENHistory {
                 };
             } forEach _more;
             if (_out isNotEqualTo []) then {delete3DENEntities (_out apply {_x select 0})};
-            {[_x select 0, _object, _x select 1] call axr_veh_fnc_crew} forEach _new;
+            {["store", _x select 0, _object, _x select 1] call axr_veh_fnc_seat3DEN} forEach _new;
         };
+        private _rest = (_was select 2) select {_x in (all3DENEntities select 0)};
+        if (_rest isNotEqualTo []) then {delete3DENEntities _rest};
     } forEach _objects;
     if (_objects isNotEqualTo []) then {set3DENSelected _objects};
 };

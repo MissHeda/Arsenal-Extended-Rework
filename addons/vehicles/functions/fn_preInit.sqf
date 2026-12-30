@@ -69,8 +69,15 @@ if (isServer) then {
         {_x addCuratorEditableObjects [[_vehicle] + _crew, true]} forEach allCurators;
     }] call CBA_fnc_addEventHandler;
 };
+// is this seat [class, role, index, turret] of a vehicle there and free
+axr_veh_seatFree = {
+    params ["_vehicle", "_seat"];
+    (fullCrew [_vehicle, "", true]) findIf {
+        !alive (_x select 0) && {toLowerANSI (_x select 1) == (_seat select 1)} && {(_x select 2) == (_seat select 2)} && {(_x select 3) isEqualTo (_seat select 3)}
+    } >= 0
+};
+["axr_veh_seat", {_this call axr_veh_fnc_crew}] call CBA_fnc_addEventHandler;
 if (is3DEN) then {
     axr_veh_edited = [];
     axr_veh_undone = [];
-    {add3DENEventHandler [_x, {0 spawn {uiSleep 0.05; isNil {call axr_veh_fnc_undo3DEN}}}]} forEach ["OnUndo", "OnRedo"];
 };

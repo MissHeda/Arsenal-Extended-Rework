@@ -3,6 +3,7 @@
  * (only vehicles that were changed here, axr_veh_edited, IDs). And crew that was made here stays in its seat when it is undone, unknown to
  * the editor (ID -1): out of sight, and back into the seat if Redo makes it known again.
  */
+if (isNil "axr_veh_edited") exitWith {};
 {
     private _vehicle = _x;
     {
@@ -25,6 +26,7 @@ axr_veh_undone = axr_veh_undone select {
         }
     }
 };
+["load"] call axr_veh_fnc_seat3DEN;   // deleted crew that came back
 {
     private _object = get3DENEntity _x;
     if (_object isEqualType objNull && {!isNull _object}) then {

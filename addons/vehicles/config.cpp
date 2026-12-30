@@ -81,6 +81,8 @@ class CfgFunctions {
             class initBox {};
             class removeBox {};
             class attribute {};
+            class seat {};
+            class seat3DEN {};
             class module {};
         };
     };
@@ -735,6 +737,18 @@ class Display3DEN {
 
 // editor, attributes of a vehicle: gives it the Vehicle Arsenal in the mission
 class Cfg3DEN {
+    // in the config, not by command: a preview clears the variables but not the handlers, they would come twice
+    class EventHandlers {
+        class axr_vehicles {
+            onUndo = "[] spawn {uiSleep 0.05; isNil {call axr_veh_fnc_undo3DEN}}";
+            onRedo = "[] spawn {uiSleep 0.05; isNil {call axr_veh_fnc_undo3DEN}}";
+            onHistoryChange = "if (!isNil 'axr_veh_seated') then {[] spawn {uiSleep 0.2; isNil {['check'] call axr_veh_fnc_seat3DEN}}}";
+            onMissionLoad = "[] spawn {uiSleep 0.5; isNil {['load'] call axr_veh_fnc_seat3DEN}}";
+            onMissionPreviewEnd = "[] spawn {uiSleep 0.5; isNil {['load'] call axr_veh_fnc_seat3DEN}}";
+            onPaste = "[] spawn {uiSleep 0.2; isNil {['load'] call axr_veh_fnc_seat3DEN}}";
+            onPasteUnitOrig = "[] spawn {uiSleep 0.2; isNil {['load'] call axr_veh_fnc_seat3DEN}}";
+        };
+    };
     class Object {
         class AttributeCategories {
             class axr_vehicles {
@@ -766,6 +780,21 @@ class Cfg3DEN {
                         defaultValue = "''";
                         condition = "objectVehicle";
                         typeName = "STRING";
+                    };
+                    // not shown (condition): who sits where, axr_veh_fnc_seat3DEN
+                    class axr_veh_seatID {
+                        property = "axr_veh_seatID";
+                        control = "Edit";
+                        displayName = "";
+                        tooltip = "";
+                        expression = "if (!is3DEN && {_value != ''}) then {_this setVariable ['axr_veh_seatID', _value]}";
+                        defaultValue = "''";
+                        condition = "0";
+                        typeName = "STRING";
+                    };
+                    class axr_veh_seat: axr_veh_seatID {
+                        property = "axr_veh_seat";
+                        expression = "if (!is3DEN && {_value != ''}) then {[_this, _value] call axr_veh_fnc_seat}";
                     };
                 };
             };
