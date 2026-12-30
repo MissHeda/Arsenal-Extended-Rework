@@ -94,8 +94,13 @@ _st set ["display", _display];
 _st set ["window", _table];
 _st set ["orig15", ctrlPosition _items];
 _s set ["table", _table];
-{axr_ars set _x} forEach [["veh", _st], ["presentCache", createHashMap]];
-["veh"] call axr_fnc_uiLayout;
+// and the versions of a vehicle below the left list
+private _versions = [_display, "vehL", 8600000, 13, 8610000, 8620000, 8700000] call axr_fnc_uiCreate;
+_versions set ["display", _display];
+_table set ["left", _versions];
+{axr_ars set _x} forEach [["veh", _st], ["vehL", _versions], ["presentCache", createHashMap]];
+if (isNil "axr_layout") then {axr_layout = [[]] call axr_fnc_layoutClean};
+{[_x] call axr_fnc_uiLayout} forEach ["veh", "vehL"];
 // the bright bar of the marked row in the other list
 private _strip = _display ctrlCreate ["axr_ui_plate", -1];
 _strip ctrlEnable false;

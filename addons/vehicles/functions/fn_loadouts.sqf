@@ -1,12 +1,13 @@
 /*
  * axr_veh_fnc_loadouts - loadouts of vehicles and their window, as ACE's for soldiers: own ones (profile), default ones (mission), public ones (everybody).
- * A loadout is paint, parts, pylons and inventory. The crew is none of it: it stays as it is.
+ * A loadout is paint, parts, pylons, inventory and the crew with what it wears. Put on, nobody is sent away: who sits there gets the clothes of that seat.
+ * Empty seats are manned too, but in multiplayer only for Zeus, who may place units anyway. Loadouts of before 2026-12-30 have no crew.
  * - own: profile, "axr_veh_saved": [[name, [[key, value], ...]], ...]
  * - default: "axr_veh_defaults" on every machine, same form; the editor keeps them in the mission. The editor and Zeus may change them.
  * - public: one variable for each player, "axr_veh_public_<UID>": [player's name, [[name, data], ...]]. Only its player writes it (and Zeus, to withdraw
  *   one), so two players who share at the same time do not undo each other. Who joins later gets them too.
  * Arguments: 0: what <STRING> "open", "closed", "tab" (1: 0 own, 1 default, 2 public), "fill", "select", "save", "rename", "load", "share", "delete",
- *               "wear" (1: record <HASHMAP>: onto the vehicle, without crew), "take" (1: record <HASHMAP>: all of it, import)
+ *               "wear" (1: record <HASHMAP>: onto the vehicle), "take" (1: record <HASHMAP>: all of it, import)
  */
 params ["_what", "_arg"];
 if (isNil "axr_veh_s") exitWith {};
@@ -56,7 +57,16 @@ private _fnc_put = {   // into a list, over the one with that name
     private _i = _list findIf {(_x select 0) == _title};
     if (_i < 0) then {_list pushBack [_title, +_data]} else {_list set [_i, [_title, +_data]]};
 };
-private _fnc_now = {private _record = _s get "record"; +(["class", "paint", "textures", "parts", "pylons", "cargo"] apply {[_x, _record get _x]})};
+private _fnc_now = {
+    private _record = +(_s get "record");
+    // who wears what the class comes with: written down too, the loadout may meet somebody else in that seat
+    private _gear = _record getOrDefault ["gear", []];
+    _record set ["gear", (_record get "crew") apply {
+        private _loadout = ["get", _gear, _x select [1, 3]] call axr_veh_fnc_gear;
+        [_x select [1, 3], if (_loadout isEqualTo []) then {getUnitLoadout (_x select 0)} else {_loadout}]
+    } select {["valid", _x select 1] call axr_veh_fnc_gear}];
+    ["class", "paint", "textures", "parts", "pylons", "crew", "gear", "cargo"] apply {[_x, _record getOrDefault [_x, []]]}
+};
 
 // may the vehicle become this class? Return: key of a text, "" yes
 private _fnc_may = {
@@ -153,7 +163,8 @@ switch (_what) do {
             };
         };
         private _index = (call axr_veh_fnc_index) get "row";
-        private _row = (_index getOrDefault [toLowerANSI (_s get "record" get "class"), [""]]) select 0;
+        private _families = (call axr_veh_fnc_index) get "familyOf";
+        private _row = _families get ((_index getOrDefault [toLowerANSI (_s get "record" get "class"), [""]]) select 0);
         private _search = toLower trim ctrlText (_window displayCtrl 12);
         private _rows = [];
         {
@@ -162,7 +173,7 @@ switch (_what) do {
             private _class = _record getOrDefault ["class", ""];
             private _info = if (_class == "") then {createHashMapFromArray [["name", localize "STR_axr_veh_missing"], ["picture", ""]]} else {[_class] call axr_veh_fnc_info};
             // those of this vehicle first
-            private _fits = _class != "" && {((_index get toLowerANSI _class) select 0) isEqualTo _row};
+            private _fits = _class != "" && {(_families get ((_index get toLowerANSI _class) select 0)) isEqualTo _row};
             if (_search == "" || {_search in toLower _title} || {_search in toLower (_info get "name")} || {_search in toLower _player}) then {
                 _rows pushBack [[1, 0] select _fits, [_title] call axr_fnc_sortName, toLower _player, _forEachIndex, _info get "name", _info get "picture", _class == ""];
             };
@@ -269,15 +280,35 @@ switch (_what) do {
     case "wear": {
         private _class = _arg get "class";
         private _is = _s get "record" get "class";
+        private _other = false;
         // for a vehicle that is the same but for its paint: the own one stays
         if (_class != _is && {!([_class, _is] call axr_veh_fnc_onlyPaint)}) then {
             private _why = [_class] call _fnc_may;
             if (_why != "") exitWith {[localize _why] call axr_veh_fnc_message; _class = ""};
             ["class", _class] call axr_veh_fnc_pick;
+            _other = true;
         };
         if (_class == "") exitWith {};
         private _record = +(_s get "record");
         {_record set [_x, +(_arg get _x)]} forEach ["textures", "parts", "pylons", "cargo"];
+        // the crew: whose seat the vehicle has. Another vehicle gets its crew anew anyway, there it is the one of the loadout
+        private _crew = _arg getOrDefault ["crew", []];
+        if (_crew isNotEqualTo []) then {
+            private _seats = ([_s get "preview"] call axr_veh_fnc_seats) select {isNull (_x select 4) || {!isPlayer (_x select 4)}} apply {_x select [0, 3]};
+            _crew = _crew select {(_x select [1, 3]) in _seats};
+            private _have = +(_record get "crew");
+            if (is3DEN || {!isMultiplayer} || {_mayDefault} || {(_s get "mode") == "mission"}) then {
+                if (_other) then {_have = _crew} else {
+                    private _taken = _have apply {_x select [1, 3]};
+                    _have append (_crew select {!((_x select [1, 3]) in _taken)});
+                };
+            };
+            private _manned = _have apply {_x select [1, 3]};
+            private _gear = (_arg getOrDefault ["gear", []]) select {(_x select 0) in _manned};
+            private _new = _gear apply {_x select 0};
+            _record set ["crew", +_have];
+            _record set ["gear", +(((_record getOrDefault ["gear", []]) select {!((_x select 0) in _new)}) + _gear)];
+        };
         private _paint = _arg get "paint";
         private _paints = ([_record get "class"] call axr_veh_fnc_info) get "paints";
         _record set ["paint", ["", _paint] select (_paints findIf {(_x select 0) == _paint} >= 0)];

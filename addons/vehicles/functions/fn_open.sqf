@@ -44,7 +44,7 @@ axr_veh_s = createHashMapFromArray [
     ["tabR", 0],
     ["custom", call axr_veh_fnc_custom]
 ];
-if (_mode != "mission") then {axr_veh_s set ["start", [_vehicle] call axr_veh_fnc_read]};
+if (_mode != "mission") then {axr_veh_s set ["start", [_vehicle, true] call axr_veh_fnc_read]};
 if (is3DEN) then {
     if (isNull (_parent createDisplay "axr_veh_display")) then {axr_veh_s = nil};
 } else {

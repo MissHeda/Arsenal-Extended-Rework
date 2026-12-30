@@ -5,6 +5,7 @@
  */
 params ["_isRight", "_root", "_cls", ["_ars", axr_ars]];
 if (_cls == "" || {_root == ""}) exitWith {false};
+if (_root == "axr_veh") exitWith {([_cls] call axr_veh_fnc_versions) isNotEqualTo createHashMap};   // a row of the Vehicle Arsenal
 private _m = [_root, _cls, false] call axr_fnc_modelOf;
 if (isNil "_m") exitWith {false};
 private _rec = _m select 0;

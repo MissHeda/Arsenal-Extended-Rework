@@ -52,6 +52,14 @@ axr_veh_keepSafe = {
         false
     }, _fnc_end, _this, 5, _fnc_end] call CBA_fnc_waitUntilAndExecute;
 }] call CBA_fnc_addEventHandler;
+// somebody of the crew gets another loadout
+["axr_veh_wear", {(["wear"] + _this) call axr_veh_fnc_gear}] call CBA_fnc_addEventHandler;
+// the double of a crew member that another player has in the Arsenal (axr_veh_fnc_dress)
+["axr_veh_double", {
+    params ["_unit"];
+    if (!isNull _unit && {!local _unit}) then {_unit hideObject true};
+}] call CBA_fnc_addEventHandler;
+["ace_arsenal_displayClosed", {["closing", _this param [0, 0]] call axr_veh_fnc_dress}] call CBA_fnc_addEventHandler;
 ["axr_veh_initBox", {_this call axr_veh_fnc_initBox}] call CBA_fnc_addEventHandler;
 ["axr_veh_removeBox", {_this call axr_veh_fnc_removeBox}] call CBA_fnc_addEventHandler;
 ["axr_veh_name", {

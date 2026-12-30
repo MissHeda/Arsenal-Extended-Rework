@@ -78,10 +78,13 @@ Crew set in the editor is stored with the mission, which then needs this mod to 
 On the right three columns of tabs: next to the list paint, parts, pylons, crew and inventory; then the kinds of items from the left side of the ACE Arsenal; at the
 edge those from its right side, also the tabs that mods add there with `ace_arsenal_fnc_addRightPanelButton`. - and + at the marked row put items into the vehicle, as in the
 ACE Arsenal (with Shift five at once). Items of one group share a row, with the option panel below the list, as in the containers of the Arsenal (same settings).
-Pylons: choose one above, or all of them, and its weapon below. Classes that differ from a vehicle only in their paint are not listed as variants: the paint is in the list.
+Pylons: choose one above, or all of them, and its weapon below. Versions of a vehicle share a row on the left, with buttons below the list; classes that differ only in their paint are not among them: the paint is on the right.
+Crew: seats on top, equipment below. A click there, or a double click on somebody in the picture, opens the ACE Arsenal for them; closing it leads back to the vehicle.
+Zeus: a double click on a vehicle has a button for the Vehicle Arsenal, with ZEN too.
 
-"Loadouts" keeps paint, parts, pylons and inventory under a name (not the crew), in a window like ACE's: own ones in the profile, default ones that come with the
+"Loadouts" keeps paint, parts, pylons, inventory and the crew with its equipment under a name, in a window like ACE's: own ones in the profile, default ones that come with the
 mission (saved in the editor or by Zeus), and in multiplayer public ones that every player can load or copy. A loadout of another vehicle swaps it, where that is allowed.
+Loading dresses whoever sits there and sends nobody away. Empty seats are manned too, in multiplayer only for Zeus.
 ACE's settings for default and public loadouts apply here too.
 
 A vehicle with a player inside can be changed, but not swapped for another one.

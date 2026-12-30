@@ -11,7 +11,10 @@ if (!isNull _display) exitWith {
     private _here = _display ctrlCreate ["axr_ui_spaceArsenal", 9990112];
     _here ctrlEnable false;
     private _there = _display ctrlCreate ["axr_ui_spaceGarage", 9990113];
-    _there ctrlAddEventHandler ["ButtonClick", {call axr_fnc_garageOpen}];
+    _there ctrlAddEventHandler ["ButtonClick", {
+        // somebody of the crew is in the Arsenal: back to the vehicle
+        if (isNil "axr_veh_s") then {call axr_fnc_garageOpen} else {(ctrlParent (_this select 0)) closeDisplay 2};
+    }];
     _ars set ["space", [_here, _there]];
 };
 private _bar = ctrlShown ((_ars getOrDefault ["display", displayNull]) displayCtrl 10);

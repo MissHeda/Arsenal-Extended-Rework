@@ -5,12 +5,14 @@
 - Vehicle Arsenal: vehicles in a window that looks and works like the ACE Arsenal.
   - Left: all vehicles of the game and of every mod (cars, armor, helicopters, planes, ships, static weapons) with search and sorting by name,
     mod, faction, speed, armor, seats, fuel, cargo space, pylons and lift capacity, ascending or descending. The three settings for remembered
-    sortings apply here too. Vehicles with the same model share a row.
-  - Right, next to the list: paint (and variants that are more than a paint), parts, pylons (one or all at once, presets, mirroring, pilot or gunner), crew seat by seat, inventory.
+    sortings apply here too. Versions of a vehicle (M-ATV, HMG, GMG) share a row, with buttons below the list.
+  - Right, next to the list: paint, parts, pylons (one or all at once, presets, mirroring, pilot or gunner), crew seat by seat, inventory.
+  - Equipment of the crew: a click on somebody (or a double click in the picture) opens the ACE Arsenal for them, closing it leads back to the vehicle.
+  - Zeus: a double click on a vehicle has a button for the Vehicle Arsenal, also in the windows of ZEN.
   - Right, two more columns: the kinds of items of the left and of the right side of the ACE Arsenal, also tabs that mods add there, with - and + at the
     marked row and a load bar. Items of one group share a row, with the option panel below the list.
   - Loadouts of vehicles as ACE has them for soldiers: own ones, default ones of the mission (editor, Zeus) and public ones that every player can put
-    onto their vehicle. Paint, parts, pylons and inventory; the crew stays.
+    onto their vehicle. Paint, parts, pylons, inventory and the crew with its equipment.
   - Stats on two pages, export and import, hidden interface, night vision, as in the ACE Arsenal.
   - An entry wherever ACE has one for its Arsenal: right click in the editor (beside the game's garage), attributes of a vehicle in the
     editor, Zeus modules (open, add, remove), interaction menu of a vehicle, functions for scripts.
