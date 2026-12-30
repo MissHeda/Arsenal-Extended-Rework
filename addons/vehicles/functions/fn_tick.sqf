@@ -15,8 +15,19 @@ if (_queue isNotEqualTo []) then {
         if (!isNil "axr_veh_s") then {_args call (missionNamespace getVariable ("axr_veh_fnc_" + _name))};
     } forEach _queue;
 };
+if (isNil "axr_veh_s") exitWith {};
+private _table = _s get "table";
+private _seen = ctrlShown (_display displayCtrl 15);
+if (_seen) then {[_table] call axr_fnc_tableFit};
+[_seen, _table, {[1] call axr_veh_fnc_amount}] call axr_fnc_rowEnds;
 // the vehicle was destroyed or removed by somebody else
 if ((_s get "mode") == "real" && {!alive (_s get "target")}) exitWith {_display closeDisplay 2};
+// axr_fnc_garageOpen made it black until the vehicle stands there
+private _black = _s getOrDefault ["black", -1];
+if (_black >= 0) then {
+    _s set ["black", _black - 1];
+    if (_black == 0) then {"axr_veh" cutText ["", "BLACK IN", 0.25]};
+};
 private _until = _s getOrDefault ["messageUntil", -1];
 if (_until > 0 && {diag_tickTime > _until}) then {
     _s set ["messageUntil", -1];
@@ -26,6 +37,31 @@ if (_until > 0 && {diag_tickTime > _until}) then {
 };
 private _preview = _s get "preview";
 if (isNull _preview) exitWith {};
+// it has a place: back there if it slides or falls, and after two more tries it stays frozen
+if ("stand" in _s) then {
+    private _stand = _s get "stand";
+    _stand params ["_place", "_dir", "_up", "_wait", "_tries"];
+    if (_wait > 0) exitWith {
+        _stand set [3, _wait - 1];
+        if (_wait == 1) then {
+            _preview setVelocity [0, 0, 0];
+            _preview enableSimulation true;
+        };
+    };
+    if ((getPosASL _preview) vectorDistance _place > 0.6 || {vectorUp _preview vectorDotProduct _up < 0.97}) then {
+        _preview enableSimulation false;
+        _preview setPosASL _place;
+        _preview setVectorDirAndUp [_dir, _up];
+        if (_tries > 0) exitWith {_stand set [3, 3]; _stand set [4, _tries - 1]};
+        _s deleteAt "stand";
+        // nobody stays in the middle of sitting down
+        {
+            private _move = animationState _x;
+            private _n = count _move - 9;
+            if ((_move select [_n]) == "_settlein") then {_x switchMove (_move select [0, _n])};
+        } forEach crew _preview;
+    };
+};
 (_s get "cam") params ["_distance", "_yaw", "_pitch", "_aim"];
 private _around = _yaw + getDirVisual _preview;
 private _away = [sin _around * cos _pitch, cos _around * cos _pitch, sin _pitch];

@@ -14,6 +14,7 @@ private _preview = _s get "preview";
 // the copy is only gone with the next frame. A vehicle that wakes up before that has the copy inside it, which killed who sat there
 if ((_s get "mode") == "real" && {!isNull (_s get "target")}) then {
     private _target = _s get "target";
+    {[_x] call axr_veh_unsafe} forEach (_s getOrDefault ["safe", []]);
     {if (local _x) then {[_x, 2] call axr_veh_keepSafe}} forEach (crew _target + (_target nearEntities ["CAManBase", 30]) - crew _preview);
 };
 _preview setPosASL [-5000, -5000, 5000];

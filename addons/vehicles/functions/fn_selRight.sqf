@@ -7,10 +7,10 @@ params ["_list", "_row"];
 if (isNil "axr_veh_s" || {axr_veh_s get "filling"} || {_row < 0}) exitWith {};
 private _s = axr_veh_s;
 private _click = (_s get "rightRows") param [_row, []];
-if (_click isEqualTo []) exitWith {};
-switch (_click select 0) do {
+switch (_click param [0, ""]) do {
+    case "": {};   // a heading
     case "open": {
-        _s set ["open", [_click select 1, -1] select ((_s get "open") == (_click select 1))];
+        _s set ["open", _click select 1];
         ["fillRight"] call axr_veh_fnc_later;
     };
     case "mirror": {
@@ -32,9 +32,16 @@ switch (_click select 0) do {
             } forEach _others;
         };
     };
+    case "pylonAll": {
+        private _magazine = _click select 1;
+        private _v = _s get "preview";
+        {
+            if (_magazine == "" || {_magazine in (_v getCompatiblePylonMagazines (_forEachIndex + 1))}) then {["pick", ["pylon", _forEachIndex, _magazine, _x select 1]] call axr_veh_fnc_later};
+        } forEach (_s get "record" get "pylons");
+    };
     default {["pick", _click] call axr_veh_fnc_later};
 };
 private _was = _s get "filling";
 _s set ["filling", true];
-_list lbSetCurSel -1;
+_list lbSetCurSel (_s getOrDefault ["rightMark", -1]);
 _s set ["filling", _was];

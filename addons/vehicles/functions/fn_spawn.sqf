@@ -23,6 +23,12 @@ if ((_s get "mode") == "mission") then {
     _new setPosASL (_s get "pos");
     _new setVectorUp (_s get "up");
 };
+// only a simulated vehicle has a crew that moves. Without other players (they see no crew here), and not in the air; axr_veh_fnc_tick watches it
+_s deleteAt "stand";
+if (!is3DEN && {!isMultiplayer} && {(_s get "mode") == "mission" || {((getPos (_s get "target")) select 2) < 0.5}}) then {
+    // place, frames until it wakes (the old one is still there in this frame and would push it), tries left
+    _s set ["stand", [getPosASL _new, vectorDir _new, vectorUp _new, 3, 2]];
+};
 if (_record isEqualTo createHashMap) then {
     _record = [_new] call axr_veh_fnc_read;
     _s set ["record", _record];

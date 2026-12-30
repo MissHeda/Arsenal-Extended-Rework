@@ -4,8 +4,9 @@
  * first and stands at the start. Takes a few frames.
  * Arguments: 0: what comes then <CODE>  1: only the vehicle <BOOL> (default false, axr_fnc_targetWatch): a player on foot stays where they
  *               are, one in the wreck stands beside the place of the vehicle
+ *            2: only away with it <BOOL> (default false): the window opens, the vehicle comes back when it closes
  */
-params [["_then", {}, [{}]], ["_stay", false, [false]]];
+params [["_then", {}, [{}]], ["_stay", false, [false]], ["_away", false, [false]]];
 [] call axr_fnc_drone;
 axr_droneOut = false;
 if (!_stay || {!isNull objectParent player}) then {
@@ -21,7 +22,7 @@ if (!_stay || {!isNull objectParent player}) then {
     };
 };
 [{isNull objectParent player}, {
-    params ["_then"];
+    params ["_then", "_away"];
     private _note = missionNamespace getVariable ["axr_garageCar", createHashMap];
     private _old = missionNamespace getVariable ["BIS_fnc_garage_center", objNull];
     if (count _note == 0) exitWith {   // nothing chosen yet: the empty object that marks the place
@@ -41,9 +42,15 @@ if (!_stay || {!isNull objectParent player}) then {
     } forEach (crew _old + (_note get "units"));
     deleteVehicle _old;
     [{isNull (_this select 1)}, {
-        params ["_then", "", "_groups"];
+        params ["_then", "", "_groups", "_away"];
         {if (!isNull _x && {units _x isEqualTo []}) then {deleteGroup _x}} forEach (_groups + axr_garageOwn);
         axr_garageOwn = (_groups + axr_garageOwn) select {!isNull _x};
+        if (_away) exitWith {
+            BIS_fnc_garage_center = createVehicle ["Land_HelipadEmpty_F", axr_garagePos, [], 0, "CAN_COLLIDE"];
+            BIS_fnc_garage_center setPos axr_garagePos;
+            BIS_fnc_garage_center enableSimulation false;
+            call _then;
+        };
         private _note = axr_garageCar;
         private _class = _note get "class";
         private _new = _class createVehicleLocal axr_garagePos;   // as the garage does it
@@ -80,5 +87,5 @@ if (!_stay || {!isNull objectParent player}) then {
         {axr_garageOwn pushBackUnique _x} forEach (_note get "groups");
         BIS_fnc_garage_center = _new;
         call _then;
-    }, [_then, _old, _groups]] call CBA_fnc_waitUntilAndExecute;
-}, [_then]] call CBA_fnc_waitUntilAndExecute;
+    }, [_then, _old, _groups, _away]] call CBA_fnc_waitUntilAndExecute;
+}, [_then, _away]] call CBA_fnc_waitUntilAndExecute;

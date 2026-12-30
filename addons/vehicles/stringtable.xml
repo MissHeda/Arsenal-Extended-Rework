@@ -1,6 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project name="axr">
     <Package name="vehicles">
+        <Key ID="STR_axr_veh_attachments">
+            <Original>Attachments</Original>
+            <English>Attachments</English>
+            <German>Aufsätze</German>
+        </Key>
+        <Key ID="STR_axr_veh_load_title">
+            <Original>Load</Original>
+            <English>Load</English>
+            <German>Beladung</German>
+        </Key>
+        <Key ID="STR_axr_veh_pylon_all">
+            <Original>All pylons</Original>
+            <English>All pylons</English>
+            <German>Alle Pylone</German>
+        </Key>
+        <Key ID="STR_axr_veh_pylon_one">
+            <Original>Weapon for pylon %1</Original>
+            <English>Weapon for pylon %1</English>
+            <German>Waffe für Pylon %1</German>
+        </Key>
+        <Key ID="STR_axr_veh_pylon_every">
+            <Original>Weapon for all pylons</Original>
+            <English>Weapon for all pylons</English>
+            <German>Waffe für alle Pylone</German>
+        </Key>
+        <Key ID="STR_axr_veh_pylon_pick">
+            <Original>Choose a pylon</Original>
+            <English>Choose a pylon</English>
+            <German>Pylon wählen</German>
+        </Key>
         <Key ID="STR_axr_veh_added">
             <Original>Vehicle Arsenal added</Original>
             <English>Vehicle Arsenal added</English>
@@ -51,16 +81,6 @@
             <English>The vehicle gets the entry "Vehicle Arsenal" in ACE's interaction menu</English>
             <German>Das Fahrzeug bekommt den Eintrag „Fahrzeug-Arsenal“ im ACE-Interaktionsmenü</German>
         </Key>
-        <Key ID="STR_axr_veh_back">
-            <Original>Arsenal</Original>
-            <English>Arsenal</English>
-            <German>Arsenal</German>
-        </Key>
-        <Key ID="STR_axr_veh_back_tip">
-            <Original>Back to the ACE Arsenal</Original>
-            <English>Back to the ACE Arsenal</English>
-            <German>Zurück zum ACE Arsenal</German>
-        </Key>
         <Key ID="STR_axr_veh_busy">
             <Original>The Vehicle Arsenal cannot open now, another Arsenal is open</Original>
             <English>The Vehicle Arsenal cannot open now, another Arsenal is open</English>
@@ -80,26 +100,6 @@
             <Original>Inventory</Original>
             <English>Inventory</English>
             <German>Inventar</German>
-        </Key>
-        <Key ID="STR_axr_veh_cargo_backpacks">
-            <Original>Inventory: backpacks</Original>
-            <English>Inventory: backpacks</English>
-            <German>Inventar: Rucksäcke</German>
-        </Key>
-        <Key ID="STR_axr_veh_cargo_items">
-            <Original>Inventory: items and clothing</Original>
-            <English>Inventory: items and clothing</English>
-            <German>Inventar: Gegenstände und Kleidung</German>
-        </Key>
-        <Key ID="STR_axr_veh_cargo_mags">
-            <Original>Inventory: magazines, grenades and explosives</Original>
-            <English>Inventory: magazines, grenades and explosives</English>
-            <German>Inventar: Magazine, Granaten und Sprengstoff</German>
-        </Key>
-        <Key ID="STR_axr_veh_cargo_weapons">
-            <Original>Inventory: weapons</Original>
-            <English>Inventory: weapons</English>
-            <German>Inventar: Waffen</German>
         </Key>
         <Key ID="STR_axr_veh_crew">
             <Original>Crew</Original>
@@ -215,16 +215,6 @@
             <Original>Vehicle not loaded</Original>
             <English>Vehicle not loaded</English>
             <German>Fahrzeug nicht geladen</German>
-        </Key>
-        <Key ID="STR_axr_veh_mission">
-            <Original>ACE VEHICLE ARSENAL</Original>
-            <English>ACE VEHICLE ARSENAL</English>
-            <German>ACE FAHRZEUG-ARSENAL</German>
-        </Key>
-        <Key ID="STR_axr_veh_mission_tip">
-            <Original>Look at every vehicle, change and drive it</Original>
-            <English>Look at every vehicle, change and drive it</English>
-            <German>Alle Fahrzeuge ansehen, umbauen und fahren</German>
         </Key>
         <Key ID="STR_axr_veh_module_add">
             <Original>Add Vehicle Arsenal</Original>
@@ -395,11 +385,6 @@
             <Original>Seats</Original>
             <English>Seats</English>
             <German>Sitze</German>
-        </Key>
-        <Key ID="STR_axr_veh_sort_size">
-            <Original>Length x width x height</Original>
-            <English>Length x width x height</English>
-            <German>Länge x Breite x Höhe</German>
         </Key>
         <Key ID="STR_axr_veh_sort_speed">
             <Original>Speed</Original>
