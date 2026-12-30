@@ -14,7 +14,7 @@
 #define WTOTAL (safeZoneW - 206 * GW)
 #define WX (safeZoneX + 93 * GW)
 #define WGAP (WTOTAL / 100)
-#define WONE ((WTOTAL - 8 * WGAP) / 7)
+#define WONE ((WTOTAL - 7 * WGAP) / 6)
 // row height of ACE's lists with our setting "Picture size" (addon checklist)
 #define AXR_ROW "(round (7 * (missionNamespace getVariable ['axr_imageScale', 1.2]) * pixelGridNoUIScale * 0.25)) * pixelH"
 #define AXR_SIZE "(7 * pixelGridNoUIScale * 0.25 * pixelH) min ((round (7 * (missionNamespace getVariable ['axr_imageScale', 1.2]) * pixelGridNoUIScale * 0.25)) * pixelH)"
@@ -75,10 +75,9 @@ class CfgFunctions {
             class selRight {};
             class amount {};
             class stats {};
-            class favorite {};
             class export {};
             class import {};
-            class saved {};
+            class loadouts {};
             // onto the vehicle itself
             class apply {};
             class applyHere {};
@@ -104,6 +103,8 @@ class Extended_PreInit_EventHandlers {
 
 class ctrlStatic;
 class ctrlStaticBackground;
+class ctrlStaticTitle;
+class ctrlStaticPictureKeepAspect;
 class ctrlButton;
 class ctrlButtonOK;
 class ctrlButtonPicture;
@@ -249,17 +250,17 @@ class axr_veh_display {
         class rightFrame: leftFrame {
             idc = 5;
             x = RX(113);
-            h = QQ(safeZoneH - 30 * GH);
+            h = QQ(safeZoneH - 28.5 * GH);
         };
         class rightBack: leftBack {
             idc = 6;
             x = RX(113);
-            h = QQ(safeZoneH - 30 * GH);
+            h = QQ(safeZoneH - 28.5 * GH);
         };
         class load: RscControlsGroupNoScrollbars {
             idc = 7;
             x = RX(113);
-            y = BY(22);
+            y = BY(20.5);   // at the bottom of the frame, as axr_fnc_layoutBack has it
             w = GWS(80);
             h = GHS(6);
             class Controls {
@@ -332,12 +333,12 @@ class axr_veh_display {
                     sizeEx = GHS(5);
                     onButtonClick = "call axr_veh_fnc_hide";
                 };
-                class saved: hide {
+                class loadouts: hide {
                     idc = 1003;
                     x = QQ(2 * WGAP + WONE);
-                    text = "$STR_axr_veh_saved";
-                    tooltip = "$STR_axr_veh_saved_tip";
-                    onButtonClick = "['open'] call axr_veh_fnc_saved";
+                    text = "$STR_ace_arsenal_buttonLoadoutsText";
+                    tooltip = "$STR_ace_arsenal_buttonLoadoutsTooltip";
+                    onButtonClick = "['open'] call axr_veh_fnc_loadouts";
                 };
                 class export: hide {
                     idc = 1004;
@@ -353,16 +354,9 @@ class axr_veh_display {
                     tooltip = "$STR_axr_veh_import_tip";
                     onButtonClick = "call axr_veh_fnc_import";
                 };
-                class favorites: hide {
-                    idc = 1006;
-                    x = QQ(5 * WGAP + 4 * WONE);
-                    text = "";
-                    tooltip = "$STR_axr_veh_fav_tip";
-                    onButtonClick = "['toggle'] call axr_veh_fnc_favorite";
-                };
                 class cancel: hide {
                     idc = 1007;
-                    x = QQ(6 * WGAP + 5 * WONE);
+                    x = QQ(5 * WGAP + 4 * WONE);
                     text = "$STR_axr_veh_cancel";
                     tooltip = "$STR_axr_veh_cancel_tip";
                     onButtonClick = "(ctrlParent (_this select 0)) closeDisplay 2";
@@ -370,7 +364,7 @@ class axr_veh_display {
                 class close: ctrlButtonOK {
                     idc = 1001;
                     colorBackground[] = {0, 0, 0, 0.8};
-                    x = QQ(7 * WGAP + 6 * WONE);
+                    x = QQ(6 * WGAP + 5 * WONE);
                     y = 0;
                     w = QQ(WONE);
                     h = GHS(7);
@@ -385,13 +379,13 @@ class axr_veh_display {
             idc = 11;
             x = RX(113);
             y = BY(14);
-            w = GWS(112);
+            w = GWS(92);
             h = GHS(12);
             class Controls {
                 class back: ctrlStaticBackground {
                     x = 0;
                     y = 0;
-                    w = GWS(100);
+                    w = GWS(80);
                     h = GHS(12);
                     colorBackground[] = {0, 0, 0, 0.8};
                 };
@@ -399,7 +393,7 @@ class axr_veh_display {
                     idc = 1102;
                     x = 0;
                     y = 0;
-                    w = GWS(100);
+                    w = GWS(80);
                     h = GHS(7);
                     sizeEx = GHS(5.5);
                 };
@@ -408,13 +402,13 @@ class axr_veh_display {
                     colorText[] = {1, 1, 1, 0.5};
                     x = 0;
                     y = GHS(6);
-                    w = GWS(100);
+                    w = GWS(80);
                     h = GHS(5);
                     sizeEx = GHS(5);
                 };
                 class logoBack: ctrlStaticBackground {
                     idc = 1104;
-                    x = GWS(100);
+                    x = GWS(80);
                     y = 0;
                     w = GWS(12);
                     h = GHS(12);
@@ -422,7 +416,7 @@ class axr_veh_display {
                 };
                 class logo: axr_ui_logo {
                     idc = 1105;
-                    x = GWS(101);
+                    x = GWS(81);
                     y = GHS(1);
                     w = GWS(10);
                     h = GHS(10);
@@ -498,7 +492,6 @@ class axr_veh_display {
             colorPictureRightSelected[] = {1, 1, 1, 1};
             colorTextRight[] = {0.5, 0.5, 0.5, 1};
             onLBSelChanged = CALL(selLeft);
-            onLBDblClick = "['row', _this] call axr_veh_fnc_favorite";
             x = LX(13);
             y = TY(14);
             w = GWS(80);
@@ -511,7 +504,7 @@ class axr_veh_display {
             onLBSelChanged = CALL(selRight);
             onLBDblClick = "";
             x = RX(113);
-            h = QQ(safeZoneH - 30.5 * GH);
+            h = QQ(safeZoneH - 28.5 * GH);
         };
         class listAmount: RscListNBox {
             idc = 15;
@@ -531,7 +524,7 @@ class axr_veh_display {
             x = RX(113);
             y = TY(14);
             w = GWS(80);
-            h = QQ(safeZoneH - 30.5 * GH);
+            h = QQ(safeZoneH - 28.5 * GH);
             sizeEx = AXR_SIZE;
             rowHeight = AXR_ROW;
         };
@@ -637,93 +630,201 @@ class axr_veh_display {
     };
 };
 
-// saved vehicles, over the window
-class axr_veh_savedDisplay {
+// loadouts: place and look of ACE's window for them, the vehicle stays in the picture
+class axr_veh_loadoutsDisplay {
     idd = 9990121;
+    enableSimulation = 1;
     movingEnable = 0;
-    onUnload = "['closed'] call axr_veh_fnc_saved";
+    onUnload = "['closed'] call axr_veh_fnc_loadouts";
     class ControlsBackground {
-        class dark: ctrlStatic {
-            colorBackground[] = {0, 0, 0, 0.6};
-            x = "safeZoneXAbs";
-            y = "safeZoneY";
-            w = "safeZoneWAbs";
-            h = "safeZoneH";
-        };
         class back: ctrlStaticBackground {
-            x = QQ(0.5 - 70 * GW);
-            y = TY(20);
-            w = GWS(140);
-            h = QQ(safeZoneH - 40 * GH);
-            colorBackground[] = {0.05, 0.05, 0.05, 0.92};
+            x = RX(180);
+            y = TY(5);
+            w = GWS(160);
+            h = QQ(safeZoneH - 45 * GH);
+            colorBackground[] = {0, 0, 0, 0.8};
         };
-        class head: RscText {
-            shadow = 0;
-            text = "$STR_axr_veh_saved";
-            x = QQ(0.5 - 70 * GW);
-            y = TY(20);
-            w = GWS(140);
-            h = GHS(7);
-            sizeEx = GHS(6);
+        class title: ctrlStaticTitle {
+            idc = 10;
+            text = "";
+            x = RX(180);
+            y = TY(5);
+            w = GWS(160);
+            h = GHS(5);
+            sizeEx = GHS(5);
             colorBackground[] = {0, 0, 0, 1};
         };
     };
     class Controls {
         class list: RscListNBox {
             idc = 1;
-            columns[] = {0.01, 0.08, 0.6};
+            // public, name, picture and name of the vehicle, who shares it
+            columns[] = {0, 0.05, 0.42, 0.5, 0.78};
             drawSideArrows = 0;
+            disableOverflow = 1;
             idcLeft = -1;
             idcRight = -1;
-            onLBSelChanged = "['select'] call axr_veh_fnc_saved";
-            onLBDblClick = "['load'] call axr_veh_fnc_saved";
-            x = QQ(0.5 - 69 * GW);
-            y = TY(28);
-            w = GWS(138);
-            h = QQ(safeZoneH - 66 * GH);
-            sizeEx = GHS(6);
+            colorSelectBackground[] = {1, 1, 1, 0.5};
+            colorSelectBackground2[] = {1, 1, 1, 0.5};
+            colorSelect[] = {1, 1, 1, 1};
+            colorSelect2[] = {1, 1, 1, 1};
+            colorPictureSelected[] = {1, 1, 1, 1};
+            onLBSelChanged = "['select'] call axr_veh_fnc_loadouts";
+            onLBDblClick = "['load'] call axr_veh_fnc_loadouts";
+            x = RX(180);
+            y = TY(10);
+            w = GWS(160);
+            h = QQ(safeZoneH - 57 * GH);
+            sizeEx = GHS(7);
+        };
+        class nameTitle: RscText {
+            text = "$STR_DISP_GAME_NAME";
+            x = RX(180);
+            y = BY(46);
+            w = GWS(15);
+            h = GHS(5);
+            sizeEx = GHS(5);
         };
         class name: ctrlEdit {
             idc = 3;
-            tooltip = "$STR_axr_veh_name";
-            x = QQ(0.5 - 69 * GW);
-            y = BY(37);
-            w = GWS(138);
-            h = GHS(7);
-            sizeEx = GHS(6);
+            x = RX(165);
+            y = BY(46);
+            w = GWS(65);
+            h = GHS(5);
+            sizeEx = GHS(5);
+        };
+        class searchIcon: ctrlStaticPictureKeepAspect {
+            text = "\a3\Ui_f\data\GUI\RscCommon\RscButtonSearch\search_start_ca.paa";
+            x = RX(25);
+            y = BY(46);
+            w = GWS(5);
+            h = GHS(5);
+        };
+        class search: name {
+            idc = 12;
+            onEditChanged = "['fill'] call axr_veh_fnc_loadouts";
+            x = RX(97);
+            w = GWS(72);
         };
         class save: ctrlButton {
             idc = 4;
-            text = "$STR_axr_veh_save";
-            tooltip = "$STR_axr_veh_save_tip";
+            text = "$STR_ace_arsenal_buttonSaveText";
             colorBackground[] = {0, 0, 0, 0.8};
-            onButtonClick = "['save'] call axr_veh_fnc_saved";
-            x = QQ(0.5 - 69 * GW);
-            y = BY(28);
-            w = GWS(33);
-            h = GHS(7);
+            onButtonClick = "['save'] call axr_veh_fnc_loadouts";
+            x = RX(180);
+            y = BY(39);
+            w = GWS(30);
+            h = GHS(10);
             sizeEx = GHS(5);
+        };
+        class rename: save {
+            idc = 7;
+            text = "$STR_ace_common_rename";
+            tooltip = "";
+            onButtonClick = "['rename'] call axr_veh_fnc_loadouts";
+            x = RX(147.5);
         };
         class load: save {
             idc = 5;
-            text = "$STR_axr_veh_load";
-            tooltip = "";
-            onButtonClick = "['load'] call axr_veh_fnc_saved";
-            x = QQ(0.5 - 34 * GW);
+            text = "$STR_ace_arsenal_buttonLoadText";
+            tooltip = "$STR_axr_veh_loadout_load_tip";
+            onButtonClick = "['load'] call axr_veh_fnc_loadouts";
+            x = RX(115);
+        };
+        class share: save {
+            idc = 8;
+            text = "$STR_ace_arsenal_buttonSharePrivateText";
+            tooltip = "$STR_ace_arsenal_buttonShareTooltip";
+            onButtonClick = "['share'] call axr_veh_fnc_loadouts";
+            x = RX(82.5);
         };
         class remove: save {
             idc = 6;
-            text = "$STR_axr_veh_delete";
-            tooltip = "$STR_axr_veh_delete_tip";
-            onButtonClick = "['delete'] call axr_veh_fnc_saved";
-            x = QQ(0.5 + 1 * GW);
+            text = "$STR_ace_arsenal_buttonDeleteText";
+            tooltip = "";
+            onButtonClick = "['delete'] call axr_veh_fnc_loadouts";
+            x = RX(50);
+        };
+        class message: RscText {
+            idc = 9;
+            fade = 1;
+            style = 2;
+            shadow = 0;
+            colorBackground[] = {0, 0, 0, 0.7};
+            text = "";
+            x = RX(180);
+            y = BY(26);
+            w = GWS(160);
+            h = GHS(10);
+            sizeEx = GHS(5);
+        };
+        class tabBack0: ctrlStaticBackground {
+            idc = 30;
+            x = QQ(safeZoneX + 0.5 * safeZoneW + (-80.5) * GW);
+            y = BY(9);
+            w = GWS(52);
+            h = GHS(7);
+            colorBackground[] = {0, 0, 0, 0.8};
+        };
+        class tab0: ctrlButton {
+            idc = 20;
+            x = QQ(safeZoneX + 0.5 * safeZoneW + (-80.5) * GW);
+            y = BY(9);
+            w = GWS(52);
+            h = GHS(7);
+            sizeEx = GHS(5);
+            colorBackground[] = {0, 0, 0, 0};
+            text = "$STR_ace_arsenal_tabMyLoadoutsText";
+            tooltip = "$STR_axr_veh_loadout_my_tip";
+            onButtonClick = "['tab', 0] call axr_veh_fnc_loadouts";
+        };
+        class tabBack1: ctrlStaticBackground {
+            idc = 31;
+            x = QQ(safeZoneX + 0.5 * safeZoneW + (-26) * GW);
+            y = BY(9);
+            w = GWS(52);
+            h = GHS(7);
+            colorBackground[] = {0, 0, 0, 0.8};
+        };
+        class tab1: ctrlButton {
+            idc = 21;
+            x = QQ(safeZoneX + 0.5 * safeZoneW + (-26) * GW);
+            y = BY(9);
+            w = GWS(52);
+            h = GHS(7);
+            sizeEx = GHS(5);
+            colorBackground[] = {0, 0, 0, 0};
+            text = "$STR_ace_arsenal_tabDefaultLoadoutsText";
+            tooltip = "$STR_axr_veh_loadout_default_tip";
+            onButtonClick = "['tab', 1] call axr_veh_fnc_loadouts";
+        };
+        class tabBack2: ctrlStaticBackground {
+            idc = 32;
+            x = QQ(safeZoneX + 0.5 * safeZoneW + (28.5) * GW);
+            y = BY(9);
+            w = GWS(52);
+            h = GHS(7);
+            colorBackground[] = {0, 0, 0, 0.8};
+        };
+        class tab2: ctrlButton {
+            idc = 22;
+            x = QQ(safeZoneX + 0.5 * safeZoneW + (28.5) * GW);
+            y = BY(9);
+            w = GWS(52);
+            h = GHS(7);
+            sizeEx = GHS(5);
+            colorBackground[] = {0, 0, 0, 0};
+            text = "$STR_ace_arsenal_tabSharedLoadoutsText";
+            tooltip = "$STR_axr_veh_loadout_public_tip";
+            onButtonClick = "['tab', 2] call axr_veh_fnc_loadouts";
         };
         class close: save {
             idc = 2;
             text = "$STR_ace_arsenal_buttonCloseText";
-            tooltip = "";
             onButtonClick = "(ctrlParent (_this select 0)) closeDisplay 2";
-            x = QQ(0.5 + 36 * GW);
+            x = RX(32);
+            y = BY(9);
+            h = GHS(7);
         };
     };
 };
@@ -754,6 +855,25 @@ class Display3DEN {
 
 // editor, attributes of a vehicle: gives it the Vehicle Arsenal in the mission
 class Cfg3DEN {
+    // default loadouts, stored with the mission as ACE stores its own; never shown
+    class Mission {
+        class axr_veh_dummy {
+            displayName = "Vehicle Arsenal";
+            class AttributeCategories {
+                class axr_vehicles {
+                    class Attributes {
+                        class axr_veh_defaults {
+                            property = "axr_veh_defaults";
+                            value = 0;
+                            expression = "if (!is3DEN && {isServer}) then {axr_veh_defaults = _value; publicVariable 'axr_veh_defaults'}";
+                            defaultValue = "[]";
+                            validate = "none";
+                        };
+                    };
+                };
+            };
+        };
+    };
     // in the config, not by command: a preview clears the variables but not the handlers, they would come twice
     class EventHandlers {
         class axr_vehicles {

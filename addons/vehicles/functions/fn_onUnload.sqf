@@ -9,7 +9,6 @@ axr_veh_s = nil;
 axr_ars deleteAt "veh";
 removeMissionEventHandler ["Draw3D", _s getOrDefault ["draw", -1]];
 ["save", _s] call axr_veh_fnc_sorts;
-profileNamespace setVariable ["axr_veh_favorites", _s getOrDefault ["favorites", []]];
 private _preview = _s get "preview";
 {if (!isNull _x) then {_preview deleteVehicleCrew _x}} forEach crew _preview;
 // the copy is only gone with the next frame. A vehicle that wakes up before that has the copy inside it, which killed who sat there

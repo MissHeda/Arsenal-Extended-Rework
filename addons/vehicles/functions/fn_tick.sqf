@@ -70,7 +70,7 @@ if (_black >= 0) then {
 private _until = _s getOrDefault ["messageUntil", -1];
 if (_until > 0 && {diag_tickTime > _until}) then {
     _s set ["messageUntil", -1];
-    private _ctrl = _display displayCtrl 9;
+    private _ctrl = _s getOrDefault ["messageCtrl", controlNull];
     _ctrl ctrlSetFade 1;
     _ctrl ctrlCommit 0.5;
 };

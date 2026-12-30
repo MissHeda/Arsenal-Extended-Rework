@@ -54,15 +54,8 @@ private _shown = !(_s get "hidden");
 _list ctrlShow (_shown && !_isCargo);
 _amounts ctrlShow (_shown && _isCargo);
 {(_display displayCtrl _x) ctrlShow (_shown && _isCargo)} forEach [101, 102];
-// how full it is, only where something can be put in; else the list takes the place
+// how full it is, only where something can be put in: at the bottom of the frame, the list above it ends there (axr_fnc_uiLayout)
 (_display displayCtrl 7) ctrlShow (_shown && _isCargo);
-private _gh = pixelH * pixelGridNoUIScale * 0.25;
-{
-    _x params ["_idc", "_less"];
-    private _ctrl = _display displayCtrl _idc;
-    _ctrl ctrlSetPositionH (safeZoneH - (_less + ([0, 6.5] select _isCargo)) * _gh);
-    _ctrl ctrlCommit 0;
-} forEach [[5, 30], [6, 30], [14, 30.5]];   // 15: axr_fnc_uiLayout
 
 private _was = _s get "filling";
 _s set ["filling", true];

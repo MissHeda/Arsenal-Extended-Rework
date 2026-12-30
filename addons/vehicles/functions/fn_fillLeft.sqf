@@ -21,14 +21,12 @@ private _filter = _s get "filter";
 private _class = typeOf (_s get "preview");
 private _start = (_s get "start") getOrDefault ["class", ""];
 private _search = toLowerANSI trim ctrlText (_display displayCtrl 18);
-private _favorites = _s get "favorites";
 (["get", "left"] call axr_veh_fnc_sorts) params ["_sort", "_dir"];
 private _place = ["speed", "armor", "seats", "fuel", "cargo", "pylons", "lift"] find _sort;
 
 private _rows = [];
 {
     private _classes = ((_index get "rows") get _x) select {_x == _start || {[_x, _filter] call axr_veh_fnc_allowed}};
-    if (_s get "favOnly") then {_classes = _classes select {(toLowerANSI _x) in _favorites}};
     if (_search != "") then {
         _classes = _classes select {
             private _info = [_x] call axr_veh_fnc_info;
@@ -52,7 +50,6 @@ private _rows = [];
 _rows sort (_place >= 0 || {_dir > 0});
 
 private _list = _display displayCtrl 13;
-private _color = (missionNamespace getVariable ["ace_arsenal_favoritesColor", [0.9, 0.875, 0.6]]) select [0, 3];
 private _logos = !((missionNamespace getVariable ["ace_arsenal_enableModIcons", 1]) in [0, false]);
 _s set ["filling", true];
 lbClear _list;
@@ -65,10 +62,6 @@ lbClear _list;
     private _tip = format ["%1\n%2\n%3 - %4", _info get "name", _shown, _info get "faction", (_info get "mod") select 1];
     if (_count > 1) then {_tip = _tip + "\n" + format [localize "STR_axr_veh_variants", _count]};
     _list lbSetTooltip [_i, _tip];
-    if ((toLowerANSI _shown) in _favorites) then {
-        _list lbSetColor [_i, _color + [1]];
-        _list lbSetSelectColor [_i, _color + [1]];
-    };
     if (_current) then {_list lbSetCurSel _i};
 } forEach _rows;
 _s set ["filling", false];

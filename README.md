@@ -79,6 +79,10 @@ edge those from its right side, also the tabs that mods add there with `ace_arse
 ACE Arsenal (with Shift five at once). Items of one group share a row, with the option panel below the list, as in the containers of the Arsenal (same settings).
 Pylons: choose one above, or all of them, and its weapon below. Classes that differ from a vehicle only in their paint are not listed as variants: the paint is in the list.
 
+"Loadouts" keeps paint, parts, pylons and inventory under a name (not the crew), in a window like ACE's: own ones in the profile, default ones that come with the
+mission (saved in the editor or by Zeus), and in multiplayer public ones that every player can load or copy. A loadout of another vehicle swaps it, where that is allowed.
+ACE's settings for default and public loadouts apply here too.
+
 A vehicle with a player inside can be changed, but not swapped for another one.
 
 ## For mod authors

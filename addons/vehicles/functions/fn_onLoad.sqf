@@ -64,19 +64,14 @@ if (_mode == "mission") then {
     // the switch at the top leads back to the Arsenal, no button for it; the others close the gap
     private _group = _display displayCtrl 10;
     (_group controlsGroupCtrl 1007) ctrlShow false;
-    private _half = ((ctrlPosition (_group controlsGroupCtrl 1007) select 0) - (ctrlPosition (_group controlsGroupCtrl 1006) select 0)) / 2;
+    private _half = ((ctrlPosition (_group controlsGroupCtrl 1007) select 0) - (ctrlPosition (_group controlsGroupCtrl 1005) select 0)) / 2;
     {
         private _ctrl = _group controlsGroupCtrl _x;
         _ctrl ctrlSetPositionX ((ctrlPosition _ctrl select 0) + ([_half, -_half] select (_x == 1001)));
         _ctrl ctrlCommit 0;
-    } forEach [1002, 1003, 1004, 1005, 1006, 1001];
+    } forEach [1002, 1003, 1004, 1005, 1001];
     _s set ["black", 4];
 };
-private _favorites = profileNamespace getVariable ["axr_veh_favorites", []];
-if !(_favorites isEqualType []) then {_favorites = []};
-_s set ["favorites", _favorites select {_x isEqualType ""}];
-_s set ["favOnly", false];
-["text"] call axr_veh_fnc_favorite;
 ["load"] call axr_veh_fnc_sorts;
 
 // ----- the vehicle -----
