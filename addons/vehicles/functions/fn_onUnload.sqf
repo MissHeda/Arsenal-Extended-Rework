@@ -6,6 +6,7 @@ params ["", ["_exit", 2]];
 if (isNil "axr_veh_s") exitWith {};
 private _s = axr_veh_s;
 axr_veh_s = nil;
+axr_ars deleteAt "veh";
 removeMissionEventHandler ["Draw3D", _s getOrDefault ["draw", -1]];
 ["save", _s] call axr_veh_fnc_sorts;
 profileNamespace setVariable ["axr_veh_favorites", _s getOrDefault ["favorites", []]];

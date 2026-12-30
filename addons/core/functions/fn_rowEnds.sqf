@@ -5,9 +5,9 @@
  * Pictures on top of the list, as axr_fnc_rowIcons does it. Called by it every frame, works only when something changed.
  * Arguments: 0: whether the list is there to be seen <BOOL>
  *            1: state of the window <HASHMAP> (default: the Arsenal's; axr_veh_fnc_onLoad makes one with "display" and "right" > "orig15")
- *            2: what a click on the + does <CODE> (default: ACE's)
+ *               "plusClick": what a click on the + does <CODE> (default: ACE's)
  */
-params [["_show", false, [false]], ["_ars", axr_ars], ["_click", {[ctrlParent (_this select 0), 1] call ace_arsenal_fnc_buttonCargo}]];
+params [["_show", false, [false]], ["_ars", axr_ars]];
 private _display = _ars get "display";
 private _list = _display displayCtrl 15;
 private _engine = _display displayCtrl 102;
@@ -19,7 +19,7 @@ if (_ends isEqualTo []) then {
     private _strip = _display ctrlCreate ["axr_ui_plate", -1];
     _strip ctrlEnable false;
     private _plus = _display ctrlCreate ["axr_ui_plus", -1];
-    _plus ctrlAddEventHandler ["ButtonClick", _click];
+    _plus ctrlAddEventHandler ["ButtonClick", _ars getOrDefault ["plusClick", {[ctrlParent (_this select 0), 1] call ace_arsenal_fnc_buttonCargo}]];
     {_x ctrlShow false} forEach [_strip, _plus];
     _ends = [_strip, _plus, []];
     _ars set ["ends", _ends];

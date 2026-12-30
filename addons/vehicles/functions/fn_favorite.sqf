@@ -21,6 +21,14 @@ switch (_what) do {
         ["fillLeft"] call axr_veh_fnc_later;
     };
     case "text": {
-        ((_s get "display") displayCtrl 10 controlsGroupCtrl 1006) ctrlSetText localize (["STR_axr_veh_fav_all", "STR_axr_veh_fav_only"] select (_s get "favOnly"));
+        private _button = (_s get "display") displayCtrl 10 controlsGroupCtrl 1006;
+        _button ctrlSetText toUpper localize (["STR_axr_veh_fav_all", "STR_axr_veh_fav_only"] select (_s get "favOnly"));   // drawn in capitals, measured as written
+        // the longest of the texts: on a narrow screen its letters get smaller
+        private _size = _button getVariable "axr_size";
+        if (isNil "_size") then {_size = ctrlFontHeight _button; _button setVariable ["axr_size", _size]};
+        _button ctrlSetFontHeight _size;
+        private _wide = ctrlTextWidth _button;
+        private _room = 0.94 * (ctrlPosition _button select 2);
+        if (_wide > _room) then {_button ctrlSetFontHeight (_size * _room / _wide)};
     };
 };

@@ -4,19 +4,18 @@
  */
 params [["_button", controlNull, [controlNull]]];
 private _ars = axr_ars;
-private _display = _ars getOrDefault ["display", displayNull];
-if (isNull _display || {isNull _button}) exitWith {};
+if (isNull _button) exitWith {};
+private _veh = ((_button getVariable ["axr_cell", []]) param [0, ""]) == "veh";   // the Vehicle Arsenal stands alone
+if (!_veh && {isNull (_ars getOrDefault ["display", displayNull])}) exitWith {};
 private _base = (ctrlIDC _button) - 2;
-private _side = "left";
-private _data = ((_ars get "left") get "cfgOf") get _base;
-if (isNil "_data") then {
-    _side = "right";
-    _data = ((_ars get "right") get "cfgOf") get _base;
-};
-if (isNil "_data" && {"cat" in _ars}) then {
-    _side = "cat";
-    _data = ((_ars get "cat") get "cfgOf") get _base;
-};
+private _side = "";
+private _data = nil;
+{
+    if (_x in _ars) then {
+        _data = ((_ars get _x) get "cfgOf") get _base;
+        if (!isNil "_data") exitWith {_side = _x};
+    };
+} forEach (if (_veh) then {["veh"]} else {["left", "right", "cat"]});
 if (isNil "_data") exitWith {};
 private _st = _ars get _side;
 private _rec = _st get "rec";

@@ -17,8 +17,9 @@ if (_side == "cat") exitWith {
     if (_at >= 0) then {_keys deleteAt _at} else {_keys pushBack _key};
     call axr_fnc_catDetail;   // the stats below use what the options leave
 };
-private _i = ["left", "right"] find _side;
+private _i = ["left", "right", "veh"] find _side;
 if (_i < 0) exitWith {};
+_i = _i min 1;   // the Vehicle Arsenal's is folded as the right one
 if (_key == "") then {
     private _panel = axr_layout select 2;
     _panel set [_i, !(_panel select _i)];

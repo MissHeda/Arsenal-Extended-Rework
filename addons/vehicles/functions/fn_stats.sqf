@@ -35,23 +35,20 @@ private _box = _display displayCtrl 51;
 for "_i" from 0 to 4 do {
     private _line = _lines param [_page * 5 + _i, []];
     private _show = _line isNotEqualTo [];
-    {(_box controlsGroupCtrl (5100 + _x + _i * 10)) ctrlShow _show} forEach [0, 1, 2, 3];
+    {(_box controlsGroupCtrl (5100 + _x + _i * 10)) ctrlShow _show} forEach [0, 1, 2, 3, 4];
     if (_show) then {
         _line params ["_name", "_part", "_text"];
         _part = 0 max _part min 1;
         (_box controlsGroupCtrl (5100 + _i * 10)) ctrlSetText localize ("STR_axr_veh_sort_" + _name);
         (_box controlsGroupCtrl (5102 + _i * 10)) progressSetPosition _part;
-        private _ctrl = _box controlsGroupCtrl (5103 + _i * 10);
-        _ctrl ctrlSetText _text;
-        _ctrl ctrlSetTooltip (["", _text] select (count _text > 24));
-        // black on the bar; if it is too short, white beside it
-        private _gw = pixelW * pixelGridNoUIScale * 0.25;
-        private _on = _part * 45 * _gw > ctrlTextWidth _ctrl;
-        private _x0 = [_part * 45, 0] select _on;
-        _ctrl ctrlSetTextColor ([[1, 1, 1, 1], [0, 0, 0, 1]] select _on);
-        _ctrl ctrlSetPositionX (_x0 * _gw);
-        _ctrl ctrlSetPositionW ((46 - _x0) * _gw);
-        _ctrl ctrlCommit 0;
+        // always at the start: white, and the same text in black as far as the bar reaches
+        private _over = _box controlsGroupCtrl (5104 + _i * 10);
+        {
+            _x ctrlSetText _text;
+            _x ctrlSetTooltip (["", _text] select (count _text > 24));
+        } forEach [_box controlsGroupCtrl (5103 + _i * 10), _over controlsGroupCtrl (5105 + _i * 10)];
+        _over ctrlSetPositionW (_part * 45 * pixelW * pixelGridNoUIScale * 0.25);
+        _over ctrlCommit 0;
     };
 };
 private _box2 = _display displayCtrl 11;

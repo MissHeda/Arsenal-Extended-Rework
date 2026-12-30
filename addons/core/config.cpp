@@ -75,6 +75,8 @@ class CfgFunctions {
             class tick {};
             class uiShow {};
             class uiBuild {};
+            class uiCreate {};
+            class uiFollow {};
             class uiLayout {};
             class uiRefresh {};
             class uiClick {};

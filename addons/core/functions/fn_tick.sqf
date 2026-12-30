@@ -15,7 +15,7 @@ call axr_fnc_cameraBack;
 call axr_fnc_catTick;   // before the loadout screen ends this frame's work
 call axr_fnc_sortFix;
 if (_ars getOrDefault ["loadouts", false]) exitWith {
-    call axr_fnc_rowIcons;
+    [] call axr_fnc_rowIcons;
     _ars deleteAt "keyList";
     call axr_fnc_hideAll;
 };
@@ -99,20 +99,9 @@ if (_mode != "") then {
     };
 };
 
-// the panels follow their lists: hidden interface, weapon / container view, fades
-{
-    private _group = _x get "group";
-    private _list = _x get "list";
-    private _show = !isNil {_x get "rec"} && {ctrlShown _list} && {ctrlFade _list < 0.5};
-    // showing goes through the layout: ctrlShow true on the group would show folded values again
-    if ((ctrlShown _group) isNotEqualTo _show) then {if (_show) then {[_x get "side"] call axr_fnc_uiLayout} else {_group ctrlShow false}};
-    // the header bar and surface on the display follow the panel (axr_fnc_uiLayout shows them with it)
-    if (!ctrlShown _group) then {
-        {if (ctrlShown _x) then {_x ctrlShow false}} forEach ((_x getOrDefault ["chrome", []]) + [_x getOrDefault ["headFold", controlNull]]);
-    };
-} forEach [_left, _right];
+{[_x] call axr_fnc_uiFollow} forEach [_left, _right];
 {[_x] call axr_fnc_reveal} forEach [_left, _right];
 // after the panels: a click changes the height of a list, and squares, bright bar and logos must stand right in the same frame
 // (before, they lay over the panel for one frame, Mia 2026-12-26)
-call axr_fnc_rowIcons;
+[] call axr_fnc_rowIcons;
 call axr_fnc_focus;   // last: what happened above may have moved the keyboard focus
