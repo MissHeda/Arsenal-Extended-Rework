@@ -60,7 +60,7 @@ Looks and works like the ACE Arsenal, with vehicles instead of gear. "Apply" put
 Another vehicle takes the place of the old one: name, place, fuel and crew group stay, in the editor also init, attributes and connections.
 Crew set in the editor is stored with the mission, which then needs this mod to seat it. The inventory is then what the new vehicle comes with. In a running mission it is a new object: damage, variables, event handlers and attached objects of the old one are gone.
 
-- ACE's Arsenal mission in the main menu: the switch at the top of the Arsenal, there and back.
+- ACE's Arsenal mission in the main menu: the switch at the top of the Arsenal, there and back. Outside, ACE's self interaction menu sets the time of day.
 - Editor: right click on a vehicle > "Virtual Garage" > "Vehicle Arsenal". The change goes to all marked vehicles of the same class.
 - Editor: attributes of a vehicle > "Vehicle Arsenal" gives it the entry in ACE's interaction menu, for all or only some vehicles.
 - Zeus: modules "Open / Add / Remove Vehicle Arsenal".

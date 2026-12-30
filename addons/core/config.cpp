@@ -155,6 +155,7 @@ class CfgFunctions {
             class catOver {};
             // vehicles in ACE's test mission
             class garageInit {};
+            class garageTime {};
             class garageOpen {};
             class garageBack {};
             class garageNote {};

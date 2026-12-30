@@ -29,6 +29,7 @@ BIS_fnc_garage_center = createVehicle ["Land_HelipadEmpty_F", axr_garagePos, [],
 BIS_fnc_garage_center setPos axr_garagePos;
 BIS_fnc_garage_center enableSimulation false;
 call axr_fnc_targetWatch;
+["init"] call axr_fnc_garageTime;
 ["ace_arsenal_displayOpened", {[axr_fnc_garageCrews, [true]] call CBA_fnc_execNextFrame}] call CBA_fnc_addEventHandler;   // after the mission's own
 ["ace_arsenal_displayClosed", {[false] call axr_fnc_garageCrews}] call CBA_fnc_addEventHandler;
 
@@ -39,7 +40,7 @@ call axr_fnc_targetWatch;
     {
         _x enableSimulation false;
         _x hideObject true;
-    } forEach (allMissionObjects "" + [player] - [_center, axr_veh_s getOrDefault ["camera", objNull], curatorCamera, getAssignedCuratorLogic player, missionNamespace getVariable ["axr_zeusLogic", objNull]] - crew _center);
+    } forEach (allMissionObjects "" + [player] - [_center, axr_veh_s getOrDefault ["camera", objNull], axr_veh_s getOrDefault ["light", objNull], curatorCamera, getAssignedCuratorLogic player, missionNamespace getVariable ["axr_zeusLogic", objNull]] - crew _center);
     [true, _center] call axr_fnc_garageCrews;
     // the same switch as in ACE's Arsenal, in the same place; it leads back there
     private _here = _display ctrlCreate ["axr_ui_spaceArsenal", 9990112];

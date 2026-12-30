@@ -29,14 +29,15 @@ if (!isNull _target) then {
         _target enableSimulation false;
     };
 };
+// as ACE: light, to see the vehicle at night too
+private _light = "#lightpoint" createVehicleLocal (ASLToAGL (_s get "pos"));
+_light setLightBrightness 1;
+_light setLightAmbient [1, 1, 1];
+_light setLightColor [0, 0, 0];
+_light setPosASL ((_s get "pos") vectorAdd [0, 0, 12]);
+_s set ["light", _light];
 if (is3DEN) then {
-    // as ACE: light for night, the editor's vision mode, no editor interface
-    private _light = "#lightpoint" createVehicleLocal (ASLToAGL (_s get "pos"));
-    _light setLightBrightness 1;
-    _light setLightAmbient [1, 1, 1];
-    _light setLightColor [0, 0, 0];
-    _light setPosASL ((_s get "pos") vectorAdd [0, 0, 12]);
-    _s set ["light", _light];
+    // as ACE: the editor's vision mode, no editor interface
     _s set ["vision", -2 call BIS_fnc_3DENVisionMode];
     ["ShowInterface", false] spawn BIS_fnc_3DENInterface;
     if (get3DENActionState "toggleMap" > 0) then {do3DENAction "toggleMap"};

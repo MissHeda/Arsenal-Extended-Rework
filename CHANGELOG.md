@@ -15,6 +15,7 @@
   - An entry wherever ACE has one for its Arsenal: right click in the editor (beside the game's garage), attributes of a vehicle in the
     editor, Zeus modules (open, add, remove), interaction menu of a vehicle, functions for scripts.
   - ACE's test mission: the switch at the top leads here and back, no longer to the game's Virtual Garage.
+- ACE's test mission: time of day (dawn, morning, noon, afternoon, dusk, night) in ACE's self interaction menu, on foot and in a vehicle.
 - Setting "Remember the last sorting" (on by default, as it was until now) with two settings of its own, both off by default:
   - "Remember sorting after a restart as well": now every sorting with its direction, not only "Sort by checklist".
   - "Own sorting per category": weapons, helmets, optics and so on each keep their own sorting and direction.
