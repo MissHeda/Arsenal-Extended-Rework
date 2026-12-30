@@ -1,13 +1,15 @@
 /*
  * axr_fnc_garageInit - vehicles in ACE's test mission (main menu, "ACE Arsenal"), as in the game's own Virtual Arsenal: a
- * switch at the top leads to the Virtual Garage and back, TRY there puts the player into the vehicle (Mia 2026-12-26).
- * The garage is the game's (BIS_fnc_garage). It takes a mission called "Arsenal" for its own, and ACE's has that name: its
- * switch, TRY and leaving the mission work there. Here: the place for the vehicle, hiding what stands around, the way back.
+ * switch at the top leads to the Vehicle Arsenal (addon vehicles) and back, TRY there puts the player into the vehicle (Mia 2026-12-26; until
+ * 1.1.0 it was the game's Virtual Garage). Here: the place for the vehicle, hiding what stands around, the way back.
+ * The vehicle outside is BIS_fnc_garage_center, as the game's garage named it.
  * Called once by axr_fnc_postInit. Any other mission: does nothing, axr_garage stays false.
  */
 axr_garage = false;
+private _vehiclesFirst = uiNamespace getVariable ["axr_veh_start", false];
+uiNamespace setVariable ["axr_veh_start", false];
 if (isMultiplayer || {is3DEN} || {missionName != "Arsenal"} || {isNil "ace_arsenal_fnc_createTarget"} || {isNull player}) exitWith {};
-if !(isClass (configFile >> "RscDisplayGarage")) exitWith {};
+if (isNil "axr_veh_fnc_open") exitWith {};
 axr_garage = true;
 axr_garageBusy = false;
 axr_garageCar = createHashMap;
@@ -24,7 +26,7 @@ axr_garagePad setPosATL axr_garagePos;
 (boundingBoxReal axr_garagePad) params ["_low", "_high"];
 axr_garagePadSize = (_high select 0) - (_low select 0);
 axr_garagePad setObjectScale (8 / axr_garagePadSize);
-// the garage puts its vehicle where its last one stood; the first time that is this empty object
+// nothing chosen yet: an empty object marks the place
 BIS_fnc_garage_center = createVehicle ["Land_HelipadEmpty_F", axr_garagePos, [], 0, "CAN_COLLIDE"];
 BIS_fnc_garage_center setPos axr_garagePos;
 BIS_fnc_garage_center enableSimulation false;
@@ -32,60 +34,52 @@ call axr_fnc_targetWatch;
 ["ace_arsenal_displayOpened", {[axr_fnc_garageCrews, [true]] call CBA_fnc_execNextFrame}] call CBA_fnc_addEventHandler;   // after the mission's own
 ["ace_arsenal_displayClosed", {[false] call axr_fnc_garageCrews}] call CBA_fnc_addEventHandler;
 
-[missionNamespace, "garageOpened", {
-    params ["_display"];
-    axr_garageGroups = allGroups;
-    // only the vehicle and its crew are in the picture
-    private _center = missionNamespace getVariable ["BIS_fnc_arsenal_center", objNull];
+["axr_veh_opened", {
+    params ["_display", "_mode", "_center"];
+    if (_mode != "mission") exitWith {};
+    // only the vehicle and its crew are in the picture. The camera is a mission object too: frozen, it shows the player's view
     {
         _x enableSimulation false;
         _x hideObject true;
-    } forEach (allMissionObjects "" - [_center, curatorCamera, getAssignedCuratorLogic player, missionNamespace getVariable ["axr_zeusLogic", objNull]] - crew _center);
+    } forEach (allMissionObjects "" + [player] - [_center, axr_veh_s getOrDefault ["camera", objNull], curatorCamera, getAssignedCuratorLogic player, missionNamespace getVariable ["axr_zeusLogic", objNull]] - crew _center);
     [true, _center] call axr_fnc_garageCrews;
-    // the switch leads back to ACE's Arsenal, not to the game's, and so does "Close" (Mia 2026-12-27)
-    {
-        private _button = _display displayCtrl _x;
-        _button ctrlRemoveAllEventHandlers "ButtonClick";
-        _button ctrlAddEventHandler ["ButtonClick", {[ctrlParent (_this select 0)] call axr_fnc_garageBack; true}];
-    } forEach [26803, 44346];
-    // the garage locks TRY for drones, nobody could sit in one: axr_fnc_drone
+    // the same switch as in ACE's Arsenal, in the same place; it leads back there
+    private _here = _display ctrlCreate ["axr_ui_spaceArsenal", 9990112];
+    _here ctrlAddEventHandler ["ButtonClick", {[ctrlParent (_this select 0)] call axr_fnc_garageBack; true}];
+    private _there = _display ctrlCreate ["axr_ui_spaceGarage", 9990113];
+    _there ctrlEnable false;
+    axr_veh_s set ["space", [_here, _there]];
+    // Zeus over it: closes, no TRY
     [{
-        params ["_args", "_handle"];
-        _args params ["_display", "_try"];
-        if (isNull _display) exitWith {
-            [_handle] call CBA_fnc_removePerFrameHandler;
-            // Zeus opened over the garage: as in axr_fnc_tick
-            if (!isNull (uiNamespace getVariable ["BIS_fnc_arsenal_cam", objNull])) then {
-                axr_garageBusy = true;   // no TRY
-                with uiNamespace do {["Exit", [displayNull, 2]] call BIS_fnc_garage};
-                axr_garageBusy = false;
-            };
-        };
-        if (!isNull findDisplay 312 && {!axr_garageBusy}) exitWith {
-            axr_garageBusy = true;
-            _display closeDisplay 2;
-            [{axr_garageBusy = false}] call CBA_fnc_execNextFrame;
-        };
-        if (!ctrlEnabled _try && {getNumber (configOf (missionNamespace getVariable ["BIS_fnc_arsenal_center", objNull]) >> "isUAV") > 0}) then {_try ctrlEnable true};
-    }, 0, [_display, _display displayCtrl 44347]] call CBA_fnc_addPerFrameHandler;
-}] call BIS_fnc_addScriptedEventHandler;
-[missionNamespace, "garageClosed", {
-    call axr_fnc_garageNote;
-    // the garage makes a group each time it opens and one per crew it moves to another vehicle, and leaves them behind
-    {if (units _x isEqualTo [] && {!(_x in axr_garageGroups) || {_x in axr_garageOwn}}) then {deleteGroup _x}} forEach allGroups;
-    private _own = missionNamespace getVariable ["BIS_fnc_arsenal_group", grpNull];
-    if (!isNull _own && {units _own isEqualTo []}) then {deleteGroup _own};
-    // TRY has the player in the vehicle by now, and allMissionObjects leaves out who sits in one
+        params ["_display", "_handle"];
+        if (isNull _display) exitWith {[_handle] call CBA_fnc_removePerFrameHandler};
+        if (!isNull findDisplay 312) then {_display closeDisplay 4};
+    }, 0, _display] call CBA_fnc_addPerFrameHandler;
+}] call CBA_fnc_addEventHandler;
+// exit code: 1 TRY, 2 back to ACE's Arsenal, 3 the mission ends, 4 Zeus
+["axr_veh_closed", {
+    params ["_exit", "_record", "_mode"];
+    if (_mode != "mission") exitWith {};
+    // allMissionObjects leaves out who sits in a vehicle
     {
         _x enableSimulation true;
         _x hideObject false;
     } forEach (allMissionObjects "" + [player] + crew (missionNamespace getVariable ["BIS_fnc_garage_center", objNull]));
     [false] call axr_fnc_garageCrews;
-    // the garage puts every vehicle where the last one stood: to its place, its wheels in the middle
-    private _car = missionNamespace getVariable ["BIS_fnc_garage_center", objNull];
-    if (_car isKindOf "AllVehicles") then {
-        [_car] call axr_fnc_garagePlace;
-        // TRY (the way back to the Arsenal sets axr_garageBusy): nobody can sit in a drone
-        if (!axr_garageBusy && {getNumber (configOf _car >> "isUAV") > 0}) then {[_car] call axr_fnc_drone};
+    if (_exit == 3) exitWith {};
+    [_record] call axr_fnc_garageNote;
+    axr_garageBusy = true;
+    switch (_exit) do {
+        case 1: {[{axr_garageBusy = false; call axr_fnc_garageTry}] call axr_fnc_garageFresh};
+        case 2: {[{axr_garageBusy = false; [player, player, true] call ace_arsenal_fnc_openBox}] call axr_fnc_garageFresh};
+        default {[{axr_garageBusy = false}, true] call axr_fnc_garageFresh};
     };
-}] call BIS_fnc_addScriptedEventHandler;
+}] call CBA_fnc_addEventHandler;
+// main menu > "Vehicle Arsenal": ACE's Arsenal opens by itself, from there straight on to the vehicles
+if (_vehiclesFirst) then {
+    [
+        {!isNull (axr_ars getOrDefault ["display", displayNull]) && {!isNil "ace_arsenal_camera"}},
+        {[{call axr_fnc_garageOpen}, [], 0.2] call CBA_fnc_waitAndExecute},
+        [], 60
+    ] call CBA_fnc_waitUntilAndExecute;
+};

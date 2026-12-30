@@ -1,0 +1,40 @@
+/*
+ * axr_veh_fnc_selRight - a row of the right list was clicked: does what "rightRows" says for it. The mark goes at once, so that the same row
+ * can be clicked again.
+ * Arguments: 0: list <CONTROL>  1: row <NUMBER>
+ */
+params ["_list", "_row"];
+if (isNil "axr_veh_s" || {axr_veh_s get "filling"} || {_row < 0}) exitWith {};
+private _s = axr_veh_s;
+private _click = (_s get "rightRows") param [_row, []];
+if (_click isEqualTo []) exitWith {};
+switch (_click select 0) do {
+    case "open": {
+        _s set ["open", [_click select 1, -1] select ((_s get "open") == (_click select 1))];
+        ["fillRight"] call axr_veh_fnc_later;
+    };
+    case "mirror": {
+        _s set ["mirror", !(_s get "mirror")];
+        ["fillRight"] call axr_veh_fnc_later;
+    };
+    case "pylon": {
+        ["pick", _click] call axr_veh_fnc_later;
+        if (_s get "mirror") then {
+            _click params ["", "_pylon", "_magazine", "_turret"];
+            private _v = _s get "preview";
+            // config: the pylon on the left side names the one on the right it is the mirror image of, counted from 1
+            private _pylons = configProperties [configOf _v >> "Components" >> "TransportPylonsComponent" >> "Pylons", "isClass _x", true] apply {getNumber (_x >> "mirroredMissilePos")};
+            private _others = [];
+            if ((_pylons param [_pylon, 0]) > 0) then {_others pushBackUnique ((_pylons select _pylon) - 1)};
+            {if (_x == _pylon + 1) then {_others pushBackUnique _forEachIndex}} forEach _pylons;
+            {
+                if (_x != _pylon && {_magazine == "" || {_magazine in (_v getCompatiblePylonMagazines (_x + 1))}}) then {["pick", ["pylon", _x, _magazine, _turret]] call axr_veh_fnc_later};
+            } forEach _others;
+        };
+    };
+    default {["pick", _click] call axr_veh_fnc_later};
+};
+private _was = _s get "filling";
+_s set ["filling", true];
+_list lbSetCurSel -1;
+_s set ["filling", _was];

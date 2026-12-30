@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Vehicle Arsenal: vehicles in a window that looks and works like the ACE Arsenal.
+  - Left: all vehicles of the game and of every mod (cars, armor, helicopters, planes, ships, static weapons) with search, favorites and sorting by name,
+    mod, faction, speed, armor, seats, fuel, cargo space, pylons and lift capacity, ascending or descending. The three settings for remembered
+    sortings apply here too. Vehicles with the same model share a row.
+  - Below the list the option panel with values to click: variant, paint, parts.
+  - Right: paint, parts, pylons (presets, mirroring, pilot or gunner), crew seat by seat, inventory with load bar.
+  - Stats on two pages, saved vehicles, export and import, hidden interface, night vision, as in the ACE Arsenal.
+  - An entry wherever ACE has one for its Arsenal: main menu, right click in the editor (beside the game's garage), attributes of a vehicle in the
+    editor, Zeus modules (open, add, remove), interaction menu of a vehicle, functions for scripts.
+  - ACE's test mission: the switch at the top leads here now, no longer to the game's Virtual Garage.
 - Setting "Remember the last sorting" (on by default, as it was until now) with two settings of its own, both off by default:
   - "Remember sorting after a restart as well": now every sorting with its direction, not only "Sort by checklist".
   - "Own sorting per category": weapons, helmets, optics and so on each keep their own sorting and direction.
