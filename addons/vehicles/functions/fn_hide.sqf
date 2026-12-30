@@ -12,4 +12,8 @@ for "_i" from 0 to 28 + count (_s get "custom") do {_right pushBack _i};
     + ([0, 1, 2, 3, 4, 5] apply {2000 + _x}) + ([0, 1, 2, 3, 4, 5] apply {2100 + _x})
     + (_right apply {2200 + _x}) + (_right apply {2300 + _x}));
 {_x ctrlShow _show} forEach (_s getOrDefault ["space", []]);
-if (_show) then {["fillRight"] call axr_veh_fnc_later};
+if (_show) then {
+    // ctrlShow true on a group shows everything in it: empty values and the place of a missing logo go again
+    [0] call axr_veh_fnc_stats;
+    ["fillRight"] call axr_veh_fnc_later;
+};

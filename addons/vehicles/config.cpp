@@ -65,6 +65,8 @@ class CfgFunctions {
             class mouse {};
             class key {};
             class hide {};
+            class bar {};
+            class number {};
             class message {};
             class spawn {};
             class pick {};

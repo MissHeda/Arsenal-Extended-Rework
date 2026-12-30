@@ -14,7 +14,7 @@ for "_i" from 0 to ((lnbSize _list) select 0) - 1 do {
     if ((_list lnbData [_i, 0]) == _class) exitWith {_there = _i};
 };
 if (_there >= 0) exitWith {_list lnbSetCurSelRow _there};
-if (parseNumber (_list lnbText [_row, 2]) > 0) exitWith {
+if (parseNumber trim (_list lnbText [_row, 2]) > 0) exitWith {
     _s set ["pickClass", _class];
     ["fillRight"] call axr_veh_fnc_later;
 };

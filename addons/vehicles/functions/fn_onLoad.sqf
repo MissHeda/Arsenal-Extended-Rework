@@ -62,15 +62,6 @@ _s set ["cam", [0, 35, 10, [0, 0, 0]]];
 if (_mode == "mission") then {
     (_display displayCtrl 10 controlsGroupCtrl 1001) ctrlSetText localize "STR_A3_RscDisplayArsenal_ButtonOK";
     (_display displayCtrl 10 controlsGroupCtrl 1001) ctrlSetTooltip localize "STR_axr_veh_try_tip";
-    // the switch at the top leads back to the Arsenal, no button for it; the others close the gap
-    private _group = _display displayCtrl 10;
-    (_group controlsGroupCtrl 1007) ctrlShow false;
-    private _half = ((ctrlPosition (_group controlsGroupCtrl 1007) select 0) - (ctrlPosition (_group controlsGroupCtrl 1005) select 0)) / 2;
-    {
-        private _ctrl = _group controlsGroupCtrl _x;
-        _ctrl ctrlSetPositionX ((ctrlPosition _ctrl select 0) + ([_half, -_half] select (_x == 1001)));
-        _ctrl ctrlCommit 0;
-    } forEach [1002, 1003, 1004, 1005, 1001];
     _s set ["black", 4];
 };
 ["load"] call axr_veh_fnc_sorts;
@@ -98,7 +89,7 @@ for "_i" from 29 + count (_s get "custom") to 38 do {{(_display displayCtrl (_x 
 // the list of items as in the Arsenal: families with the option panel below, + at the scroll bar, logos of the mods (axr_veh_fnc_tick)
 private _items = _display displayCtrl 15;
 private _st = [_display, "veh", 9600000, 15, 9610000, 9620000, 9660000] call axr_fnc_uiCreate;
-private _table = createHashMapFromArray [["display", _display], ["right", _st], ["plusClick", {[1] call axr_veh_fnc_amount}]];
+private _table = createHashMapFromArray [["display", _display], ["right", _st], ["digits", "0000"], ["amountGap", 0.35], ["plusClick", {[1] call axr_veh_fnc_amount}]];
 _st set ["display", _display];
 _st set ["window", _table];
 _st set ["orig15", ctrlPosition _items];
@@ -116,3 +107,4 @@ _s set ["strip", _strip];
 _s set ["draw", addMissionEventHandler ["Draw3D", {call axr_veh_fnc_tick}]];
 ctrlSetFocus (_display displayCtrl 13);
 ["axr_veh_opened", [_display, _mode, _s get "preview"]] call CBA_fnc_localEvent;
+call axr_veh_fnc_bar;

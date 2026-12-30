@@ -101,7 +101,7 @@ private _row = -1;
 {
     (_x select 2) params ["_class", "_name", "_picture", "_mod", "", "_kind"];
     private _n = _amountOf getOrDefault [toLowerANSI _class, 0];
-    private _i = _amounts lnbAddRow ["", (["", _indent] select (_tab == 4 && {_kind == 0})) + _name, str _n];
+    private _i = _amounts lnbAddRow ["", (["", _indent] select (_tab == 4 && {_kind == 0})) + _name, [_n] call axr_veh_fnc_number];
     _amounts lnbSetPicture [[_i, 0], _picture];
     _amounts lnbSetData [[_i, 0], _class];
     _amounts lnbSetValue [[_i, 0], _kind];
