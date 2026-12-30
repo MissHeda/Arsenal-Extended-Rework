@@ -1,5 +1,5 @@
 /*
- * axr_veh_fnc_fillRight - right side: 0 variant and paint, 1 parts, 2 pylons, 3 crew, 4 what lies in the vehicle, 5-38 items
+ * axr_veh_fnc_fillRight - right side: 0 paint, 1 parts, 2 pylons, 3 crew, 4 what lies in the vehicle, 5-38 items
  * (axr_veh_fnc_cargoList).
  * "rightRows" says for every row of the list what a click does (axr_veh_fnc_selRight).
  * Arguments: 0: tab <NUMBER> (default: the open one)
@@ -12,21 +12,8 @@ private _v = _s get "preview";
 private _record = _s get "record";
 private _info = [typeOf _v] call axr_veh_fnc_info;
 private _seats = [_v] call axr_veh_fnc_seats;
-// classes with the same model, a row of the left list
-private _index = call axr_veh_fnc_index;
-private _class = typeOf _v;
-private _start = (_s get "start") getOrDefault ["class", ""];
-private _variants = ((_index get "rows") getOrDefault [((_index get "row") getOrDefault [toLowerANSI _class, ["", 0]]) select 0, []]) select {_x == _start || {_x == _class} || {[_x, _s get "filter"] call axr_veh_fnc_allowed}};
-// only another paint: that is in the list of paints
-// (nor two that only differ in their paint from each other)
-private _kept = [_class];
-{
-    private _one = _x;
-    if (_one != _class && {_kept findIf {[_one, _x] call axr_veh_fnc_onlyPaint} < 0}) then {_kept pushBack _one};
-} forEach _variants;
-_variants = _variants select {_x in _kept};
 // what this vehicle has
-private _has = [_info get "paints" isNotEqualTo [] || {count _variants > 1}, _info get "parts" isNotEqualTo [], _info get "pylons" > 0, _seats isNotEqualTo []];
+private _has = [_info get "paints" isNotEqualTo [], _info get "parts" isNotEqualTo [], _info get "pylons" > 0, _seats isNotEqualTo []];
 private _room = (_info get "values") select 4;
 private _cargo = _room > 0 || {(_record get "cargo") findIf {(_x select 0) isNotEqualTo []} >= 0};
 for "_i" from 4 to 28 + count (_s get "custom") do {_has pushBack _cargo};
@@ -83,28 +70,10 @@ private _fnc_sorted = {
 private _fnc_found = {_search == "" || {_search in toLower _this}};
 switch (_tab) do {
     case 0: {
-        if (count _variants > 1) then {
-            private _names = _variants apply {([_x] call axr_veh_fnc_info) get "name"};
-            private _list = _variants apply {
-                private _one = [_x] call axr_veh_fnc_info;
-                private _name = _one get "name";
-                // the same name twice: the faction tells them apart
-                if ({_x == _name} count _names > 1) then {_name = _one get "faction"};
-                [_name, [_off, _on] select (_x == _class), ["class", _x], format ["%1\n%2\n%3", _one get "name", _one get "faction", _x], false, ""]
-            };
-            _list = (_list select {(_x select 0) call _fnc_found}) call _fnc_sorted;
-            if (_list isNotEqualTo []) then {
-                (localize "STR_axr_veh_variant") call _fnc_head;
-                _rows append _list;
-            };
-        };
         private _is = _record get "paint";
         private _list = (_info get "paints") apply {[_x select 1, [_off, _on] select (_x select 0 == _is), ["paint", _x select 0], _x select 0, false, ""]};
         _list = (_list select {(_x select 0) call _fnc_found}) call _fnc_sorted;
-        if (_list isNotEqualTo []) then {
-            if (_rows isNotEqualTo []) then {(localize "STR_axr_veh_paint") call _fnc_head};
-            _rows append _list;
-        };
+        _rows append _list;
     };
     case 1: {
         private _parts = _record get "parts";
@@ -195,6 +164,26 @@ switch (_tab) do {
             _x params ["_role", "_index", "_path", "_name"];
             _rows pushBack [_name, [_off, _on] select ([_role, _index, _path] in _crew), ["seat", ["", _role, _index, _path]], "", false, ""];
         } forEach _seats;
+        // what they wear: each in the ACE Arsenal
+        if (!(_info get "uav") && {_crew isNotEqualTo []}) then {
+            private _gear = _record getOrDefault ["gear", []];
+            (localize "STR_axr_veh_equip") call _fnc_head;
+            private _icon = "\a3\Ui_f\data\GUI\Rsc\RscDisplayArsenal\Uniform_ca.paa";
+            {
+                _x params ["_role", "_index", "_path", "_name"];
+                private _seat = [_role, _index, _path];
+                private _i = _crew find _seat;
+                if (_i >= 0) then {
+                    _rows pushBack [_name, _icon, ["dress", (_record get "crew") select _i], localize "STR_axr_veh_equip_tip", false, ""];
+                };
+            } forEach _seats;
+            private _last = _s getOrDefault ["dressedLast", []];
+            private _of = _seats findIf {(_x select [0, 3]) isEqualTo _last};
+            if (_of >= 0 && {_last in _crew} && {count _crew > 1}) then {
+                _rows pushBack [format [localize "STR_axr_veh_equip_all", _seats select _of select 3], "", ["gearAll", _last], "", false, ""];
+            };
+            if (_gear isNotEqualTo []) then {_rows pushBack [localize "STR_axr_veh_equip_none", "", ["gearNone"], localize "STR_axr_veh_equip_none_tip", false, ""]};
+        };
         _rows = _rows select {(_x select 0) call _fnc_found};
     };
 };

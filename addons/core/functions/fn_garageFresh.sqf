@@ -70,6 +70,8 @@ if (!_stay || {!isNull objectParent player}) then {
                 _x params ["_type", "_role", "_seat", "_turret"];
                 private _unit = createAgent [_type, axr_garagePos, [], 0, "NONE"];
                 _units pushBack _unit;
+                private _loadout = ["get", _record getOrDefault ["gear", []], [_role, _seat, _turret]] call axr_veh_fnc_gear;
+                if (_loadout isNotEqualTo []) then {["wear", _unit, _loadout] call axr_veh_fnc_gear};
                 _unit call BIS_fnc_VRHitpart;
                 _unit setBehaviour "CARELESS";
                 switch (true) do {

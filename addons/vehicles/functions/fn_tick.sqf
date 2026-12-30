@@ -16,10 +16,22 @@ if (_queue isNotEqualTo []) then {
     } forEach _queue;
 };
 if (isNil "axr_veh_s") exitWith {};
+// somebody of the crew is in the ACE Arsenal (axr_veh_fnc_dress): its camera and its lists
+if (_s getOrDefault ["away", false]) exitWith {
+    private _double = _s get "double";
+    if (isNil "ace_arsenal_camera" && {isNull findDisplay 1127001}) then {["back"] call axr_veh_fnc_dress} else {
+        // ACE's test mission hides all but the player
+        if (isObjectHidden _double) then {
+            _double hideObject false;
+            _double enableSimulation true;
+            player hideObject true;
+        };
+    };
+};
 private _table = _s get "table";
 private _st = _table get "right";
 // (ACE's Arsenal that closed late has made its state anew)
-if !("veh" in axr_ars) then {{axr_ars set _x} forEach [["veh", _st], ["presentCache", createHashMap]]};
+if !("veh" in axr_ars) then {{axr_ars set _x} forEach [["veh", _st], ["vehL", _table get "left"], ["presentCache", createHashMap]]};
 private _items = _display displayCtrl 15;
 // no row is marked: the engine leaves its - at the last place
 private _fade = parseNumber (lnbCurSelRow _items < 0);
@@ -32,9 +44,11 @@ if (_sig isNotEqualTo (_st get "sig")) then {
     _st set ["sig", _sig];
     [_sel, "veh"] call axr_fnc_rightSync;
 };
-[_st] call axr_fnc_uiFollow;
-[_st] call axr_fnc_reveal;
-[_table, [[15, ["", _st getOrDefault ["root", ""]] select ((_st get "mode") != ""), 1]]] call axr_fnc_rowIcons;
+{
+    [_x] call axr_fnc_uiFollow;
+    [_x] call axr_fnc_reveal;
+} forEach [_st, _table get "left"];
+[_table, [[15, ["", _st getOrDefault ["root", ""]] select ((_st get "mode") != ""), 1], [13, "axr_veh", 0]]] call axr_fnc_rowIcons;
 private _list = _display displayCtrl 14;
 if ("keepTop" in _s) then {
     (_s get "keepTop") params ["_top", "_frames"];

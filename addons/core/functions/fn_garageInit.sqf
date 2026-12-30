@@ -33,15 +33,20 @@ call axr_fnc_targetWatch;
 ["ace_arsenal_displayOpened", {[axr_fnc_garageCrews, [true]] call CBA_fnc_execNextFrame}] call CBA_fnc_addEventHandler;   // after the mission's own
 ["ace_arsenal_displayClosed", {[false] call axr_fnc_garageCrews}] call CBA_fnc_addEventHandler;
 
-["axr_veh_opened", {
-    params ["_display", "_mode", "_center"];
-    if (_mode != "mission") exitWith {};
-    // only the vehicle and its crew are in the picture. The camera is a mission object too: frozen, it shows the player's view
+// only the vehicle and its crew are in the picture (again when the ACE Arsenal of a crew member closes, axr_veh_fnc_dress). The camera is a mission
+// object too: frozen, it shows the player's view
+axr_garageHide = {
+    params ["_center"];
     {
         _x enableSimulation false;
         _x hideObject true;
-    } forEach (allMissionObjects "" + [player] - [_center, axr_veh_s getOrDefault ["camera", objNull], axr_veh_s getOrDefault ["light", objNull], curatorCamera, getAssignedCuratorLogic player, missionNamespace getVariable ["axr_zeusLogic", objNull]] - crew _center);
+    } forEach (allMissionObjects "" + [player] - [_center, axr_veh_s getOrDefault ["camera", objNull], axr_veh_s getOrDefault ["light", objNull], curatorCamera, getAssignedCuratorLogic player, missionNamespace getVariable ["axr_zeusLogic", objNull], axr_veh_s getOrDefault ["anchor", objNull]] - crew _center);
     [true, _center] call axr_fnc_garageCrews;
+};
+["axr_veh_opened", {
+    params ["_display", "_mode", "_center"];
+    if (_mode != "mission") exitWith {};
+    [_center] call axr_garageHide;
     // the same switch as in ACE's Arsenal, in the same place; it leads back there
     private _here = _display ctrlCreate ["axr_ui_spaceArsenal", 9990112];
     _here ctrlAddEventHandler ["ButtonClick", {[ctrlParent (_this select 0)] call axr_fnc_garageBack; true}];

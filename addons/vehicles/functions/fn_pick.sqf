@@ -6,6 +6,8 @@
  *   "seat", [class, role, index, turret] (switches)                  "crewAll", <BOOL>, refresh <BOOL>
  *   "crew" only puts the crew of the record into the picture         "cargo", kind, class, by how much
  *   "record", <HASHMAP>
+ *   "dress", seat [class, role, index, turret] opens the ACE Arsenal for who sits there
+ *   "gear", seat [role, index, turret], loadout       "gearAll", seat: everybody wears the same     "gearNone": everybody as their class comes
  */
 params ["_what", "_a", "_b", "_c"];
 if (isNil "axr_veh_s") exitWith {};
@@ -16,10 +18,43 @@ private _fnc_crew = {
     // units of the copy; in multiplayer the others would see them, so the list alone shows the crew
     if (isMultiplayer && {!is3DEN}) exitWith {};
     private _seats = _record get "crew";
+    private _gear = _record getOrDefault ["gear", []];
+    // the editor simulates nobody: the pose the game would give them. In a mission it does so itself (axr_veh_fnc_tick)
+    private _fnc_sit = {
+        params ["_unit", "_seat"];
+        if (!is3DEN) exitWith {};
+        _seat params ["", "_role", "_index", "_path"];
+        private _cfg = configOf _v;
+        // with a hatch over the head the other pose, else they stick through it
+        private _in = _v isKindOf "Tank" || {_v isKindOf "Wheeled_APC_F"};
+        private _fnc_pose = {
+            params ["_from", "_name"];
+            private _inside = getText (_from >> (_name + "InAction"));
+            [getText (_from >> (_name + "Action")), _inside] select (_inside != "" && {_in || {getNumber (_from >> ("forceHide" + _name)) == 1}})
+        };
+        private _action = switch (true) do {
+            case (_role == "driver"): {[_cfg, "driver"] call _fnc_pose};
+            case (_path isNotEqualTo []): {[[_v, _path] call BIS_fnc_turretConfig, "gunner"] call _fnc_pose};
+            default {private _all = getArray (_cfg >> "cargoAction"); _all param [_index min (count _all - 1), ""]};
+        };
+        private _move = getText (configFile >> "CfgMovesMaleSdr" >> "ManActions" >> _action);
+        if (_move == "") then {_move = getText (configFile >> "CfgMovesBasic" >> "ManActions" >> _action)};
+        if (_move == "") then {_move = _action};
+        private _n = count _move - 9;
+        if (_n > 0 && {(toLowerANSI (_move select [_n])) == "_settlein"} && {isClass (configFile >> "CfgMovesMaleSdr" >> "States" >> (_move select [0, _n]))}) then {_move = _move select [0, _n]};
+        if (_move != "") then {_unit switchMove _move};
+    };
     {
         _x params ["_unit", "_role", "_index", "_path"];
         private _seat = [typeOf _unit, toLowerANSI _role, _index, _path];
-        if !(_seat in _seats) then {_v deleteVehicleCrew _unit};
+        if !(_seat in _seats) then {_v deleteVehicleCrew _unit} else {
+            private _loadout = ["get", _gear, _seat select [1, 3]] call axr_veh_fnc_gear;
+            if (_loadout isNotEqualTo (_unit getVariable ["axr_veh_worn", []])) then {
+                ["wear", _unit, _loadout] call axr_veh_fnc_gear;
+                _unit setVariable ["axr_veh_worn", _loadout];
+                [_unit, _seat] call _fnc_sit;
+            };
+        };
     } forEach fullCrew _v;
     private _in = (fullCrew _v) apply {[typeOf (_x select 0), toLowerANSI (_x select 1), _x select 2, _x select 3]};
     {
@@ -27,31 +62,14 @@ private _fnc_crew = {
             private _unit = createAgent [_x select 0, [0, 0, 0], [], 0, "NONE"];
             _unit allowDamage false;
             _unit setBehaviour "CARELESS";
+            private _loadout = ["get", _gear, _x select [1, 3]] call axr_veh_fnc_gear;
+            if (_loadout isNotEqualTo []) then {
+                ["wear", _unit, _loadout] call axr_veh_fnc_gear;
+                _unit setVariable ["axr_veh_worn", _loadout];
+            };
             [_unit, _v, _x] call axr_veh_fnc_crew;
             if (isNull objectParent _unit) then {deleteVehicle _unit};
-            // the editor simulates nobody: the pose the game would give them. In a mission it does so itself (axr_veh_fnc_tick)
-            if (is3DEN && {!isNull _unit}) then {
-                _x params ["", "_role", "_index", "_path"];
-                private _cfg = configOf _v;
-                // with a hatch over the head the other pose, else they stick through it
-                private _in = _v isKindOf "Tank" || {_v isKindOf "Wheeled_APC_F"};
-                private _fnc_pose = {
-                    params ["_from", "_name"];
-                    private _inside = getText (_from >> (_name + "InAction"));
-                    [getText (_from >> (_name + "Action")), _inside] select (_inside != "" && {_in || {getNumber (_from >> ("forceHide" + _name)) == 1}})
-                };
-                private _action = switch (true) do {
-                    case (_role == "driver"): {[_cfg, "driver"] call _fnc_pose};
-                    case (_path isNotEqualTo []): {[[_v, _path] call BIS_fnc_turretConfig, "gunner"] call _fnc_pose};
-                    default {private _all = getArray (_cfg >> "cargoAction"); _all param [_index min (count _all - 1), ""]};
-                };
-                private _move = getText (configFile >> "CfgMovesMaleSdr" >> "ManActions" >> _action);
-                if (_move == "") then {_move = getText (configFile >> "CfgMovesBasic" >> "ManActions" >> _action)};
-                if (_move == "") then {_move = _action};
-                private _n = count _move - 9;
-                if (_n > 0 && {(toLowerANSI (_move select [_n])) == "_settlein"} && {isClass (configFile >> "CfgMovesMaleSdr" >> "States" >> (_move select [0, _n]))}) then {_move = _move select [0, _n]};
-                if (_move != "") then {_unit switchMove _move};
-            };
+            if (!isNull _unit) then {[_unit, _x] call _fnc_sit};
         };
     } forEach _seats;
 };
@@ -70,7 +88,26 @@ switch (_what) do {
         private _edits = _s get "edits";
         _edits set [toLowerANSI typeOf _v, _record];
         _s set ["manned", (_record get "crew") findIf {(_x select 1) != "cargo"} >= 0];
+        private _new = !((toLowerANSI _a) in _edits);
         [_a, _edits getOrDefault [toLowerANSI _a, createHashMap]] call axr_veh_fnc_spawn;
+        // who was dressed here keeps that in another vehicle, if it has the seat; so does who is of the same class there: as in the vehicle before, else as at the start
+        if (_new) then {
+            private _start = _s get "start";
+            private _now = _s get "record";
+            private _dressed = _s getOrDefault ["dressed", []];
+            private _is = ([_s get "preview"] call axr_veh_fnc_seats) apply {_x select [0, 3]};
+            private _gear = _dressed select {(_x select 0) in _is};
+            {
+                private _seat = _x select [1, 3];
+                private _from = [_start, _record] select (_x in (_record get "crew"));
+                private _worn = ["get", _from getOrDefault ["gear", []], _seat] call axr_veh_fnc_gear;
+                if (_worn isNotEqualTo [] && {_x in (_from get "crew")} && {(["get", _gear, _seat] call axr_veh_fnc_gear) isEqualTo []}) then {_gear pushBack [_seat, _worn]};
+            } forEach (_now get "crew");
+            if (_gear isNotEqualTo []) then {
+                _now set ["gear", +_gear];
+                ["crew"] call axr_veh_fnc_pick;
+            };
+        };
         _s set ["open", 0];
         ["fillLeft"] call axr_veh_fnc_later;
         ["fillRight"] call axr_veh_fnc_later;
@@ -110,6 +147,30 @@ switch (_what) do {
         ["fillRight"] call axr_veh_fnc_later;
     };
     case "crew": {call _fnc_crew};
+    case "dress": {["open", _a] call axr_veh_fnc_dress};
+    case "gear": {
+        _record set ["gear", ((_record getOrDefault ["gear", []]) select {(_x select 0) isNotEqualTo _a}) + [[_a, _b]]];
+        _s set ["dressed", ((_s getOrDefault ["dressed", []]) select {(_x select 0) isNotEqualTo _a}) + [[_a, _b]]];
+        _s set ["dressedLast", _a];
+        call _fnc_crew;
+        ["fillRight"] call axr_veh_fnc_later;
+    };
+    case "gearAll": {
+        private _loadout = ["get", _record getOrDefault ["gear", []], _a] call axr_veh_fnc_gear;
+        if (_loadout isEqualTo []) exitWith {};
+        private _all = (_record get "crew") apply {[_x select [1, 3], +_loadout]};
+        _record set ["gear", _all];
+        _s set ["dressed", +_all];
+        call _fnc_crew;
+        ["fillRight"] call axr_veh_fnc_later;
+    };
+    case "gearNone": {
+        _record set ["gear", []];
+        _s set ["dressed", []];
+        _s deleteAt "dressedLast";
+        call _fnc_crew;
+        ["fillRight"] call axr_veh_fnc_later;
+    };
     case "seat": {
         private _crew = _record get "crew";
         private _i = _crew findIf {(_x select [1, 3]) isEqualTo (_a select [1, 3])};

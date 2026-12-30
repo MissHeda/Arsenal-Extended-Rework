@@ -45,7 +45,10 @@ private _fnc_grey = {
     private _plain = _enabled || _striped;
     private _text = _button getVariable ["axr_text", controlNull];
     _text ctrlSetBackgroundColor ([[0.45, 0.45, 0.45, 0.35], [0, 0, 0, 0]] select _plain);
-    (_button getVariable ["axr_pic", controlNull]) ctrlSetTextColor ([[1, 1, 1, 0.45], [1, 1, 1, 1]] select _plain);
+    (_button getVariable ["axr_pic", controlNull]) ctrlSetTextColor (
+        // the pictures of vehicles are white: the text on them would not be readable
+        if (_side == "vehL") then {[1, 1, 1, 0.3]} else {[[1, 1, 1, 0.45], [1, 1, 1, 1]] select _plain}
+    );
     // dark letters of a light value are lost on the darkened one: white with an outline there
     if (_text getVariable ["axr_light", false]) then {
         _text ctrlSetShadow ([0, 2] select _striped);

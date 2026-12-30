@@ -97,6 +97,19 @@ collect3DENHistory {
             if (_out isNotEqualTo []) then {delete3DENEntities (_out apply {_x select 0})};
             {["store", _x select 0, _object, _x select 1] call axr_veh_fnc_seat3DEN} forEach _new;
         };
+        // what the crew wears: new units, and those that wear something else than before
+        private _dressed = [];
+        {
+            _x params ["_unit", "_role", "_index", "_path"];
+            private _seat = [toLowerANSI _role, _index, _path];
+            private _loadout = ["get", _record getOrDefault ["gear", []], _seat] call axr_veh_fnc_gear;
+            private _is = ["get", _before getOrDefault ["gear", []], _seat] call axr_veh_fnc_gear;
+            if (_loadout isNotEqualTo _is && {get3DENEntityID _unit >= 0}) then {
+                ["wear", _unit, _loadout] call axr_veh_fnc_gear;
+                _dressed pushBack _unit;
+            };
+        } forEach fullCrew _object;
+        if (_dressed isNotEqualTo []) then {save3DENInventory _dressed};
         private _rest = (_was select 2) select {_x in (all3DENEntities select 0)};
         if (_rest isNotEqualTo []) then {delete3DENEntities _rest};
     } forEach _objects;

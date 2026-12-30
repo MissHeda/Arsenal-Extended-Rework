@@ -54,6 +54,7 @@ class CfgFunctions {
             class pylon {};
             class cargo {};
             class crew {};
+            class gear {};
             // window
             class preInit {};
             class open {};
@@ -67,6 +68,8 @@ class CfgFunctions {
             class hide {};
             class bar {};
             class number {};
+            class dress {};
+            class versions {};
             class message {};
             class spawn {};
             class pick {};
@@ -93,6 +96,7 @@ class CfgFunctions {
             class seat {};
             class seat3DEN {};
             class module {};
+            class zeus {};
         };
     };
 };
@@ -101,6 +105,18 @@ class Extended_PreInit_EventHandlers {
     class axr_vehicles {
         init = "call axr_veh_fnc_preInit";
     };
+};
+class Extended_PostInit_EventHandlers {
+    class axr_vehicles {
+        clientInit = "['init'] call axr_veh_fnc_zeus";
+    };
+};
+class Extended_DisplayLoad_EventHandlers {
+    class RscDisplayAttributesVehicle {
+        axr_vehicles = "['display', _this select 0] call axr_veh_fnc_zeus";
+    };
+    class RscDisplayAttributesVehicleEmpty: RscDisplayAttributesVehicle {};
+    class RscDisplayAttributesMan: RscDisplayAttributesVehicle {};
 };
 
 class ctrlStatic;
@@ -210,6 +226,7 @@ class axr_veh_display {
             onMouseMoving = "['move', _this] call axr_veh_fnc_mouse";
             onMouseHolding = "['move', _this] call axr_veh_fnc_mouse";
             onMouseZChanged = "['wheel', _this] call axr_veh_fnc_mouse";
+            onMouseButtonDblClick = "['double', _this] call axr_veh_fnc_mouse";
             x = "safeZoneX";
             y = "safeZoneY";
             w = "safeZoneW";

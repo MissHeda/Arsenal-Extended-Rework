@@ -5,8 +5,9 @@
 params ["", ["_exit", 2]];
 if (isNil "axr_veh_s") exitWith {};
 private _s = axr_veh_s;
+["end"] call axr_veh_fnc_dress;
 axr_veh_s = nil;
-axr_ars deleteAt "veh";
+{axr_ars deleteAt _x} forEach ["veh", "vehL"];
 removeMissionEventHandler ["Draw3D", _s getOrDefault ["draw", -1]];
 ["save", _s] call axr_veh_fnc_sorts;
 private _preview = _s get "preview";

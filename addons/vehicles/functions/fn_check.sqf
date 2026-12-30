@@ -17,13 +17,18 @@ private _info = [_class] call axr_veh_fnc_info;
 private _paint = _in getOrDefault ["paint", ""];
 if (isNil "_paint" || {!(_paint isEqualType "")} || {(_info get "paints") findIf {(_x select 0) == _paint} < 0}) then {_paint = ""};
 private _cargo = "cargo" call _fnc_list;
+private _crew = ("crew" call _fnc_list) select {_x isEqualType [] && {_x isEqualTypeArray ["", "", 0, []]} && {(_x select 3) call _fnc_path} && {(_x select 0) isKindOf "CAManBase"}};
+private _seats = _crew apply {_x select [1, 3]};
 createHashMapFromArray [
     ["class", _class],
     ["paint", _paint],
     ["textures", ("textures" call _fnc_list) select {_x isEqualType ""}],
     ["parts", ("parts" call _fnc_list) select {_x isEqualType [] && {_x isEqualTypeArray ["", 0]}}],
     ["pylons", ("pylons" call _fnc_list) select {_x isEqualType [] && {_x isEqualTypeArray ["", [], 0]} && {(_x select 1) call _fnc_path}}],
-    ["crew", ("crew" call _fnc_list) select {_x isEqualType [] && {_x isEqualTypeArray ["", "", 0, []]} && {(_x select 3) call _fnc_path} && {(_x select 0) isKindOf "CAManBase"}}],
+    ["crew", _crew],
+    ["gear", ("gear" call _fnc_list) select {
+        _x isEqualType [] && {_x isEqualTypeArray [[], []]} && {(_x select 0) isEqualTypeArray ["", 0, []]} && {(_x select 0) in _seats} && {["valid", _x select 1] call axr_veh_fnc_gear}
+    }],
     ["cargo", [0, 1, 2, 3] apply {
         private _kind = _cargo param [_x, []];
         private _classes = [];

@@ -65,7 +65,7 @@ if (_visible) then {
     _group ctrlShow false;
 };
 private _layout = axr_layout;
-private _i = parseNumber (_side != "left");
+private _i = parseNumber !(_side in ["left", "vehL"]);
 private _panelFolded = !_isCat && {(_layout select 2) select _i};
 private _foldedKeys = if (_isCat) then {_st get "folded"} else {_layout select 1};
 private _w = _orig select 2;

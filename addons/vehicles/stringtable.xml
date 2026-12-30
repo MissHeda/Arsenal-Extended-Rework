@@ -177,9 +177,9 @@
             <German>Ausrüstungen, die zur Mission gehören. Ändern können sie der Editor und Zeus</German>
         </Key>
         <Key ID="STR_axr_veh_loadout_load_tip">
-            <Original>Puts paint, parts, pylons and inventory onto the vehicle; its crew stays</Original>
-            <English>Puts paint, parts, pylons and inventory onto the vehicle; its crew stays</English>
-            <German>Übernimmt Lack, Teile, Pylone und Inventar; die Besatzung bleibt</German>
+            <Original>Puts paint, parts, pylons and inventory onto the vehicle, and dresses its crew</Original>
+            <English>Puts paint, parts, pylons and inventory onto the vehicle, and dresses its crew</English>
+            <German>Übernimmt Lack, Teile, Pylone und Inventar und zieht die Besatzung an</German>
         </Key>
         <Key ID="STR_axr_veh_loadout_my_tip">
             <Original>Loadouts saved in your profile</Original>
@@ -392,14 +392,44 @@
             <German>Das Fahrzeug draußen ausprobieren</German>
         </Key>
         <Key ID="STR_axr_veh_variant">
-            <Original>Variant</Original>
-            <English>Variant</English>
-            <German>Variante</German>
+            <Original>Version</Original>
+            <English>Version</English>
+            <German>Version</German>
         </Key>
         <Key ID="STR_axr_veh_variants">
             <Original>%1 variants</Original>
             <English>%1 variants</English>
             <German>%1 Varianten</German>
+        </Key>
+        <Key ID="STR_axr_veh_equip">
+            <Original>Equipment</Original>
+            <English>Equipment</English>
+            <German>Ausrüstung</German>
+        </Key>
+        <Key ID="STR_axr_veh_equip_tip">
+            <Original>Opens the ACE Arsenal for this person. Double-clicking them in the picture does the same.</Original>
+            <English>Opens the ACE Arsenal for this person. Double-clicking them in the picture does the same.</English>
+            <German>Öffnet das ACE Arsenal für diese Person. Ein Doppelklick auf sie im Bild macht dasselbe.</German>
+        </Key>
+        <Key ID="STR_axr_veh_equip_all">
+            <Original>Everybody like: %1</Original>
+            <English>Everybody like: %1</English>
+            <German>Alle wie: %1</German>
+        </Key>
+        <Key ID="STR_axr_veh_equip_none">
+            <Original>Standard equipment for everybody</Original>
+            <English>Standard equipment for everybody</English>
+            <German>Standardausrüstung für alle</German>
+        </Key>
+        <Key ID="STR_axr_veh_equip_none_tip">
+            <Original>Everybody wears what their class comes with.</Original>
+            <English>Everybody wears what their class comes with.</English>
+            <German>Alle tragen, was ihre Klasse mitbringt.</German>
+        </Key>
+        <Key ID="STR_axr_veh_zeus_tip">
+            <Original>Opens the Vehicle Arsenal for this vehicle</Original>
+            <English>Opens the Vehicle Arsenal for this vehicle</English>
+            <German>Öffnet das Vehicle Arsenal für dieses Fahrzeug</German>
         </Key>
     </Package>
 </Project>

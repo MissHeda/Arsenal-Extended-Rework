@@ -7,6 +7,9 @@
 params ["_vehicle", "_start", "_record"];
 if (!alive _vehicle) exitWith {};
 private _crew = _record get "crew";
+private _gear = _record getOrDefault ["gear", []];
+// a seat with what its unit wears behind it
+private _fnc_worn = {_this apply {_x + [["get", _gear, _x select [1, 3]] call axr_veh_fnc_gear]}};
 private _group = group effectiveCommander _vehicle;
 private _fnc_man = {
     params ["_vehicle", "_seats", "_group"];
@@ -20,6 +23,7 @@ private _fnc_man = {
     private _units = _seats apply {
         private _unit = _own createUnit [_x select 0, [0, 0, 0], [], 0, "NONE"];
         [_unit] joinSilent _own;   // a class of another side
+        if ((_x param [4, []]) isNotEqualTo []) then {["wear", _unit, _x select 4] call axr_veh_fnc_gear};
         [_unit, _vehicle, _x] call axr_veh_fnc_crew;
         _unit
     };
@@ -37,7 +41,17 @@ if (typeOf _vehicle == (_record get "class")) exitWith {
     {if ((_record get _x) isNotEqualTo (_start get _x)) then {_what pushBack _x}} forEach ["parts", "pylons", "cargo"];
     if (_what isNotEqualTo []) then {["axr_veh_write", [_vehicle, _record, _what, _start], _vehicle] call CBA_fnc_targetEvent};
     private _gone = (_start get "crew") - _crew;
-    private _more = _crew - (_start get "crew");
+    private _more = (_crew - (_start get "crew")) call _fnc_worn;
+    // who stays and wears something else now: only them, the others keep what they have used up since
+    private _was = _start getOrDefault ["gear", []];
+    {
+        _x params ["_unit", "_role", "_index", "_path"];
+        private _seat = [toLowerANSI _role, _index, _path];
+        if (!isPlayer _unit && {alive _unit} && {!(([typeOf _unit] + _seat) in _gone)}) then {
+            private _loadout = ["get", _gear, _seat] call axr_veh_fnc_gear;
+            if (_loadout isNotEqualTo (["get", _was, _seat] call axr_veh_fnc_gear)) then {["axr_veh_wear", [_unit, _loadout], _unit] call CBA_fnc_targetEvent};
+        };
+    } forEach fullCrew _vehicle;
     {
         _x params ["_unit", "_role", "_index", "_path"];
         if (!isPlayer _unit && {[typeOf _unit, toLowerANSI _role, _index, _path] in _gone}) then {_vehicle deleteVehicleCrew _unit};
@@ -69,7 +83,8 @@ private _fnc_new = {
     _new lock _lock;
     if (_name != "") then {["axr_veh_name", [_new, _name], _name] call CBA_fnc_globalEventJIP};
     ["axr_veh_editable", [_new, []]] call CBA_fnc_serverEvent;
-    [_new, _record get "crew", _group] call _fnc_man;
+    private _gear = _record getOrDefault ["gear", []];
+    [_new, (_record get "crew") apply {_x + [["get", _gear, _x select [1, 3]] call axr_veh_fnc_gear]}, _group] call _fnc_man;
     if (_empty) then {[{if (!isNull _this) then {_this deleteGroupWhenEmpty true}}, _group, 3] call CBA_fnc_waitAndExecute};
     if (!isNil "_filter") then {[_new, _filter] call axr_veh_fnc_initBox};
     {["axr_veh_in", [_x, _new], _x] call CBA_fnc_targetEvent} forEach (_passengers select {alive _x});
