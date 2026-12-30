@@ -87,14 +87,21 @@ _rows = _rows apply {
 _rows sort (_sort in ["mass", "amount"] || {_dir > 0});
 // logos and squares are set anew, also when the first and the last row stay the same (axr_fnc_rowEnds, axr_fnc_rowIcons)
 _table set ["rowGen", (_table getOrDefault ["rowGen", 0]) + 1];
-// weapons have pictures twice as wide as high: the names start behind them
-_table set ["picWide", [1, 2] select (_tab in [4, 5, 6, 7])];
+// weapons have pictures twice as wide as high: the names start behind them. In the inventory only theirs, by spaces
+_table set ["picWide", [1, 2] select (_tab in [5, 6, 7])];
+private _indent = "";
+if (_tab == 4) then {
+    private _size = ctrlFontHeight _amounts;
+    private _space = ("a a" getTextWidth ["RobotoCondensed", _size]) - ("aa" getTextWidth ["RobotoCondensed", _size]);
+    private _need = (([15] call axr_fnc_listMetrics) select 2) * pixelW / pixelH;
+    if (_space > 0) then {for "_i" from 1 to ((ceil (_need / _space)) min 40) do {_indent = _indent + " "}};
+};
 lnbClear _amounts;
 private _row = -1;
 {
     (_x select 2) params ["_class", "_name", "_picture", "_mod", "", "_kind"];
     private _n = _amountOf getOrDefault [toLowerANSI _class, 0];
-    private _i = _amounts lnbAddRow ["", _name, str _n];
+    private _i = _amounts lnbAddRow ["", (["", _indent] select (_tab == 4 && {_kind == 0})) + _name, str _n];
     _amounts lnbSetPicture [[_i, 0], _picture];
     _amounts lnbSetData [[_i, 0], _class];
     _amounts lnbSetValue [[_i, 0], _kind];

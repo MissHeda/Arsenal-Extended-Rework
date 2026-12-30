@@ -18,7 +18,13 @@ private _class = typeOf _v;
 private _start = (_s get "start") getOrDefault ["class", ""];
 private _variants = ((_index get "rows") getOrDefault [((_index get "row") getOrDefault [toLowerANSI _class, ["", 0]]) select 0, []]) select {_x == _start || {_x == _class} || {[_x, _s get "filter"] call axr_veh_fnc_allowed}};
 // only another paint: that is in the list of paints
-_variants = _variants select {_x == _class || {!([_x, _class] call axr_veh_fnc_onlyPaint)}};
+// (nor two that only differ in their paint from each other)
+private _kept = [_class];
+{
+    private _one = _x;
+    if (_one != _class && {_kept findIf {[_one, _x] call axr_veh_fnc_onlyPaint} < 0}) then {_kept pushBack _one};
+} forEach _variants;
+_variants = _variants select {_x in _kept};
 // what this vehicle has
 private _has = [_info get "paints" isNotEqualTo [] || {count _variants > 1}, _info get "parts" isNotEqualTo [], _info get "pylons" > 0, _seats isNotEqualTo []];
 private _room = (_info get "values") select 4;
