@@ -60,7 +60,7 @@ Looks and works like the ACE Arsenal, with vehicles instead of gear. "Apply" put
 Another vehicle takes the place of the old one: name, place, fuel and crew group stay, in the editor also init, attributes and connections.
 Crew set in the editor is stored with the mission, which then needs this mod to seat it. The inventory is then what the new vehicle comes with. In a running mission it is a new object: damage, variables, event handlers and attached objects of the old one are gone.
 
-- ACE's Arsenal mission in the main menu: the switch at the top of the Arsenal, there and back.
+- ACE's Arsenal mission in the main menu: the switch at the top of the Arsenal, there and back. Outside, ACE's self interaction menu sets the time of day.
 - Editor: right click on a vehicle > "Virtual Garage" > "Vehicle Arsenal". The change goes to all marked vehicles of the same class.
 - Editor: attributes of a vehicle > "Vehicle Arsenal" gives it the entry in ACE's interaction menu, for all or only some vehicles.
 - Zeus: modules "Open / Add / Remove Vehicle Arsenal".
@@ -78,6 +78,10 @@ On the right three columns of tabs: next to the list paint, parts, pylons, crew 
 edge those from its right side, also the tabs that mods add there with `ace_arsenal_fnc_addRightPanelButton`. - and + at the marked row put items into the vehicle, as in the
 ACE Arsenal (with Shift five at once). Items of one group share a row, with the option panel below the list, as in the containers of the Arsenal (same settings).
 Pylons: choose one above, or all of them, and its weapon below. Classes that differ from a vehicle only in their paint are not listed as variants: the paint is in the list.
+
+"Loadouts" keeps paint, parts, pylons and inventory under a name (not the crew), in a window like ACE's: own ones in the profile, default ones that come with the
+mission (saved in the editor or by Zeus), and in multiplayer public ones that every player can load or copy. A loadout of another vehicle swaps it, where that is allowed.
+ACE's settings for default and public loadouts apply here too.
 
 A vehicle with a player inside can be changed, but not swapped for another one.
 

@@ -651,5 +651,40 @@
             <English>Variant</English>
             <German>Variante</German>
         </Key>
+        <Key ID="STR_axr_time">
+            <Original>Time of day</Original>
+            <English>Time of day</English>
+            <German>Tageszeit</German>
+        </Key>
+        <Key ID="STR_axr_time_dawn">
+            <Original>Dawn</Original>
+            <English>Dawn</English>
+            <German>Morgendämmerung</German>
+        </Key>
+        <Key ID="STR_axr_time_morning">
+            <Original>Morning</Original>
+            <English>Morning</English>
+            <German>Vormittag</German>
+        </Key>
+        <Key ID="STR_axr_time_noon">
+            <Original>Noon</Original>
+            <English>Noon</English>
+            <German>Mittag</German>
+        </Key>
+        <Key ID="STR_axr_time_afternoon">
+            <Original>Afternoon</Original>
+            <English>Afternoon</English>
+            <German>Nachmittag</German>
+        </Key>
+        <Key ID="STR_axr_time_dusk">
+            <Original>Dusk</Original>
+            <English>Dusk</English>
+            <German>Abenddämmerung</German>
+        </Key>
+        <Key ID="STR_axr_time_night">
+            <Original>Night</Original>
+            <English>Night</English>
+            <German>Nacht</German>
+        </Key>
     </Package>
 </Project>

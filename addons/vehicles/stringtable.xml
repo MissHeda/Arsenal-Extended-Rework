@@ -116,16 +116,6 @@
             <English>No crew</English>
             <German>Keine Besatzung</German>
         </Key>
-        <Key ID="STR_axr_veh_delete">
-            <Original>Delete</Original>
-            <English>Delete</English>
-            <German>Löschen</German>
-        </Key>
-        <Key ID="STR_axr_veh_delete_tip">
-            <Original>Deletes the entry with this name</Original>
-            <English>Deletes the entry with this name</English>
-            <German>Löscht den Eintrag mit diesem Namen</German>
-        </Key>
         <Key ID="STR_axr_veh_descending">
             <Original>Descending</Original>
             <English>Descending</English>
@@ -145,21 +135,6 @@
             <Original>Vehicle copied to the clipboard</Original>
             <English>Vehicle copied to the clipboard</English>
             <German>Fahrzeug in die Zwischenablage kopiert</German>
-        </Key>
-        <Key ID="STR_axr_veh_fav_all">
-            <Original>All vehicles</Original>
-            <English>All vehicles</English>
-            <German>Alle Fahrzeuge</German>
-        </Key>
-        <Key ID="STR_axr_veh_fav_only">
-            <Original>Favorites</Original>
-            <English>Favorites</English>
-            <German>Favoriten</German>
-        </Key>
-        <Key ID="STR_axr_veh_fav_tip">
-            <Original>Shows all vehicles or only the favorites. Shift + double click on a vehicle makes it a favorite</Original>
-            <English>Shows all vehicles or only the favorites. Shift + double click on a vehicle makes it a favorite</English>
-            <German>Zeigt alle Fahrzeuge oder nur die Favoriten. Umschalt + Doppelklick auf ein Fahrzeug macht es zum Favoriten</German>
         </Key>
         <Key ID="STR_axr_veh_fires">
             <Original>Fired by: %1</Original>
@@ -186,15 +161,50 @@
             <English>Takes a vehicle from the clipboard (Ctrl + V)</English>
             <German>Übernimmt ein Fahrzeug aus der Zwischenablage (Strg + V)</German>
         </Key>
-        <Key ID="STR_axr_veh_load">
-            <Original>Load</Original>
-            <English>Load</English>
-            <German>Laden</German>
-        </Key>
         <Key ID="STR_axr_veh_loaded">
             <Original>The vehicle carries another one or is loaded itself: it cannot become another one</Original>
             <English>The vehicle carries another one or is loaded itself: it cannot become another one</English>
             <German>Das Fahrzeug hat ein anderes geladen oder ist selbst verladen: Es kann nicht getauscht werden</German>
+        </Key>
+        <Key ID="STR_axr_veh_loadout_copy_tip">
+            <Original>Saves the marked loadout under this name among your own</Original>
+            <English>Saves the marked loadout under this name among your own</English>
+            <German>Speichert die markierte Ausrüstung unter diesem Namen bei den eigenen</German>
+        </Key>
+        <Key ID="STR_axr_veh_loadout_default_tip">
+            <Original>Loadouts that come with the mission. The editor and Zeus can change them</Original>
+            <English>Loadouts that come with the mission. The editor and Zeus can change them</English>
+            <German>Ausrüstungen, die zur Mission gehören. Ändern können sie der Editor und Zeus</German>
+        </Key>
+        <Key ID="STR_axr_veh_loadout_load_tip">
+            <Original>Puts paint, parts, pylons and inventory onto the vehicle; its crew stays</Original>
+            <English>Puts paint, parts, pylons and inventory onto the vehicle; its crew stays</English>
+            <German>Übernimmt Lack, Teile, Pylone und Inventar; die Besatzung bleibt</German>
+        </Key>
+        <Key ID="STR_axr_veh_loadout_my_tip">
+            <Original>Loadouts saved in your profile</Original>
+            <English>Loadouts saved in your profile</English>
+            <German>Im eigenen Profil gespeicherte Ausrüstungen</German>
+        </Key>
+        <Key ID="STR_axr_veh_loadout_name_used">
+            <Original>Another loadout has this name already</Original>
+            <English>Another loadout has this name already</English>
+            <German>Eine andere Ausrüstung heißt schon so</German>
+        </Key>
+        <Key ID="STR_axr_veh_loadout_public_tip">
+            <Original>Loadouts that players share in this multiplayer mission</Original>
+            <English>Loadouts that players share in this multiplayer mission</English>
+            <German>Ausrüstungen, die Spieler in dieser Multiplayer-Mission teilen</German>
+        </Key>
+        <Key ID="STR_axr_veh_loadout_save_tip">
+            <Original>Saves paint, parts, pylons and inventory of the vehicle under this name; one with the same name is overwritten</Original>
+            <English>Saves paint, parts, pylons and inventory of the vehicle under this name; one with the same name is overwritten</English>
+            <German>Speichert Lack, Teile, Pylone und Inventar des Fahrzeugs unter diesem Namen; eine gleichnamige wird überschrieben</German>
+        </Key>
+        <Key ID="STR_axr_veh_loadout_shared">
+            <Original>The following loadout is public now:</Original>
+            <English>The following loadout is public now:</English>
+            <German>Folgende Ausrüstung ist jetzt öffentlich:</German>
         </Key>
         <Key ID="STR_axr_veh_mirror">
             <Original>Mirror pylons</Original>
@@ -225,11 +235,6 @@
             <Original>Remove Vehicle Arsenal</Original>
             <English>Remove Vehicle Arsenal</English>
             <German>Fahrzeug-Arsenal entfernen</German>
-        </Key>
-        <Key ID="STR_axr_veh_name">
-            <Original>Name</Original>
-            <English>Name</English>
-            <German>Name</German>
         </Key>
         <Key ID="STR_axr_veh_no_swap">
             <Original>The editor did not swap the vehicle</Original>
@@ -300,26 +305,6 @@
             <Original>%1 rounds</Original>
             <English>%1 rounds</English>
             <German>%1 Schuss</German>
-        </Key>
-        <Key ID="STR_axr_veh_save">
-            <Original>Save</Original>
-            <English>Save</English>
-            <German>Speichern</German>
-        </Key>
-        <Key ID="STR_axr_veh_save_tip">
-            <Original>Saves the vehicle under this name; an entry with the same name is overwritten</Original>
-            <English>Saves the vehicle under this name; an entry with the same name is overwritten</English>
-            <German>Speichert das Fahrzeug unter diesem Namen; ein gleichnamiger Eintrag wird überschrieben</German>
-        </Key>
-        <Key ID="STR_axr_veh_saved">
-            <Original>Vehicles</Original>
-            <English>Vehicles</English>
-            <German>Fahrzeuge</German>
-        </Key>
-        <Key ID="STR_axr_veh_saved_tip">
-            <Original>Save the vehicle, load or delete saved ones</Original>
-            <English>Save the vehicle, load or delete saved ones</English>
-            <German>Fahrzeug speichern, gespeicherte laden oder löschen</German>
         </Key>
         <Key ID="STR_axr_veh_sort_amount">
             <Original>Amount</Original>

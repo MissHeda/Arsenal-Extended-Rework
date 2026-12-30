@@ -18,7 +18,7 @@ if (_by != 0) then {
     ((_record get "cargo") select _kind) params ["_classes", "_amounts"];
     private _n = _amounts param [_classes findIf {_x == _class}, 0];
     if (_classes findIf {_x == _class} < 0) then {_n = 0};
-    _list lnbSetText [[_row, 2], str _n];
+    _list lnbSetText [[_row, 2], [_n] call axr_veh_fnc_number];
     {_list lnbSetColor [[_row, _x], [1, 1, 1, [1, 0.5] select (_n == 0)]]} forEach [1, 2];
 };
 private _mass = 0;

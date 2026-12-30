@@ -4,7 +4,10 @@
  */
 params ["_text"];
 if (isNil "axr_veh_s") exitWith {};
-private _ctrl = (axr_veh_s get "display") displayCtrl 9;
+// the window of the loadouts covers the line of the big one
+private _window = axr_veh_s getOrDefault ["loadoutsDisplay", displayNull];
+private _ctrl = ([_window, axr_veh_s get "display"] select isNull _window) displayCtrl 9;
+axr_veh_s set ["messageCtrl", _ctrl];
 _ctrl ctrlSetText _text;
 _ctrl ctrlSetFade 0;
 _ctrl ctrlCommit 0;

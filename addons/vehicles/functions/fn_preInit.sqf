@@ -81,3 +81,7 @@ if (is3DEN) then {
     axr_veh_edited = [];
     axr_veh_undone = [];
 };
+// somebody shares a loadout or takes it back, Zeus changes the default ones: an open window shows it
+["axr_veh_public", {
+    if (!isNil "axr_veh_s" && {!isNull (axr_veh_s getOrDefault ["loadoutsDisplay", displayNull])}) then {["loadouts", ["fill"]] call axr_veh_fnc_later};
+}] call CBA_fnc_addEventHandler;

@@ -15,4 +15,4 @@ if (_text select [0, 2] == "[[" && {_text select [count _text - 2] == "]]"} && {
     if (!isNil "_data" && {_data isEqualType []}) then {_record = [_data] call axr_veh_fnc_check};
 };
 if (_record isEqualTo createHashMap) exitWith {[localize "STR_axr_veh_import_bad"] call axr_veh_fnc_message};
-["take", _record] call axr_veh_fnc_saved;
+["take", _record] call axr_veh_fnc_loadouts;
