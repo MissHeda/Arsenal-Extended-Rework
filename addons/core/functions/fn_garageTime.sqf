@@ -21,11 +21,13 @@ if (_what == "init") exitWith {
 };
 (date call BIS_fnc_sunriseSunsetTime) params [["_rise", 6], ["_set", 18]];
 if (_rise <= 0 || {_set <= _rise}) then {_rise = 6; _set = 18};
+// measured in the VR world 2026-12-30: at the sunrise of the function it is still dark, at its sunset still day. Dawn: the sun is just up; dusk:
+// just before it gets black
 private _hour = switch (_what) do {
-    case "dawn": {_rise};
+    case "dawn": {_rise + 0.45};
     case "morning": {(_rise + 12) / 2};
     case "afternoon": {(12 + _set) / 2};
-    case "dusk": {_set};
+    case "dusk": {_set + 0.28};
     case "night": {0};
     default {12};
 };
