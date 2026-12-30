@@ -20,8 +20,8 @@ if (isNil "axr_veh_s") exitWith {};
 if (_s getOrDefault ["away", false]) exitWith {
     private _double = _s get "double";
     if (isNil "ace_arsenal_camera" && {isNull findDisplay 1127001}) then {["back"] call axr_veh_fnc_dress} else {
-        // ACE's test mission hides all but the player
-        if (isObjectHidden _double) then {
+        // ACE's test mission hides all but the player. In the editor ACE shows a copy of its own and hides the double itself
+        if (!is3DEN && {isObjectHidden _double}) then {
             _double hideObject false;
             _double enableSimulation true;
             player hideObject true;
