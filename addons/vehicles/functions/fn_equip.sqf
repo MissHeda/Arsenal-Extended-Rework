@@ -1,14 +1,14 @@
 /*
  * axr_veh_fnc_equip - crew tab: the list has the seats, one person is marked. Below it a panel that looks and folds like the one of the versions on the left:
- * the equipment of the marked person and a tile for everybody who can get a copy of it (Mia 2027-01-02). A white border: that
- * is how it is now. The tiles are ours, place and look come from the option panel (axr_fnc_uiCreate, axr_fnc_uiLayout), side "vehC".
+ * the equipment of the marked person (Mia 2027-01-02).
+ * The tiles are ours, place and look come from the option panel (axr_fnc_uiCreate, axr_fnc_uiLayout), side "vehC".
  * Arguments: 0: what <STRING>  others:
  *   "fill", shown <BOOL>      the crew tab is open; else the panel goes and the list gets its room back
  *   "mark", seat [role, index, turret]     the person the panel is about
  *   "double", row of the list              into the ACE Arsenal with them
- *   "click", tile <STRING>, seat <ARRAY>   "edit", "one" / "every" as the class comes, "copy" onto a seat, "copyAll"
+ *   "click", tile <STRING>    "edit", "one" / "every" as the class comes
  */
-params ["_what", ["_a", false], ["_b", []]];
+params ["_what", ["_a", false]];
 if (isNil "axr_veh_s") exitWith {};
 private _s = axr_veh_s;
 private _display = _s get "display";
@@ -54,36 +54,21 @@ switch (_what) do {
         _s set ["equipPictures", createHashMapFromArray (_rows apply {[str (_x select 0 select [1, 3]), _pictures select _forEachIndex]})];
         private _some = _marked >= 0;
         private _who = if (_some) then {_rows select _marked select 1} else {""};
-        private _mine = _worn param [_marked, []];
 
-        // ----- what the panel has: [key, title, [[click, seat, text, tooltip, picture, as it is now], ...]] -----
+        // ----- what the panel has: [key, title, [[click, text, tooltip, picture], ...]] -----
         private _blocks = [];
         if (_some) then {
             _blocks pushBack ["equip", format ["%1: %2", localize "STR_axr_veh_equip", _who], [
-                ["edit", [], localize "STR_axr_veh_equip_edit", localize "STR_axr_veh_equip_tip", _pictures select _marked, false],
-                ["one", [], localize "STR_axr_veh_equip_one", localize "STR_axr_veh_equip_one_tip", "", false],
-                ["every", [], localize "STR_axr_veh_equip_none", localize "STR_axr_veh_equip_none_tip", "", false]
+                ["edit", localize "STR_axr_veh_equip_edit", localize "STR_axr_veh_equip_tip", _pictures select _marked],
+                ["one", localize "STR_axr_veh_equip_one", localize "STR_axr_veh_equip_one_tip", ""],
+                ["every", localize "STR_axr_veh_equip_none", localize "STR_axr_veh_equip_none_tip", ""]
             ]];
         };
-        if (count _rows > 1) then {
-            private _same = _worn apply {_x isEqualTo _mine};
-            private _tiles = [["copyAll", [], localize "STR_axr_veh_equip_everybody", "", "", !(false in _same)]];
-            {
-                private _tip = [format [localize "STR_axr_veh_equip_copy_tip", _who, _x select 1], _x select 1] select (_forEachIndex == _marked);
-                // "Passenger (Left Seat)" is too long for a tile: what the bracket says, the tooltip has all of it
-                private _short = _x select 1;
-                private _bracket = _short regexFind ["\(([^()]+)\)$"];
-                if (_bracket isNotEqualTo []) then {_short = ((_bracket select 0) select 1) select 0};
-                if (_forEachIndex != _marked) then {_tiles pushBack ["copy", _x select 0 select [1, 3], _short, _tip, _pictures select _forEachIndex, _same select _forEachIndex]};
-            } forEach _rows;
-            _blocks pushBack ["copy", format [localize "STR_axr_veh_equip_to", _who], _tiles];
-        };
-
         // nobody there, or a drone: the whole column for the seats
         if (_blocks isEqualTo []) exitWith {call _fnc_away};
 
         // ----- the controls: only anew when there are others, so that a scrolled panel stays where it is -----
-        private _sig = str (_blocks apply {[_x select 0, (_x select 2) apply {[_x select 0, _x select 2]}]});
+        private _sig = str (_blocks apply {[_x select 0, (_x select 2) apply {_x select [0, 2]}]});
         private _new = _sig != (_st get "sig") || {isNil {_st get "rec"}};
         private _group = _st get "group";
         private _gh = pixelH * pixelGridNoUIScale * 0.25;
@@ -123,7 +108,7 @@ switch (_what) do {
                     _check ctrlCommit 0;
                     private _button = "axr_ui_button" call _fnc_make;
                     _button setVariable ["axr_ctrls", _ctrls];
-                    _button ctrlAddEventHandler ["ButtonClick", {["equip", ["click"] + ((_this select 0) getVariable "axr_tile")] call axr_veh_fnc_later}];
+                    _button ctrlAddEventHandler ["ButtonClick", {["equip", ["click", (_this select 0) getVariable "axr_tile"]] call axr_veh_fnc_later}];
                     [_picture, _check, _button, _text, _tile]
                 };
                 [_title, _cells, controlNull, _fold, _arrow, _line]
@@ -134,16 +119,15 @@ switch (_what) do {
             ((_st get "blocks") select _forEachIndex) params ["_title", "_cells"];
             _title ctrlSetText _heading;
             {
-                _x params ["_click", "_seat", "_label", "_tip", "_image", "_is"];
+                _x params ["_click", "_label", "_tip", "_image"];
                 (_cells select _forEachIndex) params ["_picture", "", "_button", "_text"];
                 _picture ctrlSetText _image;
                 _picture ctrlSetTextColor [1, 1, 1, 0.55];
                 _text ctrlSetText _label;
                 private _width = if (_font == "") then {0} else {_label getTextWidth [_font, 5 * _gh]};
                 _text ctrlSetFontHeight (5 * _gh * (((_fit / (_width max 0.001)) min 1) max 0.55));
-                _button setVariable ["axr_tile", [_click, _seat]];
+                _button setVariable ["axr_tile", _click];
                 _button ctrlSetTooltip _tip;
-                _button setVariable ["axr_chosen", _is];
             } forEach _tiles;
         } forEach _blocks;
         (_group controlsGroupCtrl ((_st get "idcGroup") + 1)) ctrlSetText localize "STR_axr_veh_crew";
@@ -165,21 +149,10 @@ switch (_what) do {
         if (_marked < 0) exitWith {};
         private _one = _rows select _marked select 0;
         private _others = (_rows apply {_x select 0 select [1, 3]}) - [_one select [1, 3]];
-        private _fnc_copied = {[format [localize "STR_axr_veh_equip_copied", _rows select _marked select 1, _this]] call axr_veh_fnc_message};
         switch (_a) do {
             case "edit": {["dress", _one] call axr_veh_fnc_pick};
             case "one": {["gearNone", [_one select [1, 3]]] call axr_veh_fnc_pick};
             case "every": {["gearNone", _others + [_one select [1, 3]]] call axr_veh_fnc_pick};
-            case "copyAll": {
-                ["gearCopy", _one, _others] call axr_veh_fnc_pick;
-                (localize "STR_axr_veh_equip_everybody") call _fnc_copied;
-            };
-            case "copy": {
-                private _i = _rows findIf {(_x select 0 select [1, 3]) isEqualTo _b};
-                if (_i < 0) exitWith {};
-                ["gearCopy", _one, [_b]] call axr_veh_fnc_pick;
-                (_rows select _i select 1) call _fnc_copied;
-            };
         };
     };
 };

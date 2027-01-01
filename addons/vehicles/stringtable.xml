@@ -421,21 +421,6 @@
             <English>Seats</English>
             <German>Sitzplätze</German>
         </Key>
-        <Key ID="STR_axr_veh_equip_to">
-            <Original>Copy equipment of %1 to</Original>
-            <English>Copy equipment of %1 to</English>
-            <German>Ausrüstung von %1 kopieren auf</German>
-        </Key>
-        <Key ID="STR_axr_veh_equip_everybody">
-            <Original>Everybody</Original>
-            <English>Everybody</English>
-            <German>Alle</German>
-        </Key>
-        <Key ID="STR_axr_veh_equip_copied">
-            <Original>Equipment copied: %1 > %2</Original>
-            <English>Equipment copied: %1 > %2</English>
-            <German>Ausrüstung kopiert: %1 > %2</German>
-        </Key>
         <Key ID="STR_axr_veh_equip_edit">
             <Original>Edit</Original>
             <English>Edit</English>
@@ -465,11 +450,6 @@
             <Original>Click: choose this person. Box: seat taken or empty. Double click: equip them in the ACE Arsenal.</Original>
             <English>Click: choose this person. Box: seat taken or empty. Double click: equip them in the ACE Arsenal.</English>
             <German>Klick: Person auswählen. Kästchen: Platz besetzt oder leer. Doppelklick: im ACE Arsenal ausrüsten.</German>
-        </Key>
-        <Key ID="STR_axr_veh_equip_copy_tip">
-            <Original>%2 gets the equipment of %1</Original>
-            <English>%2 gets the equipment of %1</English>
-            <German>%2 bekommt die Ausrüstung von %1</German>
         </Key>
         <Key ID="STR_axr_veh_gone">
             <Original>Nothing was changed: the vehicle was destroyed or removed</Original>

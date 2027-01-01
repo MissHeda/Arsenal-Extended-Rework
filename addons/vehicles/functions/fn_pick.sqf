@@ -7,7 +7,7 @@
  *   "crew" only puts the crew of the record into the picture         "cargo", kind, class, by how much
  *   "record", <HASHMAP>
  *   "dress", seat [class, role, index, turret] opens the ACE Arsenal for who sits there
- *   "gear", seat [role, index, turret], loadout       "gearCopy", seat [class, role, index, turret], [seat [role, index, turret], ...] who wears the same then
+ *   "gear", seat [role, index, turret], loadout
  *   "gearNone", [seat, ...]: as their class comes
  */
 params ["_what", "_a", "_b", "_c"];
@@ -159,19 +159,6 @@ switch (_what) do {
         _record set ["gear", ((_record getOrDefault ["gear", []]) select {(_x select 0) isNotEqualTo _a}) + [[_a, _b]]];
         _s set ["dressed", ((_s getOrDefault ["dressed", []]) select {(_x select 0) isNotEqualTo _a}) + [[_a, _b]]];
         _s set ["equipOf", _a];
-        call _fnc_crew;
-        ["fillRight"] call axr_veh_fnc_later;
-    };
-    case "gearCopy": {
-        private _loadout = ["get", _record getOrDefault ["gear", []], _a select [1, 3]] call axr_veh_fnc_gear;
-        // wears what the class comes with: that, whoever gets it
-        if (_loadout isEqualTo []) then {_loadout = getUnitLoadout (_a select 0)};
-        if !(["valid", _loadout] call axr_veh_fnc_gear) exitWith {};
-        private _new = _b apply {[_x, +_loadout]};
-        {
-            _x params ["_in", "_key"];
-            _in set [_key, ((_in getOrDefault [_key, []]) select {!((_x select 0) in _b)}) + +_new];
-        } forEach [[_record, "gear"], [_s, "dressed"]];
         call _fnc_crew;
         ["fillRight"] call axr_veh_fnc_later;
     };
