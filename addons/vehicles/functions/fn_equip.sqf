@@ -45,21 +45,23 @@ switch (_what) do {
             _marked = 0;
             _s set ["equipOf", _rows select 0 select 0 select [1, 3]];
         };
-        // what somebody wears, also when it is only what the class comes with
-        private _worn = _rows apply {
-            private _loadout = ["get", _gear, _x select 0 select [1, 3]] call axr_veh_fnc_gear;
-            if (_loadout isEqualTo []) then {getUnitLoadout (_x select 0 select 0)} else {_loadout}
-        };
-        private _pictures = _worn apply {getText (configFile >> "CfgWeapons" >> ((_x param [3, []]) param [0, ""]) >> "picture")};
-        _s set ["equipPictures", createHashMapFromArray (_rows apply {[str (_x select 0 select [1, 3]), _pictures select _forEachIndex]})];
         private _some = _marked >= 0;
-        private _who = if (_some) then {_rows select _marked select 1} else {""};
+        private _who = "";
+        private _uniform = "";
+        if (_some) then {
+            (_rows select _marked) params ["_one", "_name"];
+            _who = _name;
+            // what they wear, also when it is only what the class comes with
+            private _loadout = ["get", _gear, _one select [1, 3]] call axr_veh_fnc_gear;
+            if (_loadout isEqualTo []) then {_loadout = getUnitLoadout (_one select 0)};
+            _uniform = getText (configFile >> "CfgWeapons" >> ((_loadout param [3, []]) param [0, ""]) >> "picture");
+        };
 
         // ----- what the panel has: [key, title, [[click, text, tooltip, picture], ...]] -----
         private _blocks = [];
         if (_some) then {
             _blocks pushBack ["equip", format ["%1: %2", localize "STR_axr_veh_equip", _who], [
-                ["edit", localize "STR_axr_veh_equip_edit", localize "STR_axr_veh_equip_tip", _pictures select _marked],
+                ["edit", localize "STR_axr_veh_equip_edit", localize "STR_axr_veh_equip_tip", _uniform],
                 ["one", localize "STR_axr_veh_equip_one", localize "STR_axr_veh_equip_one_tip", ""],
                 ["every", localize "STR_axr_veh_equip_none", localize "STR_axr_veh_equip_none_tip", ""]
             ]];
