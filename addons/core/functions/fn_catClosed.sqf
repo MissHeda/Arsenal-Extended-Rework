@@ -12,6 +12,10 @@ if (count axr_cat > 0) then {
     axr_cat = createHashMap;
     _ars deleteAt "cat";
     _ars deleteAt "hover";
+    if (_side == "veh") exitWith {
+        _ars deleteAt "catDataveh";
+        if (!_last && {!isNil "axr_veh_s"}) then {ctrlSetFocus ((axr_veh_s get "display") displayCtrl 13)};
+    };
     _ars set ["catBack", _side];
 };
 if (!_last) exitWith {};

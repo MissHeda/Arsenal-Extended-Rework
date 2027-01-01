@@ -2,7 +2,7 @@
  * axr_veh_fnc_dress - somebody of the crew in the ACE Arsenal, and back to the vehicle. ACE does not open for who sits in a vehicle: a double stands in for
  * the unit, at the place of the vehicle, which is not seen meanwhile. ACE's display opens on top of ours; axr_veh_fnc_tick waits until it is gone.
  * Arguments: 0: what <STRING>
- *   "open", seat [class, role, index, turret]
+ *   "open", seat [class, role, index, turret, for everybody <BOOL> (default false)]
  *   "label"                  the button that leads back
  *   "closing", exit code     ACE's Arsenal closes, its unit still exists (event ace_arsenal_displayClosed)
  *   "view"                   its display is gone: our camera at once
@@ -22,7 +22,7 @@ private _fnc_clear = {
 switch (_what) do {
     case "open": {
         if (_s getOrDefault ["away", false] || {!isNil "ace_arsenal_camera"} || {isNull _v}) exitWith {};
-        _arg params ["_class", "_role", "_index", "_path"];
+        _arg params ["_class", "_role", "_index", "_path", ["_all", false]];
         private _seat = [_role, _index, _path];
         private _pos = _s get "pos";
         _double = createAgent [_class, [0, 0, 0], [], 0, "NONE"];
@@ -48,6 +48,7 @@ switch (_what) do {
         };
         _s set ["double", _double];
         _s set ["doubleSeat", _seat];
+        _s set ["doubleAll", _all];
         _s deleteAt "doubleGear";
         _s set ["simulated", simulationEnabled _v];
         _v enableSimulation false;
@@ -78,20 +79,21 @@ switch (_what) do {
     // every frame (axr_veh_fnc_tick): ACE's test mission writes "Try" onto the button a frame after the display is there. It leads back to the vehicle
     case "label": {
         private _apply = (findDisplay 1127001) displayCtrl 1001;
-        private _text = toUpper localize "STR_axr_veh_equip_apply";
+        private _all = _s getOrDefault ["doubleAll", false];
+        private _text = toUpper localize (["STR_axr_veh_equip_apply", "STR_axr_veh_equip_apply_all"] select _all);
         if (isNull _apply || {ctrlText _apply == _text}) exitWith {};
         private _size = pixelH * pixelGridNoUIScale * 1.25;
         _apply ctrlSetText _text;
-        _apply ctrlSetTooltip localize "STR_axr_veh_equip_apply_tip";
+        _apply ctrlSetTooltip localize (["STR_axr_veh_equip_apply_tip", "STR_axr_veh_equip_apply_all_tip"] select _all);
         private _wide = ctrlTextWidth _apply;
         private _room = (ctrlPosition _apply) select 2;
         if (_wide > _room) then {_apply ctrlSetFontHeight (_size * ((_room / _wide) max 0.6))};
     };
     case "closing": {
-        // in the editor its button says "Apply", everything else is no; in a mission ACE changes the unit at once
+        // in the editor its button says "Apply", everything else is no; in a mission ACE changes the unit at once. For everybody only its button counts
         if !(_s getOrDefault ["away", false]) exitWith {};
         private _unit = missionNamespace getVariable ["ace_arsenal_center", objNull];
-        if (isNull _unit || {is3DEN && {_arg != 1}}) exitWith {};
+        if (isNull _unit || {(is3DEN || {_s getOrDefault ["doubleAll", false]}) && {_arg != 1}}) exitWith {};
         _s set ["doubleGear", [getUnitLoadout _unit] call ace_arsenal_fnc_replaceUniqueItemsLoadout];
     };
     // the player's own view must not be seen between ACE's camera and ours, not for a single picture: a flash (Mia 2027-01-01). CBA's scopes start their
@@ -121,7 +123,7 @@ switch (_what) do {
         };
         if ((_s get "mode") == "mission") then {[_v] call axr_garageHide};
         private _loadout = _s getOrDefault ["doubleGear", []];
-        if (_loadout isNotEqualTo []) then {["gear", _s get "doubleSeat", _loadout] call axr_veh_fnc_pick};
+        if (_loadout isNotEqualTo []) then {[["gear", "gearAll"] select (_s getOrDefault ["doubleAll", false]), _s get "doubleSeat", _loadout] call axr_veh_fnc_pick};
         ctrlSetFocus (_s get "display" displayCtrl 14);
     };
     case "end": {

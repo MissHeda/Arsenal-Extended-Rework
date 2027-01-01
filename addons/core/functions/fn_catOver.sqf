@@ -8,14 +8,14 @@
 params [["_what", "text", [""]]];
 private _cat = axr_cat;
 if (count _cat == 0) exitWith {};
-private _names = ["choice", "mod", "kept", "onlyOptions"];
+private _names = ["choice", "mod", "kept", "onlyOptions", "kind"];
 if (_what == "note") exitWith {
     if ("before" in _cat) then {_cat set ["before", _names apply {_cat get _x}]};
 };
 private _new = [];
 if (_what == "text" && {axr_searchAll} && {trim (_cat get "text") != ""}) then {
     if !("before" in _cat) then {_cat set ["before", _names apply {_cat get _x}]};
-    _new = ["all", "", createHashMap, false];
+    _new = ["all", "", createHashMap, false, -1];
 } else {
     _new = _cat getOrDefault ["before", []];
     _cat deleteAt "before";

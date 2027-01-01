@@ -386,20 +386,15 @@
             <English>%1 variants</English>
             <German>%1 Varianten</German>
         </Key>
-        <Key ID="STR_axr_veh_equip">
-            <Original>Equipment</Original>
-            <English>Equipment</English>
-            <German>Ausrüstung</German>
-        </Key>
         <Key ID="STR_axr_veh_equip_tip">
             <Original>Opens the ACE Arsenal for this person. A double click on them does the same, here and in the picture.</Original>
             <English>Opens the ACE Arsenal for this person. A double click on them does the same, here and in the picture.</English>
             <German>Öffnet das ACE Arsenal für diese Person. Ein Doppelklick auf sie macht dasselbe, hier und im Bild.</German>
         </Key>
         <Key ID="STR_axr_veh_equip_none">
-            <Original>Reset all</Original>
-            <English>Reset all</English>
-            <German>Alle Standard</German>
+            <Original>Reset All</Original>
+            <English>Reset All</English>
+            <German>Alle zurücksetzen</German>
         </Key>
         <Key ID="STR_axr_veh_equip_none_tip">
             <Original>Everybody wears what their class comes with.</Original>
@@ -424,12 +419,12 @@
         <Key ID="STR_axr_veh_equip_edit">
             <Original>Edit</Original>
             <English>Edit</English>
-            <German>Ändern</German>
+            <German>Bearbeiten</German>
         </Key>
         <Key ID="STR_axr_veh_equip_one">
             <Original>Reset</Original>
             <English>Reset</English>
-            <German>Standard</German>
+            <German>Zurücksetzen</German>
         </Key>
         <Key ID="STR_axr_veh_equip_one_tip">
             <Original>This person wears what their class comes with.</Original>
@@ -460,6 +455,66 @@
             <Original>In the air it can only become another aircraft</Original>
             <English>In the air it can only become another aircraft</English>
             <German>In der Luft kann es nur zu einem anderen Luftfahrzeug werden</German>
+        </Key>
+        <Key ID="STR_axr_veh_cat_vehicles">
+            <Original>Vehicles</Original>
+            <English>Vehicles</English>
+            <German>Fahrzeuge</German>
+        </Key>
+        <Key ID="STR_axr_veh_cat_items">
+            <Original>%1 vehicles</Original>
+            <English>%1 vehicles</English>
+            <German>%1 Fahrzeuge</German>
+        </Key>
+        <Key ID="STR_axr_veh_cat_item">
+            <Original>%1 vehicle</Original>
+            <English>%1 vehicle</English>
+            <German>%1 Fahrzeug</German>
+        </Key>
+        <Key ID="STR_axr_veh_cat_only">
+            <Original>Only with versions</Original>
+            <English>Only with versions</English>
+            <German>Nur mit Versionen</German>
+        </Key>
+        <Key ID="STR_axr_veh_cat_chosen">
+            <Original>Selected</Original>
+            <English>Selected</English>
+            <German>Ausgewählt</German>
+        </Key>
+        <Key ID="STR_axr_veh_cat_tip">
+            <Original>Catalog\nShows the vehicles as large pictures, with a tab per mod, search and versions</Original>
+            <English>Catalog\nShows the vehicles as large pictures, with a tab per mod, search and versions</English>
+            <German>Katalog\nZeigt die Fahrzeuge mit großen Bildern, einem Tab pro Mod, Suche und Versionen</German>
+        </Key>
+        <Key ID="STR_axr_veh_cat_mod_tip">
+            <Original>Shows all vehicles of %1 in the catalog</Original>
+            <English>Shows all vehicles of %1 in the catalog</English>
+            <German>Zeigt alle Fahrzeuge von %1 im Katalog</German>
+        </Key>
+        <Key ID="STR_axr_veh_equip_all">
+            <Original>All Units</Original>
+            <English>All Units</English>
+            <German>Alle Einheiten</German>
+        </Key>
+        <Key ID="STR_axr_veh_equip_edit_all">
+            <Original>Edit All</Original>
+            <English>Edit All</English>
+            <German>Alle bearbeiten</German>
+        </Key>
+        <Key ID="STR_axr_veh_equip_edit_all_tip">
+            <Original>Opens the ACE Arsenal once for everybody in the vehicle. Starts with the equipment of the marked person, else of the first one. Players are left out.</Original>
+            <English>Opens the ACE Arsenal once for everybody in the vehicle. Starts with the equipment of the marked person, else of the first one. Players are left out.</English>
+            <German>Öffnet das ACE Arsenal einmal für alle im Fahrzeug. Beginnt mit der Ausrüstung der markierten Person, sonst der ersten. Spieler sind ausgenommen.</German>
+        </Key>
+        <Key ID="STR_axr_veh_equip_apply_all">
+            <Original>Apply to all units</Original>
+            <English>Apply to all units</English>
+            <German>Auf alle anwenden</German>
+        </Key>
+        <Key ID="STR_axr_veh_equip_apply_all_tip">
+            <Original>Gives this loadout to everybody in the vehicle and goes back to it. Esc changes nobody.</Original>
+            <English>Gives this loadout to everybody in the vehicle and goes back to it. Esc changes nobody.</English>
+            <German>Gibt allen im Fahrzeug diese Ausrüstung und führt dorthin zurück. Esc ändert niemanden.</German>
         </Key>
     </Package>
 </Project>

@@ -10,23 +10,7 @@ private _v = _s get "preview";
 if (isNull _v) exitWith {};
 private _class = typeOf _v;
 private _info = [_class] call axr_veh_fnc_info;
-private _index = call axr_veh_fnc_index;
-private _tab = ((_index get "row") getOrDefault [toLowerANSI _class, ["", 0]]) select 1;
-private _max = (_index get "max") select _tab;
-(_info get "values") params ["_speed", "_armor", "_seats", "_fuel", "_room", "_pylons", "_lift"];
-private _weapons = _info get "weapons";
-private _fnc_n = {(round _this) toFixed 0};
-private _lines = [
-    ["speed", _speed / (_max select 0), format ["%1 km/h", _speed call _fnc_n]],
-    ["armor", _armor / (_max select 1), _armor call _fnc_n],
-    ["seats", _seats / (_max select 2), str _seats],
-    ["fuel", _fuel / (_max select 3), _fuel call _fnc_n],
-    ["mass", (getMass _v) / 60000, format ["%1 t", (getMass _v / 1000) toFixed 1]],
-    ["cargo", _room / (_max select 4), _room call _fnc_n],
-    ["weapons", (count _weapons) / 8, [_weapons joinString ", ", "-"] select (_weapons isEqualTo [])],
-    ["pylons", _pylons / (_max select 5), str _pylons],
-    ["lift", _lift / (_max select 6), [format ["%1 kg", _lift call _fnc_n], "-"] select (_lift <= 0)]
-];
+private _lines = [_class, _v] call axr_veh_fnc_statLines;
 private _pages = ceil (count _lines / 5);
 private _page = ((_s get "page") + _by + _pages) mod _pages;
 _s set ["page", _page];
@@ -58,3 +42,4 @@ private _logo = (_info get "mod") select 2;
 (_box2 controlsGroupCtrl 1105) ctrlSetText _logo;
 (_box2 controlsGroupCtrl 1105) ctrlSetTooltip ((_info get "mod") select 1);
 {(_box2 controlsGroupCtrl _x) ctrlShow (_logo != "")} forEach [1104, 1105];
+(_box2 controlsGroupCtrl 1106) ctrlSetTooltip format [localize "STR_axr_veh_cat_mod_tip", (_info get "mod") select 1];

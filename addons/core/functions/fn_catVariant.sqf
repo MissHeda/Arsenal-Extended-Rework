@@ -18,7 +18,7 @@ if ((_entry select 0) == _cls) then {(_cat get "own") deleteAt _mark} else {
     private _cfg = configFile >> (_entry select 7) >> _cls;
     _entry set [0, _cls];
     _entry set [1, getText (_cfg >> "displayName")];
-    _entry set [2, getText (_cfg >> "picture")];
+    _entry set [2, if ((_cat get "side") == "veh") then {[_cls] call axr_veh_fnc_photo} else {getText (_cfg >> "picture")}];
     _entry set [9, if (_at < 0) then {0} else {(_entries select _at) select 9}];   // the amount belongs to the class
     (_cat get "own") set [_mark, _entry];
 };

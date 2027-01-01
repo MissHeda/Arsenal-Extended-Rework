@@ -3,7 +3,8 @@
  * (other category, loadout screen, hidden interface), runs the search a moment after the last letter, moves the tiles.
  */
 private _ars = axr_ars;
-private _parent = _ars getOrDefault ["display", displayNull];
+private _isVeh = (axr_cat getOrDefault ["side", ""]) == "veh";   // called by axr_veh_fnc_tick then
+private _parent = if (_isVeh) then {axr_veh_s get "display"} else {_ars getOrDefault ["display", displayNull]};
 if (isNull _parent) exitWith {};
 private _free = ctrlShown (_parent displayCtrl 10) && {!(_ars getOrDefault ["loadouts", false])};
 private _cat = axr_cat;
@@ -28,7 +29,7 @@ private _panels = [missionNamespace getVariable ["ace_arsenal_currentLeftPanel",
 if (isNull _display) exitWith {[] call axr_fnc_catClosed};
 // the right tab only matters to the right side: a weapon or "Empty" picked on the left can change it
 private _n = [1, 2] select ((_cat get "side") == "right");
-if (!_free || {(_panels select [0, _n]) isNotEqualTo ((_cat get "panels") select [0, _n])}) exitWith {[] call axr_fnc_catClose};
+if (!_isVeh && {!_free || {(_panels select [0, _n]) isNotEqualTo ((_cat get "panels") select [0, _n])}}) exitWith {[] call axr_fnc_catClose};
 
 // a category picked in the row at the top: now, not inside the click of a button that goes with it
 private _goto = _cat getOrDefault ["goto", -1];

@@ -35,29 +35,8 @@ private _rows = [];
         };
     };
     if (_classes isNotEqualTo []) then {
-        private _i = _classes findIf {_x == _class};
-        // the one in the picture, else the plain one: that with the shortest name
-        private _shown = "";
-        if (_i >= 0) then {_shown = _classes select _i} else {
-            private _least = 1e9;
-            {
-                private _long = count (([_x] call axr_veh_fnc_info) get "name");
-                if (_long < _least) then {_least = _long; _shown = _x};
-            } forEach _classes;
-        };
+        ([_classes, _class] call axr_veh_fnc_familyRow) params ["_shown", "_title", "_current"];
         private _info = [_shown] call axr_veh_fnc_info;
-        // several versions: what their names have in common, the marked row says which one it is
-        private _title = "";
-        if (_i < 0 && {count _classes > 1}) then {
-            private _names = _classes apply {([_x] call axr_veh_fnc_info) get "name"};
-            _title = [_names] call axr_fnc_familyName;
-            // KamAZ and Zamak are one truck: then of those that start as the shown one
-            if (_title == "") then {
-                private _first = ((([_shown] call axr_veh_fnc_info) get "name") splitString " ") param [0, ""];
-                _title = [_names select {((_x splitString " ") param [0, ""]) == _first}] call axr_fnc_familyName;
-            };
-        };
-        if (_title == "") then {_title = _info get "name"};
         private _name = [_title] call axr_fnc_sortName;
         private _value = switch (_sort) do {
             case "name": {_name};
@@ -65,7 +44,7 @@ private _rows = [];
             case "faction": {toLower (_info get "faction")};
             default {_dir * ((_info get "values") select _place)};
         };
-        _rows pushBack [_value, _name, _shown, _i >= 0, _info, count _classes, _title];
+        _rows pushBack [_value, _name, _shown, _current, _info, count _classes, _title];
     };
 } forEach ((_index get "families") select _tab);
 _rows sort (_place >= 0 || {_dir > 0});

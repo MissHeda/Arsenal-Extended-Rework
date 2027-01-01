@@ -115,6 +115,7 @@ private _font = getText (configFile >> "axr_ui_cellText" >> "font");
 if (_font == "") then {_font = getText (configFile >> "RscText" >> "font")};
 private _fontSize = 5 * pixelH * pixelGridNoUIScale * 0.25;
 private _fitWidth = 15.5 * axr_imageScale * pixelW * pixelGridNoUIScale * 0.25;
+if ("cols" in _st) then {_fitWidth = ((_st get "orig") select 2) / (_st get "cols") - 5 * pixelW * pixelGridNoUIScale * 0.25};   // a fixed number in a row
 private _autoPicture = _rec get "auto";
 {
     (_all select _x) params ["_kind", "_oi", "_option"];

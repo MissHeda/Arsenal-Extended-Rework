@@ -13,7 +13,12 @@ private _cls = _cat get "cls";
 private _side = _cat get "side";
 private _cargo = _cat get "cargo";
 if (_cargo && {_cat get "shift"}) then {_amount = 5 * _amount};
-private _done = [_side, _cls, _amount] call axr_fnc_catTake;
+private _why = "STR_axr_cat_failed";
+private _done = if (_side == "veh") then {
+    private _no = ["take", _cls] call axr_veh_fnc_catalog;
+    if (_no != "") then {_why = _no};
+    _no == ""
+} else {[_side, _cls, _amount] call axr_fnc_catTake};
 if (count axr_cat == 0) exitWith {};
 if (!_cargo && {_done}) exitWith {
     _cat set ["wornCls", _cls];
@@ -54,6 +59,6 @@ if (_cargo) then {
 };
 if (!_done) then {
     private _author = _cat get "author";
-    _author ctrlSetText localize "STR_axr_cat_failed";
+    _author ctrlSetText localize _why;
     _author ctrlSetTextColor [1, 0.72, 0.2, 1];
 };

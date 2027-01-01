@@ -7,7 +7,7 @@
  */
 params [["_what", "field", [""]], ["_sides", [], [[]]]];
 private _cat = axr_cat;
-if (count _cat == 0 || {isNil "axr_cl_fnc_isActive"} || {isNil "axr_cl_sortClass"}) exitWith {};
+if (count _cat == 0 || {(_cat get "side") == "veh"} || {isNil "axr_cl_fnc_isActive"} || {isNil "axr_cl_sortClass"}) exitWith {};
 private _display = _cat get "display";
 private _side = parseNumber ((_cat get "side") == "right");
 private _dirBox = _cat get "dirBox";

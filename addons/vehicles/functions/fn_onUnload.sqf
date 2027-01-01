@@ -6,6 +6,7 @@ params ["", ["_exit", 2]];
 if (isNil "axr_veh_s") exitWith {};
 private _s = axr_veh_s;
 ["end"] call axr_veh_fnc_dress;
+if ((axr_cat getOrDefault ["side", ""]) == "veh") then {[true] call axr_fnc_catClose};
 axr_veh_s = nil;
 {axr_ars deleteAt _x} forEach ["veh", "vehL", "vehC"];
 removeMissionEventHandler ["Draw3D", _s getOrDefault ["draw", -1]];

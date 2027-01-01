@@ -7,6 +7,11 @@ private _cat = axr_cat;
 if (count _cat == 0) exitWith {};
 private _entries = _cat get "entries";
 private _shown = [_entries, _cat get "mod", _cat get "text", _cat get "onlyOptions", _cat get "sort", _cat get "up", false, _cat get "kept"] call axr_fnc_catFilter;
+private _isVeh = (_cat get "side") == "veh";
+if (_isVeh) then {
+    _shown = ["filter", _shown] call axr_veh_fnc_catalog;
+    ["nav"] call axr_veh_fnc_catalog;
+};
 _cat set ["shown", _shown];
 // a search shows what it finds at once; axr_fnc_catTick reads the names of the variants and calls this again
 private _data = axr_ars get ("catData" + (_cat get "side"));
@@ -22,7 +27,7 @@ private _own = _cat get "own";
     };
 } forEach keys _own;
 private _count = {((_entries select _x) select 0) != ""} count _shown;   // "Empty" is no item
-(_cat get "count") ctrlSetText format [localize (["STR_axr_cat_items", "STR_axr_cat_item"] select (_count == 1)), _count];
+(_cat get "count") ctrlSetText format [localize ((["STR_axr_cat_items", "STR_axr_cat_item", "STR_axr_veh_cat_items", "STR_axr_veh_cat_item"]) select (parseNumber (_count == 1) + 2 * parseNumber _isVeh)), _count];
 (_cat get "none") ctrlShow (_shown isEqualTo [] && {!(_cat get "reading")});
 
 private _rowH = _cat get "rowH";
