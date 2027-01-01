@@ -43,6 +43,18 @@ axr_garageHide = {
     } forEach (allMissionObjects "" + [player] - [_center, axr_veh_s getOrDefault ["camera", objNull], axr_veh_s getOrDefault ["light", objNull], curatorCamera, getAssignedCuratorLogic player, missionNamespace getVariable ["axr_zeusLogic", objNull], axr_veh_s getOrDefault ["anchor", objNull]] - crew _center);
     [true, _center] call axr_fnc_garageCrews;
 };
+// ACE makes a new soldier for every dead target, also while the window is open: out of the picture, until it closes (axr_veh_closed)
+addMissionEventHandler ["EntityCreated", {
+    params ["_entity"];
+    if (isNil "axr_veh_s" || {!(_entity isKindOf "CAManBase")}) exitWith {};
+    [{
+        params ["_entity"];
+        // the crew sits by now, somebody who is being dressed is the double
+        if (isNil "axr_veh_s" || {isNull _entity} || {_entity == player} || {!isNull objectParent _entity} || {_entity == (axr_veh_s getOrDefault ["double", objNull])}) exitWith {};
+        _entity hideObject true;
+        _entity enableSimulation false;
+    }, [_entity]] call CBA_fnc_execNextFrame;
+}];
 ["axr_veh_opened", {
     params ["_display", "_mode", "_center"];
     if (_mode != "mission") exitWith {};
