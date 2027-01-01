@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+- Fixed: the variant buttons below the left list (weapons, uniforms, vests and so on) and below the items of a vehicle did nothing in 1.2.0.
+
 ## 1.2.0
 
 - Vehicle Arsenal: vehicles in a window that looks and works like the ACE Arsenal.
