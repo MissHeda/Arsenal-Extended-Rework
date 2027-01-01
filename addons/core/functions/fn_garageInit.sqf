@@ -75,7 +75,8 @@ axr_garageHide = {
     axr_garageBusy = true;
     switch (_exit) do {
         case 1: {[{axr_garageBusy = false; call axr_fnc_garageTry}] call axr_fnc_garageFresh};
-        case 2: {[{axr_garageBusy = false; [player, player, true] call ace_arsenal_fnc_openBox}] call axr_fnc_garageFresh};
-        default {[{axr_garageBusy = false}, true] call axr_fnc_garageFresh};
+        // outside stands only what was taken there with TRY (Mia 2027-01-01); the window remembers the vehicle (axr_garageCar)
+        case 2: {[{axr_garageBusy = false; [player, player, true] call ace_arsenal_fnc_openBox}, false, true] call axr_fnc_garageFresh};
+        default {[{axr_garageBusy = false}, true, true] call axr_fnc_garageFresh};
     };
 }] call CBA_fnc_addEventHandler;

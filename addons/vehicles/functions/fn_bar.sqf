@@ -1,6 +1,6 @@
 /*
- * axr_veh_fnc_bar - places the buttons at the bottom and the message above them: in the middle of the screen, as in ACE's Arsenal, with the same
- * distance to both lists. Long texts get smaller; much too narrow for them (4:3): the whole room between the lists. Called once by axr_veh_fnc_onLoad.
+ * axr_veh_fnc_bar - places the buttons at the bottom and the message above them: they fill the room between the two lists, with the same distance to
+ * both (Mia 2027-01-01). Long texts get smaller. Called once by axr_veh_fnc_onLoad.
  * In ACE's test mission there is no Cancel, the switch at the top leads back. It gets no width instead of only being hidden: ctrlShow true on the
  * group (axr_veh_fnc_hide) shows everything in it again.
  */
@@ -28,14 +28,9 @@ private _text = 0;
     _text = _text max ctrlTextWidth _ctrl;
 } forEach _idcs;
 // 93 grid units on the left and 113 on the right belong to lists and tabs; a gap is a hundredth of the row, as ACE's
-private _x0 = safeZoneX + 113 * _gw;
-private _w = safeZoneW - 226 * _gw;
-private _part = (1 - (_n + 1) / 100) / _n;
-if (_w * _part < 0.75 * _text) then {
-    _x0 = safeZoneX + 93 * _gw;
-    _w = safeZoneW - 206 * _gw;
-};
-private _one = _w * _part;
+private _x0 = safeZoneX + 93 * _gw;
+private _w = safeZoneW - 206 * _gw;
+private _one = _w * (1 - (_n + 1) / 100) / _n;
 _group ctrlSetPositionX _x0;
 _group ctrlSetPositionW _w;
 _group ctrlCommit 0;

@@ -107,9 +107,9 @@
             <German>Volle Besatzung</German>
         </Key>
         <Key ID="STR_axr_veh_crew_all_tip">
-            <Original>Everybody the vehicle needs, no passengers</Original>
-            <English>Everybody the vehicle needs, no passengers</English>
-            <German>Alle, die das Fahrzeug braucht, ohne Passagiere</German>
+            <Original>Everybody on every seat, passengers too</Original>
+            <English>Everybody on every seat, passengers too</English>
+            <German>Alle Plätze besetzt, auch die der Passagiere</German>
         </Key>
         <Key ID="STR_axr_veh_crew_none">
             <Original>No crew</Original>
@@ -407,19 +407,14 @@
             <German>Ausrüstung</German>
         </Key>
         <Key ID="STR_axr_veh_equip_tip">
-            <Original>Opens the ACE Arsenal for this person. Double-clicking them in the picture does the same.</Original>
-            <English>Opens the ACE Arsenal for this person. Double-clicking them in the picture does the same.</English>
-            <German>Öffnet das ACE Arsenal für diese Person. Ein Doppelklick auf sie im Bild macht dasselbe.</German>
-        </Key>
-        <Key ID="STR_axr_veh_equip_all">
-            <Original>Everybody like: %1</Original>
-            <English>Everybody like: %1</English>
-            <German>Alle wie: %1</German>
+            <Original>Opens the ACE Arsenal for this person. A double click on them does the same, here and in the picture.</Original>
+            <English>Opens the ACE Arsenal for this person. A double click on them does the same, here and in the picture.</English>
+            <German>Öffnet das ACE Arsenal für diese Person. Ein Doppelklick auf sie macht dasselbe, hier und im Bild.</German>
         </Key>
         <Key ID="STR_axr_veh_equip_none">
-            <Original>Standard equipment for everybody</Original>
-            <English>Standard equipment for everybody</English>
-            <German>Standardausrüstung für alle</German>
+            <Original>Reset all</Original>
+            <English>Reset all</English>
+            <German>Alle Standard</German>
         </Key>
         <Key ID="STR_axr_veh_equip_none_tip">
             <Original>Everybody wears what their class comes with.</Original>
@@ -430,6 +425,71 @@
             <Original>Opens the Vehicle Arsenal for this vehicle</Original>
             <English>Opens the Vehicle Arsenal for this vehicle</English>
             <German>Öffnet das Vehicle Arsenal für dieses Fahrzeug</German>
+        </Key>
+        <Key ID="STR_axr_veh_crew_need">
+            <Original>Crew without passengers</Original>
+            <English>Crew without passengers</English>
+            <German>Besatzung ohne Passagiere</German>
+        </Key>
+        <Key ID="STR_axr_veh_crew_need_tip">
+            <Original>Only those who drive, command and shoot</Original>
+            <English>Only those who drive, command and shoot</English>
+            <German>Nur wer fährt, führt und schießt</German>
+        </Key>
+        <Key ID="STR_axr_veh_crew_player_tip">
+            <Original>A player sits here. Their seat and equipment stay as they are.</Original>
+            <English>A player sits here. Their seat and equipment stay as they are.</English>
+            <German>Hier sitzt ein Spieler. Platz und Ausrüstung bleiben, wie sie sind.</German>
+        </Key>
+        <Key ID="STR_axr_veh_seats">
+            <Original>Seats</Original>
+            <English>Seats</English>
+            <German>Sitzplätze</German>
+        </Key>
+        <Key ID="STR_axr_veh_equip_from">
+            <Original>Person</Original>
+            <English>Person</English>
+            <German>Person</German>
+        </Key>
+        <Key ID="STR_axr_veh_equip_to">
+            <Original>Copy %1 to</Original>
+            <English>Copy %1 to</English>
+            <German>%1 kopieren auf</German>
+        </Key>
+        <Key ID="STR_axr_veh_equip_everybody">
+            <Original>Everybody</Original>
+            <English>Everybody</English>
+            <German>Alle</German>
+        </Key>
+        <Key ID="STR_axr_veh_equip_copied">
+            <Original>Equipment copied: %1 > %2</Original>
+            <English>Equipment copied: %1 > %2</English>
+            <German>Ausrüstung kopiert: %1 > %2</German>
+        </Key>
+        <Key ID="STR_axr_veh_equip_edit">
+            <Original>Edit</Original>
+            <English>Edit</English>
+            <German>Ändern</German>
+        </Key>
+        <Key ID="STR_axr_veh_equip_one">
+            <Original>Reset</Original>
+            <English>Reset</English>
+            <German>Standard</German>
+        </Key>
+        <Key ID="STR_axr_veh_equip_one_tip">
+            <Original>This person wears what their class comes with.</Original>
+            <English>This person wears what their class comes with.</English>
+            <German>Diese Person trägt, was ihre Klasse mitbringt.</German>
+        </Key>
+        <Key ID="STR_axr_veh_equip_apply">
+            <Original>Apply to vehicle</Original>
+            <English>Apply to vehicle</English>
+            <German>Ins Fahrzeug</German>
+        </Key>
+        <Key ID="STR_axr_veh_equip_apply_tip">
+            <Original>Gives this loadout to the person in the vehicle and goes back to it</Original>
+            <English>Gives this loadout to the person in the vehicle and goes back to it</English>
+            <German>Gibt der Person im Fahrzeug diese Ausrüstung und führt dorthin zurück</German>
         </Key>
     </Package>
 </Project>

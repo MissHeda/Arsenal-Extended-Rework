@@ -20,6 +20,10 @@ if (isNil "axr_veh_s") exitWith {};
 if (_s getOrDefault ["away", false]) exitWith {
     private _double = _s get "double";
     if (isNil "ace_arsenal_camera" && {isNull findDisplay 1127001}) then {["back"] call axr_veh_fnc_dress} else {
+        ["label"] call axr_veh_fnc_dress;
+        // ACE's test mission freezes every object, cameras too, and a frozen one shows the player's view: ours has to be ready when ACE's ends
+        private _camera = _s get "camera";
+        if (!simulationEnabled _camera) then {_camera enableSimulation true};
         // ACE's test mission hides all but the player. In the editor ACE shows a copy of its own and hides the double itself
         if (!is3DEN && {isObjectHidden _double}) then {
             _double hideObject false;
@@ -55,6 +59,11 @@ if ("keepTop" in _s) then {
     private _more = ([_list] call axr_fnc_listView) select 4;
     if (_more > 0) then {_list ctrlSetScrollValues [(_top / _more) min 1, -1]};
     if (_frames > 0) then {_s set ["keepTop", [_top, _frames - 1]]} else {_s deleteAt "keepTop"};
+};
+if ("keepTo" in _s) then {
+    (_s get "keepTo") params ["_scroll", "_frames"];
+    (_display displayCtrl 65) ctrlSetScrollValues [_scroll, -1];
+    if (_frames > 0) then {_s set ["keepTo", [_scroll, _frames - 1]]} else {_s deleteAt "keepTo"};
 };
 // the bright bar of the pylon that is being changed
 private _mark = _s getOrDefault ["rightMark", -1];
@@ -110,6 +119,28 @@ if (!is3DEN) then {
     } forEach crew _preview;
 };
 (_s get "cam") params ["_distance", "_yaw", "_pitch", "_aim"];
+// the window of the loadouts covers the right side: the whole vehicle in the middle of what is left, from wherever the user looked at it
+private _beside = 0;
+if (!isNull (_s getOrDefault ["loadoutsDisplay", displayNull])) then {
+    private _free = safeZoneW - 180 * pixelW * pixelGridNoUIScale * 0.25;
+    _distance = 1.15 * (_s get "size") * ((safeZoneW / _free) max 1);
+    _yaw = 35;
+    _pitch = 10;
+    (boundingBoxReal _preview) params ["_low", "_high"];
+    _aim = (_low vectorAdd _high) vectorMultiply 0.5;
+    // how wide a metre is on the screen, a metre away: measured once
+    private _metre = _s getOrDefault ["metre", 0];
+    if (_metre == 0) then {
+        private _eye = positionCameraToWorld [0, 0, 10];
+        private _a = worldToScreen _eye;
+        private _b = worldToScreen positionCameraToWorld [1, 0, 10];
+        if (_a isNotEqualTo [] && {_b isNotEqualTo []}) then {
+            _metre = 10 * abs ((_b select 0) - (_a select 0));
+            _s set ["metre", _metre];
+        };
+    };
+    if (_metre > 0) then {_beside = (safeZoneW - _free) / 2 * _distance / _metre};
+};
 private _around = _yaw + getDirVisual _preview;
 private _away = [sin _around * cos _pitch, cos _around * cos _pitch, sin _pitch];
 private _aimed = _preview modelToWorldVisualWorld _aim;
@@ -118,6 +149,7 @@ private _pos = _aimed vectorAdd (_away vectorMultiply _distance);
 _pos set [2, (_pos select 2) max (0.1 + ((getTerrainHeightASL _pos) max 0))];
 private _look = vectorNormalized (_aimed vectorDiff _pos);
 private _side = [-(cos _around), sin _around, 0];
+_pos = _pos vectorAdd (_side vectorMultiply _beside);
 private _camera = _s get "camera";
 // another script can take the view away, as in axr_fnc_cameraBack
 if (is3DEN || {(AGLToASL positionCameraToWorld [0, 0, 0]) distance (getPosASL _camera) < 0.2}) then {_s deleteAt "camLost"} else {

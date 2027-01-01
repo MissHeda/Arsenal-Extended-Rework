@@ -5,6 +5,7 @@
  *   "read", vehicle             gear of everybody in it but players
  *   "get", gear, seat           loadout of a seat [role, index, turret], [] = none of its own
  *   "wear", unit, loadout       puts it on, [] = as the class comes; the unit has to be local
+ *   "players", vehicle, class   players in it: [[seat, name], ...], [] when the class is another one
  *   "valid", loadout            <BOOL> has the form of a loadout (from outside, never trusted)
  */
 params ["_what", "_a", "_b"];
@@ -20,8 +21,13 @@ switch (_what) do {
         if (_i < 0) then {[]} else {_a select _i select 1}
     };
     case "wear": {
-        if (isNull _a || {!local _a}) exitWith {};
+        // never a player, whoever took the seat meanwhile
+        if (isNull _a || {!local _a} || {isPlayer _a}) exitWith {};
         _a setUnitLoadout (if (_b isEqualTo []) then {configFile >> "CfgVehicles" >> typeOf _a} else {+_b});
+    };
+    case "players": {
+        if (isNull _a || {typeOf _a != _b}) exitWith {[]};
+        (fullCrew _a) select {isPlayer (_x select 0)} apply {[[toLowerANSI (_x select 1), _x select 2, _x select 3], name (_x select 0)]}
     };
     case "valid": {
         if (isNil "_a" || {!(_a isEqualType [])} || {count _a != 10} || {_a findIf {isNil "_x"} >= 0}) exitWith {false};
