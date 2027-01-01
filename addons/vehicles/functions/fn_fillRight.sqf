@@ -46,9 +46,8 @@ _amounts ctrlShow (_shown && _isCargo);
 
 private _was = _s get "filling";
 _s set ["filling", true];
-// the crew has two boxes: seats, equipment
-private _people = _tab == 3 && {!(_info get "uav")};
-["layout", _tab == 3, _people] call axr_veh_fnc_equip;
+// the panel of the crew below the list
+["fill", _tab == 3] call axr_veh_fnc_equip;
 if (_isCargo) exitWith {
     [_tab, _search, _sort, _dir, _other] call axr_veh_fnc_cargoFill;
     _s set ["filling", _was];
@@ -160,26 +159,27 @@ switch (_tab) do {
         };
     };
     case 3: {
-        private _crew = (_record get "crew") apply {_x select [1, 3]};
+        private _crew = _record get "crew";
         private _players = ["players", _s get "target", typeOf _v] call axr_veh_fnc_gear;
-        _rows pushBack [localize "STR_axr_veh_crew_all", "", ["crewAll", "all"], localize "STR_axr_veh_crew_all_tip", false, ""];
-        if (_seats findIf {(_x select 0) == "cargo"} >= 0 && {_seats findIf {(_x select 0) != "cargo"} >= 0}) then {
-            _rows pushBack [localize "STR_axr_veh_crew_need", "", ["crewAll", "need"], localize "STR_axr_veh_crew_need_tip", false, ""];
-        };
-        _rows pushBack [localize "STR_axr_veh_crew_none", "", ["crewAll", "none"], "", false, ""];
+        private _pictures = _s getOrDefault ["equipPictures", createHashMap];
+        private _uav = _info get "uav";
         {
             _x params ["_role", "_index", "_path", "_name"];
             private _seat = [_role, _index, _path];
-            private _i = _players findIf {(_x select 0) isEqualTo _seat};
-            if (_i >= 0) then {
+            if !(_name call _fnc_found) then {continue};
+            private _p = _players findIf {(_x select 0) isEqualTo _seat};
+            private _i = _crew findIf {(_x select [1, 3]) isEqualTo _seat};
+            switch (true) do {
                 // a player stays where they are and keeps what they wear
-                _rows pushBack [_name, _on, [], localize "STR_axr_veh_crew_player_tip", true, _players select _i select 1];
-            } else {
-                _rows pushBack [_name, [_off, _on] select (_seat in _crew), ["seat", ["", _role, _index, _path]], "", false, ""];
+                case (_p >= 0): {_rows pushBack [_name, _on, [], localize "STR_axr_veh_crew_player_tip", true, _players select _p select 1]};
+                case (_uav): {_rows pushBack [_name, [_off, _on] select (_i >= 0), ["seat", [""] + _seat], "", false, ""]};
+                case (_i >= 0): {
+                    if (_seat isEqualTo (_s getOrDefault ["equipOf", []])) then {_mark = count _rows};
+                    _rows pushBack [_name, _on, ["person", _seat], localize "STR_axr_veh_crew_seat_tip", false, "", _pictures getOrDefault [str _seat, ""], true];
+                };
+                default {_rows pushBack [_name, _off, ["person", _seat, false], "", true, ""]};
             };
         } forEach _seats;
-        if (_people) then {["fill"] call axr_veh_fnc_equip};
-        _rows = _rows select {(_x select 0) call _fnc_found};
     };
 };
 // the list stays where it is: the first row that is seen (axr_veh_fnc_tick)
@@ -188,14 +188,14 @@ _s set ["keepTop", [_top, 4]];
 private _logos = !((missionNamespace getVariable ["ace_arsenal_enableModIcons", 1]) in [0, false]);
 lbClear _list;
 {
-    _x params ["_text", "_picture", "", "_tip", "_grey", "_right", ["_logo", ""]];
+    _x params ["_text", "_picture", "", "_tip", "_grey", "_right", ["_logo", ""], ["_always", false]];
     private _i = _list lbAdd _text;
     if (_picture != "") then {_list lbSetPicture [_i, _picture]};
     if (_right != "") then {
         _list lbSetTextRight [_i, _right];
         _list lbSetColorRight [_i, [0.75, 0.75, 0.75, 1]];
     };
-    if (_logos && {_logo != ""}) then {_list lbSetPictureRight [_i, _logo]};
+    if ((_logos || _always) && {_logo != ""}) then {_list lbSetPictureRight [_i, _logo]};
     _list lbSetTooltip [_i, _tip];
     if (_grey) then {_list lbSetColor [_i, [0.6, 0.6, 0.6, 1]]};
 } forEach _rows;

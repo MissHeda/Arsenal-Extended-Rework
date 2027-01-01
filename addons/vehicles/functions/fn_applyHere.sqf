@@ -3,9 +3,10 @@
  * The same class: only what was changed, on the vehicle itself. Another class: a new vehicle takes its place, name, fuel, lock, crew group and its
  * Vehicle Arsenal. Its own crew is replaced, passengers get out and in again as far as there is room.
  * Arguments: 0: vehicle <OBJECT>  1: record before <HASHMAP>  2: record now <HASHMAP>
+ *            3: who is told when it does not work <NUMBER> (owner, default: this machine)
  */
-params ["_vehicle", "_start", "_record"];
-if (!alive _vehicle) exitWith {};
+params ["_vehicle", "_start", "_record", ["_owner", clientOwner]];
+if (!alive _vehicle) exitWith {["axr_veh_say", ["STR_axr_veh_gone"], _owner] call CBA_fnc_ownerEvent};
 private _crew = _record get "crew";
 private _gear = _record getOrDefault ["gear", []];
 // a seat with what its unit wears behind it
@@ -63,18 +64,24 @@ if (typeOf _vehicle == (_record get "class")) exitWith {
     }, [_vehicle, _more, _group, _fnc_man]] call CBA_fnc_execNextFrame;
 };
 
-private _why = [_vehicle] call axr_veh_fnc_loaded;
-if (_why != "") exitWith {if (hasInterface) then {systemChat localize _why}};
-private _passengers = (fullCrew _vehicle) select {(_x select 1) == "cargo" || {_x select 4} || {group (_x select 0) != _group}} apply {_x select 0};
-private _keep = [getPosASL _vehicle, vectorDir _vehicle, vectorUp _vehicle, vehicleVarName _vehicle, fuel _vehicle, locked _vehicle, _vehicle getVariable "axr_veh_filter"];
+private _why = [_vehicle, _record get "class"] call axr_veh_fnc_loaded;
+if (_why != "") exitWith {["axr_veh_say", [_why], _owner] call CBA_fnc_ownerEvent};
+private _passengers = (fullCrew _vehicle) select {(_x select 1) == "cargo" || {_x select 4} || {group (_x select 0) != _group}} apply {
+    // with the seat they have, if it is one for passengers: the same one in the new vehicle, before anybody new is made
+    private _seat = [toLowerANSI (_x select 1), _x select 2, _x select 3];
+    [_x select 0, [_seat, []] select (["needed", _vehicle, _seat] call axr_veh_fnc_gear)]
+};
+private _flies = [_vehicle] call axr_veh_flies;
+private _keep = [getPosASL _vehicle, vectorDir _vehicle, vectorUp _vehicle, vehicleVarName _vehicle, fuel _vehicle, locked _vehicle, _flies, _start getOrDefault ["speed", velocity _vehicle], isEngineOn _vehicle, _vehicle getVariable "axr_veh_filter"];
 private _empty = !isNull _group && {local _group} && {isGroupDeletedWhenEmpty _group};
 if (_empty) then {_group deleteGroupWhenEmpty false};
-{["axr_veh_out", [_x], _x] call CBA_fnc_targetEvent} forEach _passengers;
-{if !(_x in _passengers) then {_vehicle deleteVehicleCrew _x}} forEach crew _vehicle;
+private _stay = _passengers apply {_x select 0};
+{["axr_veh_out", [_x], _x] call CBA_fnc_targetEvent} forEach _stay;
+{if !(_x in _stay) then {_vehicle deleteVehicleCrew _x}} forEach crew _vehicle;
 private _fnc_new = {
-    params ["_vehicle", "_keep", "_record", "_group", "_empty", "_passengers", "_fnc_man"];
-    _keep params ["_pos", "_dir", "_up", "_name", "_fuel", "_lock", "_filter"];
-    private _new = createVehicle [_record get "class", ASLToAGL _pos, [], 0, "CAN_COLLIDE"];
+    params ["_vehicle", "_keep", "_record", "_group", "_empty", "_passengers", "_fnc_man", "", "_start"];
+    _keep params ["_pos", "_dir", "_up", "_name", "_fuel", "_lock", "_flies", "_speed", "_engine", "_filter"];
+    private _new = createVehicle [_record get "class", ASLToAGL _pos, [], 0, ["CAN_COLLIDE", "FLY"] select _flies];
     _new setVariable ["BIS_enableRandomization", false, true];
     _new setVectorDirAndUp [_dir, _up];
     _new setPosASL (_pos vectorAdd [0, 0, 0.1]);
@@ -84,14 +91,45 @@ private _fnc_new = {
     if (_name != "") then {["axr_veh_name", [_new, _name], _name] call CBA_fnc_globalEventJIP};
     ["axr_veh_editable", [_new, []]] call CBA_fnc_serverEvent;
     private _gear = _record getOrDefault ["gear", []];
-    [_new, (_record get "crew") apply {_x + [["get", _gear, _x select [1, 3]] call axr_veh_fnc_gear]}, _group] call _fnc_man;
-    if (_empty) then {[{if (!isNull _this) then {_this deleteGroupWhenEmpty true}}, _group, 3] call CBA_fnc_waitAndExecute};
+    private _seats = (_record get "crew") apply {_x + [["get", _gear, _x select [1, 3]] call axr_veh_fnc_gear]};
+    private _first = _seats select {["needed", _new, _x select [1, 3]] call axr_veh_fnc_gear};
+    [_new, _first, _group] call _fnc_man;
+    if (_flies) then {
+        _new engineOn true;
+        _new setVelocity _speed;
+        // the game takes it away again while the new pilot sits down
+        [{
+            params ["_new", "_speed"];
+            if (alive _new && {local _new}) then {_new setVelocity _speed};
+        }, [_new, _speed], 0.1] call CBA_fnc_waitAndExecute;
+    } else {
+        if (_engine && {_first isNotEqualTo []}) then {_new engineOn true};
+    };
+    if (_empty) then {[{if (!isNull _this) then {_this deleteGroupWhenEmpty true}}, _group, 12] call CBA_fnc_waitAndExecute};
     if (!isNil "_filter") then {[_new, _filter] call axr_veh_fnc_initBox};
-    {["axr_veh_in", [_x, _new], _x] call CBA_fnc_targetEvent} forEach (_passengers select {alive _x});
+    _passengers = _passengers select {alive (_x select 0)};
+    {
+        _x params ["_unit", "_seat"];
+        // what was chosen for the seat in the window; else they keep what they have
+        private _loadout = ["get", _gear, _seat] call axr_veh_fnc_gear;
+        if (!isPlayer _unit && {_loadout isNotEqualTo []} && {_loadout isNotEqualTo (["get", _start getOrDefault ["gear", []], _seat] call axr_veh_fnc_gear)}) then {
+            ["axr_veh_wear", [_unit, _loadout], _unit] call CBA_fnc_targetEvent;
+        };
+        ["axr_veh_in", [_unit, _new, _seat], _unit] call CBA_fnc_targetEvent;
+    } forEach _passengers;
+    // new passengers only where nobody of the old ones sits: when those are in, at the latest after 6 s
+    private _rest = [_new, _seats - _first, _group, _fnc_man, _passengers apply {_x select 0}];
+    private _fnc_rest = {
+        params ["_new", "_seats", "_group", "_fnc_man"];
+        if (!alive _new) exitWith {};
+        private _taken = (fullCrew _new) apply {[toLowerANSI (_x select 1), _x select 2, _x select 3]};
+        [_new, _seats select {!((_x select [1, 3]) in _taken)}, _group] call _fnc_man;
+    };
+    [{(_this select 4) findIf {alive _x && {objectParent _x != (_this select 0)}} < 0}, _fnc_rest, _rest, 6, _fnc_rest] call CBA_fnc_waitUntilAndExecute;
     ["axr_veh_replaced", [_new, _name]] call CBA_fnc_globalEvent;
 };
 // first everybody out, then the old one goes; if that takes too long, the new one comes all the same
-private _args = [_vehicle, _keep, _record, _group, _empty, _passengers, _fnc_man, _fnc_new];
+private _args = [_vehicle, _keep, _record, _group, _empty, _passengers, _fnc_man, _fnc_new, _start];
 private _fnc_gone = {
     [_this select 0] call axr_veh_fnc_removeBox;
     deleteVehicle (_this select 0);

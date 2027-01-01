@@ -76,7 +76,7 @@ private _fnc_may = {
         case (_class == _start): {""};
         case (!([_class, _s get "filter"] call axr_veh_fnc_allowed)): {"STR_axr_veh_not_allowed"};
         case ((_s get "mode") == "mission"): {""};
-        default {[_s get "target"] call axr_veh_fnc_loaded};
+        default {[_s get "target", _class] call axr_veh_fnc_loaded};
     }
 };
 
@@ -128,6 +128,7 @@ switch (_what) do {
     };
     case "tab": {
         _s set ["loadoutsTab", _arg];
+        _s deleteAt "loadoutsNamed";
         {
             _x params ["_text", "_can"];
             private _on = _arg == _forEachIndex;
@@ -206,7 +207,10 @@ switch (_what) do {
         };
     };
     case "select": {
-        if (_entry isNotEqualTo []) then {(_window displayCtrl 3) ctrlSetText (_entry select 0)};
+        // only when another one is marked: a refill marks the same one again and must not overwrite a name that is being typed
+        private _which = [_tab] + (_entry select [0, 1]) + (_entry select [3, 1]);
+        if (_entry isNotEqualTo [] && {_which isNotEqualTo (_s getOrDefault ["loadoutsNamed", []])}) then {(_window displayCtrl 3) ctrlSetText (_entry select 0)};
+        if (_entry isNotEqualTo []) then {_s set ["loadoutsNamed", _which]};
         call _fnc_buttons;
     };
     case "save": {

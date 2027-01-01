@@ -522,7 +522,7 @@ class axr_veh_display {
         class listRight: listLeft {
             idc = 14;
             onLBSelChanged = CALL(selRight);
-            onLBDblClick = "";
+            onLBDblClick = "if (!isNil 'axr_veh_s' && {((axr_veh_s get 'rightRows') param [_this select 1, []]) param [0, ''] == 'person'}) then {['equip', ['double', _this select 1]] call axr_veh_fnc_later}";
             x = RX(113);
             h = QQ(safeZoneH - 28.5 * GH);
         };
@@ -600,98 +600,6 @@ class axr_veh_display {
             idc = 191;
             onButtonClick = "ctrlSetFocus ((ctrlParent (_this select 0)) displayCtrl 19)";
             x = RX(113);
-        };
-        // crew tab: seats on top, equipment below (axr_veh_fnc_equip places them)
-        class seatsTitle: ctrlStaticBackground {
-            idc = 68;
-            style = 0;
-            show = 0;
-            text = "$STR_axr_veh_seats";
-            font = "RobotoCondensed";
-            colorBackground[] = {0, 0, 0, 0.8};
-            colorText[] = {1, 1, 1, 1};
-            x = RX(113);
-            y = TY(14);
-            w = GWS(80);
-            h = GHS(7);
-            sizeEx = GHS(5.5);
-        };
-        class equipFrame: RscFrame {
-            idc = 70;
-            show = 0;
-            x = 0;
-            y = 0;
-            w = 0;
-            h = 0;
-            colorText[] = {0, 0, 0, 1};
-        };
-        class equipBack: ctrlStaticBackground {
-            idc = 60;
-            show = 0;
-            x = 0;
-            y = 0;
-            w = 0;
-            h = 0;
-            colorBackground[] = {0, 0, 0, 0.5};
-        };
-        class equipTitle: seatsTitle {
-            idc = 61;
-            text = "$STR_axr_veh_equip";
-        };
-        class equipFromTitle: seatsTitle {
-            idc = 62;
-            text = "$STR_axr_veh_equip_from";
-            colorBackground[] = {0, 0, 0, 0.4};
-            colorText[] = {0.75, 0.75, 0.75, 1};
-            sizeEx = GHS(5);
-        };
-        class equipToTitle: equipFromTitle {
-            idc = 63;
-            text = "";
-        };
-        class equipLine: equipBack {
-            idc = 71;
-            colorBackground[] = {1, 1, 1, 0.25};
-        };
-        class equipFrom: listLeft {
-            idc = 64;
-            show = 0;
-            onLBSelChanged = "['from', _this select 1] call axr_veh_fnc_equip";
-            onLBDblClick = "['edit'] call axr_veh_fnc_equip";
-            x = 0;
-            y = 0;
-            w = GWS(39.5);
-            h = GHS(40);
-        };
-        class equipTo: equipFrom {
-            idc = 65;
-            onLBSelChanged = "['to', _this select 1] call axr_veh_fnc_equip";
-            onLBDblClick = "";
-        };
-        class equipEdit: ctrlButton {
-            idc = 66;
-            show = 0;
-            text = "$STR_axr_veh_equip_edit";
-            tooltip = "$STR_axr_veh_equip_tip";
-            colorBackground[] = {0, 0, 0, 0.8};
-            onButtonClick = "['edit'] call axr_veh_fnc_equip";
-            x = 0;
-            y = 0;
-            w = GWS(25.33);
-            h = GHS(7);
-            sizeEx = GHS(5);
-        };
-        class equipOne: equipEdit {
-            idc = 67;
-            text = "$STR_axr_veh_equip_one";
-            tooltip = "$STR_axr_veh_equip_one_tip";
-            onButtonClick = "['one'] call axr_veh_fnc_equip";
-        };
-        class equipAll: equipEdit {
-            idc = 69;
-            text = "$STR_axr_veh_equip_none";
-            tooltip = "$STR_axr_veh_equip_none_tip";
-            onButtonClick = "['all'] call axr_veh_fnc_equip";
         };
         TABL(0,"\a3\Ui_f\data\GUI\Rsc\RscDisplayGarage\Car_ca.paa","$STR_A3_RscDisplayGarage_tab_Car")
         TABL(1,"\a3\Ui_f\data\GUI\Rsc\RscDisplayGarage\Tank_ca.paa","$STR_A3_RscDisplayGarage_tab_Tank")

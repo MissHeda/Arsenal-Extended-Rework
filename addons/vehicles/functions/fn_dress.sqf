@@ -37,7 +37,15 @@ switch (_what) do {
         // in the air or on the water it would fall
         if (is3DEN || {(ASLToAGL _pos) select 2 > 1} || {surfaceIsWater _pos}) then {_double enableSimulation false};
         // createAgent makes it for everybody: out of sight for the others
-        if (isMultiplayer && {!is3DEN}) then {[{["axr_veh_double", _this] call CBA_fnc_globalEvent}, [_double], 0.1] call CBA_fnc_waitAndExecute};
+        if (isMultiplayer && {!is3DEN}) then {
+            [{
+                params ["_double"];
+                if (isNull _double) exitWith {};
+                // also for who joins meanwhile; goes with the double
+                private _id = ["axr_veh_double", [_double]] call CBA_fnc_globalEventJIP;
+                [_id, _double] call CBA_fnc_removeGlobalEventJIP;
+            }, [_double], 0.1] call CBA_fnc_waitAndExecute;
+        };
         _s set ["double", _double];
         _s set ["doubleSeat", _seat];
         _s deleteAt "doubleGear";

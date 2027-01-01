@@ -13,6 +13,16 @@ switch (_click param [0, ""]) do {
         _s set ["open", _click select 1];
         ["fillRight"] call axr_veh_fnc_later;
     };
+    // a seat: its box fills or empties it, the rest of the row marks who sits there (axr_veh_fnc_equip)
+    case "person": {
+        _click params ["", "_seat", ["_sits", true]];
+        private _box = (([14] call axr_fnc_listMetrics) select 2) / pixelH * pixelW * 1.15;
+        private _x0 = (ctrlPosition _list) select 0;
+        private _mx = getMousePosition select 0;
+        private _onBox = _mx >= _x0 && {_mx < _x0 + _box};   // elsewhere: the arrow keys
+        if (!_sits) then {_s set ["equipOf", _seat]};
+        if (_onBox || !_sits) then {["pick", ["seat", [""] + _seat]] call axr_veh_fnc_later} else {["equip", ["mark", _seat]] call axr_veh_fnc_later};
+    };
     case "mirror": {
         _s set ["mirror", !(_s get "mirror")];
         ["fillRight"] call axr_veh_fnc_later;
