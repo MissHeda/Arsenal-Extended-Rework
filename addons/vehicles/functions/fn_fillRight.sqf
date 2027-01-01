@@ -161,7 +161,6 @@ switch (_tab) do {
     case 3: {
         private _crew = _record get "crew";
         private _players = ["players", _s get "target", typeOf _v] call axr_veh_fnc_gear;
-        private _pictures = _s getOrDefault ["equipPictures", createHashMap];
         private _uav = _info get "uav";
         {
             _x params ["_role", "_index", "_path", "_name"];
@@ -175,7 +174,7 @@ switch (_tab) do {
                 case (_uav): {_rows pushBack [_name, [_off, _on] select (_i >= 0), ["seat", [""] + _seat], "", false, ""]};
                 case (_i >= 0): {
                     if (_seat isEqualTo (_s getOrDefault ["equipOf", []])) then {_mark = count _rows};
-                    _rows pushBack [_name, _on, ["person", _seat], localize "STR_axr_veh_crew_seat_tip", false, "", _pictures getOrDefault [str _seat, ""], true];
+                    _rows pushBack [_name, _on, ["person", _seat], localize "STR_axr_veh_crew_seat_tip", false, ""];
                 };
                 default {_rows pushBack [_name, _off, ["person", _seat, false], "", true, ""]};
             };
@@ -188,14 +187,14 @@ _s set ["keepTop", [_top, 4]];
 private _logos = !((missionNamespace getVariable ["ace_arsenal_enableModIcons", 1]) in [0, false]);
 lbClear _list;
 {
-    _x params ["_text", "_picture", "", "_tip", "_grey", "_right", ["_logo", ""], ["_always", false]];
+    _x params ["_text", "_picture", "", "_tip", "_grey", "_right", ["_logo", ""]];
     private _i = _list lbAdd _text;
     if (_picture != "") then {_list lbSetPicture [_i, _picture]};
     if (_right != "") then {
         _list lbSetTextRight [_i, _right];
         _list lbSetColorRight [_i, [0.75, 0.75, 0.75, 1]];
     };
-    if ((_logos || _always) && {_logo != ""}) then {_list lbSetPictureRight [_i, _logo]};
+    if (_logos && {_logo != ""}) then {_list lbSetPictureRight [_i, _logo]};
     _list lbSetTooltip [_i, _tip];
     if (_grey) then {_list lbSetColor [_i, [0.6, 0.6, 0.6, 1]]};
 } forEach _rows;
