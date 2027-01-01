@@ -67,7 +67,7 @@ if (_visible) then {
 private _layout = axr_layout;
 private _i = parseNumber !(_side in ["left", "vehL"]);
 private _panelFolded = !_isCat && {(_layout select 2) select _i};
-private _foldedKeys = if (_isCat) then {_st get "folded"} else {_layout select 1};
+private _foldedKeys = if (_isCat || {_side == "vehC"}) then {_st getOrDefault ["folded", []]} else {_layout select 1};
 private _w = _orig select 2;
 private _wg = _w / _gw;
 
@@ -83,6 +83,7 @@ private _gap = 1;
 private _blockGap = 3;
 private _avail = (_wg - _padL - _padR) max 10;
 private _cols = (floor ((_avail + _gap) / (16.5 * axr_imageScale + _gap) + 0.001)) max 1;
+if ("cols" in _st) then {_cols = _st get "cols"};
 private _cellW = (_avail - (_cols - 1) * _gap) / _cols;
 
 // label and author stay hidden in the group (their IDCs are kept for scripts); the header bar shows them

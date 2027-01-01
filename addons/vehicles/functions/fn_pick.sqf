@@ -7,7 +7,7 @@
  *   "crew" only puts the crew of the record into the picture         "cargo", kind, class, by how much
  *   "record", <HASHMAP>
  *   "dress", seat [class, role, index, turret] opens the ACE Arsenal for who sits there
- *   "gear", seat [role, index, turret], loadout
+ *   "gear", seat [role, index, turret], loadout       "gearAll", seat (not used), loadout: everybody in the vehicle but players
  *   "gearNone", [seat, ...]: as their class comes
  */
 params ["_what", "_a", "_b", "_c"];
@@ -86,6 +86,7 @@ switch (_what) do {
             [localize _why] call axr_veh_fnc_message;
             ["fillLeft"] call axr_veh_fnc_later;
         };
+        _s set ["equipOf", []];
         private _edits = _s get "edits";
         _edits set [toLowerANSI typeOf _v, _record];
         // the next vehicle is manned as this one: every seat, only who drives and shoots, nobody
@@ -159,6 +160,16 @@ switch (_what) do {
         _record set ["gear", ((_record getOrDefault ["gear", []]) select {(_x select 0) isNotEqualTo _a}) + [[_a, _b]]];
         _s set ["dressed", ((_s getOrDefault ["dressed", []]) select {(_x select 0) isNotEqualTo _a}) + [[_a, _b]]];
         _s set ["equipOf", _a];
+        call _fnc_crew;
+        ["fillRight"] call axr_veh_fnc_later;
+    };
+    case "gearAll": {
+        private _new = ((_s getOrDefault ["equipRows", []]) apply {[_x select 0 select [1, 3], +_b]});
+        private _seats = _new apply {_x select 0};
+        {
+            _x params ["_in", "_key"];
+            _in set [_key, ((_in getOrDefault [_key, []]) select {!((_x select 0) in _seats)}) + +_new];
+        } forEach [[_record, "gear"], [_s, "dressed"]];
         call _fnc_crew;
         ["fillRight"] call axr_veh_fnc_later;
     };

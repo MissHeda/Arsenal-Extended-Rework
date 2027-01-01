@@ -32,6 +32,7 @@ if (_s getOrDefault ["away", false]) exitWith {
         };
     };
 };
+if ((axr_cat getOrDefault ["side", ""]) == "veh") then {call axr_fnc_catTick};
 private _table = _s get "table";
 private _st = _table get "right";
 // (ACE's Arsenal that closed late has made its state anew)
@@ -52,7 +53,13 @@ if (_sig isNotEqualTo (_st get "sig")) then {
     [_x] call axr_fnc_uiFollow;
     [_x] call axr_fnc_reveal;
 } forEach [_st, _table get "left"];
-[_s get "crewPanel"] call axr_fnc_uiFollow;
+private _crewPanel = _s get "crewPanel";
+[_crewPanel] call axr_fnc_uiFollow;
+if ("scrollTo" in _crewPanel) then {
+    (_crewPanel get "scrollTo") params ["_to", "_frames"];
+    (_crewPanel get "group") ctrlSetScrollValues [_to, -1];
+    if (_frames > 0) then {_crewPanel set ["scrollTo", [_to, _frames - 1]]} else {_crewPanel deleteAt "scrollTo"};
+};
 [_table, [[15, ["", _st getOrDefault ["root", ""]] select ((_st get "mode") != ""), 1], [13, "axr_veh", 0]]] call axr_fnc_rowIcons;
 private _list = _display displayCtrl 14;
 if ("keepTop" in _s) then {

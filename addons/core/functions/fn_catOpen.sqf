@@ -4,19 +4,22 @@
  * Arsenal, like the settings window: Esc closes only it.
  * Only as many tiles as fit are created, axr_fnc_catDraw fills them anew while scrolling. State: hashmap axr_cat (positions
  * of the tiles in whole pixels); the option field is the third side "cat" of the option panels in axr_ars.
- * Arguments: 0: side <STRING> "left" | "right"
+ * Side "veh": the vehicles, over the Vehicle Arsenal. What it knows about them comes from axr_veh_fnc_catalog.
+ * Arguments: 0: side <STRING> "left" | "right" | "veh"
  *            1: the open window shows another category <BOOL> (default false, axr_fnc_catGoto): its controls are made anew
+ *            2: only this mod <STRING> its key (default "": as the list shows it; "veh" alone)
  */
-params [["_side", "left", [""]], ["_again", false, [false]]];
+params [["_side", "left", [""]], ["_again", false, [false]], ["_onlyMod", "", [""]]];
 private _ars = axr_ars;
-private _parent = _ars getOrDefault ["display", displayNull];
+private _isVeh = _side == "veh";
+private _parent = if (_isVeh) then {axr_veh_s get "display"} else {_ars getOrDefault ["display", displayNull]};
 private _display = if (_again) then {axr_cat getOrDefault ["display", displayNull]} else {displayNull};
 if (_again && {isNull _display}) exitWith {};
 if (isNull _parent || {!_again && {"cat" in _ars}} || {!isNull (_ars getOrDefault ["settings", displayNull])} || {_ars getOrDefault ["loadouts", false]}) exitWith {};
 private _u = pixelGridNoUIScale * 0.25;   // pixels per grid unit: 3 at 768 lines, 4 at 1080, 6 at 1440
 if (!finite _u || {_u <= 0}) exitWith {};
 private _start = diag_tickTime;
-private _entries = [_side] call axr_fnc_catRead;   // takes the text out of ACE's search bar, pauses the checklist's filter
+private _entries = if (_isVeh) then {["read"] call axr_veh_fnc_catalog} else {[_side] call axr_fnc_catRead};   // takes the text out of ACE's search bar, pauses the checklist's filter
 private _picked = ["list", ""];
 if (_again) then {
     _picked = (axr_cat getOrDefault ["before", [axr_cat get "choice", axr_cat get "mod"]]) select [0, 2];   // the mods picked in this window stay
@@ -26,10 +29,11 @@ if (_again) then {
 } else {
     _display = _parent createDisplay "axr_catDisplay";
 };
-if (isNull _display) exitWith {[_side, true] call axr_fnc_catSearch};
+if (isNull _display) exitWith {if (!_isVeh) then {[_side, true] call axr_fnc_catSearch}};
 
 private _leftPanel = missionNamespace getVariable ["ace_arsenal_currentLeftPanel", -1];
 private _rightPanel = missionNamespace getVariable ["ace_arsenal_currentRightPanel", -1];
+if (_isVeh) then {_leftPanel = -1; _rightPanel = -1};
 private _isRight = _side == "right";
 private _cargo = _isRight && {_leftPanel in [2010, 2012, 2014]};
 
@@ -60,13 +64,16 @@ if (_leftPanel in [2010, 2012, 2014]) then {
     } forEach (missionNamespace getVariable ["ace_arsenal_customRightPanelButtons", []]);
 };
 _tabsRight = (_tabsRight apply {_parent displayCtrl _x}) select {!isNull _x};
-private _tabs = [_tabsLeft, _tabsRight] select _isRight;
 private _fnc_tabName = {   // ACE's "Magazines for currently selected weapons" is too long for a tab
     if (_this == 30) then {localize "STR_axr_cat_mags"} else {trim ctrlTooltip (_parent displayCtrl _this)}
 };
+// [id, name, picture, tooltip, can be clicked]
+private _tabs = if (_isVeh) then {["tabs"] call axr_veh_fnc_catalog} else {
+    ([_tabsLeft, _tabsRight] select _isRight) apply {[ctrlIDC _x, (ctrlIDC _x) call _fnc_tabName, ctrlText _x, trim ctrlTooltip _x, ctrlEnabled _x]}
+};
 private _navW = (_w - 6 + 1) / (count _tabs max 1) - 1;
 private _navSize = ([4, 3.6] select (_navW < 22)) * _u * pixelH;
-private _navNames = _tabs apply {[(ctrlIDC _x) call _fnc_tabName, 0.95 * round (_navW * _u) * pixelW, _navSize, 2] call axr_fnc_catWrap};
+private _navNames = _tabs apply {[_x select 1, 0.95 * round (_navW * _u) * pixelW, _navSize, 2] call axr_fnc_catWrap};
 private _navLines = selectMax ([1] + (_navNames apply {count _x}));
 private _navH = 10.5 + 4.2 * _navLines;
 private _headH = 13;                // title, switch with two lines, X
@@ -93,13 +100,14 @@ private _fnc_ctrl = {
 
 private _onTab = {
     if (count axr_cat == 0) exitWith {};
+    if ((axr_cat get "side") == "veh") exitWith {["kind", (_this select 0) getVariable "axr_tab"] call axr_veh_fnc_catalog};
     axr_cat set ["focus", diag_frameNo + 1];
     axr_cat set ["goto", (_this select 0) getVariable "axr_tab"];   // axr_fnc_catTick goes there: this button goes with it
 };
 
 private _cat = createHashMapFromArray [
     ["display", _display], ["side", _side], ["cargo", _cargo], ["panels", [_leftPanel, _rightPanel]],
-    ["entries", _entries], ["shown", []], ["mod", ""], ["choice", "list"], ["kept", createHashMap], ["text", ""], ["typed", ""], ["typedAt", 0], ["reading", false], ["onlyOptions", false],
+    ["entries", _entries], ["shown", []], ["mod", ""], ["choice", "list"], ["kept", createHashMap], ["text", ""], ["typed", ""], ["typedAt", 0], ["reading", false], ["onlyOptions", false], ["kind", -1],
     ["sort", ""], ["up", false], ["mark", -1], ["cls", ""], ["own", createHashMap], ["scroll", 0], ["target", 0], ["max", 0],
     ["drag", []], ["click", [-1, -1]], ["taken", [-1, -1]], ["shift", false], ["focus", -1], ["wheelFrame", -1], ["wraps", createHashMap]
 ];
@@ -110,12 +118,12 @@ private _area = _display ctrlCreate ["axr_ui_setArea", -1];
 _area ctrlSetPosition [safeZoneX, safeZoneY, safeZoneW, safeZoneH];
 _area ctrlCommit 0;
 ["axr_ui_catBack", [0, 0, _w, _h]] call _fnc_ctrl;
-private _category = _leftPanel call _fnc_tabName;
+private _category = if (_isVeh) then {localize "STR_axr_veh_cat_vehicles"} else {_leftPanel call _fnc_tabName};
 if (_isRight) then {_category = format ["%1 / %2", _category, _rightPanel call _fnc_tabName]};
 ["axr_ui_setHead", [0, 0, _w, _headH]] call _fnc_ctrl;
 private _switchW = 44;
 private _switchGap = 4;
-private _switchX = 0.5 * (_w - _switchGap) - _switchW;
+private _switchX = if (_isVeh) then {_w - 9} else {0.5 * (_w - _switchGap) - _switchW};   // vehicles have no second side
 private _head = ["axr_ui_catTitle", [1, 0.5 * (_headH - 6.5), _switchX - 3, 6.5]] call _fnc_ctrl;
 _head ctrlSetText (([format [localize "STR_axr_cat_title", _category], round ((_switchX - 3) * _u) * pixelW, 5.5 * _u * pixelH, 1] call axr_fnc_catWrap) select 0);
 private _shut = ["axr_ui_catClose", [_w - 8, 0.5 * (_headH - 7), 7, 7], "", 9990120] call _fnc_ctrl;
@@ -142,20 +150,20 @@ private _switch = [];
     _hit setVariable ["axr_side", ["left", "right"] select _forEachIndex];
     _hit ctrlAddEventHandler ["ButtonClick", {[(_this select 0) getVariable "axr_side"] call axr_fnc_catSwitch}];
     _switch pushBack [_hit, _name, _plate, _note];
-} forEach [
+} forEach (if (_isVeh) then {[]} else {[
     ["STR_axr_cat_gear", "STR_axr_cat_panel_left", !_isRight],
     [["STR_axr_cat_contents", "STR_axr_cat_attachments"] select (_leftPanel in [2002, 2004, 2006, 2020]), "STR_axr_cat_panel_right", _isRight]
-];
+]});
 
 // ----- categories -----
 // plate, icon, name and line below a see-through button: the engine draws a clicked button over everything beside it
 private _nav = [];
 {
-    private _idc = ctrlIDC _x;
+    _x params ["_idc", "", "_tabPicture", "_tabTip", "_tabOn"];
     private _gx = 3 + _forEachIndex * (_navW + 1);
     private _on = _idc == ([_leftPanel, _rightPanel] select _isRight);
     private _plate = ["axr_ui_catPlate", [_gx, _navY, _navW, _navH]] call _fnc_ctrl;
-    private _icon = ["axr_ui_setPicture", [_gx + 0.5, _navY + 1, _navW - 1, 8], ctrlText _x] call _fnc_ctrl;
+    private _icon = ["axr_ui_setPicture", [_gx + 0.5, _navY + 1, _navW - 1, 8], _tabPicture] call _fnc_ctrl;
     private _name = ["axr_ui_catName", [_gx, _navY + 9.5, _navW, 4.2 * _navLines + 0.5], (_navNames select _forEachIndex) joinString endl] call _fnc_ctrl;
     _name ctrlSetFontHeight _navSize;
     private _line = ["axr_ui_border", [_gx, _navY + _navH - 0.7, _navW, 0.7]] call _fnc_ctrl;
@@ -163,11 +171,11 @@ private _nav = [];
     if (_on) then {_plate ctrlSetBackgroundColor [0.3, 0.3, 0.3, 1]};
     {_x ctrlEnable false} forEach [_plate, _icon, _name, _line];
     private _hit = ["axr_ui_catHit", [_gx, _navY, _navW, _navH]] call _fnc_ctrl;
-    if (!ctrlEnabled _x) then {
+    if (!_tabOn) then {
         _hit ctrlEnable false;
         {_x ctrlSetTextColor [1, 1, 1, 0.3]} forEach [_icon, _name];
     };
-    _hit ctrlSetTooltip trim ctrlTooltip _x;
+    _hit ctrlSetTooltip _tabTip;
     _hit setVariable ["axr_tab", _idc];
     _hit ctrlAddEventHandler ["ButtonClick", _onTab];
     _nav pushBack [_idc, _hit, _icon, _name, _line, _plate];
@@ -185,7 +193,7 @@ _gx = _gx + 58;
 private _dirBox = ["axr_ui_catCombo", [_gx, _line1, 44, 7], "", 9990123] call _fnc_ctrl;
 _gx = _gx + 46;
 private _onlyPlate = ["axr_ui_catPlate", [_gx, _line1, 44, 7]] call _fnc_ctrl;
-private _onlyText = ["axr_ui_catCenter", [_gx, _line1, 44, 7], localize "STR_axr_cat_only"] call _fnc_ctrl;
+private _onlyText = ["axr_ui_catCenter", [_gx, _line1, 44, 7], localize (["STR_axr_cat_only", "STR_axr_veh_cat_only"] select _isVeh)] call _fnc_ctrl;
 _onlyText ctrlSetTextColor [1, 1, 1, 1];
 _onlyText ctrlSetFontHeight (5 * _u * pixelH);
 private _onlyLine = ["axr_ui_border", [_gx, _line1, 44, 7]] call _fnc_ctrl;
@@ -207,13 +215,13 @@ private _select = 0;
     private _i = _sortBox lbAdd _title;
     _sortBox lbSetData [_i, _id];
     if (_id == _nowSort) then {_select = _i};
-} forEach ([_side] call axr_fnc_catSorts);
+} forEach (if (_isVeh) then {["sorts"] call axr_veh_fnc_catalog} else {[_side] call axr_fnc_catSorts});
 if (lbSize _sortBox > 0) then {
     _sortBox lbSetCurSel _select;
     _cat set ["sort", _sortBox lbData _select];
 } else {_sortBox ctrlEnable false};
 for "_i" from 0 to (lbSize _aceDir) - 1 do {
-    _dirBox lbSetValue [_dirBox lbAdd (_aceDir lbText _i), _aceDir lbValue _i];
+    _dirBox lbSetValue [_dirBox lbAdd (_aceDir lbText _i), if (_isVeh) then {1 - _i} else {_aceDir lbValue _i}];
 };
 if (lbSize _dirBox > 0) then {
     _dirBox lbSetCurSel (0 max lbCurSel _aceDir);
@@ -263,7 +271,7 @@ private _tileW = floor ((_gridPx - (_cols - 1) * _gap) / _cols);
 // faces and voices have no pictures: low tiles with the name alone. Weapons are drawn twice as wide as high
 private _wide = !_isRight && {_leftPanel in [2002, 2004, 2006]};
 private _hasPictures = _entries findIf {(_x select 2) != ""} >= 0;
-private _picH = if (_hasPictures) then {round (_tileW * ([0.78, 0.5] select _wide))} else {0};
+private _picH = if (_hasPictures) then {round (_tileW * (if (_isVeh) then {0.5625} else {[0.78, 0.5] select _wide}))} else {0};
 private _nameH = round (10.5 * _u);
 private _tileH = if (_hasPictures) then {round (2 * _u) + _picH + round (_u) + _nameH} else {round (14 * _u)};
 private _rowH = _tileH + _gap;
@@ -345,7 +353,7 @@ if (_isRight) then {
     } forEach _owners;
     _ownerH = _ownerH + 2;
 };
-private _bigH = if (!_hasPictures) then {0} else {([_detailW - 6, 0.5 * (_detailW - 6)] select _wide) min ((0.27 - ([0, 0.04] select _isRight)) * _areaH)};
+private _bigH = if (!_hasPictures) then {0} else {((_detailW - 6) * (if (_isVeh) then {0.5625} else {[1, 0.5] select _wide})) min ((0.27 - ([0, 0.04] select _isRight)) * _areaH)};
 private _big = ["axr_ui_setPicture", [_detailX + 3, _top + 2 + _ownerH, _detailW - 6, _bigH]] call _fnc_ctrl;
 private _nameY = _top + 2 + _ownerH + _bigH + ([0, 2] select _hasPictures);
 // the engine leaves 0.008 free beside a text: its letters begin where options and stats do
@@ -375,6 +383,7 @@ _ars set ["cat", createHashMapFromArray [
     ["ctrls", []], ["blocks", []], ["cells", []], ["cfgOf", createHashMap], ["sig", ""], ["mode", ""], ["stamp", ""],
     ["height", 0], ["folded", []]
 ]];
+if (_isVeh) then {(_ars get "cat") set ["cols", 3]};   // names of versions can be long
 private _bx = _detailX + 2;
 private _bw = _detailW - 4;
 private _back = ["axr_ui_catSelect", [_bx, _buttonY, 0.3 * _bw, 10], localize "STR_axr_cat_back"] call _fnc_ctrl;
@@ -446,10 +455,13 @@ if (!_again) then {   // a window that changes its category has them
 
 // ----- content: the item worn is marked and in view -----
 ["make"] call axr_fnc_catChecks;
-_picked call axr_fnc_catChecked;
+if (_isVeh) then {
+    // one mod: all it has. Else the kind that is open in the list
+    if (_onlyMod != "") then {{_cat set _x} forEach [["mod", _onlyMod], ["choice", "own"]]} else {_cat set ["kind", axr_veh_s get "tabL"]};
+} else {_picked call axr_fnc_catChecked};
 ["new"] call axr_fnc_catTabs;
 ["show"] call axr_fnc_catTabs;
-private _current = [_side] call axr_fnc_catCurrent;
+private _current = if (_isVeh) then {typeOf (axr_veh_s get "preview")} else {[_side] call axr_fnc_catCurrent};
 private _mark = _entries findIf {(_x select 0) == _current};
 _cat set ["mark", _mark];
 if (!_cargo) then {_cat set ["wornCls", _current]};

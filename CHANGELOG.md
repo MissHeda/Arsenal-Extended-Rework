@@ -7,7 +7,9 @@
     mod, faction, speed, armor, seats, fuel, cargo space, pylons and lift capacity, ascending or descending. The three settings for remembered
     sortings apply here too. Versions of a vehicle (M-ATV, HMG, GMG) share a row, with buttons below the list.
   - Right, next to the list: paint, parts, pylons (one or all at once, presets, mirroring, pilot or gunner), crew seat by seat, inventory.
-  - Equipment of the crew in a panel below the seats: "Edit" (or a double click, also in the picture) opens the ACE Arsenal for somebody,
+  - Catalog of the vehicles with photos, search, sorting, versions and values. A click on a mod shows all its vehicles; so does a click on the box with
+    the name and the mod at the bottom right.
+  - Equipment of the crew in a panel below the seats, for everybody at once or for one person: "Edit" (or a double click, also in the picture) opens the ACE Arsenal for somebody,
     "Apply to unit" leads back. Players are never changed.
   - Zeus: a double click on a vehicle has a button for the Vehicle Arsenal, also in the windows of ZEN.
   - Right, two more columns: the kinds of items of the left and of the right side of the ACE Arsenal, also tabs that mods add there, with - and + at the

@@ -81,7 +81,7 @@ for "_r" from _first to _first + _rows - 1 do {
             _name ctrlSetTextColor [1, 1, 1, [1, 0.35] select _grey];
             if (_hasAmount) then {_amountCtrl ctrlSetText str _amount};
             private _tip = [_text, _cls] select {_x != ""};
-            if (_hasWorn && {_cls == _worn}) then {_tip pushBack localize "STR_axr_cat_worn"};
+            if (_hasWorn && {_cls == _worn}) then {_tip pushBack localize (["STR_axr_cat_worn", "STR_axr_veh_cat_chosen"] select ((_cat get "side") == "veh"))};
             _hit ctrlSetTooltip (_tip joinString "\n");
             {_x ctrlShow true} forEach [_plate, _name, _hit];
             _picture ctrlShow _hasPic;

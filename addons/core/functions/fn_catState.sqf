@@ -3,7 +3,7 @@
  * switch to, which containers or weapons are worn, the free space.
  */
 private _cat = axr_cat;
-if (count _cat == 0) exitWith {};
+if (count _cat == 0 || {(_cat get "side") == "veh"}) exitWith {};
 private _unit = missionNamespace getVariable ["ace_arsenal_center", objNull];
 if (isNull _unit) exitWith {};
 private _isRight = (_cat get "side") == "right";

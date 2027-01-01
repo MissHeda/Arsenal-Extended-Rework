@@ -15,7 +15,13 @@ private _group = _cat get "statGroup";
 private _u = _cat get "unit";
 (_cat get "panels") params ["_left", "_right"];
 private _stats = [];
-if (!isNull _cfg) then {
+if (!isNull _cfg && {(_cat get "side") == "veh"}) then {
+    _stats = ([configName _cfg] call axr_veh_fnc_statLines) apply {
+        _x params ["_id", "_part", "_text"];
+        ["", [_part, _text], localize ("STR_axr_veh_sort_" + _id), [true, true], [{_this select 0 select 0}, {_this select 0 select 1}]]
+    };
+};
+if (!isNull _cfg && {(_cat get "side") != "veh"}) then {
     private _isRight = (_cat get "side") == "right";
     private _tab = if (_isRight) then {
         private _i = [[22], [24], [26], [28], [3002, 3004, 30, 32], [34], [36]] findIf {_right in _x};

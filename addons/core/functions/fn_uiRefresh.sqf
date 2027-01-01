@@ -47,7 +47,7 @@ private _fnc_grey = {
     _text ctrlSetBackgroundColor ([[0.45, 0.45, 0.45, 0.35], [0, 0, 0, 0]] select _plain);
     (_button getVariable ["axr_pic", controlNull]) ctrlSetTextColor (
         // the pictures of vehicles are white: the text on them would not be readable
-        if (_side == "vehL") then {[1, 1, 1, 0.3]} else {[[1, 1, 1, 0.45], [1, 1, 1, 1]] select _plain}
+        if (_side == "vehL" || {(_rec get "root") == "CfgVehicles" && {((_rec get "key") find "axr_veh|") == 0}}) then {[1, 1, 1, 0.3]} else {[[1, 1, 1, 0.45], [1, 1, 1, 1]] select _plain}
     );
     // dark letters of a light value are lost on the darkened one: white with an outline there
     if (_text getVariable ["axr_light", false]) then {

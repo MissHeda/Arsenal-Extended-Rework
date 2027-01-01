@@ -73,7 +73,14 @@ _room set [3, _bottom - _y];
 // ----- options: record and allowed classes as in axr_fnc_leftSync / axr_fnc_rightSync -----
 private _ars = axr_ars;
 private _show = [];
-if (_cls != "") then {
+private _isVeh = (_cat get "side") == "veh";
+if (_isVeh && {_cls != ""}) then {
+    private _rec = [_cls] call axr_veh_fnc_versions;
+    if (_rec isEqualTo createHashMap) exitWith {};
+    private _members = _rec get "members";
+    _show = ["cat", _rec, _cls, [2, createHashMapFromArray (_members apply {[_x, true]}), _members], _rec get "key"];
+};
+if (_cls != "" && {!_isVeh}) then {
     if ((_cat get "side") == "left") then {
         private _tab = _ars get ("tab" + str ((_cat get "panels") select 0));
         if (isNil "_tab" || {!axr_enableArsenal}) exitWith {};
@@ -118,7 +125,7 @@ if (_cat get "cargo") then {
     // what is worn already says so
     private _worn = _cat get "wornCls";
     private _on = _mark >= 0 && {!isNil "_worn"} && {_cls == _worn};
-    (_buttons select 0) ctrlSetText localize (["STR_axr_cat_select", "STR_axr_cat_worn"] select _on);
+    (_buttons select 0) ctrlSetText localize (["STR_axr_cat_select", ["STR_axr_cat_worn", "STR_axr_veh_cat_chosen"] select _isVeh] select _on);
     (_buttons select 0) ctrlEnable (_mark >= 0 && {!_on});
 };
 [] call axr_fnc_catState;

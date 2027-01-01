@@ -15,11 +15,11 @@ params [["_entries", [], [[]]], ["_mod", "", ["", []]], ["_text", "", [""]], ["_
     ["_wait", true, [false]], ["_kept", axr_emptyMap, [axr_emptyMap]]];
 if (_entries isEqualTo []) exitWith {[]};
 private _ars = axr_ars;
-private _side = ["left", "right"] findIf {
+private _side = ["left", "right", "veh"] findIf {
     private _d = _ars get ("catData" + _x);
     !isNil "_d" && {(_d get "entries") isEqualRef _entries}
 };
-private _data = if (_side < 0) then {createHashMapFromArray [["orders", createHashMap]]} else {_ars get ("catData" + (["left", "right"] select _side))};
+private _data = if (_side < 0) then {createHashMapFromArray [["orders", createHashMap]]} else {_ars get ("catData" + (["left", "right", "veh"] select _side))};
 
 // ----- order -----
 private _orders = _data get "orders";
@@ -36,6 +36,23 @@ if (isNil "_order") then {
         } forEach ["ace_arsenal_sortListLeftPanel", "ace_arsenal_sortListRightPanel"];
     };
     _order = [];
+    if (_side == 2) exitWith {
+        private _place = ["speed", "armor", "seats", "fuel", "cargo", "pylons", "lift"] find _sortName;
+        private _rows = [];
+        {
+            _x params ["_item", "", "", "_key", "_modName", "", "_natural"];
+            private _value = switch (true) do {
+                case (_place >= 0): {([1, -1] select _ascending) * ((([_item] call axr_veh_fnc_info) get "values") select _place)};
+                case (_sortName == "mod"): {["", toLower _modName] select (_key != "#vanilla")};
+                case (_sortName == "faction"): {toLower (([_item] call axr_veh_fnc_info) get "faction")};
+                default {""};
+            };
+            _rows pushBack [_value, _natural, _forEachIndex];
+        } forEach _entries;
+        _rows sort (_place >= 0 || {!_ascending});   // equal values always by name from A on
+        _order append (_rows apply {_x select 2});
+        _orders set [_orderKey, _order];
+    };
     if (_sort isEqualTo []) then {
         {_order pushBack _forEachIndex} forEach _entries;
     } else {
@@ -105,7 +122,7 @@ if (isNil "_texts") then {
     _data set ["variants", _entries apply {""}];
     if (_side >= 0) then {_data set ["next", 0]};
 };
-if (_wait && {_side >= 0}) then {[["left", "right"] select _side] call axr_fnc_catNames};
+if (_wait && {_side >= 0}) then {[["left", "right", "veh"] select _side] call axr_fnc_catNames};
 private _variants = _data get "variants";
 {
     private _word = _x;

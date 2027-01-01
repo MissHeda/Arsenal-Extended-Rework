@@ -71,6 +71,10 @@ class CfgFunctions {
             class number {};
             class dress {};
             class versions {};
+            class familyRow {};
+            class photo {};
+            class catalog {};
+            class statLines {};
             class message {};
             class spawn {};
             class pick {};
@@ -130,6 +134,8 @@ class ctrlEdit;
 class ctrlProgress;
 class ctrlMenu;
 class axr_ui_logo;
+class axr_ui_catButton;
+class axr_ui_catHit;
 class RscText;
 class RscFrame;
 class RscCombo;
@@ -441,6 +447,15 @@ class axr_veh_display {
                     w = GWS(10);
                     h = GHS(10);
                 };
+                // all vehicles of this mod
+                class mod: axr_ui_catHit {
+                    idc = 1106;
+                    onButtonClick = "['open', '#'] call axr_veh_fnc_catalog";
+                    x = 0;
+                    y = 0;
+                    w = GWS(92);
+                    h = GHS(12);
+                };
             };
         };
         class stats: RscControlsGroupNoScrollbars {
@@ -576,7 +591,7 @@ class axr_veh_display {
             onMouseButtonClick = "if ((_this select 1) == 1) then {(_this select 0) ctrlSetText ''; ['fillLeft'] call axr_veh_fnc_later}";
             x = LX(13);
             y = TY(1.8);
-            w = GWS(74);
+            w = GWS(67.5);
             h = GHS(6);
             sizeEx = GHS(6);
         };
@@ -585,6 +600,15 @@ class axr_veh_display {
             text = "\a3\Ui_f\data\GUI\RscCommon\RscButtonSearch\search_start_ca.paa";
             colorBackground[] = {0, 0, 0, 0.5};
             onButtonClick = "ctrlSetFocus ((ctrlParent (_this select 0)) displayCtrl 18)";
+            x = LX(80.5);
+            y = TY(1.8);
+            w = GWS(6);
+            h = GHS(6);
+        };
+        class catalog: axr_ui_catButton {
+            idc = 182;
+            tooltip = "$STR_axr_veh_cat_tip";
+            onButtonClick = "['open'] call axr_veh_fnc_catalog";
             x = LX(87);
             y = TY(1.8);
             w = GWS(6);
@@ -595,6 +619,7 @@ class axr_veh_display {
             onEditChanged = "['fillRight'] call axr_veh_fnc_later";
             onMouseButtonClick = "if ((_this select 1) == 1) then {(_this select 0) ctrlSetText ''; ['fillRight'] call axr_veh_fnc_later}";
             x = RX(107);
+            w = GWS(74);
         };
         class searchRightButton: searchLeftButton {
             idc = 191;
