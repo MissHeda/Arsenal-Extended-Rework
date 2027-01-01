@@ -10,13 +10,14 @@ private _mode = _s get "mode";
 private _target = _s get "target";
 
 // ----- view -----
-_s set ["view", [cameraOn, cameraView]];
+_s set ["view", [cameraOn, cameraView, player]];
 private _curator = curatorCamera;
 if (!isNull _curator) then {_s set ["curator", [getPosASL _curator, vectorDir _curator, vectorUp _curator]]};
 cutText ["", "PLAIN"];
 showCommandingMenu "";
 if (!is3DEN) then {["axr_vehicles", [false, true, true, true, true, true, true, false, true, true]] call ace_common_fnc_showHud};
 if (!isNull _target) then {
+    private _speed = velocity _target;   // hidden it has none any more
     private _hide = [_target] + crew _target + attachedObjects _target;
     if (!is3DEN && {player distance _target < 30}) then {_hide pushBackUnique player};
     _hide = _hide select {!isObjectHidden _x};
@@ -24,7 +25,7 @@ if (!isNull _target) then {
     _s set ["hide", _hide];
     // the copy stands inside it: still simulated, the two would push and damage each other
     if (!is3DEN && {local _target} && {simulationEnabled _target || {_target getVariable ["axr_veh_frozen", false]}}) then {
-        _s set ["frozen", velocity _target];
+        _s set ["frozen", _speed];
         _target setVariable ["axr_veh_frozen", true];
         _target enableSimulation false;
     };
@@ -58,7 +59,7 @@ _s set ["camera", _camera];
 _s set ["cam", [0, 35, 10, [0, 0, 0]]];
 
 // ----- controls -----
-{(_display displayCtrl _x) ctrlSetFontHeight ((missionNamespace getVariable ["ace_arsenal_fontHeight", 4.5]) * pixelH * pixelGridNoUIScale * 0.25)} forEach [13, 14, 15, 64, 65];
+{(_display displayCtrl _x) ctrlSetFontHeight ((missionNamespace getVariable ["ace_arsenal_fontHeight", 4.5]) * pixelH * pixelGridNoUIScale * 0.25)} forEach [13, 14, 15];
 if (_mode == "mission") then {
     (_display displayCtrl 10 controlsGroupCtrl 1001) ctrlSetText localize "STR_A3_RscDisplayArsenal_ButtonOK";
     (_display displayCtrl 10 controlsGroupCtrl 1001) ctrlSetTooltip localize "STR_axr_veh_try_tip";
@@ -98,7 +99,11 @@ _s set ["table", _table];
 private _versions = [_display, "vehL", 8600000, 13, 8610000, 8620000, 8700000] call axr_fnc_uiCreate;
 _versions set ["display", _display];
 _table set ["left", _versions];
-{axr_ars set _x} forEach [["veh", _st], ["vehL", _versions], ["presentCache", createHashMap]];
+// and the crew below the right one (axr_veh_fnc_equip)
+private _crew = [_display, "vehC", 8800000, 14, 8810000, 8820000, 8860000] call axr_fnc_uiCreate;
+_crew set ["display", _display];
+_s set ["crewPanel", _crew];
+{axr_ars set _x} forEach [["veh", _st], ["vehL", _versions], ["vehC", _crew], ["presentCache", createHashMap]];
 if (isNil "axr_layout") then {axr_layout = [[]] call axr_fnc_layoutClean};
 {[_x] call axr_fnc_uiLayout} forEach ["veh", "vehL"];
 // the bright bar of the marked row in the other list

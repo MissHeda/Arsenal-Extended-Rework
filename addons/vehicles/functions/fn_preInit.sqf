@@ -8,6 +8,18 @@ axr_veh_events = true;
 // closes, which takes the view away for some frames: a flash (Mia 2027-01-01)
 ["axr_veh", {!isNil "axr_veh_s"}] call CBA_fnc_registerFeatureCamera;
 ["axr_veh_write", {_this call axr_veh_fnc_write}] call CBA_fnc_addEventHandler;
+// a line for who pressed "Apply", wherever it was done
+axr_veh_tell = {
+    params ["_key"];
+    if (!hasInterface) exitWith {};
+    systemChat localize _key;
+    if (isNull findDisplay 312) then {hintSilent localize _key} else {[objNull, localize _key] call BIS_fnc_showCuratorFeedbackMessage};
+};
+["axr_veh_say", {_this call axr_veh_tell}] call CBA_fnc_addEventHandler;
+axr_veh_flies = {
+    params ["_vehicle"];
+    _vehicle isKindOf "Air" && {!isTouchingGround _vehicle} && {((ASLToAGL getPosASL _vehicle) select 2) > 3}
+};
 ["axr_veh_apply", {_this call axr_veh_fnc_applyHere}] call CBA_fnc_addEventHandler;
 // passengers of a vehicle that is swapped. Outside they stand where the new vehicle comes, and it killed them: no damage until they sit
 axr_veh_unsafe = {
@@ -49,8 +61,14 @@ axr_veh_keepSafe = {
         }, _this, 0.5] call CBA_fnc_waitAndExecute;
     };
     [{
-        params ["_unit", "_vehicle"];
-        if (!alive _unit || {!alive _vehicle} || {!isNull objectParent _unit} || {(_vehicle emptyPositions "cargo") == 0}) exitWith {true};
+        params ["_unit", "_vehicle", ["_seat", []]];
+        if (!alive _unit || {!alive _vehicle} || {!isNull objectParent _unit}) exitWith {true};
+        // the seat of before if there is one and it is free, else any
+        if (_seat isNotEqualTo [] && {[_vehicle, [""] + _seat] call axr_veh_seatFree}) exitWith {
+            [_unit, _vehicle, [""] + _seat] call axr_veh_fnc_crew;
+            false
+        };
+        if ((_vehicle emptyPositions "cargo") == 0) exitWith {true};
         _unit moveInCargo _vehicle;
         false
     }, _fnc_end, _this, 5, _fnc_end] call CBA_fnc_waitUntilAndExecute;

@@ -81,7 +81,7 @@ private _fnc_unit = {
 switch (_what) do {
     case "class": {
         if (_a == typeOf _v) exitWith {};
-        private _why = if ((_s get "mode") == "mission" || {_a == typeOf (_s get "target")}) then {""} else {[_s get "target"] call axr_veh_fnc_loaded};
+        private _why = if ((_s get "mode") == "mission" || {_a == typeOf (_s get "target")}) then {""} else {[_s get "target", _a] call axr_veh_fnc_loaded};
         if (_why != "") exitWith {
             [localize _why] call axr_veh_fnc_message;
             ["fillLeft"] call axr_veh_fnc_later;
@@ -196,11 +196,10 @@ switch (_what) do {
             private _players = (["players", _s get "target", typeOf _v] call axr_veh_fnc_gear) apply {_x select 0};
             {
                 _x params ["_role", "_index", "_path"];
-                private _person = _role == "cargo" || {_role == "turret" && {getNumber ([_v, _path] call BIS_fnc_turretConfig >> "isPersonTurret") > 0}};
                 // who sits there already stays who they are
                 private _seat = [_role, _index, _path];
                 private _i = (_record get "crew") findIf {(_x select [1, 3]) isEqualTo _seat};
-                if ((_a == "all" || {!_person}) && {!(_seat in _players)}) then {
+                if ((_a == "all" || {["needed", _v, _seat] call axr_veh_fnc_gear}) && {!(_seat in _players)}) then {
                     _crew pushBack (if (_i >= 0) then {_record get "crew" select _i} else {[_role call _fnc_unit] + _seat});
                 };
             } forEach ([_v] call axr_veh_fnc_seats);

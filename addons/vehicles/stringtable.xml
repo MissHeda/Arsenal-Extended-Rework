@@ -112,9 +112,9 @@
             <German>Alle Plätze besetzt, auch die der Passagiere</German>
         </Key>
         <Key ID="STR_axr_veh_crew_none">
-            <Original>No crew</Original>
-            <English>No crew</English>
-            <German>Keine Besatzung</German>
+            <Original>Empty</Original>
+            <English>Empty</English>
+            <German>Leer</German>
         </Key>
         <Key ID="STR_axr_veh_descending">
             <Original>Descending</Original>
@@ -197,9 +197,9 @@
             <German>Ausrüstungen, die Spieler in dieser Multiplayer-Mission teilen</German>
         </Key>
         <Key ID="STR_axr_veh_loadout_save_tip">
-            <Original>Saves paint, parts, pylons and inventory of the vehicle under this name; one with the same name is overwritten</Original>
-            <English>Saves paint, parts, pylons and inventory of the vehicle under this name; one with the same name is overwritten</English>
-            <German>Speichert Lack, Teile, Pylone und Inventar des Fahrzeugs unter diesem Namen; eine gleichnamige wird überschrieben</German>
+            <Original>Saves paint, parts, pylons, inventory and the crew with its equipment under this name; one with the same name is overwritten</Original>
+            <English>Saves paint, parts, pylons, inventory and the crew with its equipment under this name; one with the same name is overwritten</English>
+            <German>Speichert Lack, Teile, Pylone, Inventar und die Besatzung mit ihrer Ausrüstung unter diesem Namen; eine gleichnamige wird überschrieben</German>
         </Key>
         <Key ID="STR_axr_veh_loadout_shared">
             <Original>The following loadout is public now:</Original>
@@ -424,12 +424,12 @@
         <Key ID="STR_axr_veh_zeus_tip">
             <Original>Opens the Vehicle Arsenal for this vehicle</Original>
             <English>Opens the Vehicle Arsenal for this vehicle</English>
-            <German>Öffnet das Vehicle Arsenal für dieses Fahrzeug</German>
+            <German>Öffnet das Fahrzeug-Arsenal für dieses Fahrzeug</German>
         </Key>
         <Key ID="STR_axr_veh_crew_need">
-            <Original>Crew without passengers</Original>
-            <English>Crew without passengers</English>
-            <German>Besatzung ohne Passagiere</German>
+            <Original>No passengers</Original>
+            <English>No passengers</English>
+            <German>Ohne Passagiere</German>
         </Key>
         <Key ID="STR_axr_veh_crew_need_tip">
             <Original>Only those who drive, command and shoot</Original>
@@ -446,15 +446,10 @@
             <English>Seats</English>
             <German>Sitzplätze</German>
         </Key>
-        <Key ID="STR_axr_veh_equip_from">
-            <Original>Person</Original>
-            <English>Person</English>
-            <German>Person</German>
-        </Key>
         <Key ID="STR_axr_veh_equip_to">
-            <Original>Copy %1 to</Original>
-            <English>Copy %1 to</English>
-            <German>%1 kopieren auf</German>
+            <Original>Copy equipment of %1 to</Original>
+            <English>Copy equipment of %1 to</English>
+            <German>Ausrüstung von %1 kopieren auf</German>
         </Key>
         <Key ID="STR_axr_veh_equip_everybody">
             <Original>Everybody</Original>
@@ -490,6 +485,31 @@
             <Original>Gives this loadout to the person in the vehicle and goes back to it</Original>
             <English>Gives this loadout to the person in the vehicle and goes back to it</English>
             <German>Gibt der Person im Fahrzeug diese Ausrüstung und führt dorthin zurück</German>
+        </Key>
+        <Key ID="STR_axr_veh_crew_none_tip">
+            <Original>Nobody sits in the vehicle</Original>
+            <English>Nobody sits in the vehicle</English>
+            <German>Niemand sitzt im Fahrzeug</German>
+        </Key>
+        <Key ID="STR_axr_veh_crew_seat_tip">
+            <Original>Click: choose this person. Box: seat taken or empty. Double click: equip them in the ACE Arsenal.</Original>
+            <English>Click: choose this person. Box: seat taken or empty. Double click: equip them in the ACE Arsenal.</English>
+            <German>Klick: Person auswählen. Kästchen: Platz besetzt oder leer. Doppelklick: im ACE Arsenal ausrüsten.</German>
+        </Key>
+        <Key ID="STR_axr_veh_equip_copy_tip">
+            <Original>%2 gets the equipment of %1</Original>
+            <English>%2 gets the equipment of %1</English>
+            <German>%2 bekommt die Ausrüstung von %1</German>
+        </Key>
+        <Key ID="STR_axr_veh_gone">
+            <Original>Nothing was changed: the vehicle was destroyed or removed</Original>
+            <English>Nothing was changed: the vehicle was destroyed or removed</English>
+            <German>Nichts geändert: Das Fahrzeug wurde zerstört oder entfernt</German>
+        </Key>
+        <Key ID="STR_axr_veh_in_air">
+            <Original>In the air it can only become another aircraft</Original>
+            <English>In the air it can only become another aircraft</English>
+            <German>In der Luft kann es nur zu einem anderen Luftfahrzeug werden</German>
         </Key>
     </Package>
 </Project>

@@ -35,7 +35,7 @@ if (_s getOrDefault ["away", false]) exitWith {
 private _table = _s get "table";
 private _st = _table get "right";
 // (ACE's Arsenal that closed late has made its state anew)
-if !("veh" in axr_ars) then {{axr_ars set _x} forEach [["veh", _st], ["vehL", _table get "left"], ["presentCache", createHashMap]]};
+if !("veh" in axr_ars) then {{axr_ars set _x} forEach [["veh", _st], ["vehL", _table get "left"], ["vehC", _s get "crewPanel"], ["presentCache", createHashMap]]};
 private _items = _display displayCtrl 15;
 // no row is marked: the engine leaves its - at the last place
 private _fade = parseNumber (lnbCurSelRow _items < 0);
@@ -52,6 +52,7 @@ if (_sig isNotEqualTo (_st get "sig")) then {
     [_x] call axr_fnc_uiFollow;
     [_x] call axr_fnc_reveal;
 } forEach [_st, _table get "left"];
+[_s get "crewPanel"] call axr_fnc_uiFollow;
 [_table, [[15, ["", _st getOrDefault ["root", ""]] select ((_st get "mode") != ""), 1], [13, "axr_veh", 0]]] call axr_fnc_rowIcons;
 private _list = _display displayCtrl 14;
 if ("keepTop" in _s) then {
@@ -60,12 +61,7 @@ if ("keepTop" in _s) then {
     if (_more > 0) then {_list ctrlSetScrollValues [(_top / _more) min 1, -1]};
     if (_frames > 0) then {_s set ["keepTop", [_top, _frames - 1]]} else {_s deleteAt "keepTop"};
 };
-if ("keepTo" in _s) then {
-    (_s get "keepTo") params ["_scroll", "_frames"];
-    (_display displayCtrl 65) ctrlSetScrollValues [_scroll, -1];
-    if (_frames > 0) then {_s set ["keepTo", [_scroll, _frames - 1]]} else {_s deleteAt "keepTo"};
-};
-// the bright bar of the pylon that is being changed
+// the bright bar of the pylon that is being changed, of the person the panel is about
 private _mark = _s getOrDefault ["rightMark", -1];
 private _strip = _s get "strip";
 private _seen = false;
@@ -83,7 +79,10 @@ if (_mark >= 0 && {ctrlShown _list}) then {
 };
 if (ctrlShown _strip isNotEqualTo _seen) then {_strip ctrlShow _seen};
 // the vehicle was destroyed or removed by somebody else
-if ((_s get "mode") == "real" && {!alive (_s get "target")}) exitWith {_display closeDisplay 2};
+if ((_s get "mode") == "real" && {!alive (_s get "target")}) exitWith {
+    _display closeDisplay 2;
+    ["STR_axr_veh_gone"] call axr_veh_tell;
+};
 // axr_fnc_garageOpen made it black until the vehicle stands there
 private _black = _s getOrDefault ["black", -1];
 if (_black >= 0) then {

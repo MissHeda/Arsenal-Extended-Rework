@@ -7,7 +7,7 @@ if (isNil "axr_veh_s") exitWith {};
 private _s = axr_veh_s;
 ["end"] call axr_veh_fnc_dress;
 axr_veh_s = nil;
-{axr_ars deleteAt _x} forEach ["veh", "vehL"];
+{axr_ars deleteAt _x} forEach ["veh", "vehL", "vehC"];
 removeMissionEventHandler ["Draw3D", _s getOrDefault ["draw", -1]];
 ["save", _s] call axr_veh_fnc_sorts;
 private _preview = _s get "preview";
@@ -56,12 +56,15 @@ if (is3DEN) then {
     };
     camUseNVG false;
     false setCamUseTI 0;
-    (_s get "view") params ["_on", "_view"];
+    (_s get "view") params ["_on", "_view", "_who"];
+    // died meanwhile, perhaps back already: to who the player is now, never to the body. Dead: the game has its own view
+    if (player != _who || {!alive player}) then {_on = if (alive player) then {vehicle player} else {objNull}};
     if (!isNull _on) then {_on switchCamera _view};
     ["axr_vehicles", []] call ace_common_fnc_showHud;
 };
 camDestroy _camera;
 private _record = _s get "record";
+if ("frozen" in _s) then {(_s get "start") set ["speed", _s get "frozen"]};   // it still stands still when it is swapped
 ["axr_veh_closed", [_exit, _record, _s get "mode"]] call CBA_fnc_localEvent;
 if (_exit != 1 || {_record isEqualTo createHashMap}) exitWith {};
 switch (_s get "mode") do {

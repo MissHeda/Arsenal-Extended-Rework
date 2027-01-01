@@ -32,7 +32,7 @@ if (_table) then {
 };
 
 // room for the squares left of the pictures (setting)
-private _listInset = if (_isCat) then {0} else {([ctrlIDC _list] call axr_fnc_iconInset) select 0};
+private _listInset = if (_isCat || {_side == "vehC"}) then {0} else {([ctrlIDC _list] call axr_fnc_iconInset) select 0};
 
 if (isNil {_st get "rec"}) exitWith {
     if (_isCat) exitWith {_group ctrlShow false};

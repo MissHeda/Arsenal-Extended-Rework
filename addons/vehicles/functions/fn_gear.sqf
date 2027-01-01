@@ -6,6 +6,7 @@
  *   "get", gear, seat           loadout of a seat [role, index, turret], [] = none of its own
  *   "wear", unit, loadout       puts it on, [] = as the class comes; the unit has to be local
  *   "players", vehicle, class   players in it: [[seat, name], ...], [] when the class is another one
+ *   "needed", vehicle, seat [role, index, turret]   <BOOL> drives, commands or shoots, no passenger
  *   "valid", loadout            <BOOL> has the form of a loadout (from outside, never trusted)
  */
 params ["_what", "_a", "_b"];
@@ -28,6 +29,10 @@ switch (_what) do {
     case "players": {
         if (isNull _a || {typeOf _a != _b}) exitWith {[]};
         (fullCrew _a) select {isPlayer (_x select 0)} apply {[[toLowerANSI (_x select 1), _x select 2, _x select 3], name (_x select 0)]}
+    };
+    case "needed": {
+        _b params ["_role", "", "_path"];
+        _role != "cargo" && {_role != "turret" || {getNumber ([_a, _path] call BIS_fnc_turretConfig >> "isPersonTurret") <= 0}}
     };
     case "valid": {
         if (isNil "_a" || {!(_a isEqualType [])} || {count _a != 10} || {_a findIf {isNil "_x"} >= 0}) exitWith {false};
