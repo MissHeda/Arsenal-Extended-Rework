@@ -3,7 +3,9 @@
  * the unit, at the place of the vehicle, which is not seen meanwhile. ACE's display opens on top of ours; axr_veh_fnc_tick waits until it is gone.
  * Arguments: 0: what <STRING>
  *   "open", seat [class, role, index, turret]
+ *   "label"                  the button that leads back
  *   "closing", exit code     ACE's Arsenal closes, its unit still exists (event ace_arsenal_displayClosed)
+ *   "view"                   its display is gone: our camera at once
  *   "back"                   it is gone
  *   "end"                    our window closes
  */
@@ -65,6 +67,18 @@ switch (_what) do {
             _ctrl ctrlCommit 0;
         } forEach [2033, 2035, 2037];
     };
+    // every frame (axr_veh_fnc_tick): ACE's test mission writes "Try" onto the button a frame after the display is there. It leads back to the vehicle
+    case "label": {
+        private _apply = (findDisplay 1127001) displayCtrl 1001;
+        private _text = toUpper localize "STR_axr_veh_equip_apply";
+        if (isNull _apply || {ctrlText _apply == _text}) exitWith {};
+        private _size = pixelH * pixelGridNoUIScale * 1.25;
+        _apply ctrlSetText _text;
+        _apply ctrlSetTooltip localize "STR_axr_veh_equip_apply_tip";
+        private _wide = ctrlTextWidth _apply;
+        private _room = (ctrlPosition _apply) select 2;
+        if (_wide > _room) then {_apply ctrlSetFontHeight (_size * ((_room / _wide) max 0.6))};
+    };
     case "closing": {
         // in the editor its button says "Apply", everything else is no; in a mission ACE changes the unit at once
         if !(_s getOrDefault ["away", false]) exitWith {};
@@ -72,14 +86,25 @@ switch (_what) do {
         if (isNull _unit || {is3DEN && {_arg != 1}}) exitWith {};
         _s set ["doubleGear", [getUnitLoadout _unit] call ace_arsenal_fnc_replaceUniqueItemsLoadout];
     };
+    // the player's own view must not be seen between ACE's camera and ours, not for a single picture: a flash (Mia 2027-01-01). CBA's scopes start their
+    // camera anew with the next frame (event cba_optics_arsenalClosed from ACE) and take the view away once more: ours comes right after them
+    case "view": {
+        if (!(_s getOrDefault ["away", false]) || {!isNil "ace_arsenal_camera"}) exitWith {};
+        private _fnc_view = {if (!isNull _this) then {_this cameraEffect ["internal", "back"]}};
+        private _camera = _s get "camera";
+        _camera call _fnc_view;
+        if (!is3DEN) then {[_fnc_view, _camera] call CBA_fnc_execNextFrame};
+    };
     case "back": {
+        if !(_s getOrDefault ["away", false]) exitWith {};
         call _fnc_clear;
         {_x hideObject false} forEach ([_v] + crew _v + attachedObjects _v);
         _v enableSimulation (_s getOrDefault ["simulated", false]);
         private _anchor = _s getOrDefault ["anchor", objNull];
         if (!isNull _anchor) then {_anchor hideObject true};   // ACE's test mission shows everything again
         private _camera = _s get "camera";
-        _camera cameraEffect ["internal", "back"];
+        // it is on since "view": started again it would be gone for a picture
+        if (is3DEN || {(AGLToASL positionCameraToWorld [0, 0, 0]) distance (getPosASL _camera) > 0.2}) then {_camera cameraEffect ["internal", "back"]};
         showCinemaBorder false;
         if (is3DEN) then {
             ["ShowInterface", false] spawn BIS_fnc_3DENInterface;
@@ -88,7 +113,7 @@ switch (_what) do {
         };
         if ((_s get "mode") == "mission") then {[_v] call axr_garageHide};
         private _loadout = _s getOrDefault ["doubleGear", []];
-        if (_loadout isNotEqualTo []) then {["pick", ["gear", _s get "doubleSeat", _loadout]] call axr_veh_fnc_later};
+        if (_loadout isNotEqualTo []) then {["gear", _s get "doubleSeat", _loadout] call axr_veh_fnc_pick};
         ctrlSetFocus (_s get "display" displayCtrl 14);
     };
     case "end": {

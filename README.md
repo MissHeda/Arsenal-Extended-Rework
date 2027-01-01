@@ -79,7 +79,7 @@ On the right three columns of tabs: next to the list paint, parts, pylons, crew 
 edge those from its right side, also the tabs that mods add there with `ace_arsenal_fnc_addRightPanelButton`. - and + at the marked row put items into the vehicle, as in the
 ACE Arsenal (with Shift five at once). Items of one group share a row, with the option panel below the list, as in the containers of the Arsenal (same settings).
 Pylons: choose one above, or all of them, and its weapon below. Versions of a vehicle share a row on the left, with buttons below the list; classes that differ only in their paint are not among them: the paint is on the right.
-Crew: seats on top, equipment below. A click there, or a double click on somebody in the picture, opens the ACE Arsenal for them; closing it leads back to the vehicle.
+Crew: seats on top, equipment below. Mark a person on the left and press "Edit" (or double-click them, there or in the picture): the ACE Arsenal opens for them, "Apply to vehicle" leads back. On the right, one click copies the equipment of the marked person to somebody else or to everybody. Players keep their seat and their equipment.
 Zeus: a double click on a vehicle has a button for the Vehicle Arsenal, with ZEN too.
 
 "Loadouts" keeps paint, parts, pylons, inventory and the crew with its equipment under a name, in a window like ACE's: own ones in the profile, default ones that come with the

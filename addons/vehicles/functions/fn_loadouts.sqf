@@ -134,13 +134,16 @@ switch (_what) do {
             private _button = _window displayCtrl (20 + _forEachIndex);
             _button ctrlEnable _can;
             _button ctrlSetTextColor ([[1, 1, 1, 1], [0, 0, 0, 1]] select _on);
-            (_window displayCtrl (30 + _forEachIndex)) ctrlSetBackgroundColor ([[0, 0, 0, 0.8], [1, 1, 1, 0.8]] select _on);
+            (_window displayCtrl (30 + _forEachIndex)) ctrlSetBackgroundColor ([[0, 0, 0, 0.7], [1, 1, 1, 0.7]] select _on);
             if (_on) then {(_window displayCtrl 10) ctrlSetText localize _text};
         } forEach [
             ["STR_ace_arsenal_tabMyLoadoutsText", true],
             ["STR_ace_arsenal_tabDefaultLoadoutsText", missionNamespace getVariable ["ace_arsenal_allowDefaultLoadouts", true]],
             ["STR_ace_arsenal_tabSharedLoadoutsText", _s get "sharing"]
         ];
+        // as ACE: nothing can be public here, the names begin at the edge. Who shares it stands only in the public list
+        private _mark = [0, 0.05] select (_arg == 0 && {_s get "sharing"});
+        _list lnbSetColumnsPos [0, _mark, 0.4, 0.52, [1, 0.78] select (_arg == 2)];
         _list lnbSetCurSelRow -1;
         ["fill"] call axr_veh_fnc_loadouts;
     };
@@ -294,7 +297,8 @@ switch (_what) do {
         // the crew: whose seat the vehicle has. Another vehicle gets its crew anew anyway, there it is the one of the loadout
         private _crew = _arg getOrDefault ["crew", []];
         if (_crew isNotEqualTo []) then {
-            private _seats = ([_s get "preview"] call axr_veh_fnc_seats) select {isNull (_x select 4) || {!isPlayer (_x select 4)}} apply {_x select [0, 3]};
+            private _seats = ([_s get "preview"] call axr_veh_fnc_seats) apply {_x select [0, 3]};
+            _seats = _seats - ((["players", _s get "target", _record get "class"] call axr_veh_fnc_gear) apply {_x select 0});
             _crew = _crew select {(_x select [1, 3]) in _seats};
             private _have = +(_record get "crew");
             if (is3DEN || {!isMultiplayer} || {_mayDefault} || {(_s get "mode") == "mission"}) then {

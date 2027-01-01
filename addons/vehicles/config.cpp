@@ -55,6 +55,7 @@ class CfgFunctions {
             class cargo {};
             class crew {};
             class gear {};
+            class equip {};
             // window
             class preInit {};
             class open {};
@@ -122,7 +123,6 @@ class Extended_DisplayLoad_EventHandlers {
 class ctrlStatic;
 class ctrlStaticBackground;
 class ctrlStaticTitle;
-class ctrlStaticPictureKeepAspect;
 class ctrlButton;
 class ctrlButtonOK;
 class ctrlButtonPicture;
@@ -206,6 +206,7 @@ class axr_veh_display {
     onLoad = CALL(onLoad);
     onUnload = CALL(onUnload);
     onKeyDown = CALL(key);
+    onChildDestroyed = "['view'] call axr_veh_fnc_dress";
     onKeyUp = "if (!isNil 'axr_veh_s') then {axr_veh_s set ['shift', (_this select 2) && {!((_this select 1) in [42, 54])}]}";
     onMouseButtonDown = "['down', _this] call axr_veh_fnc_mouse";
     onMouseButtonUp = "['up', _this] call axr_veh_fnc_mouse";
@@ -600,6 +601,98 @@ class axr_veh_display {
             onButtonClick = "ctrlSetFocus ((ctrlParent (_this select 0)) displayCtrl 19)";
             x = RX(113);
         };
+        // crew tab: seats on top, equipment below (axr_veh_fnc_equip places them)
+        class seatsTitle: ctrlStaticBackground {
+            idc = 68;
+            style = 0;
+            show = 0;
+            text = "$STR_axr_veh_seats";
+            font = "RobotoCondensed";
+            colorBackground[] = {0, 0, 0, 0.8};
+            colorText[] = {1, 1, 1, 1};
+            x = RX(113);
+            y = TY(14);
+            w = GWS(80);
+            h = GHS(7);
+            sizeEx = GHS(5.5);
+        };
+        class equipFrame: RscFrame {
+            idc = 70;
+            show = 0;
+            x = 0;
+            y = 0;
+            w = 0;
+            h = 0;
+            colorText[] = {0, 0, 0, 1};
+        };
+        class equipBack: ctrlStaticBackground {
+            idc = 60;
+            show = 0;
+            x = 0;
+            y = 0;
+            w = 0;
+            h = 0;
+            colorBackground[] = {0, 0, 0, 0.5};
+        };
+        class equipTitle: seatsTitle {
+            idc = 61;
+            text = "$STR_axr_veh_equip";
+        };
+        class equipFromTitle: seatsTitle {
+            idc = 62;
+            text = "$STR_axr_veh_equip_from";
+            colorBackground[] = {0, 0, 0, 0.4};
+            colorText[] = {0.75, 0.75, 0.75, 1};
+            sizeEx = GHS(5);
+        };
+        class equipToTitle: equipFromTitle {
+            idc = 63;
+            text = "";
+        };
+        class equipLine: equipBack {
+            idc = 71;
+            colorBackground[] = {1, 1, 1, 0.25};
+        };
+        class equipFrom: listLeft {
+            idc = 64;
+            show = 0;
+            onLBSelChanged = "['from', _this select 1] call axr_veh_fnc_equip";
+            onLBDblClick = "['edit'] call axr_veh_fnc_equip";
+            x = 0;
+            y = 0;
+            w = GWS(39.5);
+            h = GHS(40);
+        };
+        class equipTo: equipFrom {
+            idc = 65;
+            onLBSelChanged = "['to', _this select 1] call axr_veh_fnc_equip";
+            onLBDblClick = "";
+        };
+        class equipEdit: ctrlButton {
+            idc = 66;
+            show = 0;
+            text = "$STR_axr_veh_equip_edit";
+            tooltip = "$STR_axr_veh_equip_tip";
+            colorBackground[] = {0, 0, 0, 0.8};
+            onButtonClick = "['edit'] call axr_veh_fnc_equip";
+            x = 0;
+            y = 0;
+            w = GWS(25.33);
+            h = GHS(7);
+            sizeEx = GHS(5);
+        };
+        class equipOne: equipEdit {
+            idc = 67;
+            text = "$STR_axr_veh_equip_one";
+            tooltip = "$STR_axr_veh_equip_one_tip";
+            onButtonClick = "['one'] call axr_veh_fnc_equip";
+        };
+        class equipAll: equipEdit {
+            idc = 69;
+            text = "$STR_axr_veh_equip_none";
+            tooltip = "$STR_axr_veh_equip_none_tip";
+            onButtonClick = "['all'] call axr_veh_fnc_equip";
+        };
         TABL(0,"\a3\Ui_f\data\GUI\Rsc\RscDisplayGarage\Car_ca.paa","$STR_A3_RscDisplayGarage_tab_Car")
         TABL(1,"\a3\Ui_f\data\GUI\Rsc\RscDisplayGarage\Tank_ca.paa","$STR_A3_RscDisplayGarage_tab_Tank")
         TABL(2,"\a3\Ui_f\data\GUI\Rsc\RscDisplayGarage\Helicopter_ca.paa","$STR_A3_RscDisplayGarage_tab_Helicopter")
@@ -661,24 +754,31 @@ class axr_veh_loadoutsDisplay {
             y = TY(5);
             w = GWS(160);
             h = QQ(safeZoneH - 45 * GH);
-            colorBackground[] = {0, 0, 0, 0.8};
+            colorBackground[] = {0.13, 0.13, 0.13, 0.9};
+        };
+        class frame: RscFrame {
+            x = RX(180);
+            y = TY(5);
+            w = GWS(160);
+            h = QQ(safeZoneH - 45 * GH);
+            colorText[] = {0, 0, 0, 1};
         };
         class title: ctrlStaticTitle {
             idc = 10;
+            style = 2;
             text = "";
             x = RX(180);
             y = TY(5);
             w = GWS(160);
             h = GHS(5);
             sizeEx = GHS(5);
-            colorBackground[] = {0, 0, 0, 1};
         };
     };
     class Controls {
         class list: RscListNBox {
             idc = 1;
             // public, name, picture and name of the vehicle, who shares it
-            columns[] = {0, 0.05, 0.42, 0.5, 0.78};
+            columns[] = {0, 0.05, 0.4, 0.52, 0.78};
             drawSideArrows = 0;
             disableOverflow = 1;
             idcLeft = -1;
@@ -703,6 +803,7 @@ class axr_veh_loadoutsDisplay {
             w = GWS(15);
             h = GHS(5);
             sizeEx = GHS(5);
+            colorBackground[] = {0, 0, 0, 0.2};
         };
         class name: ctrlEdit {
             idc = 3;
@@ -710,10 +811,13 @@ class axr_veh_loadoutsDisplay {
             y = BY(46);
             w = GWS(65);
             h = GHS(5);
-            sizeEx = GHS(5);
+            sizeEx = GHS(6);
         };
-        class searchIcon: ctrlStaticPictureKeepAspect {
+        class searchButton: ctrlButtonPicture {
+            idc = 13;
             text = "\a3\Ui_f\data\GUI\RscCommon\RscButtonSearch\search_start_ca.paa";
+            colorBackground[] = {0, 0, 0, 0.5};
+            onButtonClick = "ctrlSetFocus ((ctrlParent (_this select 0)) displayCtrl 12)";
             x = RX(25);
             y = BY(46);
             w = GWS(5);
@@ -722,6 +826,7 @@ class axr_veh_loadoutsDisplay {
         class search: name {
             idc = 12;
             onEditChanged = "['fill'] call axr_veh_fnc_loadouts";
+            onMouseButtonClick = "if ((_this select 1) == 1) then {(_this select 0) ctrlSetText ''; ['fill'] call axr_veh_fnc_loadouts}";
             x = RX(97);
             w = GWS(72);
         };
@@ -761,6 +866,7 @@ class axr_veh_loadoutsDisplay {
             idc = 6;
             text = "$STR_ace_arsenal_buttonDeleteText";
             tooltip = "";
+            colorBackgroundActive[] = {0.5, 0, 0, 1};
             onButtonClick = "['delete'] call axr_veh_fnc_loadouts";
             x = RX(50);
         };

@@ -3,11 +3,12 @@
  * Arguments: 0: what <STRING>  others:
  *   "class", class            "paint", class ("" = as it came)       "part", class (switches on / off)
  *   "pylon", number from 0, magazine, turret                         "preset", [magazine, ...]
- *   "seat", [class, role, index, turret] (switches)                  "crewAll", <BOOL>, refresh <BOOL>
+ *   "seat", [class, role, index, turret] (switches)                  "crewAll", "all" / "need" (no passengers) / "none", refresh <BOOL>
  *   "crew" only puts the crew of the record into the picture         "cargo", kind, class, by how much
  *   "record", <HASHMAP>
  *   "dress", seat [class, role, index, turret] opens the ACE Arsenal for who sits there
- *   "gear", seat [role, index, turret], loadout       "gearAll", seat: everybody wears the same     "gearNone": everybody as their class comes
+ *   "gear", seat [role, index, turret], loadout       "gearCopy", seat [class, role, index, turret], [seat [role, index, turret], ...] who wears the same then
+ *   "gearNone", [seat, ...]: as their class comes
  */
 params ["_what", "_a", "_b", "_c"];
 if (isNil "axr_veh_s") exitWith {};
@@ -87,7 +88,13 @@ switch (_what) do {
         };
         private _edits = _s get "edits";
         _edits set [toLowerANSI typeOf _v, _record];
-        _s set ["manned", (_record get "crew") findIf {(_x select 1) != "cargo"} >= 0];
+        // the next vehicle is manned as this one: every seat, only who drives and shoots, nobody
+        private _sit = _record get "crew";
+        _s set ["manned", switch (true) do {
+            case (_sit findIf {(_x select 1) != "cargo"} < 0): {"none"};
+            case (_sit findIf {(_x select 1) == "cargo"} >= 0 && {count _sit >= count ([_v] call axr_veh_fnc_seats)}): {"all"};
+            default {"need"};
+        }];
         private _new = !((toLowerANSI _a) in _edits);
         [_a, _edits getOrDefault [toLowerANSI _a, createHashMap]] call axr_veh_fnc_spawn;
         // who was dressed here keeps that in another vehicle, if it has the seat; so does who is of the same class there: as in the vehicle before, else as at the start
@@ -151,23 +158,28 @@ switch (_what) do {
     case "gear": {
         _record set ["gear", ((_record getOrDefault ["gear", []]) select {(_x select 0) isNotEqualTo _a}) + [[_a, _b]]];
         _s set ["dressed", ((_s getOrDefault ["dressed", []]) select {(_x select 0) isNotEqualTo _a}) + [[_a, _b]]];
-        _s set ["dressedLast", _a];
+        _s set ["equipOf", _a];
         call _fnc_crew;
         ["fillRight"] call axr_veh_fnc_later;
     };
-    case "gearAll": {
-        private _loadout = ["get", _record getOrDefault ["gear", []], _a] call axr_veh_fnc_gear;
-        if (_loadout isEqualTo []) exitWith {};
-        private _all = (_record get "crew") apply {[_x select [1, 3], +_loadout]};
-        _record set ["gear", _all];
-        _s set ["dressed", +_all];
+    case "gearCopy": {
+        private _loadout = ["get", _record getOrDefault ["gear", []], _a select [1, 3]] call axr_veh_fnc_gear;
+        // wears what the class comes with: that, whoever gets it
+        if (_loadout isEqualTo []) then {_loadout = getUnitLoadout (_a select 0)};
+        if !(["valid", _loadout] call axr_veh_fnc_gear) exitWith {};
+        private _new = _b apply {[_x, +_loadout]};
+        {
+            _x params ["_in", "_key"];
+            _in set [_key, ((_in getOrDefault [_key, []]) select {!((_x select 0) in _b)}) + +_new];
+        } forEach [[_record, "gear"], [_s, "dressed"]];
         call _fnc_crew;
         ["fillRight"] call axr_veh_fnc_later;
     };
     case "gearNone": {
-        _record set ["gear", []];
-        _s set ["dressed", []];
-        _s deleteAt "dressedLast";
+        {
+            _x params ["_in", "_key"];
+            _in set [_key, (_in getOrDefault [_key, []]) select {!((_x select 0) in _a)}];
+        } forEach [[_record, "gear"], [_s, "dressed"]];
         call _fnc_crew;
         ["fillRight"] call axr_veh_fnc_later;
     };
@@ -180,12 +192,17 @@ switch (_what) do {
     };
     case "crewAll": {
         private _crew = [];
-        if (_a) then {
-            // everybody the vehicle needs, no passengers
+        if (_a != "none") then {
+            private _players = (["players", _s get "target", typeOf _v] call axr_veh_fnc_gear) apply {_x select 0};
             {
                 _x params ["_role", "_index", "_path"];
                 private _person = _role == "cargo" || {_role == "turret" && {getNumber ([_v, _path] call BIS_fnc_turretConfig >> "isPersonTurret") > 0}};
-                if (!_person) then {_crew pushBack [_role call _fnc_unit, _role, _index, _path]};
+                // who sits there already stays who they are
+                private _seat = [_role, _index, _path];
+                private _i = (_record get "crew") findIf {(_x select [1, 3]) isEqualTo _seat};
+                if ((_a == "all" || {!_person}) && {!(_seat in _players)}) then {
+                    _crew pushBack (if (_i >= 0) then {_record get "crew" select _i} else {[_role call _fnc_unit] + _seat});
+                };
             } forEach ([_v] call axr_veh_fnc_seats);
         };
         _record set ["crew", _crew];

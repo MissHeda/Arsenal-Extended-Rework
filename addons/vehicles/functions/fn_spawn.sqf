@@ -5,7 +5,7 @@
 params ["_class", ["_record", createHashMap]];
 private _s = axr_veh_s;
 private _old = _s get "preview";
-private _manned = _s getOrDefault ["manned", false];
+private _manned = _s getOrDefault ["manned", "none"];
 if (!isNull _old) then {
     {_old deleteVehicleCrew _x} forEach crew _old;
     deleteVehicle _old;
@@ -43,7 +43,7 @@ if (!is3DEN && {!isMultiplayer}) then {   // in multiplayer the copy has no crew
 if (_record isEqualTo createHashMap) then {
     _record = [_new] call axr_veh_fnc_read;
     _s set ["record", _record];
-    if (_manned) then {["crewAll", true, false] call axr_veh_fnc_pick};
+    if (_manned != "none") then {["crewAll", _manned, false] call axr_veh_fnc_pick};
 } else {
     _record = +_record;
     _s set ["record", _record];

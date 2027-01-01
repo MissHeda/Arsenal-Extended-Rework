@@ -46,6 +46,9 @@ _amounts ctrlShow (_shown && _isCargo);
 
 private _was = _s get "filling";
 _s set ["filling", true];
+// the crew has two boxes: seats, equipment
+private _people = _tab == 3 && {!(_info get "uav")};
+["layout", _tab == 3, _people] call axr_veh_fnc_equip;
 if (_isCargo) exitWith {
     [_tab, _search, _sort, _dir, _other] call axr_veh_fnc_cargoFill;
     _s set ["filling", _was];
@@ -158,32 +161,24 @@ switch (_tab) do {
     };
     case 3: {
         private _crew = (_record get "crew") apply {_x select [1, 3]};
-        _rows pushBack [localize "STR_axr_veh_crew_all", "", ["crewAll", true], localize "STR_axr_veh_crew_all_tip", false, ""];
-        _rows pushBack [localize "STR_axr_veh_crew_none", "", ["crewAll", false], "", false, ""];
+        private _players = ["players", _s get "target", typeOf _v] call axr_veh_fnc_gear;
+        _rows pushBack [localize "STR_axr_veh_crew_all", "", ["crewAll", "all"], localize "STR_axr_veh_crew_all_tip", false, ""];
+        if (_seats findIf {(_x select 0) == "cargo"} >= 0 && {_seats findIf {(_x select 0) != "cargo"} >= 0}) then {
+            _rows pushBack [localize "STR_axr_veh_crew_need", "", ["crewAll", "need"], localize "STR_axr_veh_crew_need_tip", false, ""];
+        };
+        _rows pushBack [localize "STR_axr_veh_crew_none", "", ["crewAll", "none"], "", false, ""];
         {
             _x params ["_role", "_index", "_path", "_name"];
-            _rows pushBack [_name, [_off, _on] select ([_role, _index, _path] in _crew), ["seat", ["", _role, _index, _path]], "", false, ""];
-        } forEach _seats;
-        // what they wear: each in the ACE Arsenal
-        if (!(_info get "uav") && {_crew isNotEqualTo []}) then {
-            private _gear = _record getOrDefault ["gear", []];
-            (localize "STR_axr_veh_equip") call _fnc_head;
-            private _icon = "\a3\Ui_f\data\GUI\Rsc\RscDisplayArsenal\Uniform_ca.paa";
-            {
-                _x params ["_role", "_index", "_path", "_name"];
-                private _seat = [_role, _index, _path];
-                private _i = _crew find _seat;
-                if (_i >= 0) then {
-                    _rows pushBack [_name, _icon, ["dress", (_record get "crew") select _i], localize "STR_axr_veh_equip_tip", false, ""];
-                };
-            } forEach _seats;
-            private _last = _s getOrDefault ["dressedLast", []];
-            private _of = _seats findIf {(_x select [0, 3]) isEqualTo _last};
-            if (_of >= 0 && {_last in _crew} && {count _crew > 1}) then {
-                _rows pushBack [format [localize "STR_axr_veh_equip_all", _seats select _of select 3], "", ["gearAll", _last], "", false, ""];
+            private _seat = [_role, _index, _path];
+            private _i = _players findIf {(_x select 0) isEqualTo _seat};
+            if (_i >= 0) then {
+                // a player stays where they are and keeps what they wear
+                _rows pushBack [_name, _on, [], localize "STR_axr_veh_crew_player_tip", true, _players select _i select 1];
+            } else {
+                _rows pushBack [_name, [_off, _on] select (_seat in _crew), ["seat", ["", _role, _index, _path]], "", false, ""];
             };
-            if (_gear isNotEqualTo []) then {_rows pushBack [localize "STR_axr_veh_equip_none", "", ["gearNone"], localize "STR_axr_veh_equip_none_tip", false, ""]};
-        };
+        } forEach _seats;
+        if (_people) then {["fill"] call axr_veh_fnc_equip};
         _rows = _rows select {(_x select 0) call _fnc_found};
     };
 };

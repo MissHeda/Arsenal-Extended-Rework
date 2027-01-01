@@ -58,7 +58,7 @@ _s set ["camera", _camera];
 _s set ["cam", [0, 35, 10, [0, 0, 0]]];
 
 // ----- controls -----
-{(_display displayCtrl _x) ctrlSetFontHeight ((missionNamespace getVariable ["ace_arsenal_fontHeight", 4.5]) * pixelH * pixelGridNoUIScale * 0.25)} forEach [13, 14, 15];
+{(_display displayCtrl _x) ctrlSetFontHeight ((missionNamespace getVariable ["ace_arsenal_fontHeight", 4.5]) * pixelH * pixelGridNoUIScale * 0.25)} forEach [13, 14, 15, 64, 65];
 if (_mode == "mission") then {
     (_display displayCtrl 10 controlsGroupCtrl 1001) ctrlSetText localize "STR_A3_RscDisplayArsenal_ButtonOK";
     (_display displayCtrl 10 controlsGroupCtrl 1001) ctrlSetTooltip localize "STR_axr_veh_try_tip";

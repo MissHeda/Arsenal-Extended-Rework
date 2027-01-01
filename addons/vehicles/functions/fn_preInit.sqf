@@ -4,6 +4,9 @@
 axr_veh_s = nil;
 if (!isNil "axr_veh_events") exitWith {};
 axr_veh_events = true;
+// for CBA and every mod that asks it: a camera is on. Without that CBA's scopes start their own camera anew when the ACE Arsenal of a crew member
+// closes, which takes the view away for some frames: a flash (Mia 2027-01-01)
+["axr_veh", {!isNil "axr_veh_s"}] call CBA_fnc_registerFeatureCamera;
 ["axr_veh_write", {_this call axr_veh_fnc_write}] call CBA_fnc_addEventHandler;
 ["axr_veh_apply", {_this call axr_veh_fnc_applyHere}] call CBA_fnc_addEventHandler;
 // passengers of a vehicle that is swapped. Outside they stand where the new vehicle comes, and it killed them: no damage until they sit
