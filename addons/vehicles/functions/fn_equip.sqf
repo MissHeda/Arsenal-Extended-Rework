@@ -1,12 +1,12 @@
 /*
  * axr_veh_fnc_equip - crew tab: the list has the seats, one person is marked. Below it a panel that looks and folds like the one of the versions on the left:
- * who sits in the vehicle, the equipment of the marked person, and a tile for everybody who can get a copy of it (Mia 2027-01-02). A white border: that
+ * the equipment of the marked person and a tile for everybody who can get a copy of it (Mia 2027-01-02). A white border: that
  * is how it is now. The tiles are ours, place and look come from the option panel (axr_fnc_uiCreate, axr_fnc_uiLayout), side "vehC".
  * Arguments: 0: what <STRING>  others:
  *   "fill", shown <BOOL>      the crew tab is open; else the panel goes and the list gets its room back
  *   "mark", seat [role, index, turret]     the person the panel is about
  *   "double", row of the list              into the ACE Arsenal with them
- *   "click", tile <STRING>, seat <ARRAY>   "all" / "need" / "none" seats, "edit", "one" / "every" as the class comes, "copy" onto a seat, "copyAll"
+ *   "click", tile <STRING>, seat <ARRAY>   "edit", "one" / "every" as the class comes, "copy" onto a seat, "copyAll"
  */
 params ["_what", ["_a", false], ["_b", []]];
 if (isNil "axr_veh_s") exitWith {};
@@ -21,13 +21,14 @@ private _marked = _rows findIf {(_x select 0 select [1, 3]) isEqualTo (_s getOrD
 switch (_what) do {
     case "fill": {
         private _list = _st get "list";
-        if (!_a) exitWith {
+        private _fnc_away = {
             if (isNil {_st get "rec"}) exitWith {};
             _st deleteAt "rec";
             (_st get "group") ctrlShow false;
             _list ctrlSetPosition (_st get "orig");
             _list ctrlCommit 0;
         };
+        if (!_a) exitWith {call _fnc_away};
         private _seats = [_v] call axr_veh_fnc_seats;
         private _uav = ([typeOf _v] call axr_veh_fnc_info) get "uav";   // nobody to dress in a drone
         private _crew = _record get "crew";
@@ -56,16 +57,7 @@ switch (_what) do {
         private _mine = _worn param [_marked, []];
 
         // ----- what the panel has: [key, title, [[click, seat, text, tooltip, picture, as it is now], ...]] -----
-        private _free = _seats select {!((_x select [0, 3]) in _players)};
-        private _needed = _free select {["needed", _v, _x] call axr_veh_fnc_gear};
-        private _taken = _crew apply {_x select [1, 3]};
-        private _fnc_are = {count _this == count _taken && {_this findIf {!((_x select [0, 3]) in _taken)} < 0}};
-        private _manned = [["all", [], localize "STR_axr_veh_crew_all", localize "STR_axr_veh_crew_all_tip", "", _free isNotEqualTo [] && {_free call _fnc_are}]];
-        if (_needed isNotEqualTo [] && {count _needed < count _free}) then {
-            _manned pushBack ["need", [], localize "STR_axr_veh_crew_need", localize "STR_axr_veh_crew_need_tip", "", _needed call _fnc_are];
-        };
-        _manned pushBack ["none", [], localize "STR_axr_veh_crew_none", localize "STR_axr_veh_crew_none_tip", "", _taken isEqualTo []];
-        private _blocks = [["seats", localize "STR_axr_veh_seats", _manned]];
+        private _blocks = [];
         if (_some) then {
             _blocks pushBack ["equip", format ["%1: %2", localize "STR_axr_veh_equip", _who], [
                 ["edit", [], localize "STR_axr_veh_equip_edit", localize "STR_axr_veh_equip_tip", _pictures select _marked, false],
@@ -86,6 +78,9 @@ switch (_what) do {
             } forEach _rows;
             _blocks pushBack ["copy", format [localize "STR_axr_veh_equip_to", _who], _tiles];
         };
+
+        // nobody there, or a drone: the whole column for the seats
+        if (_blocks isEqualTo []) exitWith {call _fnc_away};
 
         // ----- the controls: only anew when there are others, so that a scrolled panel stays where it is -----
         private _sig = str (_blocks apply {[_x select 0, (_x select 2) apply {[_x select 0, _x select 2]}]});
@@ -152,7 +147,7 @@ switch (_what) do {
             } forEach _tiles;
         } forEach _blocks;
         (_group controlsGroupCtrl ((_st get "idcGroup") + 1)) ctrlSetText localize "STR_axr_veh_crew";
-        (_group controlsGroupCtrl ((_st get "idcGroup") + 2)) ctrlSetText format ["%1 / %2", count _taken + count _players, count _seats];
+        (_group controlsGroupCtrl ((_st get "idcGroup") + 2)) ctrlSetText format ["%1 / %2", count _crew + count _players, count _seats];
         ["vehC"] call axr_fnc_uiLayout;
     };
     case "mark": {
@@ -167,7 +162,6 @@ switch (_what) do {
         if (_i >= 0 && {(getMousePosition select 0) > ((ctrlPosition (_st get "list")) select 0) + _box}) then {["dress", _rows select _i select 0] call axr_veh_fnc_pick};
     };
     case "click": {
-        if (_a in ["all", "need", "none"]) exitWith {["crewAll", _a] call axr_veh_fnc_pick};
         if (_marked < 0) exitWith {};
         private _one = _rows select _marked select 0;
         private _others = (_rows apply {_x select 0 select [1, 3]}) - [_one select [1, 3]];
