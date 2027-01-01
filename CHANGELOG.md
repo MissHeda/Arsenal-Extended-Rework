@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0
 
 - Vehicle Arsenal: vehicles in a window that looks and works like the ACE Arsenal.
   - Left: all vehicles of the game and of every mod (cars, armor, helicopters, planes, ships, static weapons) with search and sorting by name,
