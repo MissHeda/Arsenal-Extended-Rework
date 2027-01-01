@@ -11,10 +11,8 @@ private _base = (ctrlIDC _button) - 2;
 private _side = "";
 private _data = nil;
 {
-    if (_x in _ars) then {
-        _data = ((_ars get _x) get "cfgOf") get _base;
-        if (!isNil "_data") exitWith {_side = _x};
-    };
+    private _found = ((_ars getOrDefault [_x, createHashMap]) getOrDefault ["cfgOf", createHashMap]) get _base;
+    if (!isNil "_found") exitWith {_side = _x; _data = _found};
 } forEach (if (_veh) then {["veh", "vehL", "cat"]} else {["left", "right", "cat"]});
 if (isNil "_data") exitWith {};
 private _st = _ars get _side;
